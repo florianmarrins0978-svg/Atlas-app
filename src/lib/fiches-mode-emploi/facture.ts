@@ -291,7 +291,7 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
       "Sur la facture en brouillon, appuyez sur « Facture d’acompte », tapez ce que le client vous verse, puis touchez comment il a payé : " +
       "l'acompte se note et sa facture d'acompte se fait, avec son numéro. Touchez ce numéro pour l'ouvrir et l'envoyer.",
     reserve:
-      "Faite, elle ne se reprend pas et l'acompte ne se corrige plus. Sans devis, elle nomme les travaux, et sa TVA suit les lignes de la facture ce jour-là. " +
+      "Faite, elle ne se reprend pas : de l'acompte, seuls son nom et le numéro du chèque se corrigent encore. Sans devis, elle nomme les travaux, et sa TVA suit les lignes de la facture ce jour-là. " +
       "Rien à faire une fois la facture des travaux partie : elle reprend déjà l'acompte.",
     source: R,
     preuves: ['libelle="Facture d’acompte"', 'repere="faire-une-facture-d-acompte"', 'aria-label="Montant reçu"', "<TuilesDuMoyen"],
@@ -526,7 +526,7 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
       "Un chantier apparaît dans « Terminés » le lendemain de son dernier jour. " +
       "Il y entre plus tôt si vous le dites réalisé, si vous ouvrez sa facture son dernier jour, ou quand sa facture part.",
     source: LT,
-    preuves: ["Vos chantiers apparaîtront ici une fois leur date d&apos;intervention passée."],
+    preuves: ["Vos chantiers apparaîtront ici une fois leur dernier jour passé."],
     lieu: true,
   },
   {

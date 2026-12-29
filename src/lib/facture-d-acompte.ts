@@ -106,7 +106,6 @@ export function totauxDeLaFactureDAcompte(parts: readonly PartFigee[]): { ht: st
 }
 
 /**
-/**
  * Ce que l'acompte paie : son devis, ou, sans devis, les travaux du chantier,
  * son nom à l'émission (migration 0274). La base veut l'un des deux
  * (`factures_d_acompte_devis_ou_travaux_ck`).

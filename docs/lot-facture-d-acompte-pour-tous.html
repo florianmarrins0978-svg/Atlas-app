@@ -88,7 +88,7 @@
 <td>« Créer une facture », chantier pas fini</td>
 <td><strong>Fait</strong> : il retombe sur la facture qui attend en brouillon, et range ce que tu as tapé (l'e-mail, la civilité) dans la fiche du client</td>
 <td>le second chantier et la seconde facture vide</td>
-<td><code>src/server/repositories/factures.ts</code> (<code>chantierDuClientAFacturer</code>), <code>src/app/chantiers/nouveau/actions.ts</code> (<code>completerLaFicheDuClientAction</code>)</td>
+<td><code>src/server/repositories/factures.ts</code> (<code>chantierDuClientAFacturer</code>), <code>src/app/chantiers/nouveau/actions.ts</code> (<code>garderSurSaFicheAction</code>, celle de <code>main</code> depuis la fusion du 29 décembre)</td>
 </tr>
 <tr>
 <td>Le chantier de 4 jours</td>
@@ -118,7 +118,7 @@
 <td>L'envoi termine le chantier</td>
 <td><strong>Fait</strong> : fini plus tôt, tu envoies sa facture, il passe dans Terminés ce jour-là</td>
 <td>les trois copies de la ligne qui écrit la fin (la naissance, la question, l'envoi) : une seule fonction, <code>direLeChantierFini</code></td>
-<td><code>src/server/repositories/factures.ts:833</code> (<code>direLeChantierFini</code>), appelée par <code>emettreFacture</code></td>
+<td><code>src/server/repositories/factures.ts:877</code> (<code>direLeChantierFini</code>), appelée par <code>emettreFacture</code></td>
 </tr>
 <tr>
 <td>La date des travaux</td>
@@ -197,12 +197,12 @@
 <tr>
 <td>fichiers du lot</td>
 <td><code>git diff --name-only origin/main...HEAD</code></td>
-<td>69 (56 avant la fusion de <code>main</code> et la troisième revue)</td>
+<td>78 (69 avant la fusion du 29 décembre et sa revue ; 56 avant la première fusion de <code>main</code>)</td>
 </tr>
 <tr>
 <td>écrans atteints</td>
 <td><code>npm run niveau | grep "^Écrans atteints" | tr ',' '\n' | wc -l</code></td>
-<td>88</td>
+<td>90 (88 avant la fusion du 29 décembre)</td>
 </tr>
 <tr>
 <td>suites base du lot : celles qui importent un module touché, nomment une fonction touchée, ou ont été écrites ici</td>
@@ -227,7 +227,7 @@
 <tr>
 <td>lecteurs du dernier jour</td>
 <td><code>git grep -n 'dernierJourDuChantier(' -- src | grep -v 'export function'</code></td>
-<td>7 (le rangement, la date des travaux, la naissance de la facture, le rappel, la fiche du client ; et, de la troisième revue, l'écrivain des jours posés et la fiche chantier)</td>
+<td>6 (le rangement, la date des travaux, la naissance de la facture, le rappel, la fiche du client, la fiche chantier ; l'écrivain des jours posés le lit par <code>dateDesTravauxQuiSuit</code>, d'où 7 annoncés avant)</td>
 </tr>
 <tr>
 <td>où se monte la feuille des règlements</td>
@@ -235,9 +235,9 @@
 <td>2 écrans (<code>FactureClient.tsx</code>, <code>TravauxSupplementairesClient.tsx</code>) et 2 fiches du mode d'emploi</td>
 </tr>
 <tr>
-<td>appelants de la fiche complétée</td>
-<td><code>git grep -n 'completerLaFiche(' -- src | grep -v 'export async function'</code></td>
-<td>3</td>
+<td>appelants de la fiche complétée (celle de <code>main</code> depuis la fusion du 29 décembre ; celle de ce lot retirée)</td>
+<td><code>git grep -n 'garderSurSaFicheAction(|completerSaFicheDeLaSaisie(' -- src | grep -v 'export async function'</code></td>
+<td>4 (« Créer une facture », <code>FormulaireNouveauChantier.tsx:870</code> ; <code>nouveau/actions.ts:133</code> et <code>:304</code> ; les coordonnées du chantier, <code>chantiers/[id]/coordonnees/actions.ts:119</code>)</td>
 </tr>
 <tr>
 <td>où la pièce sans devis se dit</td>
@@ -247,7 +247,7 @@
 <tr>
 <td><strong>ta 2</strong> : qui écrit la fin du chantier</td>
 <td><code>git grep -n 'termineAt: sql' -- src</code>, puis <code>git grep -n 'direLeChantierFini(' -- src | grep -v 'async function'</code></td>
-<td>1 écrivain (<code>direLeChantierFini</code>, <code>factures.ts:833</code>), 3 appels : la naissance, sous condition (<code>:822</code>) ; la question restée ouverte (<code>:536</code>) ; l'envoi (<code>:2873</code>)</td>
+<td>1 écrivain (<code>direLeChantierFini</code>, <code>factures.ts:877</code>), 3 appels : la naissance, sous condition (<code>:866</code>) ; la question restée ouverte (<code>:583</code>) ; l'envoi (<code>:3004</code>)</td>
 </tr>
 <tr>
 <td>ta 2 : qui lit la fin du chantier, chacun relu</td>
@@ -266,8 +266,8 @@
 </tr>
 <tr>
 <td><strong>la troisième revue</strong> : suites rejouées, celles qui importent un module touché par ses corrections ou par la fusion, et celles qui posent des jours (l'écrivain des créneaux et ses six appelants)</td>
-<td><code>for m in creneaux-poses fiche-chantier-pdf 'repositories/factures"' lib/methode-des-taux lib/exigibilite-tva lib/echeance-facture lib/creneaux-chantier; do grep -lE "from \"[./]*(src/)?(server/)?$m" scripts/*.ts; done</code>, et <code>grep -lE "planifierChantier|deplacerChantier|poserDesMoities|deplacerCeQueLeJour|enregistrerReponse|validerDatesDuMois|devisParti" scripts/*.ts</code> ; réunies, sans les deux scripts de capture</td>
-<td>104 base ; 25 navigateur, jouées avec les 31 d'avant la fusion et celles de Ma TVA collectée (<code>git grep -l "tva/collectee" -- 'scripts/*-e2e.ts'</code>) : 38</td>
+<td><code>for m in creneaux-poses fiche-chantier-pdf 'repositories/factures"' lib/methode-des-taux lib/exigibilite-tva lib/echeance-facture lib/creneaux-chantier; do grep -lE "from \"[./]*(src/)?(server/)?$m" scripts/*.ts; done</code>, et <code>grep -l "planifierChantier|deplacerChantier|poserDesMoities|deplacerCeQueLeJour|enregistrerReponse|validerDatesDuMois|devisParti" scripts/*.ts</code> ; réunies, sans les deux scripts de capture</td>
+<td>108 base (104 annoncées et jouées alors : la commande, écrite <code>|</code> avec <code>-E</code>, en perdait quatre ; les onze qui manquaient à la relecture de la fusion du 29 décembre y sont rejouées) ; 25 navigateur, jouées avec les 31 d'avant la fusion et celles de Ma TVA collectée (<code>git grep -l "tva/collectee" -- 'scripts/*-e2e.ts'</code>) : 38</td>
 </tr>
 <tr>
 <td>la troisième revue : appelants de l'écrivain des jours posés, que la date du brouillon suit désormais</td>
@@ -291,8 +291,28 @@
 </tr>
 <tr>
 <td>ta 2 : suites qui touchent ce qu'elle change</td>
-<td><code>git grep -lE "terminerChantier|emettreFacture|creerFactureSansDevis|rappelsEnCours|dateDesTravauxProposee|datesDeLaFactureQuiPart|finiDepuis|laFactureOuverteLeTermine|chargerFicheClient|creneauxParChantier|A_SA_FACTURE|devisParti" -- 'scripts/test-*.ts'</code>, plus les quatre règles pures du rangement et des dates</td>
-<td>71 base, 20 navigateur (19 avant la fusion : <code>test-methode-des-taux-e2e</code> est venue de <code>main</code>). Les 31 jouées avant la fusion : ces 19, et 12 des écrans de Terminés, du planning, de la fiche du client, du dossier du comptable et de « Créer une facture », choisies à la main (<code>test-acces-comptable</code>, <code>test-annulations-chez-la-comptable</code>, <code>test-contrat-quitte</code>, <code>test-corriger-chez-la-comptable</code>, <code>test-deplacer-sur-le-calendrier</code>, <code>test-enregistrer-piece</code>, <code>test-fiche-securite</code>, <code>test-onglets-termines</code>, <code>test-planning-memoire</code>, <code>test-planning-vers-facture</code>, <code>test-travaux-a-faire</code>, <code>test-travaux-a-la-main</code>)</td>
+<td><code>git grep -l "terminerChantier|emettreFacture|creerFactureSansDevis|rappelsEnCours|dateDesTravauxProposee|datesDeLaFactureQuiPart|finiDepuis|laFactureOuverteLeTermine|chargerFicheClient|creneauxParChantier|A_SA_FACTURE|devisParti" -- 'scripts/test-*.ts'</code>, plus les quatre règles pures du rangement et des dates</td>
+<td>76 base (71 annoncées : écrite <code>|</code> avec <code>-E</code>, la commande n'en trouvait aucune, et la liste venait d'une autre lecture), 20 navigateur (19 avant la fusion : <code>test-methode-des-taux-e2e</code> est venue de <code>main</code>). Les 31 jouées avant la fusion : ces 19, et 12 des écrans de Terminés, du planning, de la fiche du client, du dossier du comptable et de « Créer une facture », choisies à la main (<code>test-acces-comptable</code>, <code>test-annulations-chez-la-comptable</code>, <code>test-contrat-quitte</code>, <code>test-corriger-chez-la-comptable</code>, <code>test-deplacer-sur-le-calendrier</code>, <code>test-enregistrer-piece</code>, <code>test-fiche-securite</code>, <code>test-onglets-termines</code>, <code>test-planning-memoire</code>, <code>test-planning-vers-facture</code>, <code>test-travaux-a-faire</code>, <code>test-travaux-a-la-main</code>)</td>
+</tr>
+<tr>
+<td><strong>la fusion du 29 décembre et sa revue</strong> : suites base rejouées, celles qui importent un module touché par la fusion ou par ses corrections</td>
+<td><code>grep -l "lib/facture-d-acompte|repositories/factures-d-acompte|repositories/paiements-facture|repositories/factures\"|lib/creneaux-chantier|lib/onglet-chantier|lib/dossier-du-comptable|chantiers/nouveau/actions|_facture-d-acompte|lib/chantier-etat|repositories/creneaux-poses|repositories/heures-d-intervention|repositories/envois-devis|repositories/fiche-chantier-pdf|lib/pour-mon-comptable|lib/acces-comptable|lib/excel-du-dossier|pdf/dossier-comptable-pdf|lib/message-client|fiches-mode-emploi|lib/exigibilite-tva" scripts/test-*.ts | grep -v -- -e2e</code> ; plus les onze de la troisième revue qui n'y sont pas</td>
+<td>133 + 11 = 144</td>
+</tr>
+<tr>
+<td>la fusion du 29 décembre : suites navigateur rejouées</td>
+<td>la même commande sur <code>scripts/test-*-e2e.ts</code>, réunie aux 24 de la troisième revue, aux 38 d'après la première fusion et aux 20 de ta 2</td>
+<td>46</td>
+</tr>
+<tr>
+<td>la fusion du 29 décembre : qui lit les demi-journées d'un chantier</td>
+<td><code>git grep -n "lireLesCreneaux(" -- src | grep -v "export async function"</code></td>
+<td>10 (<code>chantiers.ts</code> : 5 ; <code>factures.ts</code>, <code>envois-devis.ts</code>, <code>heures-d-intervention.ts</code>, <code>fiche-chantier-pdf.ts</code>, <code>creneaux-poses.ts</code>) ; <code>git grep -n "from(creneauxChantier)" -- src</code> : 5, elle et quatre lectures de plusieurs chantiers</td>
+</tr>
+<tr>
+<td>la fusion du 29 décembre : le jour d'après</td>
+<td><code>git grep -n "function lendemain" -- src</code></td>
+<td>4, d'avant ce lot, relevées (<code>docs/doublons-et-rustines.md</code>)</td>
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
@@ -328,8 +348,8 @@
 </tr>
 <tr>
 <td>la fiche complétée au retour sur le chantier</td>
-<td><code>git grep -n 'completerLaFiche(' -- src</code> : 3, la règle une seule fois</td>
-<td><code>git grep -n 'completerLaFicheDuClientAction' -- src</code> : l'écran de la fiche</td>
+<td>depuis la fusion du 29 décembre, celle de <code>main</code> (<code>completerSaFicheDeLaSaisie</code>, <code>clients.ts:338</code>) ; la copie de ce lot (<code>completerLaFicheDuClientAction</code>, <code>completerLaFicheReconnue</code>, <code>coordonneesLues</code>, <code>completerSesNumeros</code>) retirée</td>
+<td><code>git grep -n 'garderSurSaFicheAction' -- src</code> : l'écran de la fiche (depuis la fusion du 29 décembre, l'action de <code>main</code> ; celle de ce lot est retirée)</td>
 <td><code>npx tsx scripts/test-nouveau-chantier-action.ts</code>, <code>test-ecritures-declarees.ts</code> (vu rouge : l'action ne déclarait pas son écriture) ; <code>test-facture-sans-devis-e2e</code></td>
 </tr>
 <tr>
@@ -411,6 +431,30 @@
 <td><code>npx tsx scripts/test-facture-d-acompte-db.ts</code> (le cas neuf : sans devis, sous « d'abord le plus haut » : 250 € HT et 50 € de TVA sur 300 €, la pièce le dit, Ma TVA dit pourquoi), <code>test-methode-des-taux.ts</code>, <code>test-fec-acomptes.ts</code>, <code>test-dossier-comptable-pdf.ts</code>, <code>test-dossier-trois-fichiers.ts</code>, <code>test-acces-comptable.ts</code> ; <code>test-methode-des-taux-e2e</code>, <code>test-tva-collectee-par-facture-e2e</code>, <code>test-tva-au-paiement-e2e</code>, <code>test-factures-d-acompte-chez-la-comptable-e2e</code></td>
 </tr>
 <tr>
+<td>la fusion du 29 décembre : une seule lecture des demi-journées (<code>lireLesCreneaux</code>, déplacée à côté de <code>ecrireLesCreneaux</code>)</td>
+<td><code>git grep -n "from(creneauxChantier)" -- src</code> : les quatre copies d'un seul chantier, retirées ; la pose, encore recopiée trois fois, relevée (<code>docs/doublons-et-rustines.md</code>, « Dates »)</td>
+<td><code>git grep -n "lireLesCreneaux(" -- src</code> : 10 ; <code>heures-d-intervention.ts</code> perd son tri des valeurs inconnues, que la base refuse (<code>creneaux_chantier_demi_connue</code>, migration 0085)</td>
+<td>les suites qui importent <code>creneaux-poses</code>, <code>factures</code>, <code>envois-devis</code>, <code>heures-d-intervention</code>, <code>fiche-chantier-pdf</code> (dans les 144) ; <code>chantiers.ts</code> : la même fonction, importée d'ailleurs, ses 196 suites pas rejouées une à une</td>
+</tr>
+<tr>
+<td>la fusion du 29 décembre : la pièce sans devis nommée au dossier, chez sa comptable, dans l'e-mail</td>
+<td>les quatre suites ne passaient que des pièces à devis : <code>git diff 399b0f9d0 -- scripts/test-acces-comptable.ts scripts/test-dossier-comptable-pdf.ts scripts/test-dossier-trois-fichiers.ts scripts/test-message-client.ts</code></td>
+<td><code>git grep -n "objetDeLaFactureDAcompte(|factureQuiLeNomme(" -- src | grep -v "export function"</code> : 10 (l'Excel, le registre, la page du comptable, le message, la ligne de banque, la page de la pièce)</td>
+<td><code>test-dossier-trois-fichiers</code>, <code>test-dossier-comptable-pdf</code>, <code>test-acces-comptable</code>, <code>test-message-client</code> : un cas sans devis chacune, vues rouges toutes les quatre la règle cassée (<code>objetDeLaFactureDAcompte</code> rendant « devis null », <code>factureQuiLeNomme</code> sans la pièce), vertes rétablie</td>
+</tr>
+<tr>
+<td>la fusion du 29 décembre : le particulier a sa facture d'acompte (deux cas de <code>test-siret-du-client-db</code> attendaient son refus)</td>
+<td><code>git grep -n "Un particulier n'en a pas besoin" -- src scripts</code> : 0</td>
+<td>la règle qu'ils gardaient, sa pièce sans le SIRET resté sur sa fiche : <code>git grep -n "clientDeLaFactureDAcompte(" -- src | grep -v "export function"</code> : 3 (les deux portes, par <code>jugerLaFactureDAcompte</code>, et l'offre sous l'acompte)</td>
+<td><code>test-siret-du-client-db</code> (les deux cas réécrits : la pièce faite, sans SIRET)</td>
+</tr>
+<tr>
+<td>la fusion du 29 décembre : la fiche d'aide et Terminés vide</td>
+<td><code>git grep -n "date d.apos;intervention passée|date d'intervention passée" -- src</code> : 0</td>
+<td><code>docs/assistant-questions-reponses.md</code>, engendré (<code>npx tsx scripts/engendrer-questions-reponses.ts</code>)</td>
+<td><code>test-mode-emploi</code> : 39 cas</td>
+</tr>
+<tr>
 <td>la troisième revue : un acompte « à proportion » se dit acompte (<code>pourquoiCesTaux</code>, <code>qui</code>)</td>
 <td><code>git grep -n "Un règlement paie toute la facture|Un acompte paie tout" -- src scripts</code> : la phrase seule, dans <code>methode-des-taux.ts</code>, et ses essais</td>
 <td><code>git grep -n "pourquoiCesTaux(" -- src</code> : 3, chacun dit qui paie</td>
@@ -482,7 +526,7 @@
 <tr>
 <td><code>sed -n 3558,3563p ARCHITECTURE.md</code></td>
 <td>12. trois passages faux, et pas de paragraphe neuf</td>
-<td><strong>corrigé</strong> : §33, la note du 20, le tableau du 3 octobre ; et §783 ajouté (§780 avant la fusion de <code>main</code>, <code>grep -n "^## §783" ARCHITECTURE.md</code>)</td>
+<td><strong>corrigé</strong> : §33, la note du 20, le tableau du 3 octobre ; et §792 ajouté (§780 avant la fusion de <code>main</code>, <code>grep -n "^## §792" ARCHITECTURE.md</code>)</td>
 </tr>
 <tr>
 <td>ce qu'elle n'a pas pu vérifier</td>
@@ -587,8 +631,8 @@
 </tr>
 <tr>
 <td><code>git grep -n 'partsAuJourRecu' -- '*.md'</code> (vide) ; <code>sed -n 45283p ARCHITECTURE.md</code></td>
-<td>28. la fusion n'avait de ligne ni dans les inventaires, ni dans les effets, ni dans §783, ni au journal</td>
-<td><strong>corrigé</strong> : la ligne « la fusion » des effets, le verdict « La méthode des taux de <code>main</code> », §783 (<code>grep -n "la fusion avec la méthode des taux" ARCHITECTURE.md</code>), l'entrée du 28 décembre au journal</td>
+<td>28. la fusion n'avait de ligne ni dans les inventaires, ni dans les effets, ni dans §792, ni au journal</td>
+<td><strong>corrigé</strong> : la ligne « la fusion » des effets, le verdict « La méthode des taux de <code>main</code> », §792 (<code>grep -n "la fusion avec la méthode des taux" ARCHITECTURE.md</code>), l'entrée du 28 décembre au journal</td>
 </tr>
 <tr>
 <td><code>git grep -n 'Un règlement paie toute la facture|Un acompte paie tout' -- scripts src</code></td>
@@ -614,6 +658,84 @@
 <td>ce qu'elle n'a pas pu vérifier</td>
 <td>« Déplacer » sur un chantier dont la facture est née ; la compilation de la fusion (<code>lignes-comptables.ts:179</code>) ; le partage de la TVA à l'émission d'une facture sans devis qui porte une facture d'acompte figée « d'abord le plus haut » ; si tu as lu la phrase de la planche sur l'envoi</td>
 <td><strong>lu ou joué</strong> : « Déplacer » est offert (<code>CarteDuJour.tsx:983</code>), d'où la trouvaille 25 ; <code>npx tsc --noEmit</code> : 0 erreur ; le partage ne voit que les parts figées (<code>Paiement</code>, <code>exigibilite-tva.ts:82-94</code>), avec ou sans devis le même calcul ; la phrase de la planche : à toi seul, et le bouton reste ouvert</td>
+</tr>
+</tbody></table></div>
+<h3 id="la-quatrième-revue-sur-la-fusion-de-main-du-29-décembre">La quatrième revue, sur la fusion de <code>main</code> du 29 décembre</h3>
+<p><code>main</code> avait avancé de 155 commits, dont trois lots sur les mêmes fichiers : treize conflits, résolus dans <code>03fb93595</code>. Le skill <code>revue-des-oublis</code> une quatrième fois, sur le diff fusionné (69 fichiers à ce moment).</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td><code>git grep -n "Un particulier n'en a pas besoin" -- src scripts</code></td>
+<td>33. deux cas de <code>test-siret-du-client-db</code> (venus de <code>main</code>) attendaient le refus du particulier, que ce lot retire ; deux commentaires le citaient</td>
+<td><strong>corrigé</strong> : les deux cas prouvent la règle qu'ils gardaient, sa pièce faite ne porte pas le SIRET resté sur sa fiche (<code>scripts/test-siret-du-client-db.ts</code>, le second lit l'offre avant de la faire, sans quoi « déjà faite » répondrait) ; les deux commentaires dits vrais (<code>test-methode-des-taux-e2e.ts:89</code>, <code>test-acompte-par-la-banque-db.ts:444</code>)</td>
+</tr>
+<tr>
+<td><code>git grep -n 'terminerChantierAction(' -- src</code></td>
+<td>34. sa facture ouverte par son nom, aucun écran ne dit plus « Fin de chantier »</td>
+<td><strong>déjà relevé</strong> (trouvaille 27, plus haut ; <code>TODO.md:70</code>) : ta planche termine ce chantier par l'envoi, et la seule autre porte dit « pas fini » (<code>FormulaireNouveauChantier.tsx:872</code>, <code>terminerChantierAction(…, false)</code>) ; un bouton de plus est à toi (« Ce qui reste ouvert »)</td>
+</tr>
+<tr>
+<td><code>git grep -n '§783' -- ARCHITECTURE.md</code></td>
+<td>35. cinq renvois de ce lot menaient au §783 de <code>main</code> (le registre sous le SIRET)</td>
+<td><strong>corrigé</strong> : renvoyés au §792 ; <code>git grep -n '§783' -- ARCHITECTURE.md</code> ne rend plus que son titre</td>
+</tr>
+<tr>
+<td>les sorties qui nomment une pièce sans devis, et les suites qui leur passent <code>devis: null</code></td>
+<td>36. aucune suite ne pouvait rougir sur le nom d'une pièce sans devis : l'Excel, le registre, la page du comptable, la ligne de banque, l'e-mail</td>
+<td><strong>corrigé</strong> : un cas sans devis dans <code>test-dossier-trois-fichiers</code>, <code>test-dossier-comptable-pdf</code>, <code>test-acces-comptable</code> et <code>test-message-client</code> ; les quatre vues rouges sur la règle cassée, vertes rétablie</td>
+</tr>
+<tr>
+<td><code>git grep -ln 'numero-cheque' -- scripts</code></td>
+<td>37. le numéro du chèque d'un acompte facturé, devenu une case dans « Remplir la facture », n'était joué par aucune suite navigateur ; les inventaires ne disaient pas quels écrans avaient été regardés</td>
+<td><strong>corrigé</strong> : le cas « sa facture d'acompte faite, le numéro du chèque se tape encore dans « Remplir la facture » » de <code>test-facture-d-acompte-e2e</code> (il tape, quitte la case, la suite attend la réponse du serveur, lit la base) ; les écrans regardés, dans « Les chiffres »</td>
+</tr>
+<tr>
+<td>chaque commande des inventaires, rejouée, par exemple <code>git diff --name-only origin/main...HEAD | wc -l</code> et <code>npm run niveau | grep "^Écrans atteints"</code></td>
+<td>38. des nombres faux : 70 fichiers et non 69, 90 écrans et non 88, 6 lecteurs du dernier jour et non 7 ; <code>|</code> avec <code>-E</code> rendait 0 ; des numéros de ligne périmés</td>
+<td><strong>corrigé</strong> : chaque ligne recomptée sur l'arbre fusionné et corrigé, commande rejouée (« Les inventaires » : 78 fichiers, 90 écrans, 6 lecteurs, 76 et 133 suites) ; une alternance s'écrit en <code>grep</code> simple, <code>|</code>, que le tableau exige aussi</td>
+</tr>
+<tr>
+<td><code>git log -1 -- docs/lot-facture-d-acompte-pour-tous.html</code></td>
+<td>39. la page n'était pas refaite depuis la fusion</td>
+<td><strong>corrigé</strong> : refaite à la fin (<code>node scripts/md-en-page.mjs</code>)</td>
+</tr>
+<tr>
+<td><code>grep -n "date d'intervention passée" docs/assistant-questions-reponses.md</code></td>
+<td>40. le fichier engendré des questions enseignait l'ancienne règle et ignorait les deux questions neuves</td>
+<td><strong>corrigé</strong> : <code>npx tsx scripts/engendrer-questions-reponses.ts</code> (597 questions)</td>
+</tr>
+<tr>
+<td><code>git grep -n 'from(creneauxChantier)' -- src</code></td>
+<td>41. la lecture des demi-journées d'un chantier, recopiée par <code>factures.ts</code> à côté de <code>lireLesCreneaux</code> que ce lot exportait</td>
+<td><strong>corrigé à la racine, partout</strong> : une seule lecture, déplacée à côté de leur seule écriture (<code>creneaux-poses.ts:44</code>) ; <strong>supprimé</strong> : quatre copies (<code>factures.ts</code>, <code>creneaux-poses.ts</code>, <code>envois-devis.ts</code>, <code>heures-d-intervention.ts</code>) et le tri de valeurs que la base refuse ; la pose, encore recopiée, relevée avec sa raison (<code>docs/doublons-et-rustines.md</code>)</td>
+</tr>
+<tr>
+<td><code>grep -n 'rienDeSaPieceNeChange' src/lib/facture-d-acompte.ts</code></td>
+<td>42. la fiche d'aide disait « l'acompte ne se corrige plus », alors que son nom et le numéro du chèque se corrigent</td>
+<td><strong>corrigé</strong> : « de l'acompte, seuls son nom et le numéro du chèque se corrigent encore » (<code>src/lib/fiches-mode-emploi/facture.ts</code>)</td>
+</tr>
+<tr>
+<td><code>git grep -n "date d.apos;intervention passée" -- src</code></td>
+<td>43. Terminés vide disait encore « une fois leur date d'intervention passée »</td>
+<td><strong>corrigé</strong> : « une fois leur dernier jour passé » (<code>src/app/termines/ListeTermines.tsx</code>), avec la preuve de sa fiche ; la place ne change pas</td>
+</tr>
+<tr>
+<td><code>sed -n 703,740p 'src/app/chantiers/[id]/facture/FactureClient.tsx'</code> (la page sans facture)</td>
+<td>44. sans facture née, la page demande d'abord « Le chantier est réalisé ? » ; la pastille vient après « Créer la facture »</td>
+<td><strong>écarté</strong> : ta phrase parlait de la page de ta capture, la facture en brouillon F2026-000004 ; la question ne se montre que sans facture (<code>FactureClient.tsx:703</code>), et « Créer une facture » ouvre la facture sans terminer le chantier (<code>FormulaireNouveauChantier.tsx:872</code>) ; un chantier de la liste « À facturer » est fini, la question le dit ; un chantier en cours passe par « Créer une facture » et son nom, qui ouvre la facture sans le terminer</td>
+</tr>
+<tr>
+<td><code>sed -n 106,114p src/lib/facture-d-acompte.ts</code></td>
+<td>45. deux commentaires orphelins, restes de la fusion</td>
+<td><strong>corrigé</strong> : le commentaire de <code>TvaDeLAcompte</code> remis au-dessus de son type (<code>exigibilite-tva.ts</code>), le <code>/**</code> doublé retiré</td>
+</tr>
+<tr>
+<td><code>npx tsx scripts/test-jour-du-patron.ts</code>, dans les 133</td>
+<td>46. (trouvé par cette garde, pas par la revue) ma suite de ta 2 décalait ses jours par sa propre coupe en temps universel</td>
+<td><strong>corrigé</strong> : elle passe par <code>lendemain</code> (<code>dates-du-mois.ts</code>) ; les quatre copies de <code>lendemain</code>, d'avant ce lot, relevées</td>
 </tr>
 </tbody></table></div>
 <h2 id="relu-sur-ta-question-du-28-décembre--pas-de-rustine-pas-de-doublon-">Relu sur ta question du 28 décembre : pas de rustine, pas de doublon ?</h2>
@@ -661,7 +783,7 @@
 <tr>
 <td>les lectures des jours posés d'un seul chantier : <code>git grep -n "from(creneauxChantier)" -- src</code></td>
 <td>9 lectures ; celles de ce lot passent par <code>lireLesCreneaux</code> ou <code>creneauxParChantier</code></td>
-<td><strong>doublon d'avant ce lot, relevé, pas corrigé</strong> : la règle est une (<code>creneauxOccupes</code>), mais la requête « sa pose et ses lignes » est recopiée dans <code>factures.ts:754</code>, <code>creneaux-poses.ts:57</code>, <code>envois-devis.ts:953</code>, <code>heures-d-intervention.ts:119</code> à côté de <code>lirePose</code> et <code>lireLesCreneaux</code> (<code>chantiers.ts:675</code>, <code>:687</code>). Les fondre toucherait quatre fichiers que ta demande ne vise pas (<code>CLAUDE.md</code> §0.5). Inscrit dans <code>docs/doublons-et-rustines.md</code></td>
+<td><strong>corrigé le 29 décembre pour les demi-journées</strong> (la revue de la fusion, trouvaille 9 : une seule lecture), la pose relevée ; avant, <strong>doublon d'avant ce lot, relevé, pas corrigé</strong> : la règle est une (<code>creneauxOccupes</code>), mais la requête « sa pose et ses lignes » est recopiée dans <code>factures.ts:754</code>, <code>creneaux-poses.ts:57</code>, <code>envois-devis.ts:953</code>, <code>heures-d-intervention.ts:119</code> à côté de <code>lirePose</code> et <code>lireLesCreneaux</code> (<code>chantiers.ts:675</code>, <code>:687</code>). Les fondre toucherait quatre fichiers que ta demande ne vise pas (<code>CLAUDE.md</code> §0.5). Inscrit dans <code>docs/doublons-et-rustines.md</code></td>
 </tr>
 <tr>
 <td>le concept « le plus tôt de deux jours » : <code>git grep -nE "export (function|const) [a-zA-Z]*([Pp]lusTot|[Pp]lusTard|[Aa]uPlus|[Pp]remierDes|[Ll]eMoindre)" -- src/lib</code></td>
@@ -794,13 +916,49 @@
 <td><code>test-pas-de-pansement</code>, <code>test-pas-de-doublon</code>, <code>garde-doublons</code>, <code>garde-tirets</code>, <code>test-couches</code>, <code>test-pas-de-code-mort</code>, <code>test-aucune-fleche</code>, <code>test-chartes-lisibles</code>, <code>test-toujours-un-retour</code>, <code>test-nom-cause</code>, <code>test-une-seule-recherche</code>, <code>test-chiffre-dans-la-case</code>, <code>test-aucun-tiret</code>, <code>test-mode-emploi</code>, <code>test-todo-sans-titre-menteur</code>, <code>verifier-memoire</code> : verts</td>
 </tr>
 <tr>
+<td><strong>la fusion du 29 décembre et sa quatrième revue</strong> : <code>npx tsc --noEmit</code>, <code>npx eslint</code> des six dépôts touchés</td>
+<td>0 erreur, 0 avertissement (quatre imports laissés par le déplacement de <code>lireLesCreneaux</code>, retirés)</td>
+</tr>
+<tr>
+<td>les 133 suites base de « Les inventaires », sur le code corrigé, contre la base montée</td>
+<td>133 sur 133 vertes. Une première passe, lancée sur la fusion avant les corrections, n'a rien mesuré : la base locale était arrêtée (son journal s'arrête la veille), 88 suites sur 107 en <code>ECONNREFUSED</code>, les 19 autres sans base : remontée, le lanceur s'arrête désormais si elle tombe</td>
+</tr>
+<tr>
+<td>les onze suites des jours posés de la troisième revue qui manquaient à cette liste</td>
+<td>11 sur 11 vertes</td>
+</tr>
+<tr>
+<td>les quatre cas neufs de la pièce sans devis (Excel, registre, page du comptable, e-mail)</td>
+<td>verts ; la règle cassée exprès (« devis null », la pièce oubliée), rouges dans les quatre suites (3, 1, 1 et 1 échecs), puis vertes rétablie</td>
+</tr>
+<tr>
+<td><code>test-siret-du-client-db</code> (les deux cas de <code>main</code> réécrits)</td>
+<td>15 sur 15</td>
+</tr>
+<tr>
+<td><code>test-mode-emploi</code> (la fiche d'aide et Terminés vide)</td>
+<td>39 sur 39</td>
+</tr>
+<tr>
+<td>suites navigateur des écrans touchés (<code>npm run test:e2e -- --seulement "&lt;les 46&gt;"</code>)</td>
+<td>46 sur 46, le cas neuf du numéro du chèque compris</td>
+</tr>
+<tr>
+<td>regardé à l'écran (captures de <code>test-facture-d-acompte-e2e</code>, au téléphone)</td>
+<td>« Remplir la facture » : sous « Règlements reçus », « Acompte 30 %, facture F2026-000019 », chèque, n° 4821736 tapé, 360,00 € ; la facture sans devis : « Acompte, facture F2026-000021 », virement, 700,00 €, la pastille « Facture d'acompte » dessous, net à payer 2 100,00 €. <strong>Pas regardé</strong> : Terminés vide (il faut un compte sans aucun chantier ; le texte seul a changé, sa place non)</td>
+</tr>
+<tr>
+<td>les gardes de fichiers, rejouées</td>
+<td><code>test-pas-de-doublon</code>, <code>garde-doublons</code>, <code>test-pas-de-code-mort</code>, <code>test-couches</code>, <code>test-pas-de-pansement</code>, <code>test-aucun-tiret</code>, <code>garde-tirets</code>, <code>test-nom-cause</code>, <code>test-aucune-fleche</code>, <code>test-toujours-un-retour</code>, <code>test-todo-sans-titre-menteur</code>, <code>verifier-memoire</code> : vertes</td>
+</tr>
+<tr>
 <td>la batterie entière</td>
 <td>pas jouée : elle attend ton go</td>
 </tr>
 </tbody></table></div>
 <h2 id="la-mesure">La mesure</h2>
 <ul>
-<li>trouvé par la revue : 32</li>
+<li>trouvé par la revue : 45 (13 sur la fusion du 29 décembre)</li>
 <li>trouvé par le patron après livraison : 0</li>
 <li>trouvé en relisant sur ta question, avant livraison : 2 (le faux chantier, le transtypage)</li>
 </ul>

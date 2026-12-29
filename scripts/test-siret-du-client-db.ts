@@ -228,14 +228,17 @@ async function main() {
     assert.deepEqual(await devisDu(ctx, chantier), { siret: SIRET, papier: true }, "revenue sur Entreprise, le SIRET n'est pas revenu");
   });
 
-  await test("un particulier n'a pas de facture d'acompte, SIRET sur sa fiche ou non", async () => {
+  // Depuis sa « La A » du 28 décembre 2026, un particulier a sa facture
+  // d'acompte : ce qui reste à prouver, c'est qu'elle ne porte pas le SIRET
+  // resté sur sa fiche.
+  await test("la facture d'acompte d'un particulier ne porte pas le SIRET resté sur sa fiche", async () => {
     const ctx = await contexte("acompte-mr");
     await entreprisesRepo.mettreAJourEntreprise(ctx, { conditions: { acomptePourcent: "30" } });
     const perso = await devisParti(ctx, { nom: "Morel", civilite: "mr", adresse: "3 allée des Pins, 44300 Nantes" });
     await parLaFiche(ctx, perso.clientId, { civilite: "entreprise", siret: SIRET });
     await parLaFiche(ctx, perso.clientId, { civilite: "mr" });
-    const r = await factureDAcompte(ctx, perso.chantierId);
-    assert.match(("refus" in r && r.refus) || "", /Un particulier n'en a pas besoin/);
+    assert.equal((await clientsRepo.getClient(ctx, perso.clientId))?.siret, SIRET, "le SIRET a quitté la fiche : le montage ne mesure rien");
+    assert.deepEqual(await factureDAcompte(ctx, perso.chantierId), { papier: false });
   });
 
   // La trouvaille 5 de la troisième revue : la pièce imprimait le nom figé du
@@ -249,14 +252,20 @@ async function main() {
     const paiementId = await acompteNote(ctx, parti.chantierId);
     const note = (await acomptesDuChantier(ctx, parti.chantierId)).notes.find((n) => n.id === paiementId);
     assert.equal(note?.aFaire, false, "le planning offre « La faire » pour « Mr. Jean Morel »");
-    const faite = await faireLaFactureDAcompte(ctx, paiementId);
-    const r = faite.ok ? { papier: true } : { refus: faite.raison };
-    assert.match(("refus" in r && r.refus) || "", /Un particulier n'en a pas besoin/, `elle est partie : ${JSON.stringify(r)}`);
-    // L'écran de la facture des travaux offre le même bouton, sous ses règlements.
+    // L'écran de la facture des travaux lit la même règle, sous ses règlements :
+    // lue avant de la faire, sans quoi « déjà faite » répondrait à sa place.
     const facture = await terminerChantier(ctx, parti.chantierId);
     const recu = (await reglementsRecus(ctx, facture.id)).find((x) => x.id === paiementId);
     assert.ok(recu, "l'acompte n'est pas sous la facture : le montage ne mesure rien");
     assert.equal(recu.factureDAcompteAFaire, false, "la facture offre « La faire » pour « Mr. Jean Morel »");
+    // Faite quand même (sa « La A » : un particulier y a droit), elle imprime
+    // « Jean Morel » et se juge sur lui : pas de SIRET.
+    const faite = await faireLaFactureDAcompte(ctx, paiementId);
+    assert.ok(faite.ok, faite.ok ? "" : faite.raison);
+    const [lue] = await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) =>
+      tx.select({ id: facturesDAcompte.id }).from(facturesDAcompte).where(eq(facturesDAcompte.paiementId, paiementId))
+    );
+    assert.equal(await porteLeSiret((await pdfDeLaFactureDAcompte(ctx, lue!.id))!.pdf), false, "la pièce de « Jean Morel » porte le SIRET de la fiche");
   });
 
   await test("sa civilité retirée, un nom de personne : aucune pièce ne porte le SIRET resté sur la fiche", async () => {

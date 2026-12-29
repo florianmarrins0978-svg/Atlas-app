@@ -11,6 +11,7 @@ import { ecrireReglagesRappels, rappelsEnCours } from "../src/server/repositorie
 import { chargerFicheClient } from "../src/server/repositories/fiche-client";
 import { estAuCalendrier } from "../src/lib/onglet-chantier";
 import { jourIso } from "../src/lib/jour";
+import { lendemain } from "../src/lib/dates-du-mois";
 import type { Ctx } from "../src/server/repositories/context";
 
 /**
@@ -51,11 +52,11 @@ async function lire<T extends Record<string, unknown>>(ctx: Ctx, requete: string
   }
 }
 
-/** Un jour civil plus `n` jours, lu comme un jour. */
+/** Un jour civil plus `n` jours : la règle du calendrier (`lendemain`), pas une coupe à soi. */
 function plus(jour: string, n: number): string {
-  const d = new Date(`${jour}T12:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + n);
-  return d.toISOString().slice(0, 10);
+  let j = jour;
+  for (let k = 0; k < n; k++) j = lendemain(j);
+  return j;
 }
 
 /** Midi à Paris ce jour-là, à l'heure près : ce que `jourIso` relit comme ce jour. */

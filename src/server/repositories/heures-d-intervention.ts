@@ -21,7 +21,6 @@ import type { DbOrTx } from "../db/client";
 import {
   chantiers,
   clients,
-  creneauxChantier,
   devis,
   entreprises,
   equipes,
@@ -34,6 +33,7 @@ import { absencesSurLaFenetre } from "./absences-equipe";
 import { patronDans } from "./membres-entreprise";
 import { numerosDesIntervenants } from "./services-a-la-personne";
 import { RANG_DE_LA_COCHE } from "./occupation-chantiers";
+import { lireLesCreneaux } from "./creneaux-poses";
 import { creneauxPoses, type Creneau, type JourIso } from "@/lib/disponibilites";
 import { jourIso } from "@/lib/jour";
 import type { Coche } from "@/lib/zones-deplacement";
@@ -116,13 +116,7 @@ async function situationDuJour(tx: DbOrTx, entrepriseId: string, chantierId: str
   });
   if (!retenue) return null;
 
-  const morceaux = await tx
-    .select({ jour: creneauxChantier.jour, demi: creneauxChantier.demi })
-    .from(creneauxChantier)
-    .where(eq(creneauxChantier.chantierId, chantierId));
-  const morceauxLus: Creneau[] = morceaux.flatMap((m) =>
-    m.demi === "matin" || m.demi === "apres_midi" ? [{ jour: m.jour, moment: m.demi }] : []
-  );
+  const morceauxLus = await lireLesCreneaux(tx, chantierId);
   // Ni date ni morceau : le chantier attend dans « Sans date », il n'est posé nulle part.
   const creneaux =
     c.datePlanifiee === null && morceauxLus.length === 0

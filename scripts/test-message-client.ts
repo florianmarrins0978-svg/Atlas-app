@@ -5,6 +5,7 @@ import {
   composerMessageEntretien,
   composerMessageFacture,
   composerMessageAvoir,
+  composerMessageFactureDAcompte,
   lienTransmission,
   refusDuMessage,
   rendreMessage,
@@ -482,6 +483,19 @@ test("l'avoir nomme SA facture, garde le lien seul sur sa ligne, et ne laisse au
   assert.match(m.corps, /Voici votre avoir A2026-000001, qui rectifie la facture F2026-000012\./);
   assert.match(m.corps, /\n\nhttps:\/\/atlas\.test\/factures\/abc\n\n/);
   assert.ok(!/\[/.test(m.corps), `une pastille est restée en clair : ${m.corps}`);
+});
+
+// Sa « La A » du 28 décembre 2026 : sans devis, la pièce nomme les travaux
+// (migration 0274), et son message aussi, jamais « le devis null ».
+test("Facture d'acompte : le message dit le devis qu'elle paie, ou sans devis ses travaux", () => {
+  const commun = { clientNom: "Garnier", clientCivilite: "mme" as const, entrepriseNom: "Eden Nature", numero: "F2026-000003", lien: "https://atlas.test/acompte/abc" };
+  const avec = composerMessageFactureDAcompte({ ...commun, paie: { devis: "2026-000012", travaux: null } });
+  assert.match(avec.corps, /pour l'acompte reçu sur le devis 2026-000012\./);
+  const sans = composerMessageFactureDAcompte({ ...commun, paie: { devis: null, travaux: "Terrasse Garnier" } });
+  assert.equal(sans.objet, "Votre facture d'acompte F2026-000003 de Eden Nature");
+  assert.match(sans.corps, /pour l'acompte reçu sur les travaux : Terrasse Garnier\./);
+  assert.ok(!/devis|null/.test(sans.corps), `le message sans devis nomme un devis : ${sans.corps}`);
+  assert.match(sans.corps, /\n\nhttps:\/\/atlas\.test\/acompte\/abc\n\n/);
 });
 
 console.log(`\n${passed} test(s) réussi(s), ${failed} échoué(s).`);

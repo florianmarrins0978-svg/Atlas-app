@@ -28,7 +28,7 @@ import {
   type LigneEnCours,
   adresseDuDossierArrete,
 } from "../src/lib/acces-comptable";
-import { factureQuiNommeLAcompte, motDeLaPiece, nomChezLeComptable, titreDeLaPiece, titreDeLEntree } from "../src/lib/pour-mon-comptable";
+import { factureQuiNommeLAcompte, motDeLaPiece, nomChezLeComptable, origineDeLAcompte, titreDeLaPiece, titreDeLEntree } from "../src/lib/pour-mon-comptable";
 import { jourIso } from "../src/lib/jour";
 import type { RangDuRegistre } from "../src/lib/dossier-du-comptable";
 
@@ -198,6 +198,11 @@ test("le mot de la pièce : la justification d'abord, la facture de Cause ensuit
   // Sa réponse du 23 décembre 2026 : sa facture d'acompte faite, l'acompte se nomme par elle.
   assert.equal(motDeLaPiece(ligne({ sens: "entree", acompteRecu: { devis: "D-2026-018", piece: "D-2026-018", facture: null } })), "Acompte du devis n° D-2026-018");
   assert.equal(motDeLaPiece(ligne({ sens: "entree", acompteRecu: { devis: "D-2026-018", piece: "D-2026-018", facture: "F2026-000001" } })), "Facture d'acompte F2026-000001");
+  // Sans devis (sa « La A » du 28 décembre 2026, migration 0274), sa pièce est
+  // sa facture d'acompte, née avec lui : jamais « Acompte du devis n° null ».
+  const sansDevis = { devis: null, piece: "F2026-000003", facture: null };
+  assert.equal(motDeLaPiece(ligne({ sens: "entree", acompteRecu: sansDevis })), "Facture d'acompte F2026-000003");
+  assert.equal(origineDeLAcompte(sansDevis), "émise par Cause");
 });
 
 test("une ligne de banque ouvre la facture, ou la facture d'acompte, qu'elle paie ; sa pièce jointe passe avant", () => {
@@ -206,13 +211,14 @@ test("une ligne de banque ouvre la facture, ou la facture d'acompte, qu'elle pai
       ligne({ id: "l-fac", sens: "entree", factureEmise: { numero: "2026-0041" } }),
       ligne({ id: "l-aco", sens: "entree", acompteRecu: { devis: "D-2026-018", piece: "D-2026-018", facture: "F2026-000001" } }),
       ligne({ id: "l-dev", sens: "entree", acompteRecu: { devis: "D-2026-019", piece: "D-2026-019", facture: null } }),
+      ligne({ id: "l-sans-devis", sens: "entree", acompteRecu: { devis: null, piece: "F2026-000003", facture: null } }),
       ligne({ id: "l-jointe", sens: "entree", piece: true, factureEmise: { numero: "2026-0042" } }),
       // La justification d'abord, comme son mot : la facture ne s'ouvre pas à sa place.
       ligne({ id: "l-motif", sens: "entree", justification: "motif", motif: "pret", factureEmise: { numero: "2026-0043" } }),
     ],
     ventes: [], facturesDAcompte: [], ventesDAvant: [], annulations: [],
   });
-  assert.deepEqual(r.banque.map((b) => [b.cle, b.ouvre]), [["l-fac", "facture-2026-0041"], ["l-aco", "acompte-F2026-000001"], ["l-dev", null], ["l-jointe", "l-jointe"], ["l-motif", null]]);
+  assert.deepEqual(r.banque.map((b) => [b.cle, b.ouvre]), [["l-fac", "facture-2026-0041"], ["l-aco", "acompte-F2026-000001"], ["l-dev", null], ["l-sans-devis", "acompte-F2026-000003"], ["l-jointe", "l-jointe"], ["l-motif", null]]);
   assert.deepEqual(pieceDuRang(r, "acompte-F2026-000001"), { genre: "acompte", numero: "F2026-000001" });
   assert.equal(r.banque[1]!.situation.endsWith("facture d'acompte F2026-000001."), true, r.banque[1]!.situation);
 });
@@ -355,6 +361,13 @@ test("une facture d'acompte se range à son numéro parmi les factures, se compt
   assert.equal(pieceDuRang(r, "acompte-F2026-000009"), null, "une facture d'acompte hors du dossier s'ouvre");
   assert.deepEqual(piecesTrouvees(rangsCherches(r), "D-2026-004").map((x) => x.cle), ["acompte-F2026-000001"], "la recherche ne trouve pas la facture d'acompte par son devis");
   assert.deepEqual(piecesTrouvees(rangsCherches(r), "000001").map((x) => x.cle), ["acompte-F2026-000001"], "la recherche ne trouve pas la facture d'acompte par la fin de son numéro");
+});
+
+test("sans devis, la facture d'acompte se dit par ses travaux chez sa comptable", () => {
+  const acompte = { numero: "F2026-000003", date: "2026-11-20", creeeLe: new Date("2026-11-20T10:00:00Z"), client: "Mme Garnier", devis: null, travaux: "Terrasse Garnier", paiementId: "p3", payeLe: "2026-11-20", parTaux: [{ taux: "10.00", ht: 50000, tva: 5000 }, { taux: "20.00", ht: 12500, tva: 2500 }], ht: 62500, tva: 7500, ttc: 70000, dAbordLePlusHaut: false };
+  const r = rangsDuDossierEnCours({ lignes: [], ventes: [], facturesDAcompte: [acompte], ventesDAvant: [], annulations: [] });
+  assert.equal(r.ventes[0]?.situation, "Le 20 novembre, Mme Garnier. Terrasse Garnier.");
+  assert.deepEqual(pieceDuRang(r, "acompte-F2026-000003"), { genre: "acompte", numero: "F2026-000003" });
 });
 
 test("« En cours » dit depuis quand ; arrêté le jour même, il n'a encore rien", () => {

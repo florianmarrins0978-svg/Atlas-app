@@ -33,6 +33,7 @@ import * as chantiersRepo from "../src/server/repositories/chantiers";
 import * as devisRepo from "../src/server/repositories/devis";
 import * as prixRepo from "../src/server/repositories/lignes-prix";
 import { noterAcompteDuChantier } from "../src/server/repositories/paiements-facture";
+import { faireLaFactureDAcompte } from "../src/server/repositories/factures-d-acompte";
 import { ajouterLigneDeFacture, creerFactureSansDevis, majLigneDeFacture, terminerChantier } from "../src/server/repositories/factures";
 import { jourIso, jourLisible } from "../src/lib/jour";
 import { ADRESSE } from "./_adresse";
@@ -214,6 +215,32 @@ async function main() {
       assert.ok(((await lien.textContent()) ?? "").includes(rows[0]!.numero));
       assert.equal(await faire.count(), 0, "« La faire » reste après qu'elle est faite");
       await page.screenshot({ path: `${CAPTURES}/facture-d-acompte-faite-sur-la-facture.png` });
+    });
+
+    // La trouvaille 5 de la revue de la fusion : sa facture d'acompte faite, le
+    // numéro du chèque se tape encore dans « Remplir la facture » (il le tape
+    // souvent après coup, `rienDeSaPieceNeChange`) ; rien ne le jouait à l'écran.
+    await cas("sa facture d'acompte faite, le numéro du chèque se tape encore dans « Remplir la facture »", async () => {
+      const cheque = await chantierAvecAcompte(`Gouttières ${Date.now()}`, { nom: `SAS Démo Gouttières ${Date.now()}`, civilite: "entreprise", adresse: "5 rue du Port, 44000 Nantes", siret: "552 100 554 00025" });
+      await terminerChantier(cheque.ctx, cheque.chantierId);
+      const faite = await faireLaFactureDAcompte(cheque.ctx, cheque.paiementId);
+      if (!faite.ok) throw new Error(`Montage : facture d'acompte refusée (${faite.raison}).`);
+      await page.goto(`${BASE}/chantiers/${cheque.chantierId}/facture/travaux-supplementaires`, { waitUntil: "networkidle" });
+      const numero = page.locator('[data-atlas="numero-cheque"]');
+      await numero.waitFor({ timeout: 15_000 });
+      assert.equal(await numero.count(), 1, "l'acompte facturé n'offre pas son numéro de chèque, ou plusieurs lignes l'offrent");
+      await numero.scrollIntoViewIfNeeded();
+      await numero.fill("4821736");
+      // Quitter la case l'enregistre par l'action serveur : la suite attend sa réponse, pas une durée.
+      const enregistre = page.waitForResponse((r) => r.request().method() === "POST" && r.url().includes("/travaux-supplementaires"), { timeout: 15_000 });
+      await numero.press("Tab");
+      await enregistre;
+      const lu = (await pool.query<{ numero: string | null }>("SELECT numero FROM paiements_facture WHERE id = $1", [cheque.paiementId])).rows[0]?.numero ?? null;
+      assert.equal(lu, "4821736", "le numéro tapé n'est pas arrivé en base");
+      await page.screenshot({ path: `${CAPTURES}/facture-d-acompte-numero-du-cheque.png` });
+      // Son montant, lui, ne se retape pas : la pièce l'a imprimé.
+      const { rows } = await pool.query<{ montant: string }>("SELECT montant::text AS montant FROM paiements_facture WHERE id = $1", [cheque.paiementId]);
+      assert.equal(rows[0]?.montant, "360.00");
     });
 
     await cas("sans devis, chez une particulière : « Facture d'acompte », 700 tapés, Virement, et sa pièce nomme les travaux", async () => {

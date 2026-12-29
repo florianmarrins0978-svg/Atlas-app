@@ -496,9 +496,14 @@
 <td>corrigé le 20 décembre</td>
 </tr>
 <tr>
-<td>la pose et les demi-journées d'un seul chantier relues à la main : la règle est une (<code>creneauxOccupes</code>), la requête est recopiée</td>
-<td><code>factures.ts:754</code>, <code>creneaux-poses.ts:57</code>, <code>envois-devis.ts:953</code> (<code>joursOuLeChantierEstPose</code>), <code>heures-d-intervention.ts:119</code>, à côté de <code>lirePose</code> et <code>lireLesCreneaux</code> (<code>chantiers.ts:675</code>, <code>:687</code>) ; <code>git grep -n "from(creneauxChantier)" -- src</code></td>
-<td>relevé le 28 décembre 2026 (<code>docs/lot-facture-d-acompte-pour-tous.md</code>)</td>
+<td>~~les demi-journées d'un seul chantier relues à la main~~ ; la pose du même chantier, encore recopiée</td>
+<td>les demi-journées : <code>factures.ts</code>, <code>creneaux-poses.ts</code>, <code>envois-devis.ts</code> (<code>joursOuLeChantierEstPose</code>), <code>heures-d-intervention.ts</code> et <code>chantiers.ts</code> lisent toutes <code>lireLesCreneaux</code> (<code>creneaux-poses.ts:44</code>, à côté de leur seule écriture, <code>ecrireLesCreneaux</code>) ; <code>git grep -n "from(creneauxChantier)" -- src</code> : 5, celle-là et quatre lectures de plusieurs chantiers à la fois. La pose (<code>datePlanifiee</code>, <code>creneauDebut</code>, <code>dureeDemiJournees</code>) : <code>factures.ts:805</code>, <code>creneaux-poses.ts:76</code>, <code>envois-devis.ts:958</code>, à côté de <code>lirePose</code> (<code>chantiers.ts:678</code>)</td>
+<td><strong>demi-journées corrigées le 29 décembre 2026</strong> (<code>docs/lot-facture-d-acompte-pour-tous.md</code>) : la requête et sa conversion recopiées quatre fois, et le tri des valeurs inconnues de <code>heures-d-intervention.ts</code>, que la base refuse déjà (<code>creneaux_chantier_demi_connue</code>, migration 0085). <strong>La pose reste relevée</strong> : les quatre lectures ne disent pas la même chose d'un chantier supprimé (<code>lirePose</code> et <code>envois-devis.ts</code> l'écartent, <code>factures.ts</code> et <code>creneaux-poses.ts</code> le lisent) ; les fondre change ce que ce chantier donne, à éprouver dans un lot à lui</td>
+</tr>
+<tr>
+<td>le jour d'après écrit quatre fois : <code>lendemain</code></td>
+<td><code>dates-du-mois.ts:73</code>, <code>jours-d-ecole.ts:70</code>, <code>pour-mon-comptable.ts:706</code> (exportées, chacune importée par ses écrans et ses suites) et <code>absences-equipe.ts:88</code> (privée) ; <code>git grep -n "function lendemain" -- src</code> : 4, le même calcul à midi UTC</td>
+<td>relevé le 29 décembre 2026 (<code>docs/lot-facture-d-acompte-pour-tous.md</code>) : ce lot n'en écrit pas de cinquième, il prend celle de <code>dates-du-mois.ts</code>. Les fondre touche les absences, l'école et le dossier du comptable : un lot à lui</td>
 </tr>
 <tr>
 <td><code>grilleDuMois(2026, 12)</code> : décembre dans un fichier, janvier 2027 dans l'autre</td>

@@ -3564,7 +3564,7 @@ l'endroit d'où on l'atteint.
 
 `listerChantiersTermines` compte un chantier du 20 comme terminé **le 21**, pas
 le 20 à minuit : `ongletDepuisJalons` range sur son dernier jour posé
-(`dernierJourDuChantier` < `aujourdHui`, §783), et la journée entière reste au
+(`dernierJourDuChantier` < `aujourdHui`, §792), et la journée entière reste au
 planning. C'est de là que le patron clôture en
 rentrant.
 
@@ -8700,7 +8700,7 @@ nouveau geste (migration 0043) :
 | Rappel | Ce qu'il lit | Défaut |
 |---|---|---|
 | **Devis sans réponse** | `envois_devis.envoye_at`, `reponse IS NULL`, lien encore valable | 7 jours |
-| **Chantier fini, pas facturé** | `chantiers.termine_at`, `facture_envoyee_at IS NULL` (depuis le 28 décembre 2026, aussi sa facture ouverte avant son dernier jour, comptée depuis la fin de celui-ci : §783) | 3 jours |
+| **Chantier fini, pas facturé** | `chantiers.termine_at`, `facture_envoyee_at IS NULL` (depuis le 28 décembre 2026, aussi sa facture ouverte avant son dernier jour, comptée depuis la fin de celui-ci : §792) | 3 jours |
 
 **Ils apparaissent sur l'ACCUEIL, à côté des réponses de clients.** Un réglage
 qui ne produirait rien à l'écran est exactement ce que le patron a interdit sur
@@ -32602,7 +32602,7 @@ Deux portes menaient là :
 
 | | |
 |---|---|
-| « Créer une facture » (10 septembre 2026) | `creerFactureSansDevis` pose `termine_at` (depuis le 28 décembre 2026, plus avant le dernier jour posé : §783) et ne touche jamais `date_planifiee` |
+| « Créer une facture » (10 septembre 2026) | `creerFactureSansDevis` pose `termine_at` (depuis le 28 décembre 2026, plus avant le dernier jour posé : §792) et ne touche jamais `date_planifiee` |
 | « retirer du planning » | `deplanifierChantier` remettait la date à NULL **sans regarder si une facture existait déjà** — le chantier restait terminé, et perdait sa date pour toujours |
 
 ### La règle retenue
@@ -32645,7 +32645,7 @@ des chantiers : un lot de niveau 3 n'attend pas un lot de niveau 2
 replie les équipes. C'est juste pour un chantier qu'on repose ailleurs. Mais il
 ne regardait **pas** si une facture existait déjà : un chantier terminé —
 `termine_at` s'écrivait alors en posant la facture brouillon (§400 ; depuis le
-28 décembre 2026, à partir de son dernier jour, ou à son envoi : §783) — restait dans
+28 décembre 2026, à partir de son dernier jour, ou à son envoi : §792) — restait dans
 « Terminés » et **perdait la date du jour où il a été fait**, sans un mot.
 
 Rien ne l'empêchait par ses boutons à lui : le planning, le geste dicté à
@@ -34085,7 +34085,7 @@ pour tout client, même reconnu avec un devis envoyé sur un autre chantier.
 | | |
 |---|---|
 | la question | posée AVANT de créer le chantier, sinon le doublon est déjà né |
-| les candidats | chantiers du client, devis `envoye` ou facture en brouillon (hors passage de contrat, §783), aucune facture `emise` (`chantierDuClientAFacturer`) |
+| les candidats | chantiers du client, devis `envoye` ou facture en brouillon (hors passage de contrat, §792), aucune facture `emise` (`chantierDuClientAFacturer`) |
 | le choix | pur, dans `src/lib/chantier-a-facturer.ts` : un seul, ou un seul à l'adresse saisie ; plusieurs, on refuse |
 | un devis en brouillon | n'en fait pas un candidat : le client n'a vu aucun prix |
 | la date de fin | n'entre pas en jeu, comme pour « Fin de chantier » (§33) |
@@ -45560,5 +45560,6 @@ Document de retour `docs/lot-la-facture-en-cases.md`. Avant d'y toucher :
 | **ce qui est dit fini ne finit pas après** (`lePlusTot`, `jour.ts`) : dit réalisé, une date des travaux à venir prend aujourd'hui (`dateDesTravauxProposee(…, declareRealise)`, et la facture déjà ouverte la ramène) ; à l'envoi, le jour de l'envoi (`datesDeLaFactureQuiPart`) ; la fiche chantier imprime la fin déclarée, jamais après le dernier jour posé (`fiche-chantier-pdf.ts`) | depuis la 2, l'envoi pose la fin : une facture partie une semaine après le chantier aurait daté la fiche de l'envoi ; et « Le chantier est réalisé ? » au jour 1 aurait laissé des travaux « réalisés » jeudi |
 | **la date des travaux d'un brouillon suit ses jours déplacés** (`dateDesTravauxQuiSuit`, appelée par le seul écrivain des créneaux, `ecrireLesCreneaux`) ; une date qu'il a choisie reste | ouverte avant le dernier jour, la facture laisse le chantier au planning, où ses jours bougent encore ; sans quoi elle partait avec un jour où il n'avait pas travaillé |
 | **la fusion avec la méthode des taux de `main`** (§780 à §782) : un acompte sans devis suit le réglage comme celui d'un devis (`partsAuJourRecu`, partagé par l'acompte reçu et la facture d'acompte) ; sous « d'abord le plus haut », sa pièce dit « Acompte sur la part à 20 % des travaux : … » (`lignesDeLaFactureDAcompte`) ; « à proportion », « Un acompte paie toute la facture… » (`pourquoiCesTaux`, `qui`) | les deux lots changeaient la même pièce : son devis devenu facultatif ici, sa répartition par taux là-bas ; un acompte sans devis ne devait ni retomber sur la proportion, ni se dire « règlement » |
+| **une seule lecture des demi-journées d'un chantier** (`lireLesCreneaux`, `creneaux-poses.ts`, à côté de leur seule écriture, `ecrireLesCreneaux`) | la facture, l'envoi du devis, les heures d'intervention et l'écrivain des jours la recopiaient chacun ; la revue de la fusion du 29 décembre l'a trouvée recopiée à côté de celle que ce lot exportait. La pose du chantier (`datePlanifiee`, `creneauDebut`, `dureeDemiJournees`) reste lue trois fois : les lectures ne disent pas la même chose d'un chantier supprimé (`docs/doublons-et-rustines.md`, « Dates ») |
 
 Contrôles : `test-facture-d-acompte-db.ts`, `test-facture-sans-devis-db.ts`, `test-migration-0274-base-habitee.ts` (la migration sur une base qui a des pièces, sous `FORCE RLS`), `test-onglet-chantier.ts`, `test-facture-d-acompte-e2e.ts` (par la porte : la pastille, 700 tapés, Virement, sa pièce), `test-facture-sans-devis-e2e.ts`, `test-facture-avant-le-dernier-jour-db.ts` (la 2 : la naissance au jour 1, le dernier jour, après, sans pose ; l'envoi plus tôt et sa date ; le rappel), `test-echeance-facture.ts`, `test-documents-en-regle.ts`, `test-methode-des-taux.ts` (l'acompte sans devis, sous les deux réglages).

@@ -360,6 +360,28 @@ async function main() {
     assert.equal(formule.f, 'SUMIF(E2:E5,"706",I2:I5)', "le total de l'Excel recalculé compterait la facture d'acompte");
   });
 
+  // Sa « La A » du 28 décembre 2026 : sans devis, la pièce nomme ses travaux
+  // (migration 0274) ; la ligne de l'Excel aussi.
+  await test("sans devis, la ligne de l'Excel nomme les travaux de la facture d'acompte, jamais « devis null »", async () => {
+    const acompte = { numero: "F-2026-040", date: "2026-10-01", creeeLe: new Date("2026-10-01T09:00:00Z"), client: "Mme Garnier", devis: null, travaux: "Terrasse Garnier", paiementId: "pa", payeLe: "2026-10-01", parTaux: [{ taux: "20.00", ht: 90000, tva: 18000 }], ht: 90000, tva: 18000, ttc: 108000, dAbordLePlusHaut: false };
+    const feuilles = feuillesDuDossier({
+      ventes: registre.periode,
+      facturesDAcompte: [acompte],
+      piecesDesAcomptes: piecesDesAcomptes([acompte]),
+      lignes,
+      ecritures,
+      comptes: { ...COMPTES, tvaDeductible: "44566", tvaImmobilisations: "44562" },
+      corrections: [],
+      compteDesVentes: "706",
+      pageDe: {},
+    });
+    const lues = lireClasseur(await ecrireClasseur(feuilles, new Date("2026-11-02T10:00:00Z")));
+    const sienne = lues.find((r) => r[0] === "F-2026-040");
+    assert.equal(sienne?.[3], "Facture d'acompte, Terrasse Garnier");
+    assert.equal(sienne?.[4], "4191");
+    assert.ok(!lues.flat().some((c) => /devis null|\bnull\b/.test(c)), "une cellule dit « null »");
+  });
+
   // Sa réponse « Ok » du 28 décembre 2026 : l'Excel n'a pas la phrase du
   // registre (sa première ligne porte les titres, figés et filtrés) ; la ligne
   // de la facture d'acompte payée d'abord au taux le plus haut le dit.

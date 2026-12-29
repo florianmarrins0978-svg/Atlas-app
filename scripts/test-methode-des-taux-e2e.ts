@@ -86,8 +86,8 @@ async function main() {
   const aujourdhui = jourDuPatron();
 
   /** La salle de bains de la planche : 600 € HT à 20 % et 900 € HT à 10 %, 1 710 € TTC. */
-  // Une facture d'acompte ne se fait que pour une entreprise (« Un particulier
-  // n'en a pas besoin ») : le client de l'acompte en est une.
+  // Le client de l'acompte est une entreprise : la suite date d'avant sa « La A »
+  // du 28 décembre 2026, qui fait aussi la pièce d'un particulier.
   async function devisParti(client: string, entreprise = false) {
     const c = await clientsRepo.creerClient(ctx, entreprise ? { nom: client, civilite: "entreprise", adresse: "3 quai des Docks, 44000 Nantes" } : { nom: client });
     const ch = await chantiersRepo.creerChantier(ctx, { nom: "Salle de bains", clientId: c.id });
