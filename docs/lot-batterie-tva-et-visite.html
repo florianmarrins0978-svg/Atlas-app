@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — La batterie commune : la TVA d'un prix d'achat, l'étiquette importée, la visite guidée</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="la-batterie-commune--la-tva-dun-prix-dachat-létiquette-importée-la-visite-guidée">La batterie commune : la TVA d'un prix d'achat, l'étiquette importée, la visite guidée</h1>
+<p>Le 29 décembre 2026, sur la branche <code>claude/intelligent-bell-53zc8t</code>. Deux lots réunis avec <code>main</code> pour une seule batterie, à ta demande : le mien (« Une étiquette importée se lit comme scannée », <code>docs/lot-etiquette-importee.md</code>, puis « Le prix d'achat porte sa TVA », <code>docs/lot-tva-du-prix-d-achat.md</code>) et celui de la session 6 (la visite guidée rejouée, les gestes des prix du fournisseur, une date dite une fois : <code>docs/lot-visite-sur-main.md</code>, <code>docs/lot-gestes-des-prix-du-fournisseur.md</code>, <code>docs/lot-dates-et-visite-des-prix.md</code>). Ce document dit ce que la rencontre a demandé, ce qui a été trouvé en fusionnant, ce que la revue a trouvé, et la batterie.</p>
+<h2 id="le-verdict">Le verdict</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+<th>Ce qui le fonde</th>
+</tr></thead><tbody>
+<tr>
+<td>prendre la session 6</td>
+<td>fait : <code>7f69ad066</code>, sa dernière poussée, est dans la branche ; son dernier commit est poussé, ses tâches sont toutes closes, elle attendait ton « oui » pour la batterie</td>
+<td><code>git log HEAD..origin/claude/blissful-galileo-6y17q0 --oneline</code> : 0 commit</td>
+</tr>
+<tr>
+<td>prendre <code>main</code></td>
+<td>fait : <code>74b1263b2</code> (la seconde batterie de la rencontre du 28)</td>
+<td><code>git log HEAD..origin/main --oneline</code> : 0 commit</td>
+</tr>
+<tr>
+<td>la référence d'un article (de <code>main</code>) et le coût d'un prix (de ce lot)</td>
+<td>une seule règle : <code>prixDepuisAchat</code> rend ce que la ligne garde, les mots selon ce qu'il paie et la référence (<code>ceQueLAchatLaisse</code>) ; l'écran, l'action et la dictée le recopient, aucun ne refait le calcul</td>
+<td><code>src/lib/prix-achat.ts</code> ; <code>git grep -n "ceQueLAchatLaisse(" -- src</code> : 2 (sa définition, <code>prixDepuisAchat</code>)</td>
+</tr>
+<tr>
+<td>les prix proposés sous une ligne dictée</td>
+<td>le filtre de <code>main</code> (le premier mot de l'article dit) et le tri de ce lot (le moins cher selon ce qu'il paie) gardés tous deux</td>
+<td><code>prixAchatsProposes</code>, <code>src/lib/prix-achat.ts</code> ; <code>test-prix-achat</code></td>
+</tr>
+<tr>
+<td>les suites de <code>main</code> qui écrivaient un prix sans sa TVA</td>
+<td><code>tauxTva: null</code>, comme tout geste qui ne dit pas le taux ; celles qui posaient la référence choisissent le prix par l'action de l'écran (<code>choisirUnPrixDAchatAction</code>, par <code>scripts/_prix-choisi.ts</code>) : elles ne recopient plus son calcul</td>
+<td><code>test-facture-en-cases-db</code>, <code>test-tableau-en-cases-db</code>, <code>test-vocabulaire-dictee</code></td>
+</tr>
+<tr>
+<td>plusieurs situations en base</td>
+<td>la franchise et la référence ensemble : en franchise, l'article choisi pose sa référence et la ligne dit ce qu'il paie TTC (38,40 € pour 32,00 € HT à 20 %) ; un prix dont la TVA est à donner est refusé, et la Réf. tapée reste. Assujettie : la référence et le hors taxes. Au navigateur, en franchise, la case Réf. vide après un refus, puis la référence de l'article choisi, à l'écran et en base</td>
+<td><code>scripts/test-tableau-en-cases-db.ts</code>, <code>scripts/test-facture-en-cases-db.ts</code>, <code>scripts/test-prix-d-achat-en-franchise-e2e.ts</code></td>
+</tr>
+<tr>
+<td>les prix de la visite guidée</td>
+<td>chacun porte son taux : 20 % (le piquet, le fil de fer), 10 % pour les plantes vivantes (le photinia, le thuya : BOFiP, BOI-TVA-LIQ-30-10-35), vide là où rien ne le fonde (le paillage, le terreau). La démo est assujettie : son coût reste le hors taxes</td>
+<td><code>appli/scripts/visite-guidee/donnees.ts</code></td>
+</tr>
+<tr>
+<td>ce qu'un prix d'achat montre</td>
+<td>une seule règle, <code>montantQuIlDit</code> : sa TVA à donner, le hors taxes ; l'écran du devis le décidait aussi</td>
+<td><code>src/lib/prix-achat.ts</code>, <code>PrixDAchatDeLaLigne.tsx</code></td>
+</tr>
+<tr>
+<td>la consigne qui lit le devis d'un fournisseur</td>
+<td>elle ne recopie plus la phrase de la franchise (« TVA non applicable »), que <code>src/lib/franchise-tva.ts</code> est seul à écrire : <code>test-mention-franchise</code> rougissait</td>
+<td><code>src/server/ai/services/lire-devis-fournisseur.ts</code></td>
+</tr>
+<tr>
+<td>les numéros de migration</td>
+<td>0275 (session 6) et 0276 (ce lot) restent : aucune branche ni <code>main</code> ne les tient, et 0277 à 0280 de <code>main</code> ne touchent pas ce qu'elles touchent</td>
+<td><code>scripts/test-numeros-migrations.ts</code></td>
+</tr>
+<tr>
+<td>la batterie, puis <code>main</code></td>
+<td>au vert, 819 suites en base et 290 au navigateur, puis poussé sur <code>main</code></td>
+<td>« La batterie », plus bas ; <code>git log origin/main -1</code></td>
+</tr>
+<tr>
+<td>les paragraphes d'<code>ARCHITECTURE.md</code></td>
+<td><code>main</code> garde §783 à §789 ; les miens deviennent §790 et §791, chaque renvoi relu</td>
+<td><code>grep -n '^## §79' ARCHITECTURE.md</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
+<ul>
+<li>les trois appels de <code>ceQueLAchatLaisse(c)</code> hors de <code>prixDepuisAchat</code> (l'écran, l'action, la dictée), qui disaient le fournisseur au hors taxes même quand il paie TTC ;</li>
+<li>le hors taxes comme entrée de <code>ceQueLAchatLaisse</code> : elle prend le coût (<code>CoutDAchat</code>) ;</li>
+<li>deux copies d'un même assistant de test (<code>prixChoisi</code>), qui recopiaient en plus le calcul de l'action : remplacées par <code>scripts/_prix-choisi.ts</code>, qui appelle l'action ;</li>
+<li>la décision de l'écran du devis sur un prix sans coût (<code>c.cout === null ? … : …</code>, <code>PrixDAchatDeLaLigne.tsx</code>), et la branche de <code>coutEnMots(null)</code> que rien n'atteignait ;</li>
+<li>deux copies du candidat de test qui calcule son coût (<code>enAchat</code>, <code>candidat</code>), réunies dans <code>scripts/_en-achat.ts</code> ;</li>
+<li>la copie de <code>sonDevisEnCases</code> dans <code>test-facture-en-cases-e2e</code>, rangée dans <code>scripts/_allures-e2e.ts</code> pour la seconde suite qui en a besoin ;</li>
+<li>« TVA non applicable » dans la consigne de lecture d'un devis fournisseur.</li>
+</ul>
+<h2 id="la-demande">La demande</h2>
+<blockquote>Prend la session 6 avec toi et joue la batterie Et surtout Vérifie qu'il n'y a pas de doublon pas de rustine tout soit corriger à la racine Je veux des teste en base réel pour vérifier avec plusieurs situation que tout fonctionne et rien n'ai passer ailleurs Corrige à chaque problème et revérifie que ça fonctionne</blockquote>
+<h2 id="les-inventaires">Les inventaires</h2>
+<p>Tirés au commit <code>944c5101b</code>, <code>main</code> et la session 6 fusionnés ; les quatre premières lignes recomptées au commit de la batterie, <code>e0aea395a</code>, par les mêmes commandes : 168 fichiers, 93 dans <code>src/</code>, 50 commits, 34 suites changées dont 5 navigateur.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande qui l'a tirée du code</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>fichiers des deux lots contre <code>main</code></td>
+<td><code>git diff --name-only origin/main...HEAD | wc -l</code></td>
+<td>163</td>
+</tr>
+<tr>
+<td>fichiers de <code>src/</code> contre <code>main</code></td>
+<td><code>git diff --name-only origin/main...HEAD -- src | wc -l</code></td>
+<td>93</td>
+</tr>
+<tr>
+<td>commits des deux lots et de la rencontre</td>
+<td><code>git rev-list origin/main..HEAD | wc -l</code></td>
+<td>45</td>
+</tr>
+<tr>
+<td>migrations des deux lots</td>
+<td><code>git diff --name-only origin/main -- drizzle | grep '\.sql$'</code></td>
+<td>2 : 0275 et 0276</td>
+</tr>
+<tr>
+<td>migrations 0275 et au-dessus sur toutes les branches</td>
+<td><code>for b in $(git for-each-ref --format='%(refname:short)' refs/remotes/origin/); do git ls-tree --name-only $b drizzle/ | grep -E '^drizzle/(027[5-9]|028)'; done</code></td>
+<td>0275 et 0276 de <code>relaxed-noether</code>, devenues 0279 et 0280 sur <code>main</code> ; les nôtres ; 0277 à 0280 de <code>main</code></td>
+</tr>
+<tr>
+<td>écrans atteints</td>
+<td><code>npm run niveau</code>, la ligne « Écrans atteints »</td>
+<td>90</td>
+</tr>
+<tr>
+<td>conflits de la fusion de <code>main</code></td>
+<td><code>git diff --name-only --diff-filter=U</code>, pendant la fusion</td>
+<td>9</td>
+</tr>
+<tr>
+<td>conflits de la fusion de la session 6</td>
+<td><code>git diff --name-only --diff-filter=U</code>, pendant la fusion</td>
+<td>3 (<code>devis.ts</code>, <code>TODO.md</code>, <code>CHANGELOG.md</code>)</td>
+</tr>
+<tr>
+<td>appelants de <code>ceQueLAchatLaisse</code></td>
+<td><code>git grep -n "ceQueLAchatLaisse(" -- src scripts</code></td>
+<td>8 : sa définition, <code>prixDepuisAchat</code>, six épreuves de <code>test-prix-achat</code></td>
+</tr>
+<tr>
+<td>appelants de <code>prixDepuisAchat</code></td>
+<td><code>git grep -n "prixDepuisAchat(" -- src scripts</code></td>
+<td>15</td>
+</tr>
+<tr>
+<td>lectures du régime</td>
+<td><code>git grep -n "regimeDuCompte(" -- src</code></td>
+<td>9</td>
+</tr>
+<tr>
+<td>suites changées par les deux lots</td>
+<td><code>git diff --name-only origin/main...HEAD -- scripts | grep -E "scripts/test-.*\.(ts|mts|mjs)$"</code></td>
+<td>33, dont 4 navigateur</td>
+</tr>
+<tr>
+<td>suites en base du cœur de la rencontre</td>
+<td>celles qui importent les neuf modules touchés (<code>grep -lE "from \"(\.\./src/|@/)&lt;module&gt;\"" scripts/test-*.ts</code>), les 21 suites du régime, nommées à la main, et les suites non navigateur des deux lots (<code>git diff --name-only origin/main...944c5101b -- scripts</code>) ; la commande entière sous « La revue indépendante »</td>
+<td>139</td>
+</tr>
+<tr>
+<td>renvois à mes paragraphes, §790 et §791</td>
+<td><code>git grep -o -E '§ ?79[01]\b' -- ':!*.html' | wc -l</code></td>
+<td>13</td>
+</tr>
+<tr>
+<td>renvois à §783 et §784, ceux de <code>main</code>, fichier par fichier</td>
+<td><code>diff &lt;(git grep -c -E '§ ?78[34]\b' origin/main -- ':!*.html') &lt;(git grep -c -E '§ ?78[34]\b' HEAD -- ':!*.html')</code>, préfixes ôtés</td>
+<td>1 fichier diffère, voulu : <code>docs/lot-etiquette-importee.md</code>, qui dit son ancien numéro</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué (la suite, ou « pas vérifié »)</th>
+</tr></thead><tbody>
+<tr>
+<td><code>prixDepuisAchat</code> rend la référence avec les mots (<code>ceQueLAchatLaisse({ ...c, cout })</code>)</td>
+<td><code>git grep -n "achatRetenuEnMots(" -- src</code> : la règle et <code>ceQueLAchatLaisse</code> seules</td>
+<td><code>git grep -n "prixDepuisAchat(" -- src</code> : l'écran du devis, l'action, la dictée, la feuille de main d'œuvre</td>
+<td><code>test-prix-achat</code> (42), <code>test-feuille-main-oeuvre</code> (49), <code>test-tableau-en-cases-db</code>, <code>test-facture-en-cases-db</code>, et le cœur (139)</td>
+</tr>
+<tr>
+<td><code>prixAchatsProposes</code> : le filtre de <code>main</code> et le tri de ce lot</td>
+<td><code>git grep -n "lesMieuxNommees(" -- src/lib</code> : la règle seule</td>
+<td><code>git grep -n "prixAchatsProposes(" -- src</code></td>
+<td><code>test-prix-achat</code>, <code>test-vocabulaire-dictee</code> (6)</td>
+</tr>
+<tr>
+<td>les imports de <code>devis.ts</code> et <code>factures.ts</code> (<code>regimeDuCompte</code>, <code>habillageDesReglages</code>, <code>detacherCivilite</code>, <code>siretDuClient</code>)</td>
+<td><code>npx tsc --noEmit</code> : rien</td>
+<td><code>git grep -n "regimeDuCompte(" -- src</code> : 9</td>
+<td>les 21 suites du régime, dans le cœur, puis la batterie (<code>npm run verifier:avant-livraison</code> : 819 et 290)</td>
+</tr>
+<tr>
+<td>les prix de la visite portent leur taux</td>
+<td><code>git grep -n "ajouterPrixAchat(" -- appli scripts</code> : toutes les écritures portent <code>tauxTva</code> (sinon <code>tsc</code> refuse)</td>
+<td><code>appli/scripts/visite-guidee/histoire.mjs</code></td>
+<td><code>node appli/scripts/visite-guidee/histoire.mjs</code> (131 écrans), puis <code>node appli/scripts/visite-guidee/parcourir.mjs</code> : aucun défaut ; la fiche du fournisseur dit « TVA 10 % », « 13,75 € TTC », « TVA à donner »</td>
+</tr>
+<tr>
+<td>les renvois d'<code>ARCHITECTURE.md</code></td>
+<td><code>git grep -n -E '§ ?78[34]\b'</code> contre <code>main</code>, fichier par fichier</td>
+<td><code>git grep -l -E '§ ?(78[3-9]|79[01])\b' -- docs ARCHITECTURE.md HANDOVER.md TODO.md</code> : la mémoire du dépôt et les documents de lot</td>
+<td><code>node scripts/verifier-memoire.mjs</code> : cohérente ; les renvois relus à la main</td>
+</tr>
+<tr>
+<td>ce qu'un prix d'achat montre : <code>montantQuIlDit</code>, et <code>coutEnMots</code> ne prend plus qu'un coût connu</td>
+<td><code>git grep -n "cout === null" -- src</code> : l'écran du devis n'y lit plus que la mention sous le montant (<code>TVA_A_DONNER</code>, <code>PrixDAchatDeLaLigne.tsx:99</code>) ; la feuille de main d'œuvre et le plan d'arrosage disent la même constante, chacun dans sa phrase</td>
+<td><code>git grep -n -E "coutEnMots\(|montantQuIlDit\(|montantDAchat\(" -- src</code> : l'écran du devis, <code>achatRetenuEnMots</code>, <code>montantDAchat</code>, la feuille de main d'œuvre</td>
+<td><code>npx tsx scripts/test-prix-achat.ts</code> (42), <code>npx tsx scripts/test-feuille-main-oeuvre.ts</code>, <code>test-prix-d-achat-en-franchise-e2e</code>, puis la batterie</td>
+</tr>
+<tr>
+<td>la consigne de lecture d'un devis fournisseur ne dit plus « TVA non applicable »</td>
+<td><code>git grep -n "TVA non applicable" -- src</code> : <code>src/lib/franchise-tva.ts</code> l'écrit, les autres le citent en commentaire</td>
+<td><code>git grep -n "lireDevisFournisseur(" -- src</code> : la fiche du fournisseur et l'arrosage</td>
+<td><code>npx tsx scripts/test-mention-franchise.ts</code>, <code>test-appel-fournisseurs-ia</code> ; la lecture par le vrai modèle : pas vérifié ici (la batterie coupe les clés)</td>
+</tr>
+<tr>
+<td><code>sonDevisEnCases</code> rangé dans <code>scripts/_allures-e2e.ts</code></td>
+<td><code>git grep -n "doc_forme = " -- scripts</code></td>
+<td><code>git grep -n "sonDevisEnCases(" -- scripts</code> : <code>test-facture-en-cases-e2e</code>, <code>test-prix-d-achat-en-franchise-e2e</code></td>
+<td>les deux, dans les 12 suites navigateur (<code>npm run test:e2e -- --seulement "…"</code>) puis la batterie</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<p>Jouée une fois par le skill <code>revue-des-oublis</code>, en lecture seule, sur les fusions et les premières corrections (jusqu'à <code>12060a87e</code>). Chaque trouvaille a été relue dans le code avant d'être corrigée ou écartée.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>la visite figée contre l'écran de <code>main</code> (<code>appli/visite-guidee/</code>)</td>
+<td>la fiche du fournisseur y est figée sans la TVA d'un prix (<code>tva-du-prix</code>) : la visite aurait menti dès la livraison</td>
+<td>vrai ; refigée (<code>histoire.mjs</code>, puis <code>parcourir.mjs</code>), chiffres plus bas</td>
+</tr>
+<tr>
+<td>les suites qui choisissent un prix (<code>git grep -n "prixDepuisAchat(" -- scripts</code>)</td>
+<td><code>_prix-choisi.ts</code> recopiait le calcul de <code>choisirUnPrixDAchatAction</code> : une erreur de l'action ne l'aurait pas fait rougir</td>
+<td>vrai ; il appelle l'action, et rend son refus (<code>essayerUnPrix</code>) ; vu rouge en retirant la référence de <code>ceQueLAchatLaisse</code> (4 échecs)</td>
+</tr>
+<tr>
+<td>les candidats de test (<code>git grep -n "coutDAchat(" -- scripts</code>)</td>
+<td><code>enAchat</code> (<code>test-prix-achat</code>) et <code>candidat</code> (<code>test-feuille-main-oeuvre</code>) bâtissaient le même candidat</td>
+<td>vrai ; <code>scripts/_en-achat.ts</code>, les deux suites l'importent (42 et 0 échec)</td>
+</tr>
+<tr>
+<td>ce qu'un prix sans coût montre (<code>PrixDAchatDeLaLigne.tsx:99</code>, <code>montantDAchat</code>, <code>coutEnMots</code>)</td>
+<td>trois endroits le disaient, dont l'écran, et <code>coutEnMots(null)</code> gardait une branche que rien n'atteignait</td>
+<td>vrai ; <code>montantQuIlDit</code>, une seule règle, lue par l'écran et la phrase de chiffrage ; <code>coutEnMots</code> ne prend plus qu'un coût connu</td>
+</tr>
+<tr>
+<td>la franchise et la référence ensemble, en base (<code>git grep -l reference 944c5101b -- 'scripts/test-*-db.ts'</code>, puis « franchise » dans chacune)</td>
+<td>aucune suite ne les croisait : les deux qui ont les deux mots (<code>test-devis-prix-achat-db</code>, <code>test-gestes-des-prix-db</code>) ne posent pas de référence sur une ligne</td>
+<td>vrai ; un essai neuf de <code>test-tableau-en-cases-db</code> (TTC, référence, refus d'une TVA à donner, Réf. tapée gardée), vu rouge en remettant le hors taxes dans la mention ; et au navigateur (<code>test-prix-d-achat-en-franchise-e2e</code>)</td>
+</tr>
+<tr>
+<td>les écrans fusionnés, regardés, et leurs suites navigateur (<code>npm run niveau</code>, « Écrans atteints » : 90)</td>
+<td>ni <code>npm run voir</code> ni les suites navigateur des écrans touchés</td>
+<td>vrai ; <code>npm run test:e2e -- --seulement "prix-d-achat-en-franchise,facture-en-cases,fournisseurs-devis,gestes-des-prix,…"</code> : 12 sur 12 ; la capture des prix proposés et la fiche du fournisseur de la visite refigée, regardées : TTC, « TVA à donner », « TVA 10 % »</td>
+</tr>
+<tr>
+<td>l'inventaire du cœur (« 139 »), rejoué par sa ligne (<code>grep -lE … scripts/test-*.ts | wc -l</code>)</td>
+<td>sa commande ne le redonnait pas (146 ou 122 selon qu'on compte <code>server/</code>), et les 21 suites du régime n'en avaient pas</td>
+<td>vrai ; la commande exacte plus bas, qui rend 139 (<code>… | sort -u | grep -v e2e | wc -l</code>). Les 21 suites du régime y sont nommées : elles ont été choisies à la main ; la batterie, elle, les joue toutes</td>
+</tr>
+<tr>
+<td><code>ARCHITECTURE.md</code> §205 b contre <code>mesureDuTravail</code> (<code>src/lib/quantite-commerciale.ts:100</code>)</td>
+<td>il disait encore la quantité tirée d'une seule prestation, sans les accessoires écartés</td>
+<td>vrai, lu à <code>src/lib/quantite-commerciale.ts:100-103</code> ; un paragraphe ajouté au §205 b</td>
+</tr>
+<tr>
+<td>la mémoire du dépôt (<code>TODO.md</code>, <code>PROJECT_STATE.md</code>, <code>CHANGELOG.md</code>)</td>
+<td><code>TODO.md</code> décrivait encore deux branches ; aucune entrée du 29 ; rien ne menait à ce document</td>
+<td>vrai ; l'entrée du 29 dans <code>CHANGELOG.md</code>, <code>TODO.md</code> et <code>PROJECT_STATE.md</code> disent ce lot</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td><code>RechercherHistoriquePrix</code> rend un <code>prix</code> nu, et <code>enregistrerPrixHistorique</code> n'a aucun appelant dans <code>src/</code> ; le <code>catch</code> de <code>useRetraits</code> rend une liste vide (session 6, journalisé)</td>
+<td>l'historique des prix : lu, déjà vrai sur <code>main</code> (<code>git grep -n "enregistrerPrixHistorique" -- src</code> : sa seule définition), hors de ce lot : une entrée dans <code>TODO.md</code>. <code>useRetraits</code> : lu, il journalise avant de rendre la liste vide, l'écran reste utilisable ; gardé</td>
+</tr>
+</tbody></table></div>
+<p>La commande de l'inventaire du cœur, au commit <code>944c5101b</code> :</p>
+<p>``<code>bash ( for m in lib/prix-achat server/repositories/fournisseurs-partenaires server/repositories/lignes-prix \ server/chiffrage/proposition-prix lib/quantite-commerciale lib/devis-fournisseur-lu \ server/services/devis-depuis-dictee lib/feuille-main-oeuvre lib/franchise-tva; do grep -lE "from \"(\.\./src/|@/)$m\"" scripts/test-*.ts; done for t in franchise-plafond-db achats-autoliquides-db contrats-entretien-db corriger-chez-la-comptable-db \ dates-du-mois-db documents-en-regle-db dossier-deux-mois-db facture-d-exemple-db facture-mairie-db \ franchise-sans-tva-db hivernage-db roles-dans-l-entreprise-db pieces-importees-db rectifications-db \ numero-tva-sur-la-facture-db facture-a-payer-db dossier-simule-db identite-entreprise \ registre-entreprises recapitulatif-compte papier-franchise; do ls scripts/test-$t.ts; done git diff --name-only origin/main...944c5101b -- scripts | grep -E "scripts/test-.*\.(ts|mts|mjs)$" ) 2&gt;/dev/null | sort -u | grep -v e2e | wc -l     # 139 </code>``</p>
+<h2 id="la-batterie">La batterie</h2>
+<p><code>npm run verifier:avant-livraison</code> (niveau 3), au commit <code>e0aea395a</code>, <code>main</code> et la session 6 réunis, le dossier verrouillé : <strong>au vert</strong>.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Étape</th>
+<th>Résultat</th>
+</tr></thead><tbody>
+<tr>
+<td>types, lint, construction, mémoire du dépôt</td>
+<td>verts</td>
+</tr>
+<tr>
+<td>suites en base</td>
+<td>819 sur 819</td>
+</tr>
+<tr>
+<td>suites navigateur</td>
+<td>290 sur 290</td>
+</tr>
+<tr>
+<td>connexion derrière une origine étrangère</td>
+<td>verte</td>
+</tr>
+<tr>
+<td>fournisseurs d'IA</td>
+<td>mode déterministe : la batterie coupe les clés exprès (<code>SANS_CLES_IA</code>)</td>
+</tr>
+</tbody></table></div>
+<p>Avant elle, sur le même état : le cœur, 139 suites en base (138, puis 139 après la correction de la consigne) ; 12 suites navigateur des écrans touchés (12 sur 12) ; la visite refigée, 131 écrans, parcourue sans défaut ; <code>npx tsc --noEmit</code> sans erreur ; les gardes du dépôt (doublons, pansements, code mort, couches, retours, chartes, tirets) au vert.</p>
+<h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Quoi</th>
+<th>Qui le tranche</th>
+</tr></thead><tbody>
+<tr>
+<td>la lecture d'un vrai devis de fournisseur en franchise par l'IA, avec la consigne reformulée : la batterie coupe les clés, et je n'ai pas envoyé tes devis à l'extérieur</td>
+<td>toi : prends en photo un devis d'un fournisseur sans TVA, sur ton téléphone ; le prix doit dire « TVA à donner » ou son taux, jamais une TVA inventée</td>
+</tr>
+<tr>
+<td>le taux du paillage et du terreau de la démo : rien ne le fonde (le terreau peut être à 10 % ou à 20 % selon son usage) ; il reste vide, et la visite dit « TVA à donner »</td>
+<td>personne : un champ sans source reste vide</td>
+</tr>
+<tr>
+<td>l'historique des prix que rien n'écrit (<code>enregistrerPrixHistorique</code>) et l'outil de l'assistant qui le lit, toujours vide</td>
+<td>une session, puis toi : l'écrire là où un prix se pratique, ou retirer l'outil (<code>TODO.md</code>)</td>
+</tr>
+<tr>
+<td>une ligne qui réunit la taille de la haie et son ramassage : le forfait du ramassage doit-il s'ajouter ?</td>
+<td>toi (<code>TODO.md</code>, la question de la session 6)</td>
+</tr>
+<tr>
+<td>les deux <code>?? "0"</code> de <code>src/lib/contrats-entretien.ts</code> (lignes 143 et 246), déjà sur <code>main</code> : ce lot n'en a changé que le calcul (<code>ttcAuTaux</code>)</td>
+<td>une session : hors de ce lot</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-mesure">La mesure</h2>
+<ul>
+<li>trouvé par la revue : 9</li>
+<li>trouvé par le patron après livraison : 0</li>
+</ul>
+</main>
+</body>
+</html>

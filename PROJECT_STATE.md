@@ -1,6 +1,6 @@
 # État du projet
 
-## LA BATTERIE COMMUNE DE LA TVA D'UN PRIX D'ACHAT ET DE LA VISITE GUIDÉE (29 décembre 2026) : BATTERIE EN COURS
+## LA BATTERIE COMMUNE DE LA TVA D'UN PRIX D'ACHAT ET DE LA VISITE GUIDÉE (29 décembre 2026) : BATTERIE AU VERT (819 ET 290), SUR `main` LE 29 DÉCEMBRE 2026
 
 Sur la branche `claude/intelligent-bell-53zc8t` : « Une étiquette importée se lit comme scannée » et « Le prix d'achat porte sa TVA » (ce lot, migration 0276), la visite guidée rejouée et les gestes des prix (session 6, migration 0275), réunis avec `main`. La référence d'un article et le coût d'un prix passent par une seule règle (`prixDepuisAchat`) ; la visite est refigée avec la TVA de chaque prix. Détail : `docs/lot-batterie-tva-et-visite.md`.
 
