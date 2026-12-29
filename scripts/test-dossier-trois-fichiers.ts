@@ -59,8 +59,8 @@ const COMPTES = { clients: "411", acomptesRecus: "4191", fournisseurs: "401", ba
 const OCTOBRE: FenetreDuDossier = { du: "2026-10-01", au: "2026-10-31", debut: null, apres: null, jusqua: null };
 
 const factures: FactureDuDossier[] = [
-  { numero: "F-2026-038", date: "2026-09-17", methode: "proportion", emiseLe: null, client: "M. Lefèvre", chantier: "Création de massif", parTaux: [{ taux: "10.00", ht: 234000, tva: 23400 }], ht: 234000, tva: 23400, ttc: 257400, avoirs: [], paiements: [{ id: "p38", date: "2026-10-08", saisiLe: null, montant: 257400, moyen: "virement", numero: null, figees: null, methodeFigee: null }] },
-  { numero: "F-2026-041", date: "2026-10-05", methode: "proportion", emiseLe: null, client: "Mairie de Cholet", chantier: "Élagage des platanes", parTaux: [{ taux: "20.00", ht: 315000, tva: 63000 }], ht: 315000, tva: 63000, ttc: 378000, avoirs: [], paiements: [{ id: "p41", date: "2026-10-20", saisiLe: null, montant: 378000, moyen: "virement", numero: null, figees: null, methodeFigee: null }] },
+  { numero: "F-2026-038", date: "2026-09-17", methode: "proportion", emiseLe: null, client: "M. Lefèvre", chantier: "Création de massif", parTaux: [{ taux: "10.00", ht: 234000, tva: 23400 }], ht: 234000, tva: 23400, ttc: 257400, categorie: null, avoirs: [], paiements: [{ id: "p38", date: "2026-10-08", saisiLe: null, montant: 257400, moyen: "virement", numero: null, figees: null, methodeFigee: null }] },
+  { numero: "F-2026-041", date: "2026-10-05", methode: "proportion", emiseLe: null, client: "Mairie de Cholet", chantier: "Élagage des platanes", parTaux: [{ taux: "20.00", ht: 315000, tva: 63000 }], ht: 315000, tva: 63000, ttc: 378000, categorie: null, avoirs: [], paiements: [{ id: "p41", date: "2026-10-20", saisiLe: null, montant: 378000, moyen: "virement", numero: null, figees: null, methodeFigee: null }] },
   {
     numero: "F-2026-042",
     date: "2026-10-12",
@@ -74,6 +74,7 @@ const factures: FactureDuDossier[] = [
     ht: 330000,
     tva: 37000,
     ttc: 367000,
+    categorie: null,
     avoirs: [{ numero: "AV-2026-001", date: "2026-10-28", saisiLe: null, parTaux: [{ taux: "20.00", ht: 10000, tva: 2000 }], ht: 10000, tva: 2000, ttc: 12000 }],
     paiements: [
       { id: "p42a", date: "2026-10-25", saisiLe: null, montant: 100000, moyen: "virement", numero: null, figees: null, methodeFigee: null },
@@ -470,6 +471,7 @@ async function main() {
     ht: 60000,
     tva: 6000,
     ttc: 66000,
+    categorie: null,
     avoirs: [],
     paiements: [{ id: "p50", date: "2026-10-14", saisiLe: null, montant: 66000, moyen: "especes", numero: null, figees: null, methodeFigee: null }],
   };
@@ -589,6 +591,7 @@ async function main() {
       ht: 83333,
       tva: 16667,
       ttc: 100000,
+      categorie: null,
       avoirs: [],
       paiements: [
         { id: "p1", date: "2026-10-05", saisiLe: null, montant: 33333, moyen: "especes", numero: null, figees: null, methodeFigee: null },
@@ -617,6 +620,7 @@ async function main() {
       ht: 75000,
       tva: 15000,
       ttc: 90000,
+      categorie: null,
       avoirs: [],
       paiements: [{ id: "p9", date: "2026-10-09", saisiLe: null, montant: 90000, moyen: "virement", numero: null, figees: null, methodeFigee: null }],
     };
@@ -629,7 +633,7 @@ async function main() {
   });
 
   await test("un virement dont le règlement a été retiré de la facture ne rend aucune TVA due", () => {
-    const retire: FactureDuDossier = { numero: "F-2026-062", date: "2026-10-02", methode: "proportion", emiseLe: null, client: "M. Gilles", chantier: null, parTaux: [{ taux: "20.00", ht: 50000, tva: 10000 }], ht: 50000, tva: 10000, ttc: 60000, avoirs: [], paiements: [] };
+    const retire: FactureDuDossier = { numero: "F-2026-062", date: "2026-10-02", methode: "proportion", emiseLe: null, client: "M. Gilles", chantier: null, parTaux: [{ taux: "20.00", ht: 50000, tva: 10000 }], ht: 50000, tva: 10000, ttc: 60000, categorie: null, avoirs: [], paiements: [] };
     const vir = ligne({ ref: "F-2026-062", jour: "2026-10-09", libelle: "VIR GILLES", sens: "entree", ttc: 60000, cle: "clients", compte: "411", facture: reglementDe(retire, null), justificatif: "facture-emise" });
     const ecr = ecrituresDuDossier(entree({ ventes: registreDesVentes([retire], OCTOBRE).periode, lignes: [vir], reglements: reglementsDuDossier([retire], OCTOBRE) }));
     assert.equal(tvaRendueDue(ecr), tvaDuReleve(retire));
@@ -651,6 +655,7 @@ async function main() {
     ht: 100000,
     tva: 10000,
     ttc: 110000,
+    categorie: null,
     avoirs: [],
     paiements: [{ id: "p70", date: "2026-10-10", saisiLe: null, montant: 110000, moyen, numero, figees: null, methodeFigee: null }],
   });

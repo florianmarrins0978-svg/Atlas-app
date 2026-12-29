@@ -1,4 +1,5 @@
 import assert from "node:assert";
+import { mettreEnRegle } from "./_entreprise-en-regle";
 import { eq } from "drizzle-orm";
 import { pool } from "../src/server/db/client";
 import { withEntreprise, AccesRefuseError, LectureSeuleError } from "../src/server/db/with-entreprise";
@@ -388,6 +389,10 @@ async function main() {
   // immuable et retient son acompte sans cascade. La porte de 0209 doit la
   // laisser partir, et l'ordre des tables se trouver seul.
   const pro = await clientsRepo.creerClient(efface, { nom: "SARL Démo Bâtiment", civilite: "entreprise", adresse: "3 quai des Docks, 44000 Nantes", telephone: "0644444444" });
+  // Une entreprise établie en France a son SIRET : sans lui, sa facture
+  // s'arrête au 1er septembre 2027 (`siretDuClientManque`), et la suite
+  // rougirait ce jour-là (trouvaille 3 de la quatrième revue).
+  await clientsRepo.mettreAJourClient(efface, pro.id, { siret: "552 100 554 00025" });
   const ch6 = await chantiersRepo.creerChantier(efface, { nom: "Charpente", clientId: pro.id });
   await lignesPrixRepo.ajouterLignePrix(efface, ch6.id, "Charpente", "1000.00");
   const d6 = await devisRepo.getOuCreerDevisBrouillon(efface, ch6.id);
@@ -395,6 +400,9 @@ async function main() {
   await devisRepo.envoyerDevis(efface, d6.id);
   const note6 = await noterAcompteDuChantier(efface, ch6.id, { date: jourIso(new Date()), montant: "300.00", moyen: "cheque" });
   assert.ok(note6.ok, "le montage n'a pas noté l'acompte du client professionnel");
+  // Une facture d'acompte est une facture : Mon entreprise en règle, ce qu'il
+  // facture compris (migration 0262), sans quoi elle se refuse.
+  await mettreEnRegle(efface);
   const faite = await faireLaFactureDAcompte(efface, note6.acomptes.notes[0]!.id);
   assert.ok(faite.ok, `le montage n'a pas fait la facture d'acompte : ${faite.ok ? "" : faite.raison}`);
   assert.ok((await preparerLienFactureDAcompte(efface, faite.factureDAcompte.id, "sms")).ok);

@@ -46,7 +46,7 @@ import TiroirDesRetires from "@/components/atlas/TiroirDesRetires";
 import CroixDeLaLigne from "@/components/atlas/CroixDeLaLigne";
 import { useRetraits } from "@/components/atlas/useRetraits";
 import { useSuitLeServeur } from "@/components/atlas/useSuitLeServeur";
-import { CIVILITES, estUnClientProfessionnel, estUnePersonne, type CiviliteClient } from "@/lib/civilite";
+import { CIVILITES, categorieDuClient, estUnePersonne, type CiviliteClient } from "@/lib/civilite";
 import type { Changement } from "@/lib/retouches-devis";
 import {
   LIBELLE_REDUCTION,
@@ -130,7 +130,7 @@ import {
   type LignesDuDevisApresLeForfait,
 } from "./actions";
 import PrixDAchatDeLaLigne from "./PrixDAchatDeLaLigne";
-import { achatRetenuEnMots, prixDepuisAchat, type PrixAchatCandidat } from "@/lib/prix-achat";
+import { ceQuiManqueEnMots, prixDepuisAchat, REFERENCE_AU_PLUS, type PrixAchatCandidat } from "@/lib/prix-achat";
 import { uniteAdmise } from "@/lib/unite-de-ligne";
 import OuLeClientLiraLaNote, { IMAGE_NOTE_CHEZ_LE_CLIENT } from "./OuLeClientLiraLaNote";
 import CaseServicesALaPersonne from "@/components/atlas/CaseServicesALaPersonne";
@@ -194,6 +194,8 @@ type Ligne = {
   reponses?: string[];
   /** Le prix d'achat qui l'a chiffrée, en mots, pour lui seul (migration 0188). */
   achatRetenu?: string | null;
+  /** La référence de l'article (migration 0277) : celle du prix fournisseur, ou tapée dans sa case. */
+  reference?: string | null;
   /** Un forfait qui se délie (migration 0225) : « Délier » s'écrit sous sa description. */
   forfait?: boolean;
 };
@@ -318,6 +320,11 @@ type Props = {
   origine: string;
   adresseChantier: string;
   lignesInitiales: Ligne[];
+  /**
+   * La case « Réf. » de chaque ligne : seulement quand son devis validé est en
+   * cases et qu'une colonne y montre la référence (`montreLaReference`).
+   */
+  avecReference: boolean;
   tauxTva: string;
   /** La remise, en pourcentage. `null` : aucune. */
   reductionPourcent: string | null;
@@ -446,6 +453,16 @@ export default function DevisCompletClient(props: Props) {
   const prixDesAchats = useRef(
     new Map<string, string>(props.lignesInitiales.filter((l) => l.achatRetenu).map((l) => [l.id, l.prixUnitaire]))
   );
+  // Ce qui court sous une ligne prend toutes ses colonnes, la case « Réf. » comprise.
+  const touteLaLigne = props.avecReference ? "sm:col-span-6" : "sm:col-span-5";
+  /**
+   * Un prix retapé fait tomber le fournisseur écrit sous la ligne, et la
+   * référence venue avec lui, ici comme en base (`modifierLignePrix`).
+   */
+  const sansLeFournisseur = (id: string) => {
+    prixDesAchats.current.delete(id);
+    setLignes((cur) => cur.map((x) => (x.id === id ? { ...x, achatRetenu: null } : x)));
+  };
   /**
    * La ligne soulevée puis relâchée sans avoir bougé : c'est elle qui ouvre la
    * feuille « Déplacer cette ligne ». Le retour de l'appui (`ligneSaisie`, dès
@@ -722,6 +739,11 @@ export default function DevisCompletClient(props: Props) {
   // est direct : ces lignes SONT le devis que le client recevra, et une croix
   // nue sans retour possible est le geste le plus coûteux de l'application.
   const retraits = useRetraits({
+    nom: "lignes",
+    // La ligne ouverte d'avance se rejoue sous son identifiant en base : la page
+    // suivante donne son nom d'écran à une autre ligne. Pas encore née, il n'y a
+    // rien à rejouer.
+    idDurable: (id) => (estLigneOuverte(id) ? idOuverteEnBase : id),
     valider: async (id) => {
       // **Le prix accordé passe par LE MÊME tiroir que les lignes**, et c'est
       // délibéré : une seconde mécanique de retrait sur le même écran est
@@ -842,7 +864,7 @@ export default function DevisCompletClient(props: Props) {
     lireConditions(props.conditionsReglees),
     (totalHt + totalTva).toFixed(2),
     phrasesAcomptesDuDevis(props.statut, acomptes, (totalHt + totalTva).toFixed(2)),
-    estUnClientProfessionnel(props.client.nom, props.client.civilite)
+    categorieDuClient(props.client.nom, props.client.civilite)
   );
 
   // ─── Les catégories de TVA (migration 0073) ──────────────────────────────
@@ -957,7 +979,7 @@ export default function DevisCompletClient(props: Props) {
    */
   async function persisterLigne(
     l: Ligne,
-    frais?: Partial<Pick<Ligne, "libelle" | "miseEnForme" | "quantite" | "prixUnitaire" | "unite">>
+    frais?: Partial<Pick<Ligne, "libelle" | "miseEnForme" | "quantite" | "prixUnitaire" | "unite" | "reference">>
   ) {
     const ligne = { ...l, ...frais };
     // **Les deux questions de la ligne ouverte ne valent que tant qu'elle n'est
@@ -988,8 +1010,7 @@ export default function DevisCompletClient(props: Props) {
       frais?.prixUnitaire !== undefined &&
       nombreSaisi(frais.prixUnitaire) !== nombreSaisi(prixDeLAchat)
     ) {
-      prixDesAchats.current.delete(l.id);
-      setLignes((cur) => cur.map((x) => (x.id === l.id ? { ...x, achatRetenu: null } : x)));
+      sansLeFournisseur(l.id);
     }
     // **SEULE LA CASE QU'ON QUITTE PART** (le défaut relevé le 19 décembre
     // 2026, comme la facture le fait déjà). Chaque sortie envoyait la ligne
@@ -1013,6 +1034,8 @@ export default function DevisCompletClient(props: Props) {
         // La forme part avec la description qu'on quitte ; le dépôt la garde
         // sinon (`reecrireLigne`).
         ...(frais && "miseEnForme" in frais ? { miseEnForme: frais.miseEnForme } : {}),
+        // Relue par le dépôt (`referenceDuPrix`) : vide, aucune.
+        ...(frais && "reference" in frais ? { reference: frais.reference ?? null } : {}),
       })
     );
     if (r.ok) {
@@ -1068,8 +1091,7 @@ export default function DevisCompletClient(props: Props) {
     if (Number(prix) > 0) setLignes((cur) => cur.map((x) => (x.id === l.id ? { ...x, aChiffrer: false } : x)));
     const prixDeLAchat = prixDesAchats.current.get(l.id);
     if (prixDeLAchat !== undefined && Number(prix) !== nombreSaisi(prixDeLAchat)) {
-      prixDesAchats.current.delete(l.id);
-      setLignes((cur) => cur.map((x) => (x.id === l.id ? { ...x, achatRetenu: null } : x)));
+      sansLeFournisseur(l.id);
     }
     // Le prix seul, comme toute case (`persisterLigne`) : la quantité de
     // l'écran pouvait porter un chiffre refusé, que l'envoi aurait fait
@@ -1085,24 +1107,31 @@ export default function DevisCompletClient(props: Props) {
    */
   async function choisirUnPrixDAchat(l: Ligne, c: PrixAchatCandidat) {
     if (!props.prixDAchat) return;
-    const vente = prixDepuisAchat(c, 1, props.prixDAchat.marges).venteHt;
-    if (vente === null) {
-      setRefusAchat({ id: l.id, raison: "Votre marge sur le matériel est à donner, dans Ce que je paie." });
+    const calcul = prixDepuisAchat(c, 1, props.prixDAchat.marges);
+    if (calcul.venteHt === null) {
+      setRefusAchat({ id: l.id, raison: ceQuiManqueEnMots(calcul.manque, c.rubrique) });
       return;
     }
+    const vente = calcul.venteHt;
     setRefusAchat(null);
     setAchatOuvert(null);
     const avant = l;
     setLignes((cur) =>
       cur.map((x) =>
         x.id === l.id
-          ? { ...x, prixUnitaire: prixEnCase(vente), unite: uniteAdmise(c.unite), aChiffrer: false, achatRetenu: achatRetenuEnMots(c) }
+          ? { ...x, prixUnitaire: prixEnCase(vente), unite: uniteAdmise(c.unite), aChiffrer: false, achatRetenu: calcul.achatRetenu, reference: calcul.reference }
           : x
       )
     );
     const r = await aLaSuite(async () => choisirUnPrixDAchatAction(await idEnBase(l), c.id));
     if (!r.ok) {
-      setLignes((cur) => cur.map((x) => (x.id === l.id ? { ...x, prixUnitaire: avant.prixUnitaire, unite: avant.unite, aChiffrer: avant.aChiffrer, achatRetenu: avant.achatRetenu } : x)));
+      setLignes((cur) =>
+        cur.map((x) =>
+          x.id === l.id
+            ? { ...x, prixUnitaire: avant.prixUnitaire, unite: avant.unite, aChiffrer: avant.aChiffrer, achatRetenu: avant.achatRetenu, reference: avant.reference }
+            : x
+        )
+      );
       setRefusAchat({ id: l.id, raison: r.raison });
       return;
     }
@@ -1329,10 +1358,15 @@ export default function DevisCompletClient(props: Props) {
   }
 
   /**
-   * Retirer une catégorie — SES LIGNES RESTENT, elles reviennent au taux du devis.
+   * Retirer une catégorie — SES LIGNES ÉCRITES RESTENT, elles reviennent au
+   * taux du devis.
    *
    * Les supprimer serait la faute : il retirerait une TVA posée par erreur et
-   * perdrait du même geste le travail qu'il venait de chiffrer.
+   * perdrait du même geste le travail qu'il venait de chiffrer. Celles où rien
+   * n'est écrit partent, comme la base le décide (`retirerCategorieTva`).
+   *
+   * **À la suite des écritures en cours** : la description qu'il vient de
+   * quitter doit être en base avant que la base juge la ligne vide.
    */
   async function retirerLaTva(taux: string) {
     setLignes((cur) =>
@@ -1340,7 +1374,8 @@ export default function DevisCompletClient(props: Props) {
         tauxDeLaLigne({ tauxTva: l.tauxTva }, tauxDuDevis) === taux ? { ...l, tauxTva: null } : l
       )
     );
-    await retirerCategorieTvaAction(props.chantierId, taux, tauxDuDevis);
+    const parties = await aLaSuite(() => retirerCategorieTvaAction(props.chantierId, taux, tauxDuDevis));
+    if (parties.length) setLignes((cur) => cur.filter((l) => !parties.includes(l.id)));
   }
 
 
@@ -1767,10 +1802,11 @@ export default function DevisCompletClient(props: Props) {
             tablette : sur six pouces, chaque cellule porte son propre libellé,
             comme le fait le modèle d'origine. */}
         <div
-          className="hidden pb-2 sm:grid sm:grid-cols-[1fr_70px_84px_130px_130px_28px] sm:gap-3"
+          className={`hidden pb-2 sm:grid sm:gap-3 ${props.avecReference ? "sm:grid-cols-[1fr_104px_70px_84px_130px_130px_28px]" : "sm:grid-cols-[1fr_70px_84px_130px_130px_28px]"}`}
           style={{ borderBottom: `1px solid ${colors.ink}` }}
         >
           <Colonne>Description</Colonne>
+          {props.avecReference && <Colonne droite>Réf.</Colonne>}
           <Colonne droite>Qté</Colonne>
           {/* Après Qté — sa demande du 12 septembre 2026 : ml, kg, m³… */}
           <Colonne droite>Unité</Colonne>
@@ -1831,7 +1867,10 @@ export default function DevisCompletClient(props: Props) {
         )}
 
         {categorie.lignes.map((l) => {
-          const i = lignes.indexOf(l);
+          // Par son identifiant : sans TVA (franchise, sous-traitance), les
+          // catégories portent des copies sans taux (`lignesDeLaPiece`), et
+          // chaque ligne s'appelait « Description 0 » (trouvé le 28 décembre 2026).
+          const i = lignes.findIndex((x) => x.id === l.id);
           const nomDeLaLigne = l.libelle ? `« ${l.libelle.split("\n")[0]} »` : `la ligne ${i + 1}`;
           const enMain = glisse?.id === l.id;
           const tenue = enMain || ligneSaisie === l.id;
@@ -1870,7 +1909,7 @@ export default function DevisCompletClient(props: Props) {
           <div className="atlas-chute">
           {sautDevant(`ligne:${l.id}`)}
           <div
-            className="relative grid w-full gap-2 py-3 sm:grid-cols-[1fr_70px_84px_130px_130px] sm:items-start sm:gap-3"
+            className={`relative grid w-full gap-2 py-3 sm:items-start sm:gap-3 ${props.avecReference ? "sm:grid-cols-[1fr_104px_70px_84px_130px_130px]" : "sm:grid-cols-[1fr_70px_84px_130px_130px]"}`}
             style={{ borderBottom: `1px solid ${colors.lineSoft}`, ...dessin.ligne }}
             {...arrivee(`ligne:${l.id}`)}
           >
@@ -1973,6 +2012,7 @@ export default function DevisCompletClient(props: Props) {
                     novembre 2026 pose des jours d'homme (4 jour/homme à 280 €)
                     ou les heures d'un partenaire. Une case unique y prendrait
                     le prix du jour pour le montant, et cacherait le calcul. */}
+                {props.avecReference && <div className="hidden sm:block" />}
                 <div className="hidden sm:block" />
                 <div className="hidden sm:block" />
                 <div className="hidden sm:block" />
@@ -1993,6 +2033,21 @@ export default function DevisCompletClient(props: Props) {
               </>
             ) : (
             <>
+            {props.avecReference && (
+              <Cellule libelle="Réf.">
+                <ChampNu
+                  dansLaLigne={{ repere: "reference-ligne", auPlus: REFERENCE_AU_PLUS }}
+                  valeur={l.reference ?? ""}
+                  fige={fige}
+                  placeholder={fige ? "" : "Aucune"}
+                  aria={`Référence ${i + 1}`}
+                  onChange={(v) => setLignes((cur) => cur.map((x) => (x.id === l.id ? { ...x, reference: v } : x)))}
+                  onFini={(fraiche) => {
+                    void persisterLigne(l, { reference: fraiche });
+                  }}
+                />
+              </Cellule>
+            )}
             <Cellule libelle="Qté">
               <ChiffreSaisi
                 valeur={l.quantite}
@@ -2044,7 +2099,7 @@ export default function DevisCompletClient(props: Props) {
                 prix : le tarif du jour ou la hausse ont changé ce qu'il avait
                 écrit, et il le voit. */}
             {!fige && l.prixAncien != null && !memeValeur(l.prixAncien, l.prixUnitaire) && (
-              <p className="-mt-1 text-right text-[12.5px] tabular-nums sm:col-span-5" data-atlas="ancien-prix">
+              <p className={`-mt-1 text-right text-[12.5px] tabular-nums ${touteLaLigne}`} data-atlas="ancien-prix">
                 <span style={{ color: colors.muted }}>Ancien prix </span>
                 <s style={{ color: colors.muted }}>{enEuros(Number(l.prixAncien))}</s>
               </p>
@@ -2066,7 +2121,7 @@ export default function DevisCompletClient(props: Props) {
             )}
 
             {refusDuChiffre?.id === l.id && (
-              <p role="alert" className="-mt-1 text-[13px] leading-[1.45] sm:col-span-5" style={{ color: colors.alert }}>
+              <p role="alert" className={`-mt-1 text-[13px] leading-[1.45] ${touteLaLigne}`} style={{ color: colors.alert }}>
                 {refusDuChiffre.raison}
               </p>
             )}
@@ -2077,7 +2132,7 @@ export default function DevisCompletClient(props: Props) {
                 montant de la ligne). Sur SA ligne, sous le montant : posée
                 dans la cellule, elle écrasait le libellé « Montant HT ». */}
             {!l.mainDoeuvre && mainDoeuvreDeLaLigne({ montant: montantDeLaLigne(l.quantite, l.prixUnitaire), partMainDoeuvre: l.partMainDoeuvre }).greaterThan(0) && (
-              <p className="text-right text-[13px] sm:col-span-5" style={{ color: colors.inkSoft, marginTop: -6, marginBottom: 6 }} data-atlas="part-main-doeuvre">
+              <p className={`text-right text-[13px] ${touteLaLigne}`} style={{ color: colors.inkSoft, marginTop: -6, marginBottom: 6 }} data-atlas="part-main-doeuvre">
                 dont {enEuros(mainDoeuvreDeLaLigne({ montant: montantDeLaLigne(l.quantite, l.prixUnitaire), partMainDoeuvre: l.partMainDoeuvre }).toNumber())} de main d’œuvre
               </p>
             )}
@@ -2086,7 +2141,7 @@ export default function DevisCompletClient(props: Props) {
                 comparable. Discret et sous la ligne : c'est un rappel, pas une
                 consigne — il regarde s'il veut, il ignore s'il sait mieux. */}
             {!fige && props.rappels?.[l.id] && (
-              <div className="sm:col-span-5" style={{ marginTop: -4, marginBottom: 6 }}>
+              <div className={touteLaLigne} style={{ marginTop: -4, marginBottom: 6 }}>
                 <span className="text-[12px] leading-snug" style={{ color: colors.muted }}>
                   {props.rappels[l.id]!.phrase}{" "}
                 </span>

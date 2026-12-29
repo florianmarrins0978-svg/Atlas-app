@@ -11,16 +11,16 @@
  */
 import Link from "next/link";
 import { colors } from "@/lib/design-tokens";
-import type { Manque } from "@/lib/mentions-manquantes";
+import { porteDuManque, type Manque } from "@/lib/mentions-manquantes";
 
 export default function ListeDesManques({
   manques,
-  lienEntreprise,
-  lienClient,
+  chantierId,
+  clientId,
 }: {
   manques: readonly Manque[];
-  lienEntreprise: string;
-  lienClient: string;
+  chantierId: string;
+  clientId: string | null;
 }) {
   if (manques.length === 0) return null;
   return (
@@ -36,7 +36,7 @@ export default function ListeDesManques({
               juste au-dessus. */}
           {m.ou !== "piece" && (
             <Link
-              href={m.ou === "entreprise" ? lienEntreprise : lienClient}
+              href={porteDuManque(m.ou, { chantierId, clientId })}
               data-atlas={`completer-${m.cle}`}
               className="shrink-0 text-[14px] font-semibold"
               style={{ color: colors.orTexte }}

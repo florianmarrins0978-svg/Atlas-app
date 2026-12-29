@@ -9,6 +9,8 @@ import { seDelieSurLaFacture } from "@/lib/lier-en-forfait";
 import { getPromesseDuDevis } from "@/server/repositories/devis";
 import { reglementsRecus } from "@/server/repositories/paiements-facture";
 import { donneesDeLaMainOeuvre } from "@/server/chiffrage/main-oeuvre-choisie";
+import { formeQuiSImprime } from "@/server/repositories/allures-documents";
+import { montreLaReference } from "@/lib/tableau-en-cases";
 import TravauxSupplementairesClient from "./TravauxSupplementairesClient";
 import { garderLaPage } from "@/server/garde-page";
 
@@ -60,11 +62,12 @@ export default async function TravauxSupplementairesPage({
   // Depuis le 4 novembre 2026, la feuille « Main d'œuvre » du devis : sa
   // dictée, son prix du jour par homme, ses partenaires (la même lecture).
   // Les trois partent ensemble : elles ne dépendent pas l'une de l'autre.
-  const [promesseDuDevis, reglements, mainOeuvre, entreprise] = await Promise.all([
+  const [promesseDuDevis, reglements, mainOeuvre, entreprise, formeDeLaFacture] = await Promise.all([
     getPromesseDuDevis(ctx, existante.facture.devisId),
     reglementsRecus(ctx, existante.facture.id),
     donneesDeLaMainOeuvre(ctx, chantier),
     getEntreprise(ctx),
+    formeQuiSImprime(ctx, "facture"),
   ]);
 
   return (
@@ -97,12 +100,16 @@ export default async function TravauxSupplementairesPage({
       mainOeuvre={mainOeuvre}
       promesseDuDevis={promesseDuDevis}
       reglements={reglements}
+      // La case « Réf. » de ses lignes : sa facture part en cases, avec une
+      // colonne Réf. (sa A du 28 décembre 2026), comme sur le devis.
+      avecReference={montreLaReference(formeDeLaFacture)}
       lignes={existante.lignes.map((l) => ({
         id: l.id,
         libelle: l.libelle,
         miseEnForme: l.miseEnForme,
         quantite: l.quantite,
         unite: l.unite,
+        reference: l.reference,
         prixUnitaire: l.prixUnitaire,
         montant: l.montant,
         tauxTva: l.tauxTva,

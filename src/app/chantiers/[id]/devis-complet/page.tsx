@@ -35,6 +35,8 @@ import { avecCivilite, estUneEntreprise } from "@/lib/civilite";
 import { ligneDeTvaFranchise, sousFranchise } from "@/lib/franchise-tva";
 import { laCaseExiste } from "@/lib/services-a-la-personne";
 import { lirePlaces } from "@/lib/places-du-papier";
+import { montreLaReference } from "@/lib/tableau-en-cases";
+import { formeQuiSImprime } from "@/server/repositories/allures-documents";
 import { urssafDuDevis } from "@/server/repositories/avance-immediate";
 import PreparationDictee from "./PreparationDictee";
 import { garderLaPage } from "@/server/garde-page";
@@ -129,12 +131,13 @@ export default async function DevisCompletPage({
   // **Lues ensemble** (24 décembre 2026, `docs/lot-ecrans-sans-ceremonie.md`) :
   // aucune ne dépend d'une autre, et l'écran les attendait l'une après l'autre.
   const envoye = devisRow.statut === "envoye";
-  const [lienParti, accordSigne, role, aideNote, urssaf] = await Promise.all([
+  const [lienParti, accordSigne, role, aideNote, urssaf, formeDuDevis] = await Promise.all([
     envoye ? unLienExistePourLeDevis(ctx, devisRow.id) : false,
     envoye ? signatureDuDevis(ctx, devisRow.id) : null,
     getRole(ctx),
     aideNoteDevisAMontrer(ctx.utilisateurId),
     urssafDuDevis(ctx, devisRow.id),
+    formeQuiSImprime(ctx, "devis"),
   ]);
   const signature = accordSigne
     ? { ...accordSigne, nom: avecCivilite(devisRow.clientNom, devisRow.clientCivilite) }
@@ -306,9 +309,11 @@ export default async function DevisCompletPage({
           hommesMainDoeuvre: l.hommesMainDoeuvre,
           reponses: reponses[l.id] ?? [],
           achatRetenu: redige ? l.achatRetenu : null,
+          reference: l.reference,
           forfait: seDelie(l.lignesDuForfait),
         }))}
         prixDAchat={prixDAchat}
+        avecReference={montreLaReference(formeDuDevis)}
         tauxTva={devisRow.tauxTva}
         reductionPourcent={devisRow.reductionPourcent}
         titre={devisRow.titre}

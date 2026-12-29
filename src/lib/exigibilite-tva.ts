@@ -1,5 +1,6 @@
 import Decimal from "decimal.js";
 import { montantRecuAEcrire } from "./acomptes-facture";
+import type { CeQueLOnFacture } from "./cadre-de-facturation";
 import { porteUnMontant, retirerLesAvoirs, ventilerParTaux, type CategoriePiece, type Repartition } from "./tva-par-taux";
 import { partsDAbordLePlusHaut, pourquoiCesTaux, type MethodeDesTaux } from "./methode-des-taux";
 
@@ -28,6 +29,63 @@ import { partsDAbordLePlusHaut, pourquoiCesTaux, type MethodeDesTaux } from "./m
 
 /** Les deux régimes. Le mot est écrit en base : il ne change pas. */
 export type Exigibilite = "encaissements" | "debits";
+
+/**
+ * Ce que la règle lit d'une entreprise : son réglage, tel qu'il l'a écrit, et
+ * ce qu'elle facture (« Vous facturez »).
+ */
+export type RegimeDeLEntreprise = { reglage: Exigibilite; vousFacturez: CeQueLOnFacture | null };
+
+/**
+ * LE RÉGIME DE CE QUI EST FACTURÉ — sa réponse A du 27 décembre 2026
+ * (`appli/soignee/tva-d-une-vente.html`).
+ *
+ * **Une vente de biens n'a pas de choix** : sa TVA est due à la livraison, que
+ * la facture date, ou à l'encaissement d'un acompte s'il vient avant (CGI, art.
+ * 269, 1-a et 2-a ; BOI-TVA-BASE-20-10). C'est exactement le calcul des débits
+ * (`entreesDuReleve`) : la facture entre le mois où elle part, un acompte reçu
+ * avant elle le mois où il est reçu. L'option pour les débits ne vaut que pour
+ * des prestations (art. 269, 2-c).
+ *
+ * **Des prestations, ou les deux, suivent le réglage** : une facture « Les
+ * deux » se compte comme des prestations (la planche, sous réserve de sa
+ * comptable). Une facture d'avant la migration 0262 n'a pas de catégorie : elle
+ * le suit aussi, comme avant.
+ *
+ * **Elle s'applique une fois, à chaque facture, sur le réglage écrit** :
+ * jamais sur un régime qu'elle aurait déjà rendu. Une prestation partie avant
+ * qu'il ne réponde « Des ventes de biens » attend encore son paiement, et le
+ * mois déjà déclaré ne bouge pas. Sur ce qu'il facture, elle dit ce que
+ * l'écran annonce quand aucune facture ne parle : qui ne vend que des biens n'a
+ * plus de choix, et son relevé se lit comme aux débits.
+ */
+export function regimeDeCeQuiEstFacture(categorie: CeQueLOnFacture | null, reglage: Exigibilite): Exigibilite {
+  return laLoiFixeLeRegime(categorie) ? "debits" : reglage;
+}
+
+/**
+ * Parmi des factures qui attendent leur paiement, celles dont la TVA l'attend
+ * aussi : aucune aux débits, ni une vente de biens, déjà au relevé.
+ */
+export function dontLaTvaAttend<F extends { categorie: CeQueLOnFacture | null }>(factures: readonly F[], reglage: Exigibilite): F[] {
+  return factures.filter((f) => regimeDeCeQuiEstFacture(f.categorie, reglage) === "encaissements");
+}
+
+/**
+ * Les régimes que des lignes portent, les encaissements d'abord ; sans ligne,
+ * celui qu'on annonce. La phrase d'un relevé ou d'un registre dit ce qu'il
+ * contient : chez qui fait les deux, une vente entre à sa facture à côté des
+ * règlements.
+ */
+export function regimesPresents(regimes: readonly Exigibilite[], sansLigne: Exigibilite): Exigibilite[] {
+  const vus = new Set(regimes);
+  return vus.size === 0 ? [sansLigne] : (["encaissements", "debits"] as const).filter((r) => vus.has(r));
+}
+
+/** Une vente de biens : aucun régime à choisir, Mon entreprise le dit sans le proposer. */
+export function laLoiFixeLeRegime(categorie: CeQueLOnFacture | null): boolean {
+  return categorie === "biens";
+}
 
 /**
  * Ce qu'un acompte reçu AVANT la facture a déclaré, taux par taux : sa base et
@@ -623,16 +681,16 @@ export function partsDesReglements<R extends Paiement>(
  * relance à faire. Aux débits, il vaut zéro : tout est déjà déclaré.
  */
 export function enAttenteDeReglement(
-  factures: readonly { facture: FacturePourTva; paiements: readonly Paiement[]; taux: TauxDeLaFacture }[],
-  regime: Exigibilite
+  factures: readonly { facture: FacturePourTva; paiements: readonly Paiement[]; regime: Exigibilite; taux: TauxDeLaFacture }[]
 ): { nombre: number; ttc: string; tva: string } {
-  if (regime === "debits") return { nombre: 0, ttc: "0.00", tva: "0.00" };
-
   let nombre = 0;
   let ttc = new Decimal(0);
   let tva = new Decimal(0);
 
-  for (const { facture, paiements, taux } of factures) {
+  // **Le régime de chaque facture** (`regimeDeCeQuiEstFacture`) : aux débits,
+  // une vente comprise, sa TVA est déjà au relevé, rien n'attend.
+  for (const { facture, paiements, regime, taux } of factures) {
+    if (regime === "debits") continue;
     if (etatPaiement(facture, paiements) === "soldee") continue;
     nombre++;
     const reste = d(resteDu(facture, paiements));

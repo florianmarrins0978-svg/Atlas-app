@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useEcranAllume } from "./useEcranAllume";
 import { usePathname, useRouter } from "next/navigation";
 import { colors, font, surPlein } from "@/lib/design-tokens";
 import { useAssistant } from "./assistant-contexte";
@@ -53,6 +54,8 @@ export default function AssistantSidebar() {
   /** Ce qu'une photo montrée a donné à lire — parti avec la prochaine question. */
   const [observation, setObservation] = useState<string | null>(null);
   const [dictee, setDictee] = useState<"repos" | "enregistre" | "traite">("repos");
+  // Il dicte sans toucher le téléphone : la veille ne doit pas couper le micro.
+  useEcranAllume(dictee === "enregistre");
   const [photoEnCours, setPhotoEnCours] = useState(false);
   const [souci, setSouci] = useState<string | null>(null);
   const recorder = useRef<MediaRecorder | null>(null);
@@ -478,7 +481,7 @@ export default function AssistantSidebar() {
                         Sources :
                         <ul>
                           {m.sources.map((s, j) => (
-                            <li key={j}>• {libelleSource(s)}</li>
+                            <li key={j}>• {s}</li>
                           ))}
                         </ul>
                       </div>
@@ -644,21 +647,3 @@ export default function AssistantSidebar() {
   );
 }
 
-function libelleSource(nomOutil: string): string {
-  const libelles: Record<string, string> = {
-    LireInformationsChantier: "Informations chantier",
-    LirePrestations: "Prestations",
-    LireMateriels: "Matériel",
-    LireTranscription: "Transcription",
-    LireNotes: "Notes vocales",
-    LireDevis: "Devis",
-    LireTarifs: "Tarifs",
-    RechercherModeEmploi: "Mode d'emploi",
-    RechercherLignesDevis: "Devis des autres clients",
-    RechercherTickets: "Tickets",
-    LireBilans: "Bilans",
-    LireReleve: "Banque",
-    LirePhotos: "Photos",
-  };
-  return libelles[nomOutil] ?? nomOutil;
-}

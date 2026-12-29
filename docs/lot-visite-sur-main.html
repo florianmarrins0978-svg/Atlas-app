@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — La visite guidée refaite sur l'appli d'aujourd'hui, et huit défauts trouvés en la rejouant</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="la-visite-guidée-refaite-sur-lappli-daujourdhui-et-huit-défauts-trouvés-en-la-rejouant">La visite guidée refaite sur l'appli d'aujourd'hui, et huit défauts trouvés en la rejouant</h1>
+<p>28 décembre 2026. Ta réponse après le lot des dates : refaire la facture de la visite (« 1 Oui »), chercher ce qu'il y a d'autre à corriger, et ta réponse sur un prix changé (« 2 ok »).</p>
+<h2 id="le-verdict">Le verdict</h2>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Verdict</th>
+<th>Ce que la correction a supprimé</th>
+<th>Fichier</th>
+</tr></thead><tbody>
+<tr>
+<td>La facture de la visite, encore celle d'avant (« Travaux en plus »)</td>
+<td><strong>Refaite, et toute la visite avec.</strong> Un seul script rejoue l'histoire de Mme Costa et de M. Lefèvre dans l'appli bâtie, du 2 au 27 novembre, la base et l'appli au jour de chaque scène, puis pose les écrans. La facture montre « Modifier la facture », le dessouchage ajouté sur place, la main d'œuvre, « Facture acquittée » par chèque et 300 € d'acompte par virement. Le dossier du comptable s'arrête depuis son aperçu, comme dans l'appli</td>
+<td>les trois scripts d'avant (<code>figer-neufs.mjs</code>, <code>composer-neufs.mjs</code>, <code>fournisseurs.mjs</code>), les 11 « Travaux en plus » et les 20 images préchargées de la visite</td>
+<td><code>appli/scripts/visite-guidee/histoire.mjs</code>, <code>appli/visite-guidee.html</code></td>
+</tr>
+<tr>
+<td>Sous « Sources », l'assistant écrivait « RechercherChantier »</td>
+<td><strong>Corrigé à la racine.</strong> Chaque outil porte son libellé, et l'écran reçoit des mots. L'écran tenait sa propre table : 13 outils nommés sur 34, les vingt et un autres sous leur nom de code</td>
+<td>la table de libellés recopiée dans l'écran (<code>AssistantSidebar.tsx</code>)</td>
+<td><code>src/server/ai/tools/types.ts</code>, <code>registre.ts</code> (<code>libellesDesSources</code>)</td>
+</tr>
+<tr>
+<td>La longueur répondue à « Avant de chiffrer » (25 ml) ne devenait pas la quantité de la haie : « 1 × 12 € »</td>
+<td><strong>Corrigé</strong> : 25 ml × 12 € = 300 €. La réponse se rangeait dans les mesures, que seule la grille lisait</td>
+<td>le passage de la quantité vers la mesure, sans le chemin retour (<code>caracteristiqueDeLaQuantite</code> seul)</td>
+<td><code>src/lib/quantite-commerciale.ts</code>, <code>src/lib/mesures-prestation.ts</code>, <code>src/lib/natures-prestation.ts</code></td>
+</tr>
+<tr>
+<td>Une ligne qui réunit la taille de la haie et son ramassage se chiffrait 1 × 12 €</td>
+<td><strong>Corrigé</strong> : elle se multiplie par la mesure de son travail (<code>mesureDuTravail</code>), dans la proposition de vente comme dans le devis dicté</td>
+<td>la quantité d'une ligne réunie lue comme celle d'un forfait</td>
+<td><code>src/server/chiffrage/proposition-prix.ts</code></td>
+</tr>
+<tr>
+<td>Une croix touchée, puis la page rechargée ou quittée dans les six secondes : le retrait se perdait, la ligne revenait</td>
+<td><strong>Corrigé à la racine.</strong> Le retrait s'inscrit dans le téléphone au geste, et la page suivante du même écran l'écrit en s'ouvrant</td>
+<td>l'écriture au départ de la page (<code>pagehide</code>), que le navigateur abandonne ; les références propres à chaque écran (le texte d'une idée, le tri, la sorte de retrait d'un chantier), qui voyagent maintenant avec le geste</td>
+<td><code>src/components/atlas/useRetraits.ts</code> et ses 17 écrans</td>
+</tr>
+<tr>
+<td>L'assistant annonçait « 495,00 € TTC » une ligne de claustras à 495 € hors taxes</td>
+<td><strong>Corrigé à la racine.</strong> Ce que ses outils lui rendent nomme le hors taxes (<code>montantHt</code>) : à côté de <code>totalHt</code> et <code>totalTtc</code>, un <code>montant</code> nu se lisait TTC. L'outil des tarifs dit que ses prix sont hors taxes</td>
+<td>le <code>montant</code> nu des lignes rendues au modèle</td>
+<td><code>src/server/ai/tools/lire-devis.ts</code>, <code>rechercher-lignes-devis.ts</code>, <code>rechercher-tarifs-compatibles.ts</code>, <code>lire-tarifs.ts</code></td>
+</tr>
+<tr>
+<td>Après la fusion de <code>main</code>, la visite s'est arrêtée : « Je n'ai trouvé aucun chantier ni client portant le nom « Costa Vertou » »</td>
+<td><strong>Corrigé à la racine, aux deux endroits où le défaut vivait.</strong> <code>RechercherChantier</code> exigeait tous les mots dans le nom du client, ou tous dans celui du chantier : la ville, dans l'adresse, n'était pas cherchée. <code>RechercherLignesDevis</code> cherchait la phrase entière dans le nom figé du devis. Les deux cherchent maintenant chaque mot dans tout le dossier (client, chantier, adresse), et détachent la civilité dite par la règle de la fiche (<code>detacherCivilite</code>) : « Mme Costa » ne trouvait rien non plus, la fiche rangeant « Costa » sans sa civilité</td>
+<td>la seconde passe sur le seul nom du chantier ; le <code>ILIKE</code> de la phrase entière</td>
+<td><code>src/server/ai/tools/rechercher-chantier.ts</code>, <code>src/server/repositories/devis.ts</code></td>
+</tr>
+<tr>
+<td>Une TVA ajoutée puis retirée sans rien y écrire laissait une ligne vide sur le devis</td>
+<td><strong>Corrigé</strong> : la ligne vide part avec sa TVA ; une ligne écrite revient au taux du devis, comme avant</td>
+<td>la ligne vide gardée</td>
+<td><code>src/server/repositories/lignes-prix.ts</code> (<code>retirerCategorieTva</code>)</td>
+</tr>
+<tr>
+<td>Ta réponse 2 : un prix changé ou augmenté reste quand son devis part</td>
+<td><strong>Noté</strong>, rien à coder : c'est ce que l'appli fait aujourd'hui</td>
+<td>la question, barrée dans les deux documents qui la posaient</td>
+<td><code>TODO.md</code>, <code>docs/lot-gestes-des-prix-du-fournisseur.md</code>, <code>docs/lot-dates-et-visite-des-prix.md</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
+<ul>
+<li><strong>Dans la visite</strong> : la facture d'avant, ses 11 « Travaux en plus », les lignes du devis en texte. Trois écrans de véhicules figés sous les identifiants de l'ancienne base (<code>r-vehicules-&lt;identifiant&gt;</code>) partent, remplacés par ceux de la base rejouée. Les 20 liens <code>&lt;link rel="preload"&gt;</code> d'images partent aussi : ils demandaient des images à la racine du site, où elles n'existent pas.</li>
+<li><strong>Dans ses scripts</strong> : <code>figer-neufs.mjs</code>, <code>composer-neufs.mjs</code> et <code>fournisseurs.mjs</code>, que <code>histoire.mjs</code> remplace. Les sondes posées pour trouver pourquoi un lien restait sans effet (<code>SONDE=1</code>, le second appui) sont retirées une fois la cause trouvée : le saut vers Messages, qui tue les gestes du navigateur sans écran (ci-dessous). L'attente de deux minutes par écran part avec la cause du ralentissement ; elle ne reste que pour la réponse de l'assistant et la lecture du ticket, qui passent par l'IA.</li>
+<li><strong>Dans les suites</strong> : la copie de la garde contre le saut vers Messages, écrite dans <code>scripts/e2e-browser.ts</code>, vit une fois dans <code>scripts/_navigateur.mjs</code>, et les deux lanceurs la posent.</li>
+<li><strong>Dans l'appli</strong> : la table de libellés de l'assistant ; l'écriture des retraits au départ de la page ; la ligne de devis vide qu'une TVA retirée laissait ; le <code>montant</code> nu des lignes rendues au modèle ; la seconde passe de <code>RechercherChantier</code> sur le seul nom du chantier, et le <code>ILIKE</code> de la phrase entière dans <code>RechercherLignesDevis</code>.</li>
+<li><strong>Dans la mémoire du dépôt</strong> : la ligne « serveur lent » de <code>TODO.md</code>, qui accusait le serveur d'un ralentissement venu de l'horloge du navigateur ; la tâche « refaire la facture de la visite » ; les trois restes du 21 novembre (le script manquant, les chantiers datés de juillet, l'image préchargée).</li>
+</ul>
+<h2 id="ce-qui-a-été-fait-autrement-ou-refusé-et-pourquoi">Ce qui a été fait autrement, ou refusé, et pourquoi</h2>
+<ul>
+<li><strong>La visite n'a pas été retouchée écran par écran : elle a été rejouée entière.</strong> La facture seule demandait de recomposer une trentaine d'écrans à la main, avec les montants du devis, des règlements, de la TVA et du dossier du comptable, qui en dépendent. Rejouée, chaque montant vient de l'appli : 680 € HT au devis, 918 € TTC avec le dessouchage, 516 € après l'acompte, 136 € de TVA collectée.</li>
+<li><strong>Deux causes venaient du banc d'essai, pas de l'appli.</strong> L'horloge décalée du navigateur, laissée réelle pour son horloge monotone, ralentissait Chromium environ 25 fois : le navigateur de l'histoire décale les deux. Et un saut vers <code>sms:</code> dans un navigateur sans écran coupe tout geste sur la page : la garde des suites (<code>RETENIR_LE_SAUT_VERS_LA_MESSAGERIE</code>) est posée aussi par la visite. Ce ne sont pas des défauts de ton téléphone.</li>
+<li><strong>Le prix du dessouchage perdu venait du script.</strong> Il rouvrait la page à la première réponse du serveur, pendant que le prix partait encore. Il attend désormais le calme des écritures (<code>ecrituresDeLEcran</code>, déjà employé par deux suites). Un rechargement dans le dixième de seconde qui suit un prix tapé n'est pas ton geste. Qu'une case tapée puis la page quittée aussitôt garde son prix chez toi : pas vérifié (le retrait, lui, est corrigé ci-dessus).</li>
+</ul>
+<h2 id="la-demande">La demande</h2>
+<blockquote>1 Oui et regarde si il y a d'autre chose à corriger 2 ok</blockquote>
+<p>(sa réponse aux deux questions ouvertes du lot des dates : 1, refaire la facture de la visite guidée ; 2, un prix changé ou augmenté reste quand son devis part)</p>
+<h2 id="les-inventaires">Les inventaires</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande qui l'a tirée du code</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>commits du lot, après celui des dates (la fusion de <code>main</code> exclue)</td>
+<td><code>git log --oneline --no-merges --first-parent bfa265713..HEAD | wc -l</code></td>
+<td>33, celui de ce document compris</td>
+</tr>
+<tr>
+<td>fichiers du lot, après celui des dates (ceux de <code>main</code> exclus)</td>
+<td><code>git log --no-merges --first-parent --name-only --format= bfa265713..HEAD | sort -u | grep -v '^$' | wc -l</code></td>
+<td>102, ce document et sa page compris</td>
+</tr>
+<tr>
+<td>fichiers des outils de l'assistant</td>
+<td><code>git ls-files src/server/ai/tools | wc -l</code></td>
+<td>37 : 35 portent un libellé, <code>registre.ts</code> et <code>chantier-vise.ts</code> ne sont pas des outils</td>
+</tr>
+<tr>
+<td>libellés que l'écran tenait avant</td>
+<td><code>git show bfa265713:src/components/atlas/AssistantSidebar.tsx | sed -n '/const libelles: Record/,/^  };/p' | grep -c ":"</code></td>
+<td>14 lignes, dont sa déclaration : 13 libellés</td>
+</tr>
+<tr>
+<td>montants de ligne que les outils de l'assistant rendent au modèle</td>
+<td><code>grep -n "montant\b|montant:|prixUnitaire|prix:" src/server/ai/tools/*.ts | grep -v "^\S*:\s*\*|//"</code></td>
+<td>16 lignes : les lignes de <code>LireDevis</code> et de <code>RechercherLignesDevis</code> (nommées HT, 5 lignes) ; le prix d'un tarif dans <code>LireTarifs</code> et <code>RechercherTarifsCompatibles</code> (3 lignes, leur description dit hors taxes : un tarif devient une ligne HT, 12 € le ml × 25 ml = 300 € HT au devis de la visite) ; le prix de <code>RechercherHistoriquePrix</code> (1 ligne, laissée : rien dans <code>src</code> n'écrit cet historique, <code>git grep -n "enregistrerPrixHistorique(" -- src</code> ne rend que sa définition, on ne sait pas dire s'il est HT) ; les montants TTC nommés comme tels ou payés (le reste dû, les paiements, les pièces des fournisseurs et des tickets, 5 lignes) ; deux descriptions (2 lignes)</td>
+</tr>
+<tr>
+<td>outils du registre</td>
+<td><code>awk 'NR&gt;=37 &amp;&amp; /^\];/{exit} NR&gt;=37' src/server/ai/tools/registre.ts | grep -c "^  [a-zA-Z]"</code></td>
+<td>34</td>
+</tr>
+<tr>
+<td>écrans qui emploient le tiroir des retraits</td>
+<td><code>git grep -l "useRetraits(" -- src | wc -l</code></td>
+<td>18 fichiers, dont le crochet lui-même : 17 écrans, 19 appels</td>
+</tr>
+<tr>
+<td>appelants de <code>retirerCategorieTva</code></td>
+<td><code>git grep -n "retirerCategorieTva(" -- src scripts</code></td>
+<td>6 : sa définition, l'action du devis (<code>actions.ts:426</code>), 4 appels de <code>test-tva-multiple-db.ts</code></td>
+</tr>
+<tr>
+<td>la même règle de la ligne vide</td>
+<td><code>git grep -n "ligneOuverteAEcrire(" -- src</code></td>
+<td>6 : sa définition, le devis (2), la facture modifiée (2), le retrait d'une TVA</td>
+</tr>
+<tr>
+<td>« Retirer la TVA » ailleurs que sur le devis</td>
+<td><code>git grep -n "Retirer la TVA" -- src</code></td>
+<td>2 : le devis et sa fiche du mode d'emploi ; la facture retire ses lignes une à une</td>
+</tr>
+<tr>
+<td>lanceurs de navigateur qui posent la garde du saut vers Messages</td>
+<td><code>git grep -l 'addInitScript(RETENIR_LE_SAUT_VERS_LA_MESSAGERIE)' -- scripts</code></td>
+<td>2</td>
+</tr>
+<tr>
+<td>sauts vers Messages par <code>location.assign</code>, que la garde ne retient pas</td>
+<td><code>git grep -n 'location.assign(' -- 'src/app/chantiers/**/Transmettre*.tsx' | wc -l</code></td>
+<td>3</td>
+</tr>
+<tr>
+<td>lecteurs de la quantité d'une ligne</td>
+<td><code>git grep -n "mesureDuTravail(" -- src scripts ':!scripts/test-quantite-commerciale.ts'</code></td>
+<td>10 : sa définition, 7 dans <code>proposition-prix.ts</code>, le devis dicté sans prix (<code>devis-depuis-dictee.ts:459</code>), le diagnostic de la dictée (<code>verifier-chaine-dictee.mts:354</code>)</td>
+</tr>
+<tr>
+<td>l'ancienne règle encore lue ailleurs</td>
+<td><code>git grep -n "quantiteCommerciale(" -- src scripts ':!scripts/test-quantite-commerciale.ts'</code></td>
+<td>2 : sa définition, et son appel par <code>mesureDuTravail</code></td>
+</tr>
+<tr>
+<td>lanceurs de Chromium à soi qui touchent un envoi</td>
+<td><code>grep -rln "chromium.launch(" scripts appli/scripts --include=*.ts --include=*.mts --include=*.mjs --include=*.cjs | xargs grep -l "Envoyer le devis|sms:|Envoyer la facture"</code></td>
+<td>0, depuis que <code>screenshot-devis-reel.ts</code> passe par <code>lancerNavigateur</code></td>
+</tr>
+<tr>
+<td>repères <code>data-atlas</code> que l'histoire touche</td>
+<td><code>grep -o 'data-atlas="[^"]*"' appli/scripts/visite-guidee/histoire.mjs | sort -u | wc -l</code></td>
+<td>90</td>
+</tr>
+<tr>
+<td>écrans de la visite</td>
+<td><code>grep -o 'data-ecran="[^"]*"' appli/visite-guidee.html | sort -u | wc -l</code></td>
+<td>131 (124 sur <code>main</code>)</td>
+</tr>
+<tr>
+<td>étapes de la visite</td>
+<td><code>node -e 'const s=require("fs").readFileSync("appli/visite-guidee.html","utf8");const i=s.indexOf("  const C = ");console.log(JSON.parse(s.slice(i+12,s.indexOf("\n",i)).replace(/;$/,"")).etapes.length)'</code></td>
+<td>92 (91 avant : l'aperçu du dossier du comptable s'ajoute)</td>
+</tr>
+<tr>
+<td>« Travaux en plus » et images préchargées dans la visite</td>
+<td><code>grep -c 'Travaux en plus|&lt;link rel="preload"' appli/visite-guidee.html</code></td>
+<td>0 (11 et 20 sur <code>main</code>)</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué (la suite, ou « pas vérifié »)</th>
+</tr></thead><tbody>
+<tr>
+<td><code>Outil.libelle</code> et <code>libellesDesSources</code></td>
+<td><code>git grep -n "Record&lt;string, string&gt; = {" -- src/components/atlas</code> : aucune autre table de noms d'outils à l'écran</td>
+<td><code>git grep -n "libellesDesSources" -- src</code> : l'action de l'assistant (<code>src/app/assistant/actions.ts</code>), qui le donne à <code>AssistantSidebar.tsx</code></td>
+<td><code>npx tsx scripts/test-libelles-des-sources.ts</code> : 5 cas, 0 échec ; l'écran <code>01d-assistant-reponse</code> de la visite dit « Sources : • Chantiers »</td>
+</tr>
+<tr>
+<td>la mesure répondue devenue quantité (<code>quantiteDeLaMesure</code>, <code>caracteristiqueDeLUnite</code>)</td>
+<td><code>git grep -n "caracteristiqueDeLaQuantite(" -- src</code> : le sens aller, déjà tenu</td>
+<td><code>git grep -n "quantiteCommerciale(|quantiteDeLaMesure(" -- src</code> : la proposition de vente et le devis dicté</td>
+<td><code>npx tsx scripts/test-quantite-commerciale.ts</code> : 24 cas, 0 échec, 6 rouges sur le code d'avant ; <code>npx tsx scripts/test-longueur-repondue-db.ts</code> : 5 cas, 0 échec, 1 rouge sur le code d'avant</td>
+</tr>
+<tr>
+<td><code>mesureDuTravail</code> partout où une ligne prend sa quantité</td>
+<td><code>git grep -n "quantiteCommerciale(" -- src scripts ':!scripts/test-quantite-commerciale.ts'</code> : 2, sa définition et son appel par <code>mesureDuTravail</code></td>
+<td><code>git grep -n "mesureDuTravail(" -- src scripts</code> : 9 appels, la proposition de vente (7), le devis dicté sans prix, le diagnostic de la dictée</td>
+<td><code>npx tsx scripts/test-quantite-commerciale.ts</code> : 24 cas, 0 échec ; les 19 suites du chiffrage sur la base montée (<code>test-proposition-prix</code>, <code>test-tarif-depuis-dictee-db</code>, <code>test-main-oeuvre-dictee-db</code>, <code>test-haie-par-essence-db</code>…) : 0 échec ; <code>test-longueur-repondue-db</code> : 6 cas, 0 échec, le nouveau rouge sur le code d'avant ; l'écran <code>10-devis</code> de la visite : 25 ml × 12 €</td>
+</tr>
+<tr>
+<td><code>useRetraits</code> : la trace au geste, <code>charge</code>, <code>idDurable</code></td>
+<td><code>git grep -n "addEventListener(\"pagehide\"" -- src</code> : plus aucune écriture au départ d'une page</td>
+<td><code>git grep -l "useRetraits(" -- src</code> : 17 écrans</td>
+<td><code>npm run test:e2e -- --seulement "test-retrait-survit-au-depart-e2e"</code> : 5 cas, 0 échec, 3 rouges sur le code d'avant ; les 94 suites navigateur des écrans touchés : 94 sur 94</td>
+</tr>
+<tr>
+<td><code>retirerCategorieTva</code> retire la ligne vide</td>
+<td><code>git grep -n "Retirer la TVA" -- src</code> : la facture n'a pas de retrait par taux</td>
+<td><code>git grep -n "retirerCategorieTva(" -- src scripts</code> : l'action du devis, qui rend les lignes parties à l'écran (<code>DevisCompletClient.tsx</code>, <code>retirerLaTva</code>)</td>
+<td><code>npx tsx scripts/test-tva-multiple-db.ts</code> : 12 cas, 0 échec, rouge sur le code d'avant (« 7 !== 5 ») ; <code>npm run test:e2e -- --seulement "test-tva-multiple-e2e,test-devis-tva-et-main-d-oeuvre-e2e"</code> : 2 suites sur 2 ; le nouveau cas navigateur sur le code d'avant : pas vérifié (un dossier à part ne construit pas l'appli : Turbopack refuse ses modules liés ; la suite base, elle, rougit sur le code d'avant)</td>
+</tr>
+<tr>
+<td><code>montantHt</code> dans <code>LireDevis</code> et <code>RechercherLignesDevis</code></td>
+<td><code>grep -n "montant\b|prix:" src/server/ai/tools/*.ts</code> : le prix d'un tarif, lu aussi par le code (<code>CorrespondanceTarif</code>, <code>src/lib/tarifs-correspondants.ts</code>) : sa description dit hors taxes plutôt que de renommer un type partagé</td>
+<td><code>git grep -n "montantHt" -- src</code> : le fournisseur de développement (<code>dev.ts:667</code>), qui écrit « € HT »</td>
+<td><code>test-copier-ligne-devis</code> : 14 cas, 0 échec, le nouveau rouge sur le code d'avant (« undefined == '450.00' ») ; <code>test-assistant-joint-les-pieces-db</code>, <code>test-ia-09-chercher-par-nom</code>, <code>test-schema-outils</code>, <code>test-assistant-se-corrige</code>, <code>test-libelles-des-sources</code>, <code>test-tarif-vide-assistant-db</code>, <code>test-appel-fournisseurs-ia</code> : 0 échec ; trois suites navigateur de l'assistant (<code>test-assistant-joint-le-devis-e2e</code>, <code>test-fil-assistant-e2e</code>, <code>test-assistant-en-tete-e2e</code>) : 3 sur 3 ; la visite rejouée : « un montant HT de 495,00 € »</td>
+</tr>
+<tr>
+<td>la recherche d'un dossier par ses mots (<code>rechercher-chantier.ts</code>, <code>rechercherLignesDevisEntreprise</code>)</td>
+<td><code>git grep -n "filtrerClientsParNom(|clientNom} ILIKE|ilike(" -- src</code> : 12 lignes ; seuls ces deux outils reçoivent une phrase du modèle, les autres filtrent ce qu'il tape à l'écran (la liste des clients, le planning, la fiche de sécurité, l'entretien, les prix d'achat), où la règle de l'écran reste la même</td>
+<td><code>git grep -n "RechercherChantier|rechercherLignesDevisEntreprise(" -- src scripts</code> : l'outil de l'assistant, son fournisseur de développement (<code>dev.ts:237</code>), les outils qui renvoient vers lui</td>
+<td><code>test-ia-09-chercher-par-nom</code> 21 sur 21 (2 rouges sans la correction), <code>test-copier-ligne-devis</code> 15 sur 15 (1 rouge sans), <code>test-agent-gestes</code> 37, <code>test-assistant-se-corrige</code> 11, <code>test-libelles-des-sources</code> 5, <code>test-schema-outils</code>, <code>test-assistant-joint-les-pieces-db</code> : 0 échec ; les trois suites navigateur de l'assistant : 3 sur 3</td>
+</tr>
+<tr>
+<td>la garde du saut vers Messages dans <code>_navigateur.mjs</code></td>
+<td><code>git grep -n "location.assign" -- src</code> : trois sauts vers Messages qu'elle ne retient pas (ce qui reste ouvert)</td>
+<td><code>git grep -l "RETENIR_LE_SAUT_VERS_LA_MESSAGERIE" -- scripts appli</code> : les deux lanceurs</td>
+<td><code>npm run test:e2e -- --seulement "envoi-client,envoyer-la-facture,fiche-chantier"</code> : 3 suites, 14 cas, 0 échec</td>
+</tr>
+<tr>
+<td><code>ecrituresDeLEcran</code> employé par l'histoire</td>
+<td><code>git grep -n "waitForResponse" -- appli/scripts/visite-guidee</code> : 0, plus d'attente de la première réponse</td>
+<td><code>git grep -n "ecrituresDeLEcran" -- scripts appli</code> : deux suites et l'histoire</td>
+<td>l'histoire entière rejouée (passe 11) : code 0, 131 écrans ; le module compte désormais les écritures elles-mêmes, et ses deux suites sont rejouées : <code>npm run test:e2e -- --seulement "test-heures-des-rappels-e2e,test-compteurs-de-l-equipe-e2e"</code>, 2 sur 2</td>
+</tr>
+<tr>
+<td><code>histoire.mjs</code>, <code>donnees.ts</code>, <code>parcourir.mjs</code>, <code>appli/visite-guidee.html</code></td>
+<td><code>grep -c 'Travaux en plus' appli/visite-guidee.html</code> : 0</td>
+<td><code>git grep -n "visite-guidee.html" -- src scripts</code> : la route qui la sert (<code>src/app/visite-guidee/route.ts</code>) et le site</td>
+<td><code>node appli/scripts/visite-guidee/histoire.mjs</code> : code 0, 131 écrans ; <code>node appli/scripts/visite-guidee/parcourir.mjs</code> : « Aucun défaut. » aux quatre largeurs</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<p>Le skill <code>revue-des-oublis</code>, un second agent qui ne voyait ni la conversation ni ses conclusions, sur le diff <code>bfa265713..HEAD</code>. Dix-huit trouvailles, chacune relue dans le code avant d'être corrigée ou écartée.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché (sa commande)</th>
+<th>Ce qu'elle a trouvé</th>
+<th>La décision, et ce qui a été relu</th>
+</tr></thead><tbody>
+<tr>
+<td>les lignes de l'aperçu touchées par l'histoire (<code>grep -n "ligne-a-couper" appli/scripts/visite-guidee/histoire.mjs</code>)</td>
+<td>1. le script visait les lignes par leur rang, pour un devis de trois lignes ; il en a deux : il touchait les totaux, et le guide disait « le tilleul passe en page 2 » et « avant le ramassage »</td>
+<td><strong>corrigé</strong> : le tilleul se vise par l'identifiant de sa ligne en base (<code>histoire.mjs:223</code> et <code>:480</code>, après la passe 10 où il ne précédait plus les totaux), l'espace se pose avant les totaux (<code>LES_TOTAUX</code>, <code>histoire.mjs:222</code>), le guide le dit (<code>histoire.mjs</code>, <code>docs/visite-guidee.md</code>) ; relu <code>VisionneusePdf.tsx:598</code> (un bouton par morceau, <code>data-cle</code>) et <code>document-commun.ts:2177</code> (<code>totaux</code>)</td>
+</tr>
+<tr>
+<td>la réponse de l'assistant figée (<code>sed -n 3p 01d-assistant-reponse.txt</code>)</td>
+<td>2. il demandait lequel des deux chantiers de Mme Costa, sous un guide qui disait « Il la retrouve »</td>
+<td><strong>corrigé</strong> : la question nomme Vertou, et l'histoire refuse de figer une réponse sans « claustra » et son prix (495 ou 165) ; relu <code>donnees.ts:111</code> (la ligne de claustra à 3 × 165 €)</td>
+</tr>
+<tr>
+<td>le total du dessouchage dans le guide (<code>grep -o "le total passe à [^.]*" appli/visite-guidee.html</code>)</td>
+<td>3. 816 € au lieu de 918 €</td>
+<td><strong>corrigé</strong> avant la revue (l'attente du calme des écritures) ; relu par <code>grep -o "le total passe à [^.]*" appli/visite-guidee.html</code> : « 918 € » à la passe 11 (918,00 € sur l'écran figé), « 1 026 € » à la passe 13, où le ramassage a sa propre ligne (1 026,00 € sur l'écran figé)</td>
+</tr>
+<tr>
+<td>les textes du guide autour de la fiche de sécurité (<code>grep -n "24h-fiche-pdf" appli/scripts/visite-guidee/histoire.mjs</code>)</td>
+<td>4. « Ce que reçoit votre client. » juste après « Un particulier n'a pas à la recevoir »</td>
+<td><strong>corrigé</strong> : « La fiche, en PDF », « Son croquis et les signatures, gardés avec le chantier. » (<code>histoire.mjs:871</code>)</td>
+</tr>
+<tr>
+<td>ce que la trace d'une hausse porte (<code>grep -n "hausseGardee|augmentations.retirer" src/app/reglages/fournisseurs/FournisseursPartenaires.tsx</code>)</td>
+<td>5. la société de la hausse n'y était pas : la trace se range sous l'adresse des fournisseurs sans la fiche ouverte, et la page suivante l'appliquait à la société qu'elle ouvrait</td>
+<td><strong>corrigé</strong> : la société voyage avec le geste (<code>{ taux, ids, societeId }</code>), une trace sans elle n'est pas reprise ; nouveau cas dans <code>test-retrait-survit-au-depart-e2e.ts</code> (une autre société ouverte d'abord) : rouge sans la correction (« la hausse s'est écrite sous l'autre société : aucun prix n'a monté »), vert deux fois avec</td>
+</tr>
+<tr>
+<td>les autres lecteurs de la quantité d'une ligne (<code>git grep -n "quantiteCommerciale(" -- src scripts</code>)</td>
+<td>6. sept lecteurs gardaient l'ancienne règle : une ligne réunie sans prix ou au prix dicté restait « 1 »</td>
+<td><strong>corrigé</strong> : les sept passent par <code>mesureDuTravail</code>, qui reste la seule porte (<code>git grep -n "quantiteCommerciale(" -- src scripts ':!scripts/test-quantite-commerciale.ts'</code> : 2, sa définition et son appel par <code>mesureDuTravail</code>) ; les 19 suites du chiffrage : 0 échec ; nouveau cas dans <code>test-longueur-repondue-db.ts</code>, rouge sur le code d'avant</td>
+</tr>
+<tr>
+<td>l'entrée de ce lot dans <code>CHANGELOG.md</code> et ses renvois (<code>node scripts/verifier-memoire.mjs</code>)</td>
+<td>7. pas d'entrée ; celle des dates citait <code>fournisseurs.mjs</code>, supprimé</td>
+<td><strong>corrigé</strong> : l'entrée est écrite, le renvoi mort corrigé ; <code>verifier-memoire.mjs</code> : « Mémoire du dépôt cohérente »</td>
+</tr>
+<tr>
+<td>la règle du départ de la page dans la mémoire (<code>grep -n "pagehide" ARCHITECTURE.md HANDOVER.md</code>)</td>
+<td>8. <code>ARCHITECTURE.md</code> et <code>HANDOVER.md</code> décrivaient encore l'écriture au départ de la page, et la garde dans <code>e2e-browser.ts</code></td>
+<td><strong>corrigé</strong> dans les deux : <code>ARCHITECTURE.md:3086</code> dit l'inscription au geste. Relu en écrivant ce document : <code>grep -n "pagehide" ARCHITECTURE.md HANDOVER.md</code> rendait encore <code>ARCHITECTURE.md:37077</code> (les idées « ne partent qu'à la fermeture du tiroir, le minuteur, <code>pagehide</code> ou le démontage »), corrigé à son tour ; la commande ne rend plus rien</td>
+</tr>
+<tr>
+<td>le mode d'emploi de la visite (<code>grep -n "Travaux en plus|91 étapes|ramassage" docs/visite-guidee.md</code>)</td>
+<td>9. l'espace avant le ramassage, « Travaux en plus », « 91 étapes », et sa page périmée</td>
+<td><strong>corrigé</strong>, la page refaite par <code>md-en-page.mjs</code></td>
+</tr>
+<tr>
+<td>les commentaires de la visite (<code>grep -n "composer-neufs|travaux en plus" appli/visite-guidee.html appli/scripts/visite-guidee/LISEZ-MOI.md</code>)</td>
+<td>10. un renvoi à <code>composer-neufs.mjs</code>, supprimé ; « travaux en plus » dans le mode d'emploi</td>
+<td><strong>corrigé</strong> : <code>_poser.mjs</code> (qui écrit <code>data-visite-meme</code>, <code>_poser.mjs:134</code>), « Modifier la facture »</td>
+</tr>
+<tr>
+<td>l'inventaire des sauts par <code>location.assign</code> (<code>git grep -n "location.assign(" -- src</code>)</td>
+<td>11. sa commande comptait autre chose que les trois sauts nommés</td>
+<td><strong>corrigé</strong> : la commande vise les trois appels des écrans de transmission (<code>TransmettreAuClient.tsx:196</code>, <code>TransmettreLaFacture.tsx:248</code> et <code>:296</code>) ; les deux autres appels (<code>CarteVisite.tsx:31</code>, <code>instrumentation-client.ts:61</code>) ne vont pas vers Messages</td>
+</tr>
+<tr>
+<td>le compte des libellés de l'assistant (<code>grep -n "libelle:" src/server/ai/tools/*.ts</code>)</td>
+<td>12. 13 libellés, pas 14 (la ligne de déclaration était comptée) ; le commentaire de la suite disait « vingt autres »</td>
+<td><strong>corrigé</strong> : 13 sur 34, « vingt et un autres » (<code>test-libelles-des-sources.ts:7</code>) et ici</td>
+</tr>
+<tr>
+<td>les lanceurs de Chromium (<code>grep -rln "chromium.launch(" scripts appli/scripts</code>)</td>
+<td>13. <code>screenshot-devis-reel.ts</code> lançait le sien, sans la garde, et touche « Envoyer le devis »</td>
+<td><strong>corrigé</strong> : il passe par <code>lancerNavigateur</code> ; aucun autre lanceur à soi ne touche un envoi (la même commande, filtrée sur « Envoyer », ne rend rien)</td>
+</tr>
+<tr>
+<td>ce que l'histoire écrit hors du dépôt (<code>grep -n "writeFileSync|tmpdir" appli/scripts/visite-guidee/histoire.mjs</code>)</td>
+<td>14. un fichier <code>/tmp/atlas-histoire-ecrans.json</code> que personne ne lit ; le dossier du ticket jamais retiré ; l'en-tête disait ne toucher que la base et la visite</td>
+<td><strong>corrigé</strong> : le fichier ne s'écrit plus, le dossier du ticket part après la lecture (<code>rmSync</code>, <code>histoire.mjs:20</code>), l'en-tête nomme le journal et les images demandées (<code>histoire.mjs:16</code>)</td>
+</tr>
+<tr>
+<td>les dates des commentaires de <code>donnees.ts</code> (<code>grep -n "// Le " appli/scripts/visite-guidee/donnees.ts</code>)</td>
+<td>15. « Le 21 novembre : ses deux fournisseurs », joué le 27 (<code>histoire.mjs:741</code>)</td>
+<td><strong>corrigé</strong> : « Le 27 novembre » (<code>donnees.ts:122</code>)</td>
+</tr>
+<tr>
+<td>la liste des écrans regardés (<code>grep -n "^## Les écrans regardés" docs/lot-visite-sur-main.md</code>)</td>
+<td>16. absente</td>
+<td><strong>corrigé</strong> : la section « Les écrans regardés » (<code>docs/lot-visite-sur-main.md:117</code>), chaque image ouverte avec l'outil de lecture</td>
+</tr>
+<tr>
+<td>le ticket de carburant (<code>ticket.py:15</code>)</td>
+<td>17. 38,20 L × 1,895 € font 72,39 €, pas 72,40 €</td>
+<td><strong>corrigé</strong> : 40,00 L × 1,810 € = 72,40 € (<code>ticket.py:15</code>), et l'écran figé <code>37-tva-ticket-lu</code> lit 72,40</td>
+</tr>
+<tr>
+<td>l'écran <code>15-devis-envoye</code> (<code>sed -n 3p 15-devis-envoye.txt</code>)</td>
+<td>18. la carte du haut est la réponse de Mme Costa du 10 novembre, sous « Le devis est parti »</td>
+<td><strong>corrigé</strong> : le guide montre la ligne « Devis envoyé » de M. Lefèvre (<code>regard</code>, <code>histoire.mjs:877</code>) ; la carte reste, c'est ce que ton accueil montre ce jour-là</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>l'histoire rejouée et ses chiffres ; une trace rejouée sous un autre compte sur le même téléphone (la clé ne porte que l'adresse et le nom du tiroir) ; un tiroir qui reste monté quand l'adresse change (la liste des chantiers) ; le rendu des écrans</td>
+<td>l'histoire est rejouée ici (<code>node appli/scripts/visite-guidee/histoire.mjs</code>, « Les tests ») ; les deux autres : <strong>pas vérifié</strong>, ouverts plus bas</td>
+</tr>
+</tbody></table></div>
+<h2 id="les-tests">Les tests</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qui a été joué</th>
+<th>Résultat</th>
+</tr></thead><tbody>
+<tr>
+<td>suites base du lot</td>
+<td><code>test-tva-multiple-db</code> (12), <code>test-longueur-repondue-db</code> (6) : 0 échec, sur la base montée ; puis, la mesure du travail étendue aux sept lecteurs, les 19 suites qui atteignent le chiffrage (<code>git grep -lE "\b(preparerPropositionPrix|preparerDevisDepuisDictee|enregistrerPrecisionsEtReprendre|questionsRestantes|prixDeLaLigne|questionMainOeuvre)\(" -- 'scripts/test-*'</code>, sans les suites navigateur, plus celles de <code>proposition-prix</code>) : 0 échec</td>
+</tr>
+<tr>
+<td>suites sans base du lot</td>
+<td><code>test-libelles-des-sources</code> (5), <code>test-quantite-commerciale</code> (24) : 0 échec</td>
+</tr>
+<tr>
+<td>les mêmes sur le code d'avant</td>
+<td><code>test-quantite-commerciale</code> : 6 rouges (la quantité répondue, la mesure du travail) ; <code>test-longueur-repondue-db</code> : 1 rouge, puis le cas de la ligne réunie sans prix, rouge à son tour (« quantite: 1 ») ; <code>test-tva-multiple-db</code> : rouge (« 7 !== 5 ») ; <code>test-retrait-survit-au-depart-e2e</code> : 3 rouges (« '5.00' !== null »)</td>
+</tr>
+<tr>
+<td>suites navigateur des écrans touchés</td>
+<td>94 sur 94 (le devis, la facture et sa modification, les fournisseurs, l'assistant, les écrans du tiroir des retraits) ; puis <code>test-tva-multiple-e2e</code> et <code>test-devis-tva-et-main-d-oeuvre-e2e</code> après la correction de la TVA : 2 sur 2. La dérivation officielle du lot en compte 277 : les 183 autres partent avec la batterie</td>
+</tr>
+<tr>
+<td>l'histoire de la visite</td>
+<td><code>node appli/scripts/visite-guidee/histoire.mjs</code>, treize passes en tout. Passe 7 : arrêtée par le suivi des écritures (une écriture comptée sans son départ), d'où l'ensemble des écritures. Passe 8 : arrêtée par son propre contrôle, l'assistant ayant répondu sans le prix. Passe 10 : complète, mais l'assistant y disait « 495,00 € TTC » (d'où <code>montantHt</code>) et le ramassage, sorti sur sa ligne, prenait la place du tilleul dans l'aperçu (d'où la visée par identifiant). Passe 11, sur l'appli reconstruite au commit <code>394cead61</code> : code 0, 131 écrans figés, 92 étapes. Puis <code>main</code> a avancé de 12 commits, dont le formulaire du nouveau chantier et l'identité, que cinq écrans de la visite montrent : fusionné, reconstruit. Passe 12 : arrêtée par son contrôle, l'assistant ne retrouvant pas « Costa Vertou » (d'où les deux recherches corrigées). Passe 13, sur l'appli fusionnée et reconstruite au commit <code>3c58381f8</code> : code 0, 131 écrans figés, 92 étapes, les trois écrans de véhicules d'avant partis ; l'assistant y répond « un montant hors taxes de 495,00 € » ; l'IA y a sorti le ramassage sur sa propre ligne (770 € HT), et le guide le suit (le total passe à 1 026 €, il reste 624 € à payer)</td>
+</tr>
+<tr>
+<td>le parcours de la visite</td>
+<td><code>node appli/scripts/visite-guidee/parcourir.mjs</code> sur la visite de la passe 11 : 320, 390, 1024 et 1280 px parcourus, 41 portes des Réglages, 334 boutons d'essai, le guide le plus lent à 419 ms : « Aucun défaut. » ; puis sur celle de la passe 13, la visite publiée : les quatre largeurs, 41 portes, 374 boutons d'essai, le plus lent à 326 ms (processeur ralenti quatre fois) : « Aucun défaut. »</td>
+</tr>
+<tr>
+<td>gardes</td>
+<td><code>test-pas-de-doublon</code>, <code>test-pas-de-pansement</code>, <code>test-pas-de-code-mort</code>, <code>test-couches</code>, <code>test-nom-cause</code>, <code>test-aucune-fleche</code>, <code>test-toujours-un-retour</code>, <code>test-todo-sans-titre-menteur</code>, <code>test-aucun-tiret</code>, <code>test-chartes-lisibles</code>, <code>test-chiffre-dans-la-case</code>, <code>test-une-seule-recherche</code>, <code>test-garde-fusion-main</code> : verts, rejoués sur l'arbre fusionné avec <code>main</code> ; <code>npx tsc --noEmit</code> : 0 erreur. <code>garde-tirets.mjs</code> et <code>garde-doublons.mjs</code> ne comptent pas : ce sont des crochets d'édition qui lisent un geste sur leur entrée (<code>garde-tirets.mjs:112</code>, <code>garde-doublons.mjs:104</code>), et lancés seuls ils ne vérifient rien ; leurs règles sont tenues sur tout le dépôt par <code>test-aucun-tiret</code> et <code>test-pas-de-doublon</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="les-écrans-regardés">Les écrans regardés</h2>
+<p>Chaque écran de la visite est figé par l'appli bâtie, avec son image et son texte (<code>ATLAS_IMAGES_HISTOIRE</code>). Ouverts à l'image, aux passes 10, 11 ou 13 (la 13, sur l'appli fusionnée avec <code>main</code>, est celle de la visite publiée) :</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Écran</th>
+<th>Ce qui y a été vu</th>
+</tr></thead><tbody>
+<tr>
+<td><code>01d-assistant-reponse</code> (l'assistant)</td>
+<td>la ligne « Pose de claustras en bois, 3 panneaux », 495,00 € HT, le devis 2026-000002 en pièce, « Sources : • Chantiers • Devis »</td>
+</tr>
+<tr>
+<td><code>12b-apercu-ligne</code> (l'aperçu du devis)</td>
+<td>passe 10 : le ramassage choisi au lieu du tilleul, d'où la visée par identifiant ; passes 11 et 13 : l'élagage du tilleul choisi, qu'il soit la dernière ligne ou celle du milieu</td>
+</tr>
+<tr>
+<td><code>04-nouveau-entreprise</code> (la fiche client, passe 13)</td>
+<td>la feuille sur l'accueil, Entreprise choisie, les cases SIRET et n° TVA venues de <code>main</code></td>
+</tr>
+<tr>
+<td><code>r-identite</code> (Mon entreprise, passe 13)</td>
+<td>l'écran de <code>main</code> : nom, métier, forme juridique, « Voir un exemple »</td>
+</tr>
+<tr>
+<td><code>12e-apercu-espace</code></td>
+<td>le tilleul en page 2 après le saut, l'espace posé avant les totaux, 816,00 €</td>
+</tr>
+<tr>
+<td><code>15-devis-envoye</code> (l'accueil)</td>
+<td>la carte de Mme Costa en haut, la ligne de M. Lefèvre « Devis envoyé, sans réponse » visible dessous, où le guide pointe</td>
+</tr>
+<tr>
+<td><code>27-travail-ajoute</code> (Modifier la facture)</td>
+<td>le devis repris ligne à ligne, 25 ml à 12 €</td>
+</tr>
+<tr>
+<td><code>37-tva-ticket-lu</code> (Ma TVA)</td>
+<td>le ticket lu : 72,40, taux 20, TVA 12,07 €</td>
+</tr>
+<tr>
+<td><code>24h-fiche-pdf</code> (la fiche de sécurité)</td>
+<td>le PDF signé, avec des numéros fictifs</td>
+</tr>
+</tbody></table></div>
+<p>Lus par leur texte figé (la passe 11) : <code>10-devis</code> (680 € HT), <code>27-travail-ajoute</code> (918,00 € TTC) ; à la passe 13, 770 € HT et 1 026,00 € TTC ; <code>27-reglement-recu</code>, <code>38-tva-ticket-ajoute</code> (43,07 € déductibles), <code>39-tva-collectee</code> (136,00 €), <code>46b-apercu</code>, <code>47-dossier-range</code>.</p>
+<p>Pas regardés à l'image dans ce lot : la fiche d'un fournisseur et sa hausse (tenue par <code>test-retrait-survit-au-depart-e2e</code>), et les 17 écrans du tiroir des retraits (tenus par leurs suites navigateur, 94 sur 94).</p>
+<h2 id="la-batterie">La batterie</h2>
+<p>Pas jouée. <code>npm run niveau</code> : niveau 3 (« une migration : son impact vit dans les données », la 0275 du lot des dates, sur la même branche), donc <code>npm run verifier:avant-livraison</code>, sur ton « oui ».</p>
+<h2 id="la-mesure">La mesure</h2>
+<ul>
+<li>trouvé par la revue : 18</li>
+<li>trouvé par la session en rejouant la visite : 8 défauts de l'appli (les sources, la longueur, la ligne réunie, le retrait perdu, la TVA vide, le saut vers Messages qui coupait les suites, le hors taxes annoncé TTC par l'assistant, et le client qu'il ne retrouvait pas par sa ville ou sa civilité), et deux causes du banc (l'horloge du navigateur, le script trop pressé)</li>
+<li>trouvé par le patron après livraison : 0</li>
+</ul>
+<h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Qui le tranche</th>
+</tr></thead><tbody>
+<tr>
+<td>La batterie (niveau 3), puis <code>main</code></td>
+<td>ton « oui », puis ton go</td>
+</tr>
+<tr>
+<td>Une ligne qui réunit la taille de la haie (25 ml × 12 €) et un ramassage chiffré au forfait (90 €) sort 300 € : le forfait n'y entre pas</td>
+<td>toi : le ramassage doit-il rester sur sa propre ligne ? (<code>TODO.md</code>, en tête)</td>
+</tr>
+<tr>
+<td>Trois sauts vers Messages passent par <code>location.assign</code> (<code>TransmettreAuClient.tsx:196</code>, <code>TransmettreLaFacture.tsx:248</code> et <code>:296</code>) : la garde des suites ne les retient pas</td>
+<td>la session, si une suite les touche un jour</td>
+</tr>
+<tr>
+<td>Un retrait laissé en attente s'écrit à la réouverture du même écran, pas d'un autre ; l'appli fermée, il attend qu'il revienne sur cet écran</td>
+<td>la session, si tu le vois</td>
+</tr>
+<tr>
+<td>Deux comptes sur le même téléphone : la trace se range sous l'adresse et le nom du tiroir (<code>useRetraits.ts:219</code>), pas sous le compte. Le second compte la rejouerait sous sa propre entreprise, où la RLS ne lui montre pas les lignes du premier : rien ne devrait s'écrire. <strong>Pas vérifié</strong></td>
+<td>la session, si un téléphone sert à deux comptes</td>
+</tr>
+<tr>
+<td>Un tiroir qui reste monté quand l'adresse change (la liste des chantiers) reprend les traces de la nouvelle adresse (<code>useRetraits.ts:368</code>), et inscrit ses retraits suivants sous elle (<code>cleRef</code>, <code>:224</code>) ; une trace posée sous l'ancienne y attend le retour sur elle, et s'écrirait alors une seconde fois, ce qu'un retrait supporte (<code>useRetraits.ts:43</code>). <strong>Pas vérifié</strong></td>
+<td>la session</td>
+</tr>
+<tr>
+<td>La même dictée a donné le ramassage réuni à la haie (680 € HT, passes 6 à 9 et 11) ou sur sa propre ligne à 90 € (770 € HT, passes 10 et 13) : c'est la nature que l'IA lit qui décide (<code>src/lib/lignes-vendables.ts:326</code>). Les deux devis sont justes ; la visite publiée montre la passe 13</td>
+<td>toi, avec la question du forfait ci-dessus</td>
+</tr>
+<tr>
+<td>La réponse de l'assistant varie d'une passe à l'autre : l'histoire s'arrête si elle ne donne pas la ligne de claustra, son prix, ou si elle dit TTC (arrivé à la passe 8), et se rejoue</td>
+<td>la session, à chaque refonte de la visite</td>
+</tr>
+<tr>
+<td><code>RechercherLignesDevis</code> compare en SQL (<code>ILIKE</code>) : la casse ne compte pas, les accents si (« Reze » ne trouve pas « Rezé »). <code>RechercherChantier</code>, lui, suit la règle de l'écran, sans accents. Plier les accents en SQL demande l'extension <code>unaccent</code>, une migration</td>
+<td>la session, si tu le vois ; pas corrigé dans ce lot</td>
+</tr>
+<tr>
+<td>L'adresse de la visite publiée, une fois sur <code>main</code></td>
+<td>la session, quand elle répondra 200</td>
+</tr>
+</tbody></table></div>
+</main>
+</body>
+</html>

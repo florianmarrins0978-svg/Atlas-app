@@ -142,6 +142,10 @@ const EXCLUSIONS_MOTIVEES: Record<string, string> = {
   notifications_poussees:
     "le registre de ce qui a déjà sonné, pour qu'un rappel ne sonne pas deux fois : un journal de la " +
     "tournée, aucune donnée de son métier",
+  // Les relances de la facture Cause qui attend (migration 0280).
+  relances_factures_atlas:
+    "le registre des relances parties pour une facture Cause qui attend, pour qu'aucune ne parte deux " +
+    "fois : un journal du réveil de l'heure, aucune donnée de son métier, comme notifications_poussees",
 };
 
 /** Les tables qui portent une entreprise, absentes de l'export, et que rien n'excuse. */

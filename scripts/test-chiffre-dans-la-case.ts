@@ -155,11 +155,23 @@ const CASES_FIXES: CaseFixe[] = [
   { fichier: "src/components/atlas/PartenairesDeLaMainOeuvre.tsx", repere: "Votre marge sur ce partenaire", plusLong: "999", pourquoi: "une marge en pour cent, entière" },
 ];
 
+/**
+ * Une classe nommée une fois dans le fichier (`const CASE_DE_LIGNE = "w-24 …"`,
+ * `ChampsDuDevis.tsx`, que la case Réf. partage depuis le 28 décembre 2026) se
+ * lit comme si elle était écrite dans la case : la mesure suit la largeur là où
+ * elle est déclarée, au lieu d'exiger sa copie.
+ */
+function avecSesClassesNommees(corps: string, source: string): string {
+  let lu = corps;
+  for (const [, nom, classes] of source.matchAll(/^const ([A-Z][A-Z0-9_]*) = "([^"]*)";$/gm)) lu = lu.replace(new RegExp(`\\b${nom}\\b`, "g"), `"${classes}"`);
+  return lu;
+}
+
 /** Les cases chiffrées d'un fichier : `<input>` numériques, et `ChampChiffre` laissées à la mise en page. */
 function casesChiffrees(source: string): string[] {
   const cases: string[] = [];
   for (const m of source.matchAll(/<(input|ChampChiffre)\b([\s\S]*?)\/>/g)) {
-    const corps = m[2];
+    const corps = avecSesClassesNommees(m[2], source);
     if (m[1] === "input" && !/inputMode="(decimal|numeric)"|type="number"/.test(corps)) continue;
     if (m[1] === "ChampChiffre" && !/largeurMinimum=\{null\}/.test(corps)) continue;
     cases.push(corps);

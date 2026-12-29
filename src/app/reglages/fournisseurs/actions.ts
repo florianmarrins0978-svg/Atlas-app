@@ -30,9 +30,9 @@ import {
   retirerDevisRecu,
   retirerPrixAchat,
 } from "@/server/repositories/fournisseurs-partenaires";
-import { lireAdresseMail, lireMarge, lireMorceauDeMessage, lireTelephone, nomDuPrix, referenceDuPrix, sourceDuPrixTape, UNITES_ACHAT, type RubriqueAchat } from "@/lib/prix-achat";
+import { lireAdresseMail, lireMarge, lireMorceauDeMessage, lireTelephone, nomDeLaSociete, nomDuPrix, referenceDuPrix, sourceDuPrixTape, tauxDAchat, TVA_A_CHOISIR, UNITES_ACHAT, type RubriqueAchat } from "@/lib/prix-achat";
 import { lireUneHausse, lireUnPrix } from "@/lib/feuilles-du-taux";
-import { seScanneUneEtiquette, sourceDeLEtiquette, UNITE_D_UNE_ETIQUETTE, type EtiquetteLue } from "@/lib/etiquette-lue";
+import { peutEtreUneEtiquette, seLitCommeUneEtiquette, seScanneUneEtiquette, sourceDeLEtiquette, UNITE_D_UNE_ETIQUETTE, type EtiquetteLue } from "@/lib/etiquette-lue";
 import { getEntreprise } from "@/server/repositories/entreprises";
 import { normaliserPourRecherche } from "@/lib/recherche-client";
 import { montantLu } from "@/lib/import-tarifs";
@@ -89,11 +89,11 @@ function journaliser(quoi: string, err: unknown) {
 export async function creerSocieteAction(rubrique: RubriqueAchat, nom: string): Promise<{ ok: true; id: string } | Refus> {
   const garde = await patron("ajouter un fournisseur ou un partenaire");
   if (!garde.ok) return garde;
-  const propre = nom.replace(/\s+/g, " ").trim();
+  const propre = nomDeLaSociete(nom);
   if (!propre) return { ok: false, raison: "Donnez son nom." };
   if (rubrique !== "fournisseur" && rubrique !== "partenaire") return { ok: false, raison: "Cette rubrique n’existe pas." };
   try {
-    const s = await creerSociete(garde.ctx, rubrique, propre.slice(0, 120));
+    const s = await creerSociete(garde.ctx, rubrique, propre);
     declarerLEcriture();
     return { ok: true, id: s.id };
   } catch (err) {
@@ -208,7 +208,8 @@ export async function ajouterPrixAction(
     const s = await getSociete(garde.ctx, societeId);
     if (!s) return { ok: false, raison: "Cette société n’existe plus." };
     if (!UNITES_ACHAT[s.rubrique].includes(ligne.unite)) return { ok: false, raison: "Choisissez son unité." };
-    await ajouterPrixAchat(garde.ctx, s.id, { nom, unite: ligne.unite, prixHt, source: sourceDuPrixTape(jourIso(new Date())) });
+    // Sans TVA : la ligne dit « TVA à donner », et se touche pour la donner (sa planche du 28 décembre 2026).
+    await ajouterPrixAchat(garde.ctx, s.id, { nom, unite: ligne.unite, prixHt, tauxTva: null, source: sourceDuPrixTape(jourIso(new Date())) });
     declarerLEcriture();
     return { ok: true };
   } catch (err) {
@@ -231,18 +232,22 @@ export async function retirerPrixAction(id: string): Promise<{ ok: true } | Refu
 }
 
 /**
- * Changer un prix en touchant sa ligne (sa planche du 27 décembre 2026). Le
- * montant se relit par la règle d'un prix tapé (`lireUnMontantTape`), et le
- * même refus se dit qu'à l'ajout.
+ * Changer un prix en touchant sa ligne (sa planche du 27 décembre 2026), et sa
+ * TVA sur la même feuille (celle du 28 décembre). Le montant se relit par la
+ * règle d'un prix tapé (`lireUnMontantTape`), et le même refus se dit qu'à
+ * l'ajout ; le taux, par celle d'un taux lu (`tauxDAchat`). `taux` `null` :
+ * aucune pastille touchée, celui du prix reste.
  */
-export async function changerPrixAction(id: string, prix: string): Promise<{ ok: true; change: boolean } | Refus> {
+export async function changerPrixAction(id: string, prix: string, taux: string | null): Promise<{ ok: true; change: boolean } | Refus> {
   const garde = await patron("changer un prix d'achat");
   if (!garde.ok) return garde;
   const lu = lireUnPrix(prix);
   if ("refus" in lu) return { ok: false, raison: lu.refus };
+  const tauxTva = taux === null ? null : tauxDAchat(taux);
+  if (taux !== null && tauxTva === null) return { ok: false, raison: TVA_A_CHOISIR };
   if (!estUnIdentifiant(id)) return { ok: false, raison: "Ce prix n’existe plus." };
   try {
-    const r = await changerPrixAchat(garde.ctx, id, lu.valeur, sourceDuPrixTape(jourIso(new Date())));
+    const r = await changerPrixAchat(garde.ctx, id, lu.valeur, tauxTva, sourceDuPrixTape(jourIso(new Date())));
     if (!r) return { ok: false, raison: "Ce prix n’existe plus." };
     if (r.change) declarerLEcriture();
     return { ok: true, change: r.change };
@@ -282,23 +287,15 @@ export async function augmenterLesPrixAction(
 }
 
 /**
- * LIRE L'ÉTIQUETTE D'UNE PLANTE, en pépinière (sa planche du 27 décembre 2026,
- * choix A). **Rien ne se garde** : ni la photo, ni un devis (« ça me va »).
- * La photo passe par la porte de toutes les photos (`preparerPhotoEntrante`)
- * et la borne des téléversements, puis se lit ; elle n'est rangée nulle part.
+ * Une photo prête, lue comme une étiquette, celle d'une plante en pépinière
+ * (sa planche du 27 décembre 2026, choix A). **Rien ne se garde** : ni la
+ * photo, ni un devis (« ça me va »). Sans lecture, sa raison, que l'écran dit,
+ * comme `lireLeFichier` : rien n'est levé, sans quoi un devis lu en même temps
+ * (`lireCeQuiArrive`) tomberait avec elle.
  */
-export async function lireUneEtiquetteAction(formData: FormData): Promise<{ ok: true; etiquette: EtiquetteLue } | Refus> {
-  const garde = await patron("lire l'étiquette d'une plante");
-  if (!garde.ok) return garde;
-  const { ctx } = garde;
+async function lireLaPhotoDeLEtiquette(octets: Buffer, mimeType: string): Promise<{ ok: true; etiquette: EtiquetteLue } | Refus> {
   try {
-    const fichier = formData.get("fichier");
-    if (!(fichier instanceof File)) return { ok: false, raison: "Aucune photo reçue." };
-    const limite = await verifierLimite(`televersement:${ctx.entrepriseId}`, LIMITES.televersementFichier);
-    if (!limite.autorise) return { ok: false, raison: limite.message };
-    const prete = await preparerPhotoEntrante(fichier, "étiquette en pépinière");
-    if (!prete.ok) return { ok: false, raison: prete.raison };
-    const [photo] = await morceauxALire({ octets: Buffer.from(prete.photo.octets), mimeType: prete.photo.mimeType, redressee: false });
+    const [photo] = await morceauxALire({ octets, mimeType, redressee: false });
     const lu = await lireEtiquette(photo);
     if (!lu.ok) logger.warn("Lecture d'une étiquette refusée", { raison: lu.raison });
     return lu;
@@ -310,23 +307,40 @@ export async function lireUneEtiquetteAction(formData: FormData): Promise<{ ok: 
 
 /**
  * L'article d'une étiquette lue entre dans ses prix, **au prix qu'il a tapé**
- * (choix A). Il passe par la règle des lignes d'un devis (`prendreLesLignes`) :
- * la même référence ou le même nom remplace le prix d'avant, barré ; sinon il
- * s'ajoute. Une plante se compte à la pièce.
+ * (choix A), et à la TVA qu'il a touchée (sa planche du 28 décembre 2026 :
+ * une étiquette n'en imprime aucune). Il passe par la règle des lignes d'un
+ * devis (`prendreLesLignes`) : la même référence ou le même nom remplace le
+ * prix d'avant, barré ; sinon il s'ajoute. Une plante se compte à la pièce.
+ * `taux` `null` : aucune pastille touchée, la ligne dira « TVA à donner ».
+ *
+ * **Chez un fournisseur qu'il n'a pas encore** (`{ nouveau }`, la porte de la
+ * liste, sa planche du 28 décembre 2026) : la société ne naît qu'avec ce
+ * premier prix, tout relu avant, comme un devis rangé depuis la liste
+ * (`rangerLeDevisLuAction`) ; « Annuler » ne laisse rien.
  */
 export async function ajouterLEtiquetteAction(
-  societeId: string,
+  chez: string | { nouveau: string },
   etiquette: { nom: string | null; reference: string | null },
-  prix: string
-): Promise<{ ok: true } | Refus> {
+  prix: string,
+  taux: string | null
+): Promise<{ ok: true; societeId: string } | Refus> {
   const garde = await patron("ajouter le prix d'une étiquette");
   if (!garde.ok) return garde;
+  let chezQui: { id: string } | { nouveau: string };
+  if (typeof chez === "string") chezQui = { id: chez };
+  else {
+    const nouveau = nomDeLaSociete(chez.nouveau);
+    if (!nouveau) return { ok: false, raison: "Donnez le nom du fournisseur." };
+    chezQui = { nouveau };
+  }
   const nom = nomDuPrix(etiquette.nom);
   if (!nom) return { ok: false, raison: "Donnez son nom." };
   const lu = lireUnPrix(prix);
   if ("refus" in lu) return { ok: false, raison: lu.refus };
+  const tauxTva = taux === null ? null : tauxDAchat(taux);
+  if (taux !== null && tauxTva === null) return { ok: false, raison: TVA_A_CHOISIR };
   try {
-    const societe = await getSociete(garde.ctx, societeId);
+    const societe = "id" in chezQui ? await getSociete(garde.ctx, chezQui.id) : await creerSociete(garde.ctx, "fournisseur", chezQui.nouveau);
     if (!societe) return { ok: false, raison: "Cette société n’existe plus." };
     if (!seScanneUneEtiquette(societe.rubrique)) return { ok: false, raison: "Une étiquette se scanne chez un fournisseur." };
     const reference = referenceDuPrix(etiquette.reference);
@@ -334,10 +348,10 @@ export async function ajouterLEtiquetteAction(
       garde.ctx,
       { source: sourceDeLEtiquette(reference, jourIso(new Date())), devisRecuId: null },
       societe,
-      [{ designation: nom, reference, unite: UNITE_D_UNE_ETIQUETTE, prixHt: lu.valeur }]
+      [{ designation: nom, reference, unite: UNITE_D_UNE_ETIQUETTE, prixHt: lu.valeur, tauxTva }]
     );
     declarerLEcriture();
-    return { ok: true };
+    return { ok: true, societeId: societe.id };
   } catch (err) {
     journaliser("Ajout du prix d'une étiquette impossible", err);
     return { ok: false, raison: "Le prix n’a pas pu être enregistré. Réessayez." };
@@ -455,6 +469,36 @@ async function lireLeFichier(pret: FichierPret, rubrique: RubriqueAchat): Promis
   }
 }
 
+/**
+ * CE QUI ARRIVE PAR UNE PORTE, LU : un devis, une facture, ou l'étiquette
+ * d'une plante. Sa règle du 28 décembre 2026 : *« Peu importe par quelle porte
+ * je passe, il doit pouvoir reconnaître et enregistrer un devis [ou] une
+ * étiquette »*. « Scanner une étiquette » ne lisait qu'une étiquette, et un
+ * devis photographié par là devenait le nom d'une plante ; « Importer un
+ * fichier » lisait tout comme un devis.
+ *
+ * La lecture du devis dit ce qu'est la photo, et sans elle la porte
+ * (`seLitCommeUneEtiquette`). Par le scan, l'étiquette est l'attendue : sa
+ * lecture part en même temps, sans quoi chaque étiquette attendrait deux
+ * lectures l'une après l'autre, et il les scanne à la file. Par une autre
+ * porte, le devis est l'attendu : l'étiquette ne se lit que reconnue, et un
+ * devis ne coûte qu'une lecture. Ailleurs (un PDF, un tableur, un
+ * partenaire), aucune étiquette ne se lit.
+ */
+async function lireCeQuiArrive(
+  pret: FichierPret,
+  rubrique: RubriqueAchat,
+  parLeScan: boolean
+): Promise<{ lecture: LectureDuDevis } | { etiquette: { ok: true; etiquette: EtiquetteLue } | Refus }> {
+  const etiquette = () => lireLaPhotoDeLEtiquette(pret.octets, pret.mimeRange);
+  if (parLeScan && peutEtreUneEtiquette(pret.nature, rubrique)) {
+    const [lecture, lue] = await Promise.all([lireLeFichier(pret, rubrique), etiquette()]);
+    return seLitCommeUneEtiquette(lecture, pret.nature, rubrique, true) ? { etiquette: lue } : { lecture };
+  }
+  const lecture = await lireLeFichier(pret, rubrique);
+  return seLitCommeUneEtiquette(lecture, pret.nature, rubrique, parLeScan) ? { etiquette: await etiquette() } : { lecture };
+}
+
 async function garderLeFichier(
   ctx: Awaited<ReturnType<typeof getCurrentCtx>>,
   societeId: string,
@@ -464,8 +508,7 @@ async function garderLeFichier(
 ) {
   const objet = await enregistrerObjet(`entreprises/${ctx.entrepriseId}/devis-recus`, pret.octets, pret.extension, pret.mimeRange);
   const nom =
-    (typeof nomDonne === "string" ? nomDonne.replace(/\s+/g, " ").trim().slice(0, 120) : "") ||
-    `${genre === "facture" ? "Facture" : "Devis"} du ${aujourdhui()}`;
+    nomDeLaSociete(nomDonne) ?? `${genre === "facture" ? "Facture" : "Devis"} du ${aujourdhui()}`;
   return ajouterDevisRecu(ctx, societeId, {
     nom,
     fichierCle: objet.storageKey,
@@ -477,17 +520,27 @@ async function garderLeFichier(
 
 /**
  * GARDER UN DEVIS OU UNE FACTURE REÇUS — une photo, un PDF, ou un fichier Excel
- * ou CSV (sa demande du 23 octobre 2026), nommé. Le fichier est rangé tout de
- * suite (« se garde ») ; ce qu'Atlas y LIT est seulement rendu à l'écran.
+ * ou CSV (sa demande du 23 octobre 2026), nommé. Le fichier est rangé dès qu'il
+ * est lu ; ce qu'Atlas y LIT est seulement rendu à l'écran.
  * **Aucun prix n'est écrit avant son accord** (`accepterLignesDuDevisAction`),
  * comme `ImportTarifs.tsx`.
  *
  * La lecture ne fait jamais échouer le dépôt : sans elle, le document est gardé
  * et les prix se tapent à la main.
+ *
+ * **Sauf l'étiquette d'une plante** (sa capture du 28 décembre 2026) : la photo
+ * du photinia importée depuis sa photothèque était gardée sous « Devis », et
+ * l'écran disait « 1 ligne laissée de côté », faute du prix hors taxes qu'une
+ * étiquette n'imprime pas. Reconnue par la lecture, chez un fournisseur, elle
+ * rend ce que porte l'étiquette et rien ne se garde (son choix A du
+ * 27 décembre 2026, `etiquette-lue.ts`). C'est pourquoi le fichier se range
+ * après sa lecture, et non avant. « Scanner une étiquette » est l'une de ces
+ * portes : un devis photographié par là se garde comme un devis
+ * (`lireCeQuiArrive`).
  */
 export async function deposerDevisRecuAction(
   formData: FormData
-): Promise<{ ok: true; devisId: string; lecture: LectureDuDevis } | Refus> {
+): Promise<{ ok: true; devisId: string; lecture: LectureDuDevis } | { ok: true; etiquette: EtiquetteLue } | Refus> {
   const garde = await patron("garder un devis ou une facture reçus");
   if (!garde.ok) return garde;
   const { ctx } = garde;
@@ -499,8 +552,11 @@ export async function deposerDevisRecuAction(
     if (!societe) return { ok: false, raison: "Cette société n’existe plus." };
     const prep = await preparerLeFichier(formData.get("fichier"), genre, societe.rubrique, ctx.entrepriseId);
     if (!prep.ok) return prep;
+    // La porte ne décide que si la lecture ne dit pas ce qu'est la photo (`seLitCommeUneEtiquette`).
+    const arrive = await lireCeQuiArrive(prep.pret, societe.rubrique, formData.get("porte") === "scan");
+    if ("etiquette" in arrive) return arrive.etiquette;
+    const { lecture } = arrive;
     const devis = await garderLeFichier(ctx, societe.id, prep.pret, formData.get("nom"), genre);
-    const lecture = await lireLeFichier(prep.pret, societe.rubrique);
     const lu = lecture.ok ? lecture.devis : null;
     // Les totaux se gardent sur la facture même s'il ne prend aucun prix : ils
     // disent ce qu'il a payé, à côté du fichier. Les deux lus, elle entre aux
@@ -571,7 +627,8 @@ export async function taperLesTotauxAction(factureId: string, formData: FormData
   }
 }
 
-type LigneAPrendre = { designation: string; reference?: string | null; unite: string; prixHt: string };
+/** Une ligne à prendre ; son taux, `null` ou absent, ne se lit pas (`tauxDAchat`). */
+type LigneAPrendre = { designation: string; reference?: string | null; unite: string; prixHt: string; tauxTva?: string | null };
 
 /** D'où viennent les prix d'un devis ou d'une facture : « Lu sur le devis … », et le document qui les emporte s'il se retire. */
 function origineDuDocument(devis: { id: string; nom: string; recuLe: string; genre: "devis" | "facture" }) {
@@ -621,12 +678,15 @@ async function prendreLesLignes(
       reference: referenceDuPrix(l.reference),
       unite: l.unite,
       prixHt,
+      // Relu comme à la lecture du devis : un taux venu du navigateur qui
+      // n'est pas des siens ne s'écrit pas, la ligne dira « TVA à donner ».
+      tauxTva: tauxDAchat(l.tauxTva),
       ...origine,
     };
     const r = rapprocherDuPrix({ designation: nom, reference: ligne.reference, unite: l.unite, prixHt }, connus);
     const ancienId = r.etat !== "nouveau" ? r.ancien.id : null;
-    // L'ancien retiré entre-temps, ailleurs (un autre appareil, un devis
-    // retiré) : il n'y a plus rien à remplacer, et la ligne s'ajoute.
+    // L'ancien remplacé entre-temps : son remplaçant se remplace ; retiré à la
+    // main, il n'y a plus rien à remplacer, et la ligne s'ajoute.
     const pose = (ancienId && (await remplacerPrixAchat(ctx, ancienId, ligne))) || (await ajouterPrixAchat(ctx, societe.id, ligne));
     // Deux lignes du même document pour la même pièce : la seconde remplace
     // la première, jamais un prix déjà retiré.
@@ -680,8 +740,17 @@ function pasLuiMeme(e: EmetteurLu | null, sonNom: string | null): EmetteurLu | n
   return e.email === null && e.telephone === null ? null : { ...e, nom: null };
 }
 
+/**
+ * Lire ce qu'il dépose depuis la liste, sans avoir choisi la société : un
+ * devis, ou l'étiquette d'une plante. **L'étiquette se lit ici aussi** (sa
+ * règle du 28 décembre 2026, *« peu importe par quelle porte »*, et sa planche
+ * du même jour) : reconnue par la lecture du devis, elle se lit à son tour,
+ * et revient avec ses fournisseurs, pour qu'il dise chez lequel elle entre.
+ * Rien ne se garde : ni la photo, ni une société.
+ */
 export async function lireUnDevisSansSocieteAction(formData: FormData): Promise<
   | { ok: true; lecture: LectureDuDevis; emetteur: EmetteurLu | null; reconnue: SocieteProposee | null; siennes: SocieteProposee[] }
+  | { ok: true; etiquette: EtiquetteLue; siennes: SocieteProposee[] }
   | Refus
 > {
   const garde = await patron("lire un devis reçu");
@@ -692,8 +761,15 @@ export async function lireUnDevisSansSocieteAction(formData: FormData): Promise<
     const prep = await preparerLeFichier(formData.get("fichier"), "devis", rubrique, ctx.entrepriseId);
     if (!prep.ok) return prep;
     const [lecture, entreprise, societes] = await Promise.all([lireLeFichier(prep.pret, rubrique), getEntreprise(ctx), listerSocietes(ctx, rubrique)]);
-    const emetteur = pasLuiMeme(lecture.ok ? lecture.devis.emetteur : null, entreprise?.nom ?? null);
     const siennes = societes.map((x) => ({ id: x.id, nom: x.nom, email: x.email, telephone: x.telephone }));
+    // Rangée comme un devis, elle deviendrait un devis vide chez un fournisseur
+    // créé de son passeport de plante : la même étiquette que sa capture du
+    // 28 décembre. La porte n'est pas le scan : la lecture seule la reconnaît.
+    if (seLitCommeUneEtiquette(lecture, prep.pret.nature, rubrique, false)) {
+      const lue = await lireLaPhotoDeLEtiquette(prep.pret.octets, prep.pret.mimeRange);
+      return lue.ok ? { ok: true, etiquette: lue.etiquette, siennes } : lue;
+    }
+    const emetteur = pasLuiMeme(lecture.ok ? lecture.devis.emetteur : null, entreprise?.nom ?? null);
     return { ok: true, lecture, emetteur, reconnue: societeReconnue(emetteur, siennes), siennes };
   } catch (err) {
     journaliser("Lecture d'un devis sans société impossible", err);
@@ -747,7 +823,7 @@ export async function rangerLeDevisLuAction(
       if (Object.keys(manquants).length > 0) await reglerContactSociete(ctx, s.id, manquants);
       societeId = s.id;
     } else {
-      const nom = texte("nom").replace(/\s+/g, " ").trim().slice(0, 120);
+      const nom = nomDeLaSociete(texte("nom"));
       if (!nom) return { ok: false, raison: "Donnez son nom." };
       const creee = await creerSociete(ctx, rubrique, nom, { email: mail.email, telephone: tel.telephone });
       societeId = creee.id;

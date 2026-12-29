@@ -5,7 +5,6 @@ import { exigerEcran, exigerFacturation } from "@/server/garde-action";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { logger } from "@/server/logger";
 import { creerChantier, getChantier } from "@/server/repositories/chantiers";
-import type { Ctx } from "@/server/repositories/context";
 import {
   chantierDuClientAFacturer,
   creerFactureSansDevis,
@@ -15,21 +14,18 @@ import type { ChantierAFacturer } from "@/lib/chantier-a-facturer";
 import { recopierPhotos } from "@/server/repositories/photos";
 import {
   trouverOuCreerClient,
-  completerLaFiche,
+  completerSaFicheDeLaSaisie,
   getClient,
   reconnaitreLeClient,
   type ReconnaissanceClient,
 } from "@/server/repositories/clients";
-import { canalRetenu, type CanalClient } from "@/lib/canal-client";
+import type { CanalClient } from "@/lib/canal-client";
+import { ceQuiVaSurSaFiche } from "@/lib/saisie-fiche-client";
 import { nomDuChantier } from "@/lib/nom-chantier";
-import { casesDuClient, type CiviliteClient } from "@/lib/civilite";
-import { referenceChorusLue } from "@/lib/facture-publique";
+import type { CiviliteClient } from "@/lib/civilite";
 import { jourIso } from "@/lib/jour";
 import { verifierLimite, LIMITES } from "@/server/rate-limit";
 import { preparerAudioEntrant } from "@/server/audio-entrant";
-import { siretLu } from "@/lib/siren";
-import { telephoneLu } from "@/lib/numero-telephone";
-import { numeroTvaLu } from "@/lib/autoliquidation";
 import { lireCoordonneesDictees } from "@/server/ai/services/coordonnees-service";
 
 export type CreerChantierInput = {
@@ -70,87 +66,6 @@ export type CreerChantierInput = {
   refuseLeRapprochement?: boolean;
 };
 
-/**
- * Ce qu'il tape se lit comme partout : un numéro qui ne joint personne ne
- * s'écrit pas, comme le SIRET plus bas ; l'écran l'a déjà refusé sous sa case,
- * par la même lecture (`telephoneLu`).
- *
- * Un canal sans la coordonnée correspondante est un cul-de-sac : l'envoi
- * s'annoncerait possible puis échouerait au dernier moment. On préfère ne rien
- * enregistrer et laisser l'écran d'envoi le dire clairement. **Il se calcule
- * pour le client reconnu aussi**, et c'est la moitié de sa demande du
- * 11 septembre 2026 : il choisissait « SMS » sur la fiche qui facture, et sa
- * fiche ne le retenait jamais.
- */
-function coordonneesLues(data: CreerChantierInput) {
-  const telephone = telephoneLu(data.telephone) || undefined;
-  const email = data.email?.trim() || undefined;
-  return { telephone, email, canal: canalRetenu(data.canal, { telephone, email }) };
-}
-
-/**
- * **Le SIRET et le n° TVA d'une entreprise** (sa demande du 4 octobre 2026),
- * **le SIRET et le code service d'un service public** (27 octobre 2026), par la
- * même porte que le reste : `completerLaFiche`, le vide seul. Les cases sont
- * celles de sa fiche (`casesDuClient`) : ce test lisait « entreprise » seule,
- * et une mairie créée ici perdait ce que sa facture Chorus attend. Une valeur
- * qui n'en est pas une ne s'écrit pas ; l'écran l'a déjà signalée sous sa
- * case, par la même lecture (`siretLu`, `numeroTvaLu`).
- */
-async function completerSesNumeros(ctx: Ctx, clientId: string, data: CreerChantierInput) {
-  const cases = casesDuClient(data.civilite);
-  const siret = (cases.siret && siretLu(data.siret)) || undefined;
-  const numeroTva = (cases.numeroTva && numeroTvaLu(data.numeroTva)) || undefined;
-  const codeService = (cases.codeService && referenceChorusLue(data.codeService ?? "")) || undefined;
-  if (!siret && !numeroTva && !codeService) return;
-  const fiche = await getClient(ctx, clientId);
-  if (fiche) await completerLaFiche(ctx, { ...fiche, creeLe: fiche.createdAt }, { siret, numeroTva, codeService });
-}
-
-/**
- * **CE QU'IL TAPE ENTRE DANS SA FICHE, et par la MÊME porte que partout
- * ailleurs.** Sa demande du 11 septembre 2026 : l'e-mail ajouté à la main sur
- * la fiche qui facture doit être là la prochaine fois qu'il tape le nom. La
- * règle (que du vide, jamais d'écrasement) vit dans `completerLaFiche`, et une
- * seule fois : recopiée ici, elle avait déjà oublié la civilité et le canal
- * d'envoi (`CLAUDE.md` §3).
- */
-async function completerLaFicheReconnue(ctx: Ctx, client: NonNullable<Awaited<ReturnType<typeof getClient>>>, data: CreerChantierInput) {
-  const { telephone, email, canal } = coordonneesLues(data);
-  await completerLaFiche(
-    ctx,
-    { ...client, creeLe: client.createdAt },
-    {
-      civilite: data.civilite,
-      telephone,
-      email,
-      adresse: data.adresseClient?.trim() || data.adresseChantier?.trim() || undefined,
-      canalCommunication: canal,
-    }
-  );
-  await completerSesNumeros(ctx, client.id, data);
-}
-
-/**
- * **Le client reconnu dont un chantier attend sa facture : ce qu'il a tapé
- * entre quand même dans sa fiche.** « Créer une facture » le mène alors à ce
- * chantier sans en créer un (`chantierDuClientAFacturer`), et ce chemin-là
- * sautait `creerChantierAction` : l'e-mail tapé se perdait. Sa demande du
- * 11 septembre 2026 vaut pour les deux chemins.
- */
-export async function completerLaFicheDuClientAction(
-  data: CreerChantierInput & { clientId: string }
-): Promise<{ ok: true } | { ok: false; raison: string }> {
-  const ctx = await getCurrentCtx();
-  await exigerEcran(ctx, "/chantiers", "compléter la fiche du client");
-  const client = await getClient(ctx, data.clientId);
-  if (!client) return { ok: false, raison: "Ce client n'existe plus. Retapez son nom." };
-  await completerLaFicheReconnue(ctx, client, data);
-  // Sa fiche a changé : la page du client gardée pour le retour se relit.
-  declarerLEcriture();
-  return { ok: true };
-}
-
 // Ne redirige pas elle-même (garde le comportement de navigation côté client,
 // comme avant) — retourne l'id du chantier créé, ou lève une erreur explicite.
 export async function creerChantierAction(data: CreerChantierInput): Promise<{ id: string }> {
@@ -165,11 +80,19 @@ export async function creerChantierAction(data: CreerChantierInput): Promise<{ i
   // qu'on peut changer en chemin, et la RLS rend indiscernables « effacé » et
   // « d'une autre entreprise », ce qui est exactement ce qu'on veut.
   const clientConnu = data.clientId ? await getClient(ctx, data.clientId) : null;
-  const { telephone, email, canal } = coordonneesLues(data);
+  // **Le canal se calcule AVANT la fourche**, et c'est la moitié de sa demande
+  // du 11 septembre 2026 : le client reconnu à l'écran passe par la branche du
+  // haut, qui l'ignorait. Il choisissait « SMS » sur la fiche qui facture, et
+  // sa fiche ne le retenait jamais.
+  const saFiche = ceQuiVaSurSaFiche(data);
+  const { telephone, email, canalCommunication: canal } = saFiche;
 
   if (clientConnu) {
+    // **CE QU'IL TAPE ENTRE DANS SA FICHE, et par la MÊME porte que partout
+    // ailleurs** (`completerSaFicheDeLaSaisie`, plus bas). Sa demande du
+    // 11 septembre 2026 : l'e-mail ajouté à la main sur la fiche qui facture
+    // doit être là la prochaine fois qu'il tape le nom.
     clientId = clientConnu.id;
-    await completerLaFicheReconnue(ctx, clientConnu, data);
   } else if (nomClient) {
     // **Retrouvé plutôt que recréé.** Le patron, le 17 août 2026 : *« si c'est
     // monsieur Martins et qu'on a déjà une fiche client monsieur Martins, le
@@ -192,7 +115,7 @@ export async function creerChantierAction(data: CreerChantierInput): Promise<{ i
       // mot pour mot de ce qu'il a saisi, sous une règle qu'il a lue avant de
       // laisser le champ vide. Il la corrige d'un geste sur le devis si les
       // deux diffèrent.
-      adresse: data.adresseClient?.trim() || data.adresseChantier?.trim() || undefined,
+      adresse: saFiche.adresse,
       // **« Ce n'est pas lui » traverse jusqu'ici, et il le faut.** Le refus est
       // pris à l'écran, mais c'est l'enregistrement qui range le chantier :
       // sans ce passage, le nom seul aurait retrouvé l'homme qu'il venait
@@ -200,8 +123,14 @@ export async function creerChantierAction(data: CreerChantierInput): Promise<{ i
       refuseLeRapprochement: data.refuseLeRapprochement,
     });
     clientId = client.id;
-    await completerSesNumeros(ctx, client.id, data);
   }
+
+  // **Ses coordonnées, son SIRET et son n° TVA** (sa demande du 4 octobre
+  // 2026), **le SIRET et le code service d'un service public** (27 octobre
+  // 2026), par la porte des trois chemins qui enregistrent cette fiche : le
+  // vide seul se complète. Retrouvé par `trouverOuCreerClient`, ses
+  // coordonnées y sont déjà ; ses numéros, non.
+  if (clientId) await completerSaFicheDeLaSaisie(ctx, clientId, saFiche);
 
   // Le nom se DÉDUIT de ce que le patron a donné : il n'a plus à en trouver un.
   // La règle vit dans `src/lib/nom-chantier.ts` et s'applique ici, côté serveur —
@@ -360,6 +289,21 @@ export async function reconnaitreLeClientAction(saisie: {
   // savoir qui est déjà chez lui.
   await exigerEcran(ctx, "/chantiers", "reconnaître un client");
   return reconnaitreLeClient(ctx, saisie);
+}
+
+/**
+ * « FACTURER » SUR LE DEVIS QUI ATTEND GARDE CE QU'IL A TAPÉ — 28 décembre
+ * 2026. Ce chemin ne crée aucun chantier (`chantierDuClientAFacturerAction`) :
+ * il partait vers la facture sans rien écrire, et le SIRET, le n° TVA ou
+ * l'e-mail tapés là ne revenaient pas la fois suivante (« il faut le garder en
+ * mémoire »). La même écriture que la création, le vide seul.
+ */
+export async function garderSurSaFicheAction(clientId: string, data: CreerChantierInput): Promise<void> {
+  const ctx = await getCurrentCtx();
+  await exigerEcran(ctx, "/chantiers", "compléter la fiche du client");
+  await completerSaFicheDeLaSaisie(ctx, clientId, ceQuiVaSurSaFiche(data));
+  // Sa fiche et la liste de ses clients portent ce qui vient d'y entrer.
+  declarerLEcriture();
 }
 
 /**

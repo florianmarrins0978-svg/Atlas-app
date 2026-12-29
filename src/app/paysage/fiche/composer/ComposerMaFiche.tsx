@@ -74,6 +74,7 @@ export default function FicheEntretienClient({
   const minuteurRemis = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const retraits = useRetraits({
+    nom: "prestations",
     valider: async (id) => {
       // Une famille ou une ligne : le préfixe tranche, et l'écriture qui suit
       // n'est pas la même. Deux tiroirs auraient été deux « Annuler » à

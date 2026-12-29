@@ -8,14 +8,16 @@ import ChampTelephone from "./ChampTelephone";
 import ChampFormeJuridique from "./ChampFormeJuridique";
 import ChampFinDExercice from "./ChampFinDExercice";
 import BandeauDesMetiers from "@/components/atlas/reglages/BandeauDesMetiers";
-import { ficheDuRegistreAction, majIdentiteAction, type FicheDuRegistre } from "./actions";
-import AuRegistre from "@/components/atlas/AuRegistre";
+import { ficheDuRegistreAction, majIdentiteAction } from "./actions";
+import type { FicheLueAuRegistre } from "@/server/registre-entreprises";
+import AuRegistre, { ReprisDuRegistre } from "@/components/atlas/AuRegistre";
+import { useFicheDuRegistre } from "@/components/atlas/RegistreSousLeSiret";
 import { numeroTvaFrancais } from "@/lib/autoliquidation";
 import { deposerAttestationAction, retirerAttestationAction } from "./attestation-actions";
 import { ATTESTATION_FORMATS, refusDeLAttestation } from "@/lib/attestation-decennale";
 import BarreEnregistrer from "@/components/atlas/BarreEnregistrer";
 import DemanderPreuve from "@/components/atlas/DemanderPreuve";
-import { sirenDepuisSiret, siretBienForme } from "@/lib/siren";
+import { sirenDepuisSiret } from "@/lib/siren";
 import { formeADuCapital, formeConnue } from "@/lib/formes-juridiques";
 import { capitalEnBase } from "@/lib/mentions-legales";
 import { enTeteDuDocument, type EnTeteDocument } from "@/lib/en-tete-document";
@@ -145,6 +147,7 @@ export default function IdentiteClient({
   aPrevenir,
   declarations,
   compteFranchise,
+  ceQueVousFacturez,
   attestationDeposee: attestationDeposeeInitiale,
   remarquesAttestation,
   servicesALaPersonne: servicesALaPersonneInitiaux,
@@ -182,6 +185,12 @@ export default function IdentiteClient({
    * que sous Franchise en base.
    */
   compteFranchise: React.ReactNode;
+  /**
+   * « Vous facturez » (migration 0262), monté par la page comme les
+   * déclarations, et sous l'un comme sous l'autre régime : la mention de la
+   * facture ne dépend pas de la TVA.
+   */
+  ceQueVousFacturez: React.ReactNode;
 }) {
   const [valeurs, setValeurs] = useState<Identite>(initial);
   /**
@@ -277,20 +286,12 @@ export default function IdentiteClient({
    * vaut pour les chiffres qui l'ont demandée, et seulement pour eux. « Repris »
    * remplace la fiche par une ligne, jusqu'au prochain SIRET.
    */
-  const [fiche, setFiche] = useState<{ pour: string; lue: Extract<FicheDuRegistre, { etat: "trouve" }>; reprise: boolean } | null>(null);
-  const chiffresDuSiret = valeurs.siret.replace(/\D/g, "");
-  const ficheDuSiret = fiche && fiche.pour === chiffresDuSiret ? fiche : null;
+  const registre = useFicheDuRegistre<FicheLueAuRegistre>((saisi) =>
+    ficheDuRegistreAction(saisi).then((lue) => (lue.etat === "trouve" ? lue : null))
+  );
+  const ficheDuSiret = registre.pour(valeurs.siret);
   /** Le numéro de TVA écrit par Cause à partir du SIREN, pour le dire sous la case. */
   const [tvaTiree, setTvaTiree] = useState<string | null>(null);
-
-  function demanderLaFiche(saisi: string) {
-    if (!siretBienForme(saisi)) return;
-    const pour = saisi.replace(/\D/g, "");
-    if (fiche?.pour === pour) return;
-    void ficheDuRegistreAction(saisi).then((lue) => {
-      if (lue.etat === "trouve") setFiche({ pour, lue, reprise: false });
-    });
-  }
 
   /**
    * Le numéro de TVA se CALCULE à partir du SIREN (`numeroTvaFrancais`) : il
@@ -307,7 +308,7 @@ export default function IdentiteClient({
 
   function reprendreLaFiche() {
     if (!ficheDuSiret) return;
-    const { nom, adresse, forme } = ficheDuSiret.lue;
+    const { nom, adresse, forme } = ficheDuSiret.fiche;
     const partiel: Partial<Identite> = {
       ...(nom ? { nom } : {}),
       ...(adresse ? { adresse } : {}),
@@ -316,7 +317,7 @@ export default function IdentiteClient({
     };
     for (const [cle, v] of Object.entries(partiel)) ecrire(cle as keyof Identite, v as never);
     enregistrer(partiel);
-    setFiche({ ...ficheDuSiret, reprise: true });
+    registre.reprise(true);
   }
 
   const manquent = casesQuiManquent(valeurs, assureurEnregistre, attestationDeposee, sap);
@@ -434,7 +435,7 @@ export default function IdentiteClient({
           onChange={(v) => ecrire("siret", v)}
           onFini={(duChamp) => {
             enregistrer({ siret: duChamp });
-            demanderLaFiche(duChamp);
+            registre.demander(duChamp);
           }}
           manquant={manquent.has("siret")}
           empeche="Vos factures ne sont pas conformes sans lui."
@@ -564,6 +565,7 @@ export default function IdentiteClient({
             {compteFranchise}
           </div>
         )}
+        {ceQueVousFacturez}
       </Paquet>
 
       <Paquet titre="Vous joindre">
@@ -1177,18 +1179,12 @@ function LeRegistre({
   fiche,
   onReprendre,
 }: {
-  fiche: { lue: Extract<FicheDuRegistre, { etat: "trouve" }>; reprise: boolean } | null;
+  fiche: { fiche: FicheLueAuRegistre; reprise: true | null } | null;
   onReprendre: () => void;
 }) {
   if (!fiche) return null;
-  if (fiche.reprise) {
-    return (
-      <p className="pb-3 text-[14px] font-semibold" data-atlas="repris-du-registre" style={{ color: colors.carteVertTexte }}>
-        Nom, forme et adresse repris du registre.
-      </p>
-    );
-  }
-  const { nom, adresse, forme } = fiche.lue;
+  if (fiche.reprise) return <ReprisDuRegistre className="pb-3">Nom, forme et adresse repris du registre.</ReprisDuRegistre>;
+  const { nom, adresse, forme } = fiche.fiche;
   if (!nom && !adresse) {
     return (
       <div className="pb-3">
@@ -1207,23 +1203,7 @@ function LeRegistre({
   }
   return (
     <div className="pb-3">
-      <AuRegistre
-        surCarte
-        nom={nom}
-        adresse={adresse}
-        forme={formeConnue(forme)?.nom ?? null}
-        enDessous={
-          <button
-            type="button"
-            data-atlas="reprendre-le-registre"
-            onClick={onReprendre}
-            className="mt-3 inline-flex min-h-[48px] w-full items-center justify-center rounded-full px-5 text-[16px] font-medium"
-            style={{ backgroundColor: colors.card, color: colors.ink, boxShadow: `inset 0 0 0 1.5px ${colors.line}` }}
-          >
-            Reprendre ces informations
-          </button>
-        }
-      />
+      <AuRegistre surCarte nom={nom} adresse={adresse} detail={formeConnue(forme)?.nom ?? null} onReprendre={onReprendre} />
     </div>
   );
 }

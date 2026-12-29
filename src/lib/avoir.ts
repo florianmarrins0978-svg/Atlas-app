@@ -1,6 +1,6 @@
 import Decimal from "decimal.js";
 import { enMinuscule } from "./capitale";
-import { tauxDeLaLigne, pourcentValide } from "./reduction-devis";
+import { tauxDeLaLigne, pourcentValide, ttcAuTaux } from "./reduction-devis";
 import { formatEuros } from "./termines-par-mois";
 import { lireUnMontantTape } from "./import-tarifs";
 
@@ -107,8 +107,7 @@ export function ttcApresAvoirs(totalTtc: string, avoirs: readonly { totalTtc: st
 function ttcDeLaLigne(ligne: LigneFacturePourAvoir, facture: FacturePourAvoir): Decimal {
   const pourcent = pourcentValide(facture.reductionPourcent);
   const ht = new Decimal(ligne.montant).times(pourcent === null ? 1 : new Decimal(100).minus(pourcent).dividedBy(100));
-  const taux = new Decimal(tauxDeLaLigne(ligne, facture.tauxTva));
-  return ht.times(taux.plus(100)).dividedBy(100).toDecimalPlaces(2);
+  return ttcAuTaux(ht, tauxDeLaLigne(ligne, facture.tauxTva));
 }
 
 /**

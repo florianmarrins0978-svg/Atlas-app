@@ -15,6 +15,7 @@ import { indicePourDictee } from "../src/server/ai/indice-dictee";
 import * as entreprisesRepo from "../src/server/repositories/entreprises";
 import { ajouterMot, creerEntree, listerCartes } from "../src/server/repositories/mots-catalogue";
 import { poserPrixGrille } from "../src/server/repositories/grille-prix";
+import { ajouterPrixAchat, creerSociete } from "../src/server/repositories/fournisseurs-partenaires";
 
 let passed = 0;
 let failed = 0;
@@ -117,6 +118,19 @@ async function main() {
     const avecSaGrille = await indicePourDictee(ctx);
     assert.ok(avecSaGrille.endsWith("Photinia."), `l'essence de sa grille ne ferme pas l'indice : « …${avecSaGrille.slice(-60)} »`);
     assert.ok(avecSaGrille.indexOf("rabattage sévère") < avecSaGrille.indexOf("Photinia"));
+
+    // **Ce qu'il achète chez ses fournisseurs s'entend aussi** (sa capture du
+    // 28 décembre 2026) : « Nordman » s'écrivait « Norman », et la ligne ne
+    // retrouvait plus ses sapins. Le mot de l'article seul, jamais sa taille ;
+    // et rien de la main d'œuvre d'un partenaire.
+    const gaec = await creerSociete(ctx, "fournisseur", "GAEC de la FONTAINE");
+    await ajouterPrixAchat(ctx, gaec.id, { nom: "NORDMAN COUPE 150/175", unite: "u", prixHt: "21.00", tauxTva: null, source: "Tapé" });
+    const pilou = await creerSociete(ctx, "partenaire", "Pilou");
+    await ajouterPrixAchat(ctx, pilou.id, { nom: "Grutage lourd", unite: "h", prixHt: "90.00", tauxTva: null, source: "Tapé" });
+    const avecSesAchats = await indicePourDictee(ctx);
+    assert.match(avecSesAchats, /\bNordman\b/, "l'article de son fournisseur n'arrive pas au transcripteur");
+    assert.doesNotMatch(avecSesAchats, /150\/175|COUPE/, "la taille de l'article prend la place de ses mots");
+    assert.doesNotMatch(avecSesAchats, /Grutage/, "la main d'œuvre d'un partenaire n'est pas un article");
   });
 
   await pg.end();

@@ -120,16 +120,20 @@ export function ligneOuverteAPoser(devis: {
  * exactement celle que ce fichier existe pour ne pas écrire.
  *
  * La quantité par défaut vaut « 1 » et ne compte donc pas : c'est ce que la
- * ligne porte sans qu'il y ait touché.
+ * ligne porte sans qu'il y ait touché. La référence tapée la première, si :
+ * sans elle, la case « Réf. » quittée ne s'écrivait nulle part (la revue du
+ * 28 décembre 2026).
  */
 export function ligneOuverteAEcrire(ligne: {
   libelle: string;
   quantite: string;
   prixUnitaire: string;
   unite?: string | null;
+  reference?: string | null;
 }): boolean {
   if (ligne.libelle.trim() !== "") return true;
   if ((ligne.unite ?? "").trim() !== "") return true;
+  if ((ligne.reference ?? "").trim() !== "") return true;
   // Lus comme la case les écrira (`chiffreCanonique`, vague 2 des doublons) :
   // `Number()` ne lisait pas « 1 234,56 », et ce prix tapé avant la
   // description se perdait. Ce qui ne se lit pas n'est rien à écrire.

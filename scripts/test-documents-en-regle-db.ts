@@ -21,7 +21,7 @@ import {
   terminerChantier,
 } from "../src/server/repositories/factures";
 import { withEntreprise } from "../src/server/db/with-entreprise";
-import { chantiers, clients, entreprises } from "../src/server/db/schema";
+import { chantiers, clients, entreprises, factures } from "../src/server/db/schema";
 import { TEXTE_ORIGINE_CONDITIONS_GENERALES } from "../src/lib/conditions-generales";
 import { nettoyerBase } from "./_test-db";
 import { texteDuPdf } from "./_lecteur-pdf-protege";
@@ -65,10 +65,15 @@ async function contexte(suffixe: string, enRegle = true): Promise<Ctx> {
 }
 
 /** Une facture directe, sur un chantier posé jeudi et vendredi derniers. */
-async function factureDuChantier(ctx: Ctx, nom = "Jardins Ribault", adresse: string | null = "4 rue de la Garenne, Rezé") {
+async function factureDuChantier(ctx: Ctx, nom = "Jardins Ribault", adresse: string | null = "4 rue de la Garenne, Rezé", siret: string | null = null) {
   // **Une entreprise** : la sous-traitance d'une facture sans devis ne s'offre
   // qu'à elle depuis le 4 octobre 2026.
   const client = await clientsRepo.creerClient(ctx, { nom, adresse: adresse ?? undefined, civilite: "entreprise" });
+  // Sans SIRET d'office : des cas éprouvent la fiche qui le reçoit après coup.
+  // Ceux qui demandent ce qui manque le passent : une entreprise établie en France a son SIRET : sans lui, sa facture
+  // s'arrête au 1er septembre 2027 (`siretDuClientManque`), et la suite
+  // rougirait ce jour-là (trouvaille 3 de la quatrième revue).
+  if (siret) await clientsRepo.mettreAJourClient(ctx, client.id, { siret });
   const chantier = await chantiersRepo.creerChantier(ctx, { nom: `Chez ${nom}`, clientId: client.id });
   // Posé par la base : l'application ne propose que des dates à venir, et un
   // chantier facturé est derrière soi.
@@ -195,13 +200,13 @@ async function main() {
 
   await test("une entreprise incomplète : ce qui manque se nomme", async () => {
     const nue = await contexte("nue", false);
-    const { facture } = await factureDuChantier(nue);
+    const { facture } = await factureDuChantier(nue, undefined, undefined, "552 100 554 00025");
     const cles = (await manquesDeLaFactureAEmettre(nue, facture.id)).map((m) => m.cle);
-    assert.deepEqual(cles, ["adresse", "siret", "forme", "tva"]);
+    assert.deepEqual(cles, ["adresse", "siret", "forme", "tva", "ce-que-vous-facturez"]);
   });
 
   await test("l'adresse complétée sur la fiche du client lève le refus du brouillon", async () => {
-    const { client, facture } = await factureDuChantier(ctx, "Mme Sans Adresse", null);
+    const { client, facture } = await factureDuChantier(ctx, "Mme Sans Adresse", null, "552 100 554 00025");
     assert.deepEqual((await manquesDeLaFactureAEmettre(ctx, facture.id)).map((m) => m.cle), ["client-adresse"]);
     await clientsRepo.mettreAJourClient(ctx, client.id, { adresse: "7 allée des Pins, Orvault" });
     assert.deepEqual(await manquesDeLaFactureAEmettre(ctx, facture.id), []);
@@ -209,8 +214,87 @@ async function main() {
     assert.equal(emise.clientAdresse, "7 allée des Pins, Orvault", "la pièce est partie sans l'adresse");
   });
 
+  // **Trouvé le 26 décembre 2026 par la Factur-X jugée depuis l'écran**
+  // (`test-facture-x-de-l-ecran-e2e.ts`) : le patron touche « Entreprise » et
+  // tape le SIRET sur la fiche APRÈS avoir créé la facture ; la pièce partait
+  // sans, figée sur la fiche du jour de sa création.
+  await test("« Entreprise » et le SIRET complétés sur la fiche partent avec le brouillon", async () => {
+    const client = await clientsRepo.creerClient(ctx, { nom: "Jardins Tardifs", adresse: "3 rue du Port, 44000 Nantes" });
+    const chantier = await chantiersRepo.creerChantier(ctx, { nom: "Chez Jardins Tardifs", clientId: client.id });
+    const facture = await creerFactureSansDevis(ctx, chantier.id, new Date("2026-10-03T09:00:00Z"));
+    assert.equal(facture.clientSiret, null);
+    assert.equal(facture.clientCivilite, null);
+    const a = await ajouterLigneDeFacture(ctx, facture.id);
+    assert.ok(a.ok);
+    await majLigneDeFacture(ctx, facture.id, a.ligne.id, { libelle: "Taille de haies", prixUnitaire: "300" });
+
+    await clientsRepo.mettreAJourClient(ctx, client.id, { civilite: "entreprise", siret: "552 100 554 00025" });
+    const apercu = texteDuPdf(await genererPdfFacturePourApercu(ctx, facture.id)).replace(/\s+/g, " ");
+    assert.match(apercu, /552 100 554 00025/, "l'aperçu ne montre pas le SIRET de la fiche");
+    // Ce lecteur ne rend pas le signe € : on lit la phrase jusqu'au chiffre.
+    assert.match(apercu, /indemnité forfaitaire pour frais de recouvrement de 40/, "l'aperçu n'imprime pas la mention d'une entreprise");
+
+    const emise = await emettreFacture(ctx, facture.id, new Date("2026-10-03T10:00:00Z"));
+    assert.equal(emise.clientSiret, "552 100 554 00025", "la pièce est partie sans le SIRET");
+    assert.equal(emise.clientCivilite, "entreprise", "la pièce est partie sans « Entreprise »");
+
+    // Émise, elle ne bouge plus, quoi que dise la fiche ensuite.
+    await clientsRepo.mettreAJourClient(ctx, client.id, { siret: "999 999 999 00099" });
+    const relue = texteDuPdf(await genererPdfFacturePourApercu(ctx, facture.id)).replace(/\s+/g, " ");
+    assert.match(relue, /552 100 554 00025/);
+    assert.doesNotMatch(relue, /999 999 999/);
+  });
+
+  await test("un SIRET que le brouillon porte déjà ne suit pas la fiche", async () => {
+    const { client, facture } = await factureDuChantier(ctx, "Paysages Constants");
+    await clientsRepo.mettreAJourClient(ctx, client.id, { siret: "552 100 554 00025" });
+    const [pose] = await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) =>
+      tx.update(factures).set({ clientSiret: "812 345 678 00021" }).where(eq(factures.id, facture.id)).returning()
+    );
+    assert.equal(pose?.clientSiret, "812 345 678 00021");
+    const apercu = texteDuPdf(await genererPdfFacturePourApercu(ctx, facture.id)).replace(/\s+/g, " ");
+    assert.match(apercu, /812 345 678 00021/);
+    assert.doesNotMatch(apercu, /552 100 554/);
+  });
+
+  // **La revue du lot, le 26 décembre 2026** : la reprise se faisait au vol,
+  // pour le PDF seulement ; l'écran, la case des services à la personne et la
+  // sous-traitance lisaient la ligne figée.
+  await test("l'écran de la facture ouvert, la fiche complétée s'écrit dans le brouillon", async () => {
+    const client = await clientsRepo.creerClient(ctx, { nom: "Jardins Ouverts", adresse: "5 quai Ceineray, 44000 Nantes" });
+    const chantier = await chantiersRepo.creerChantier(ctx, { nom: "Chez Jardins Ouverts", clientId: client.id });
+    const facture = await creerFactureSansDevis(ctx, chantier.id, new Date("2026-10-03T09:00:00Z"));
+    await clientsRepo.mettreAJourClient(ctx, client.id, { civilite: "entreprise", siret: "552 100 554 00025" });
+
+    const ecran = await getFacturePourChantier(ctx, chantier.id);
+    assert.equal(ecran?.facture.clientCivilite, "entreprise", "l'écran montre encore la civilité figée");
+    assert.equal(ecran?.facture.clientSiret, "552 100 554 00025");
+    const [ligne] = await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) =>
+      tx.select({ civilite: factures.clientCivilite, siret: factures.clientSiret }).from(factures).where(eq(factures.id, facture.id))
+    );
+    assert.deepEqual(ligne, { civilite: "entreprise", siret: "552 100 554 00025" }, "la ligne n'a pas été écrite : les autres lecteurs liront l'ancienne");
+  });
+
+  await test("parti en « Mr. », le brouillon prend « Entreprise » avec le SIRET : jamais l'un sans l'autre", async () => {
+    const client = await clientsRepo.creerClient(ctx, { nom: "Leroux Paysage", adresse: "9 rue Kervégan, 44000 Nantes", civilite: "mr" });
+    const chantier = await chantiersRepo.creerChantier(ctx, { nom: "Chez Leroux", clientId: client.id });
+    const facture = await creerFactureSansDevis(ctx, chantier.id, new Date("2026-10-03T09:00:00Z"));
+    assert.equal(facture.clientCivilite, "mr");
+    const a = await ajouterLigneDeFacture(ctx, facture.id);
+    assert.ok(a.ok);
+    await majLigneDeFacture(ctx, facture.id, a.ligne.id, { libelle: "Élagage", prixUnitaire: "500" });
+
+    await clientsRepo.mettreAJourClient(ctx, client.id, { civilite: "entreprise", siret: "552 100 554 00025" });
+    const emise = await emettreFacture(ctx, facture.id, new Date("2026-10-03T10:00:00Z"));
+    assert.equal(emise.clientCivilite, "entreprise");
+    assert.equal(emise.clientSiret, "552 100 554 00025");
+    const papier = texteDuPdf(await genererPdfFacturePourApercu(ctx, facture.id)).replace(/\s+/g, " ");
+    assert.doesNotMatch(papier, /Mr\. Leroux/, "le nom d'un particulier sous le SIRET d'une société");
+    assert.match(papier, /indemnité forfaitaire pour frais de recouvrement de 40/);
+  });
+
   await test("en sous-traitance sans numéro du donneur d'ordre, la facture ne part pas", async () => {
-    const { facture } = await factureDuChantier(ctx, "Paysages Sans Numéro");
+    const { facture } = await factureDuChantier(ctx, "Paysages Sans Numéro", undefined, "552 100 554 00025");
     await majAutoliquidationFacture(ctx, facture.id, true);
     assert.deepEqual((await manquesDeLaFactureAEmettre(ctx, facture.id)).map((m) => m.cle), ["tva-client"]);
   });
@@ -381,7 +465,7 @@ async function main() {
   await test("un assureur nommé sans attestation ni adresse : la pièce part quand même", async () => {
     const sans = await contexte("assure-incomplet");
     await entreprisesRepo.mettreAJourEntreprise(sans, { attestationDecennale: null, adresseAssureurDecennale: "" });
-    const { facture } = await factureDuChantier(sans, "Lebrun incomplet");
+    const { facture } = await factureDuChantier(sans, "Lebrun incomplet", undefined, "552 100 554 00025");
     assert.deepEqual(await manquesDeLaFactureAEmettre(sans, facture.id), []);
   });
 

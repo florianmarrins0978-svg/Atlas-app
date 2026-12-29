@@ -54,10 +54,10 @@ const VIDE = { results: [], total_results: 0, page: 1, per_page: 1, total_pages:
 
 async function main() {
   await cas("le siège, trouvé, avec le nom et l'adresse", () => {
-    assert.deepEqual(lireLeRegistre(laPoste(), SIEGE), { etat: "trouve", nom: "LA POSTE", adresse: "9 RUE DU COLONEL PIERRE AVIA 75015 PARIS", forme: null });
+    assert.deepEqual(lireLeRegistre(laPoste(), SIEGE), { etat: "trouve", nom: "LA POSTE", adresse: "9 RUE DU COLONEL PIERRE AVIA 75015 PARIS", forme: null, administration: false });
   });
   await cas("un autre établissement, trouvé à SA propre adresse", () => {
-    assert.deepEqual(lireLeRegistre(laPoste(), "356 000 000 12345"), { etat: "trouve", nom: "LA POSTE", adresse: "1 PLACE DE LA GARE 44000 NANTES", forme: null });
+    assert.deepEqual(lireLeRegistre(laPoste(), "356 000 000 12345"), { etat: "trouve", nom: "LA POSTE", adresse: "1 PLACE DE LA GARE 44000 NANTES", forme: null, administration: false });
   });
   await cas("un SIRET du bon SIREN que le registre ne connaît pas : inconnu", () => {
     assert.deepEqual(lireLeRegistre(laPoste(), "35600000099999"), { etat: "inconnu" });
@@ -72,10 +72,10 @@ async function main() {
     assert.deepEqual(lireLeRegistre(laPoste("O", "F"), AUTRE), { etat: "ferme" });
   });
   await cas("la diffusion partielle ne publie ni nom ni adresse", () => {
-    assert.deepEqual(lireLeRegistre(laPoste("P"), SIEGE), { etat: "trouve", nom: null, adresse: null, forme: null });
+    assert.deepEqual(lireLeRegistre(laPoste("P"), SIEGE), { etat: "trouve", nom: null, adresse: null, forme: null, administration: false });
     const masque = laPoste();
     masque.results[0].nom_complet = "[NON-DIFFUSIBLE]";
-    assert.deepEqual(lireLeRegistre(masque, SIEGE), { etat: "trouve", nom: null, adresse: "9 RUE DU COLONEL PIERRE AVIA 75015 PARIS", forme: null });
+    assert.deepEqual(lireLeRegistre(masque, SIEGE), { etat: "trouve", nom: null, adresse: "9 RUE DU COLONEL PIERRE AVIA 75015 PARIS", forme: null, administration: false });
   });
   // Sa demande du 4 décembre 2026 (planche `appli/soignee/siret-repris-du-registre.html`) :
   // la fiche reprise dans Réglages remplit aussi la forme juridique. Seuls les
@@ -96,7 +96,7 @@ async function main() {
   await cas("une entreprise non publiée ne donne pas sa forme non plus", () => {
     const r = laPoste("P");
     (r.results[0] as Record<string, unknown>).nature_juridique = "1000";
-    assert.deepEqual(lireLeRegistre(r, SIEGE), { etat: "trouve", nom: null, adresse: null, forme: null });
+    assert.deepEqual(lireLeRegistre(r, SIEGE), { etat: "trouve", nom: null, adresse: null, forme: null, administration: false });
   });
   await cas("l'adresse du registre prend l'écriture de la BAN, seulement si c'est la même adresse", () => {
     const registre = "10 RUE DENFERT ROCHEREAU 78200 MANTES-LA-JOLIE";

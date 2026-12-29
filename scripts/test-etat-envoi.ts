@@ -244,6 +244,20 @@ async function main() {
     assert.strictEqual(retourne, "a_planifier");
   });
 
+  // **Fini, il n'attend plus de jour** : la batterie commune du 28 décembre
+  // 2026. Terminé sans date, « En attente d'un jour » le proposait, et posé sur
+  // un jour à venir le calendrier ne le peignait pas.
+  await test("un chantier fini sans date n'attend aucun jour, et daté il reste planifié", async () => {
+    const parti = { devisEnvoyeAt: ilYA(3), datePlanifiee: null };
+    assert.strictEqual(getPlanificationEtat(parti, MAINTENANT), "a_planifier");
+    assert.strictEqual(getPlanificationEtat({ ...parti, termineAt: ilYA(1) }, MAINTENANT), "non_concerne");
+    assert.strictEqual(getPlanificationEtat({ ...parti, factureEnvoyeeAt: ilYA(1), termineAt: null }, MAINTENANT), "non_concerne");
+    const enAttente = { ...parti, envoiEnvoyeAt: ilYA(3), envoiExpireAt: dans(40), envoiReponse: null, termineAt: ilYA(1) };
+    assert.strictEqual(getPlanificationEtat(enAttente, MAINTENANT), "non_concerne");
+    // Daté, la mémoire du calendrier le garde (`estAuCalendrier`).
+    assert.strictEqual(getPlanificationEtat({ ...parti, datePlanifiee: "2026-09-01", termineAt: ilYA(1) }, MAINTENANT), "planifie");
+  });
+
   // **Un lien expiré sans réponse n'est PAS un chantier vendu** — sa demande
   // du 7 octobre 2026. Il tombait dans « Sans date », d'où un nom se pose sans
   // aucune signature : le planning l'aurait montré comme un chantier signé.

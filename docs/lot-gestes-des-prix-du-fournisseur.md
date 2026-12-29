@@ -35,7 +35,7 @@
 | Quoi | Pourquoi |
 |---|---|
 | **La hausse a un « Annuler »**, que la planche n'avait pas | ta règle du 24 décembre, *« Il faut pouvoir faire marche arrière à chaque fois »* : une hausse de 15 % au lieu de 5 % se retaperait prix par prix. Les prix se montrent augmentés pendant six secondes, rien n'est écrit avant |
-| **Un prix changé ou augmenté devient le tien** : retirer plus tard le devis d'où il venait ne l'emporte pas | c'est la suite de ta décision du 27 (*« si je retire le prix à la main, il reste sans prix jusqu'à ce que je le modifie »*) : ce que tu as touché, le devis ne le reprend pas. À toi de dire si tu veux l'inverse |
+| **Un prix changé ou augmenté devient le tien** : retirer plus tard le devis d'où il venait ne l'emporte pas | c'est la suite de ta décision du 27 (*« si je retire le prix à la main, il reste sans prix jusqu'à ce que je le modifie »*) : ce que tu as touché, le devis ne le reprend pas. Confirmé par toi le 28 décembre 2026 (« ok ») |
 | **« Choisir » et « Augmenter » visent les prix montrés** : une recherche posée les limite | c'est ce que le bouton compte (« Augmenter les 2 prix ») ; un prix caché n'a pas été vu |
 | Une étiquette chez un partenaire | refusée : un partenaire vend des heures, pas des plantes ; le bouton n'y est pas |
 | Les sept autres copies du nettoyage d'un champ lu par un modèle | relevées, pas fondues : elles diffèrent (borne, espaces, nombre accepté), et les fondre change ce que lisent l'attestation, le ticket, le croquis et le diagnostic |
@@ -183,14 +183,14 @@ Pas jouée : tu as dit « Pas de batterie ». Niveau 3 (`npm run niveau` : la mi
 
 - trouvé par la revue : 13
 - trouvé par la session en l'éprouvant : 6 (un prix changé pendant une hausse faisait échouer la hausse ; « Annuler le retrait » sur une hausse, un envoi d'idée et un tri ; la case vide d'une étiquette aurait levé une erreur ; l'effet du masque refusé par le lint, venu du lot d'avant ; et, à l'écran après la revue, la date redite sous un prix importé et sous son devis, venue de `main`, et l'« Annuler » de la hausse hors de l'écran)
-- trouvé par le patron après livraison : 0
+- trouvé par le patron après livraison : 1 (le 28 décembre 2026 : la photo de l'étiquette du photinia, prise dans sa photothèque par « Importer un fichier », se lisait comme un devis, se gardait sous « Devis » et disait « 1 ligne laissée de côté » ; « Scanner une étiquette » n'ouvre que l'appareil. Corrigé par `docs/lot-etiquette-importee.md`)
 
 ## Ce qui reste ouvert
 
 | Quoi | Qui le tranche |
 |---|---|
 | Le vrai lecteur d'étiquettes, sur tes deux photos du photinia, puis « Ajouter, étiquette suivante » | toi, sur ton espace, une fois le lot sur `main` |
-| Un prix changé ou augmenté reste quand son devis part | toi, si tu veux l'inverse |
-| Les prix déjà importés chez toi gardent l'ancienne phrase (« … « Devis du 12/11/2026 » du 12/11/2026 ») : elle est écrite dans chaque prix, la correction ne vaut que pour les prochains. La réécrire touche tes données | toi, si tu veux une migration qui la réécrit |
+| ~~Un prix changé ou augmenté reste quand son devis part~~ | tranché le 28 décembre 2026 (« ok ») : il reste, comme aujourd'hui (`docs/lot-visite-sur-main.md`) |
+| ~~Les prix déjà importés chez toi gardent l'ancienne phrase (« … « Devis du 12/11/2026 » du 12/11/2026 ») : elle est écrite dans chaque prix, la correction ne vaut que pour les prochains. La réécrire touche tes données~~ | tranché le 28 décembre 2026 (« Retire moi les ancien date ») : migration 0275, `docs/lot-dates-et-visite-des-prix.md` |
 | La batterie, puis `main` | ton « oui », puis ton go |
-| La visite guidée montre encore l'ancienne partie « Prix » | ton « oui » pour la refaire |
+| ~~La visite guidée montre encore l'ancienne partie « Prix »~~ | refaite le 28 décembre 2026 (« corrige la visite guidée ») : `docs/lot-dates-et-visite-des-prix.md` |

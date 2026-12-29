@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Les anciennes dates retirées, et la visite guidée sur la fiche d'aujourd'hui</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="les-anciennes-dates-retirées-et-la-visite-guidée-sur-la-fiche-daujourdhui">Les anciennes dates retirées, et la visite guidée sur la fiche d'aujourd'hui</h1>
+<p>28 décembre 2026. Ta demande, après le lot des gestes des prix : retirer la date redite des prix déjà écrits, et refaire la visite guidée.</p>
+<h2 id="le-verdict">Le verdict</h2>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Verdict</th>
+<th>Ce que la correction a supprimé</th>
+<th>Fichier</th>
+</tr></thead><tbody>
+<tr>
+<td>Les prix déjà lus disent leur date deux fois</td>
+<td><strong>Corrigé dans ta base au prochain démarrage</strong> (une migration) : « Lu sur le devis « Devis du 26/12/2026 » du 26/12/2026 » devient « Lu sur le devis « Devis du 26/12/2026 » ». La règle est celle du code depuis le 27 : la date part quand le nom la porte déjà</td>
+<td>le « du 26/12/2026 » redit, dans chaque prix concerné, retirés compris (« Annuler » et le retrait d'un devis peuvent les rendre)</td>
+<td><code>drizzle/0275_une_date_dite_une_fois.sql</code></td>
+</tr>
+<tr>
+<td>La visite guidée montrait la fiche du 21 novembre</td>
+<td><strong>Refaite</strong> sur l'écran de <code>main</code> : la liste, la fiche de la Pépinière des Saules (toucher un prix, « Augmenter les prix », « Choisir »), la hausse à 10 %, puis le bas de la fiche (« Scanner une étiquette », « Importer un fichier »)</td>
+<td>l'ancienne fiche figée (« Retirer » sur chaque prix, rien d'autre) et sa phrase « Ajoutez-en, ou prenez son devis en photo »</td>
+<td><code>appli/visite-guidee.html</code>, <code>appli/scripts/visite-guidee/fournisseurs.mjs</code></td>
+</tr>
+<tr>
+<td>Ses écrans sont-ils fidèles ?</td>
+<td><strong>Oui, au pixel</strong> : la liste et la fiche de la visite, guide masqué, comparées à l'appli : 0 pixel différent sur 258 960</td>
+<td></td>
+<td><code>/tmp</code> (comparaison faite ici, voir « Les écrans regardés »)</td>
+</tr>
+<tr>
+<td>Les styles recopiés dans la visite</td>
+<td><strong>Corrigé à la racine</strong> (trouvé en la faisant) : la comparaison ne rendait plus aucune règle sous le Chromium d'aujourd'hui, et sinon elle recopiait toute la feuille de l'appli, dont <code>body</code>, <code>.atlas-ligne</code>, <code>.atlas-ecran</code>, qu'aucun écran posé n'emploie et qui touchaient les écrans figés en novembre. Elle garde désormais les seules règles employées, dans les seuls écrans de son passage</td>
+<td>la copie du code de pose dans <code>composer-neufs.mjs</code> et <code>figer-neufs.mjs</code>, et la seconde copie de la connexion dans <code>figer-neufs.mjs</code></td>
+<td><code>appli/scripts/visite-guidee/_poser.mjs</code>, <code>scripts/planche-figee/figer.mjs</code></td>
+</tr>
+<tr>
+<td>Un guillemet seul en bout de ligne dans le guide</td>
+<td><strong>Corrigé dans le guide</strong> (vu à l'écran) : « Choisir » se coupait de son «</td>
+<td>les espaces simples autour des guillemets, du « ? », du « : » et du « % » à l'affichage</td>
+<td><code>appli/visite-guidee.html</code> (<code>lie</code>)</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
+<ul>
+<li>Dans ta base, au démarrage : la date redite à la fin de chaque source « Lu sur le devis « … » du … » ou « Lu sur la facture « … » du … » dont le nom porte déjà cette date. Rien d'autre ne bouge : ni le montant, ni le jour, ni le devis, ni le prix barré, ni le retrait (<code>scripts/test-migration-0275-base-habitee.ts</code>, cas « rien d'autre ne bouge »).</li>
+<li>Dans la visite : l'ancienne fiche du fournisseur et sa phrase. L'écran « bas de la fiche » que le premier passage avait figé était la copie exacte de la fiche, car elle défile dans sa feuille et non dans la fenêtre : il est retiré avant d'arriver sur <code>main</code>, et les deux étapes montrent la même fiche.</li>
+<li>Dans les scripts de la visite : le code qui fige une page et pose ses écrans, écrit dans <code>composer-neufs.mjs</code> et <code>figer-neufs.mjs</code>, vit une fois dans <code>_poser.mjs</code>. La connexion du compte de démonstration, recopiée dans <code>figer-neufs.mjs</code>, passe par <code>ouvrir()</code>, qui prend la densité de l'écran.</li>
+<li>Dans la mémoire du dépôt : la tâche « La visite guidée fige encore l'ancienne partie Prix » (<code>TODO.md</code>), la phrase « Les prix déjà écrits gardent leur phrase » (<code>ARCHITECTURE.md</code>), « 89 étapes » et « 95 écrans » sans script, et deux lignes « ce qui reste ouvert » du lot précédent, barrées avec leur réponse.</li>
+</ul>
+<h2 id="ce-qui-a-été-fait-autrement-ou-refusé-et-pourquoi">Ce qui a été fait autrement, ou refusé, et pourquoi</h2>
+<ul>
+<li><strong>La facture de la visite n'est pas refaite.</strong> La visite fige encore la facture d'avant (« Travaux en plus », <code>TODO.md</code>, tâche « à refaire »). Ta demande répondait à la ligne du lot précédent « La visite guidée montre encore l'ancienne partie Prix » : ce lot refait les fournisseurs. Refaire la facture demande de rejouer toute la procédure de <code>figer-neufs.mjs</code> (une trentaine d'écrans) : à toi de dire si tu la veux.</li>
+<li><strong>« Changer » et « Choisir » sont dits, pas joués.</strong> La fiche nomme les deux gestes. Les montrer feuille ouverte ajouterait deux étapes à une visite qui en compte déjà 91 (ta question ouverte sur sa longueur, <code>docs/visite-guidee.md</code>).</li>
+<li><strong>La maquette du 19 novembre garde sa date redite</strong> (<code>appli/fournisseur-depuis-son-devis.html</code>, trois fois « « Devis du 19/11/2026 » du 19/11/2026 »). Une maquette raconte le chemin et ne se réécrit pas (<code>CLAUDE.md</code> §3 bis). Ce ne sont pas tes données.</li>
+<li><strong>La feuille de styles <code>neufs</code> de la visite (471 Ko) reste celle d'avant.</strong> Elle a été posée sous un Chromium plus ancien, sans le filtre. La refaire demande de rejouer <code>figer-neufs.mjs</code> et <code>composer-neufs.mjs</code>, sur une base neuve. La visite entière est verte avec elle (<code>parcourir.mjs</code>).</li>
+</ul>
+<h2 id="la-demande">La demande</h2>
+<blockquote>Retire moi les ancien date et corrige la visite guidée</blockquote>
+<h2 id="les-inventaires">Les inventaires</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande qui l'a tirée du code</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>fichiers du lot, hors ce document et sa page</td>
+<td><code>git diff --cached --name-only | grep -vc lot-dates-et-visite-des-prix</code></td>
+<td>18</td>
+</tr>
+<tr>
+<td>phrases de source qui portent la date du document</td>
+<td><code>git grep -n 'Lu sur le devis «|Lu sur la facture «' -- src/lib | grep -c 'return'</code></td>
+<td>2 (<code>sourceDuDevisLu</code>, <code>sourceDeLaFactureLue</code>)</td>
+</tr>
+<tr>
+<td>colonnes où cette phrase est rangée</td>
+<td><code>git grep -n 'source: text("source")' -- src/server/db/schema.ts | wc -l</code></td>
+<td>1 (<code>prix_achat.source</code>, <code>schema.ts:5111</code>)</td>
+</tr>
+<tr>
+<td>lecteurs de cette colonne à l'écran</td>
+<td><code>git grep -n '{p.source}' -- src</code></td>
+<td>2 ; <code>FournisseursPartenaires.tsx:1259</code> la lit, <code>prix-achat.ts:506</code> lit le texte que <code>prixDepuisAchat</code> compose, pas la colonne</td>
+</tr>
+<tr>
+<td>verrous FORCE RLS de <code>prix_achat</code></td>
+<td><code>grep -rn 'FORCE ROW LEVEL SECURITY' drizzle/ | grep -c prix_achat</code></td>
+<td>3 ; la migration passe par NO FORCE, puis FORCE rendu, et compte (<code>GET DIAGNOSTICS</code>)</td>
+</tr>
+<tr>
+<td>plus haut numéro de migration, <code>main</code> et les 25 branches récentes</td>
+<td><code>for b in origin/main $(git branch -r --sort=-committerdate | head -25); do git ls-tree --name-only $b drizzle/; done | grep -o '^drizzle/[0-9]*' | sort -u | tail -1</code></td>
+<td>0274 ; ce lot prend 0275</td>
+</tr>
+<tr>
+<td>la phrase redite ailleurs dans le dépôt</td>
+<td><code>git grep -n -o -P '« [^»]{0,60}(\d{2}/\d{2}/\d{4})[^»]{0,20} » du \1' -- appli src scripts ':!appli/visite-guidee.html'</code></td>
+<td>7 lignes : 3 dans la maquette du 19 novembre (gardée), 4 dans des suites qui posent l'ancienne phrase ou vérifient qu'elle n'est plus dite</td>
+</tr>
+<tr>
+<td>écrans des fournisseurs dans la visite</td>
+<td><code>grep -o 'data-ecran="r-fournisseurs[^"]*"' appli/visite-guidee.html | wc -l</code></td>
+<td>3 (<code>r-fournisseurs</code>, <code>r-fournisseurs-fiche</code>, <code>r-fournisseurs-hausse</code>)</td>
+</tr>
+<tr>
+<td>étapes de la visite</td>
+<td><code>node -e 'const s=require("fs").readFileSync("appli/visite-guidee.html","utf8");const i=s.indexOf("  const C = ");console.log(JSON.parse(s.slice(i+12,s.indexOf("\n",i)).replace(/;$/,"")).etapes.length)'</code></td>
+<td>91 (89 sur <code>main</code>)</td>
+</tr>
+<tr>
+<td>règles de style ajoutées pour ces écrans</td>
+<td><code>grep -o '&lt;style data-visite="fournisseurs"&gt;[^&lt;]*' appli/visite-guidee.html | tr '\n' '\a' | tr -cd '\a' | wc -c</code> (une règle par ligne)</td>
+<td>3 (<code>after:inset-0</code>, <code>.atlas-nav-onglet</code> au-delà de 1024 points, le texte d'exemple de la recherche)</td>
+</tr>
+<tr>
+<td>scripts qui prennent <code>_poser.mjs</code></td>
+<td><code>git grep -n 'from "./_poser.mjs"' -- appli | wc -l</code></td>
+<td>3 (<code>composer-neufs.mjs</code>, <code>figer-neufs.mjs</code>, <code>fournisseurs.mjs</code>)</td>
+</tr>
+<tr>
+<td>scripts qui appellent <code>ouvrir()</code></td>
+<td><code>git grep -nE 'import \{[^}]*\bouvrir\b' -- scripts appli | grep -c figer</code></td>
+<td>53 ; deux passent <code>densite</code> (<code>git grep -n densite -- appli/scripts</code>), les 51 autres gardent 1</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué (la suite, ou « pas vérifié »)</th>
+</tr></thead><tbody>
+<tr>
+<td><code>drizzle/0275_une_date_dite_une_fois.sql</code></td>
+<td><code>git grep -n 'source: text("source")' -- src/server/db/schema.ts</code> : <code>prix_achat</code> seule range cette phrase ; les lignes de devis composent la leur (<code>prixDepuisAchat</code>, <code>src/lib/prix-achat.ts:362</code>)</td>
+<td><code>git grep -n '{p.source}' -- src</code> : la fiche du fournisseur (<code>FournisseursPartenaires.tsx:1259</code>)</td>
+<td><code>npx tsx scripts/test-migration-0275-base-habitee.ts</code> (6 cas, 0 échec ; rouge sur deux mutations : sans la condition du nom, sans FORCE rendu) ; à l'écran, avant et après la migration jouée sur la base de démonstration (« Les écrans regardés ») ; <code>npx tsx scripts/test-gestes-des-prix-db.ts</code> (26), <code>test-devis-retire-emporte-ses-prix-db</code> (12), <code>test-fournisseurs-partenaires-rls</code> (19), <code>test-devis-prix-achat-db</code> (8), <code>test-devis-fournisseur-lu</code> (23), <code>test-prix-achat</code> (26), <code>test-migration-0273-base-habitee</code> (6) : 0 échec</td>
+</tr>
+<tr>
+<td><code>_poser.mjs</code> : la comparaison des styles</td>
+<td><code>git grep -n 'cssRules' -- '*.mjs' '*.js' '*.ts'</code> : aucune autre descente de feuille</td>
+<td><code>git grep -n 'from "./_poser.mjs"' -- appli</code> : les trois scripts de la visite</td>
+<td><code>node appli/scripts/visite-guidee/fournisseurs.mjs</code> (3 règles, toutes employées) ; <code>composer-neufs.mjs</code> joué sur une copie, avec un écran figé synthétique : il n'ajoute que la règle employée, ni la classe absente ni <code>body</code>, puis la visite rendue (<code>cmp</code> identique). <strong>Pas vérifié</strong> : un passage complet de <code>figer-neufs.mjs</code> et <code>composer-neufs.mjs</code>, qui demande toute la procédure du <code>LISEZ-MOI.md</code></td>
+</tr>
+<tr>
+<td><code>ouvrir({ densite })</code> dans <code>scripts/planche-figee/figer.mjs</code></td>
+<td><code>git grep -n 'demo1234' -- appli/scripts/visite-guidee scripts/planche-figee</code> : la connexion n'est plus écrite qu'une fois</td>
+<td><code>git grep -nE 'import \{[^}]*\bouvrir\b' -- scripts appli | grep figer</code> : 53 scripts, dont 51 sans <code>densite</code> (défaut 1, inchangé)</td>
+<td><code>node appli/scripts/visite-guidee/fournisseurs.mjs</code> (connexion et figeage à la densité 3) ; <strong>pas vérifié</strong> : <code>figer-neufs.mjs</code> (même appel, pas rejoué)</td>
+</tr>
+<tr>
+<td><code>appli/visite-guidee.html</code> : écrans, étapes, <code>lie</code></td>
+<td><code>grep -c '« ' </code> sur les étapes : 8 guillemets à espace simple, tous liés par <code>lie</code> à l'affichage</td>
+<td><code>src/app/visite-guidee/route.ts</code> (la sert), <code>scripts/assembler-site.mjs</code> (la publie), <code>appli/scripts/visite-guidee/parcourir.mjs</code></td>
+<td><code>node appli/scripts/visite-guidee/parcourir.mjs</code> : 4 largeurs, 38 portes, 304 boutons, aucun défaut ; son contrôle « quitter » rougit sans la lecture de l'espace liée (3 défauts) ; <code>npm run test:e2e -- --seulement "carte-visite,gestes-des-prix"</code> (voir « Les tests ») ; <code>/visite-guidee</code> servie par l'appli : 200, la hausse à l'écran</td>
+</tr>
+<tr>
+<td><code>donnees.ts fournisseurs</code></td>
+<td><code>git grep -n 'Pépinière des Saules' -- src</code> : 0, les données n'existent que dans ce script</td>
+<td><code>fournisseurs.mjs</code></td>
+<td>joué deux fois sur la base de démonstration locale ; <code>npx tsc --noEmit</code> : 0 erreur</td>
+</tr>
+<tr>
+<td><code>TODO.md</code>, <code>ARCHITECTURE.md</code>, <code>docs/visite-guidee.md</code>, <code>docs/lot-gestes-des-prix-du-fournisseur.md</code>, <code>LISEZ-MOI.md</code></td>
+<td><code>git grep -n 'gardent leur phrase|ancienne partie « Prix »|89 étapes'</code> : 0 hors des lignes barrées</td>
+<td><code>node scripts/verifier-memoire.mjs</code> : la mémoire que lit la session suivante, 8 fichiers</td>
+<td><code>npx tsx scripts/test-todo-sans-titre-menteur.ts</code> (vert) ; <code>node scripts/verifier-memoire.mjs</code> : « Mémoire du dépôt cohérente »</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<p>Le skill <code>revue-des-oublis</code>, une fois, sur le diff indexé au-dessus de <code>5337e5062</code>, avant ce document. Treize trouvailles, chacune relue dans le code :</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>le document de retour (<code>git diff --cached --name-only</code>)</td>
+<td>absent, et <code>TODO.md:61</code> y renvoie</td>
+<td>écrit : ce document, contrôlé par <code>manquesDuDocument</code> (<code>scripts/_document-de-retour.mjs:156</code>) : 0 manque</td>
+</tr>
+<tr>
+<td>sa demande phrase par phrase (<code>git show :appli/visite-guidee.html | grep -o 'Travaux en plus' | wc -l</code>)</td>
+<td>la facture de la visite est encore celle d'avant (11 « Travaux en plus »)</td>
+<td>écarté, et dit : sa demande répondait à la ligne « La visite guidée montre encore l'ancienne partie « Prix » » (<code>docs/lot-gestes-des-prix-du-fournisseur.md</code>, « Ce qui reste ouvert ») ; la facture lui est posée</td>
+</tr>
+<tr>
+<td>les gestes du 27 décembre dans les étapes (<code>C.etapes</code> 82 à 85)</td>
+<td>« Choisir » nommé nulle part</td>
+<td>corrigé : la fiche dit « Touchez-en un pour le changer, « Choisir » en retire plusieurs » (<code>fournisseurs.mjs</code>)</td>
+</tr>
+<tr>
+<td>le défilement figé (<code>_poser.mjs:23</code>, <code>BottomSheet.tsx:28</code>)</td>
+<td><code>r-fournisseurs-fiche-bas</code> copie exacte de la fiche : elle défile dans sa feuille</td>
+<td>corrigé : un seul écran, deux étapes, le guide descend par <code>regard</code> ; refigé depuis la visite de <code>main</code> (<code>grep -o 'data-ecran="r-fournisseurs[^"]*"'</code> : 3)</td>
+</tr>
+<tr>
+<td>la mémoire (<code>git grep -n 'gardent leur phrase' ARCHITECTURE.md</code>)</td>
+<td>la phrase dit l'inverse de 0275</td>
+<td>corrigé (<code>ARCHITECTURE.md</code>, paragraphe « Une date se dit une fois »)</td>
+</tr>
+<tr>
+<td>le journal (<code>git diff --cached --stat</code>)</td>
+<td>pas d'entrée dans <code>CHANGELOG.md</code></td>
+<td>ajoutée sous <code>## 2026-12-28</code></td>
+</tr>
+<tr>
+<td>les nombres de la mémoire (<code>git grep -n '89 étapes|95 écrans'</code>)</td>
+<td>89 étapes, 95 écrans, deux lignes ouvertes du lot précédent</td>
+<td>corrigés (<code>docs/visite-guidee.md</code>, <code>TODO.md</code>, <code>LISEZ-MOI.md</code>, <code>docs/lot-gestes-des-prix-du-fournisseur.md</code>)</td>
+</tr>
+<tr>
+<td>les doublons (<code>git grep -n 'demo1234' -- appli/scripts/visite-guidee scripts/planche-figee</code>)</td>
+<td>une troisième copie de la connexion</td>
+<td>corrigé : <code>ouvrir({ densite })</code>, une seule copie (<code>figer.mjs:28</code>)</td>
+</tr>
+<tr>
+<td>les rustines (<code>sed -n 50,69p appli/scripts/visite-guidee/_poser.mjs</code>)</td>
+<td>un <code>catch</code> qui avale : un sélecteur rendu illisible faisait tomber sa règle sans un mot</td>
+<td>corrigé : une négation vidée (<code>:not()</code>) part, tout autre sélecteur illisible arrête le passage et se nomme</td>
+</tr>
+<tr>
+<td>les appelants rejoués (<code>grep -c 'data-visite-feuille="neufs"'</code>)</td>
+<td><code>composer-neufs.mjs</code> et <code>figer-neufs.mjs</code> changés sans être rejoués</td>
+<td><code>composer-neufs.mjs</code> joué sur une copie avec un écran synthétique ; le passage complet est écrit « pas vérifié » (tableau du dessus)</td>
+</tr>
+<tr>
+<td>les écrans regardés (<code>npm run voir</code>, <code>route.ts</code>)</td>
+<td>aucun regard écrit sur <code>/visite-guidee</code> ni sur la fiche après la migration</td>
+<td>regardés (« Les écrans regardés ») : <code>/visite-guidee</code> répond 200 par <code>src/app/visite-guidee/route.ts</code>, et <code>npm run test:e2e -- --seulement "carte-visite,gestes-des-prix"</code> : 2 sur 2</td>
+</tr>
+<tr>
+<td>le même défaut ailleurs (<code>git grep -n -o -P '« [^»]{0,60}(\d{2}/\d{2}/\d{4})[^»]{0,20} » du \1'</code>)</td>
+<td>la maquette du 19 novembre</td>
+<td>écarté : une maquette raconte le chemin (<code>CLAUDE.md</code> §3 bis), ce ne sont pas ses données</td>
+</tr>
+<tr>
+<td>les restes (<code>git grep -n reglesQuiManquent -- appli scripts</code>)</td>
+<td>un export sans appelant, <code>donnees.ts</code> sans la phase <code>fournisseurs</code> en tête, une ligne du tableau du <code>LISEZ-MOI.md</code> détachée</td>
+<td>corrigés tous les trois : <code>git grep -n 'export async function reglesQuiManquent'</code> rend 0, <code>sed -n 13,14p appli/scripts/visite-guidee/donnees.ts</code> dit la phase, la ligne <code>_poser.mjs</code> suit celle de <code>composer-neufs.mjs</code></td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>le rendu des écrans (une variable de thème neuve aurait pu manquer), les suites, les formes de source d'avant le 16 décembre (dépôt superficiel)</td>
+<td>le rendu : comparé au pixel, 0 différence ; les suites : jouées (« Les tests ») ; les formes anciennes : une phrase qui ne suit pas exactement la forme n'est pas touchée, le motif étant ancré au début et à la fin (<code>drizzle/0275_une_date_dite_une_fois.sql</code>, <code>regexp_match</code> en <code>^…$</code>), et <code>scripts/test-migration-0275-base-habitee.ts</code> le prouve avec « Tapé le … », « Augmenté de … » et une source suffixée « , corrigé »</td>
+</tr>
+</tbody></table></div>
+<h2 id="les-tests">Les tests</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qui a été joué</th>
+<th>Résultat</th>
+</tr></thead><tbody>
+<tr>
+<td><code>npx tsx scripts/test-migration-0275-base-habitee.ts</code></td>
+<td>6 cas, 0 échec : sans NO FORCE la réécriture ne voit aucune ligne ; appliquée, 8 sources (4 par entreprise) ; chaque phrase égale celle du code d'aujourd'hui ; rien d'autre ne bouge ; rejouée, 0 ; RLS et FORCE rendues</td>
+</tr>
+<tr>
+<td>la même, mutée</td>
+<td>sans <code>position(...) &gt; 0</code> : 2 échecs ; sans le FORCE final : 3 échecs</td>
+</tr>
+<tr>
+<td>suites base des prix et de la visite (9)</td>
+<td>0 échec : 0273 (6), gestes des prix (26), retrait d'un devis (12), RLS des fournisseurs (19), prix d'achat des devis (8), lecture d'un devis (23), prix d'achat (26), carte de la visite (4)</td>
+</tr>
+<tr>
+<td><code>node appli/scripts/visite-guidee/parcourir.mjs</code></td>
+<td>320, 390, 1024, 1280 points : aucun défaut ; 38 portes, 304 boutons, guide en 257 ms au plus (processeur ralenti quatre fois)</td>
+</tr>
+<tr>
+<td><code>npm run test:e2e -- --seulement "carte-visite,gestes-des-prix"</code></td>
+<td>2 suites sur 2 : la carte de la visite (2 cas : « Faire la visite » ouvre la visite servie, « Quitter » ramène) et les gestes des prix (7 cas : importer, changer, Choisir, Augmenter, la hausse sous une recherche, l'étiquette sans lecteur ici, le partenaire)</td>
+</tr>
+<tr>
+<td>gardes</td>
+<td><code>test-pas-de-doublon</code>, <code>test-pas-de-pansement</code>, <code>test-pas-de-code-mort</code>, <code>test-couches</code>, <code>test-nom-cause</code>, <code>test-aucune-fleche</code>, <code>test-toujours-un-retour</code>, <code>test-garde-fusion-main</code>, <code>test-todo-sans-titre-menteur</code>, <code>test-aucun-tiret</code> : verts ; <code>npx tsc --noEmit</code> : 0 erreur ; <code>eslint</code> sur les fichiers du lot : 0 erreur</td>
+</tr>
+</tbody></table></div>
+<h2 id="les-écrans-regardés">Les écrans regardés</h2>
+<ul>
+<li>Les six étapes des fournisseurs dans la visite, à 390 points, puis à 1280 : la liste, la fiche (« Augmenter les prix » cerné), la hausse à 10 % (guide en haut, la feuille entière visible), le bas de la fiche (« Scanner une étiquette » cerné).</li>
+<li>La même hausse dans l'appli : identique, police du bouton comprise (celle de l'appli).</li>
+<li>La liste et la fiche de la visite, guide masqué, contre l'appli à 390 × 664 : 0 pixel différent sur 258 960, pour chacune.</li>
+<li><code>/visite-guidee</code> servie par l'appli (<code>route.ts</code>) : 200, la hausse à l'étape 85.</li>
+<li>La fiche de la Quincaillerie du Port, avec un prix posé à l'ancienne phrase : « Lu sur le devis « Devis du 26/12/2026 » du 26/12/2026 » avant ; la migration jouée (« Sources dont la date redite part : 1 ») ; « Lu sur le devis « Devis du 26/12/2026 » » après, FORCE rendu.</li>
+</ul>
+<h2 id="la-batterie">La batterie</h2>
+<p>Pas jouée. <code>npm run niveau</code> : niveau 3 (« une migration : son impact vit dans les données »), donc <code>npm run verifier:avant-livraison</code>, sur ton « oui ».</p>
+<h2 id="la-mesure">La mesure</h2>
+<ul>
+<li>trouvé par la revue : 13</li>
+<li>trouvé par la session en l'éprouvant : 4 (la comparaison des styles qui ne rendait rien ; les règles d'aujourd'hui qui touchaient les écrans de novembre ; la feuille de la hausse cachée par le guide ; le guillemet seul en bout de ligne)</li>
+<li>trouvé par le patron après livraison : 0</li>
+</ul>
+<h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Qui le tranche</th>
+</tr></thead><tbody>
+<tr>
+<td>La batterie (niveau 3), puis <code>main</code></td>
+<td>ton « oui », puis ton go</td>
+</tr>
+<tr>
+<td>La facture de la visite guidée, encore celle d'avant (« Travaux en plus »)</td>
+<td>toi, si tu veux qu'elle soit refaite</td>
+</tr>
+<tr>
+<td>Un prix changé ou augmenté reste quand son devis part (ta question 1)</td>
+<td>toi, si tu veux l'inverse</td>
+</tr>
+<tr>
+<td>L'adresse de la visite publiée, une fois sur <code>main</code></td>
+<td>la session, quand elle répondra 200</td>
+</tr>
+</tbody></table></div>
+</main>
+</body>
+</html>

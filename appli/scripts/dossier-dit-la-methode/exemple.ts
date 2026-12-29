@@ -47,6 +47,7 @@ const facture: RangDuRegistre = {
   date: "2026-12-10",
   client: "Mme Garnier",
   chantier: "Salle de bains",
+  categorie: null,
   parTaux: [
     { taux: "20.00", ht: 60000, tva: 12000 },
     { taux: "10.00", ht: 90000, tva: 9000 },
@@ -76,6 +77,7 @@ const decembre: DonneesDossier = {
   annulations: [],
   comptes,
   exigibilite: "encaissements",
+  regime: "encaissements",
   phraseDesTaux: null,
   franchise: false,
   enAttente: 0,
@@ -83,7 +85,7 @@ const decembre: DonneesDossier = {
 };
 
 // La facture d'acompte de Mme Garnier, au registre : son acompte s'est figé d'abord au taux le plus haut.
-const phraseDeA = phraseDeLaMethode({ exigibilite: decembre.exigibilite, franchise: decembre.franchise, reglements: [], facturesDAcompte: decembre.facturesDAcompte });
+const phraseDeA = phraseDeLaMethode({ exigibilite: decembre.exigibilite, vousFacturez: null, franchise: decembre.franchise, reglements: [], facturesDAcompte: decembre.facturesDAcompte });
 
 const RETOUCHES_DE_B: [string, string][] = [
   [

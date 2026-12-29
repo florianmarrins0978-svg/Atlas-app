@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { colors, font } from "@/lib/design-tokens";
 import BoutonTelechargerDocument from "@/components/atlas/BoutonTelechargerDocument";
@@ -136,14 +136,19 @@ export default function ExportClient({
    * secondes, et c'est sa fermeture qui l'écrit (`useRetraits`, le même
    * mécanisme que « Supprimer » au planning, pour qu'« Annuler » ne mente pas).
    *
-   * Le choix vit dans une référence ET dans un état : la référence pour
-   * l'écriture, qui part hors rendu (minuteur, départ de page) ; l'état pour
-   * ce que la page montre pendant les six secondes.
+   * Le choix part avec le geste (`charge`), pour l'écriture, qui peut se
+   * faire sur la page suivante ; l'état dit ce que la page montre pendant les
+   * six secondes.
    */
   const [erreurOuverte, setErreurOuverte] = useState(false);
   const [vers, setVers] = useState<"attente" | "refusee">("attente");
-  const versRef = useRef<"attente" | "refusee">("attente");
-  const defaite = useRetraits({ valider: () => defaireLAcceptationAction(chantierId, versRef.current) });
+  const defaite = useRetraits({
+    nom: "acceptation",
+    valider: async (_, choix) =>
+      choix === "attente" || choix === "refusee"
+        ? defaireLAcceptationAction(chantierId, choix)
+        : { succes: false, erreur: "Ce choix ne s'est pas gardé. Refaites-le." },
+  });
   const enSuspens = defaite.estRetire(chantierId);
   // **Ce que la page dit pendant les six secondes, c'est ce qu'elle dira
   // après** : l'état vers lequel il va, lu dans les mêmes libellés que le
@@ -314,9 +319,8 @@ export default function ExportClient({
         onRenoncer={() => setErreurOuverte(false)}
         onChoisir={(choix) => {
           setErreurOuverte(false);
-          versRef.current = choix;
           setVers(choix);
-          defaite.retirer(chantierId, "l'acceptation du devis");
+          defaite.retirer(chantierId, "l'acceptation du devis", choix);
         }}
       />
 

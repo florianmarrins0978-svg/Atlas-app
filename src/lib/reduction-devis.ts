@@ -123,6 +123,19 @@ export function tauxTvaValide(valeur: unknown): string | null {
 }
 
 /**
+ * Le TTC d'un hors taxes à un taux en pour cent, au centime : HT × (100 + taux) / 100.
+ *
+ * **Écrit une fois** (28 décembre 2026, la TVA d'un prix d'achat) : l'avoir
+ * (`ttcDeLaLigne`), le passage d'un contrat (`ttcDuPassage`), la ligne du
+ * papier (`lignes-du-papier.ts`) et le prix unitaire envoyé à l'Urssaf
+ * (`urssaf/branchement.ts`) le calculaient chacun de leur côté, et un
+ * cinquième allait naître pour le prix d'achat.
+ */
+export function ttcAuTaux(ht: Decimal.Value, taux: Decimal.Value): Decimal {
+  return new Decimal(ht).times(new Decimal(taux).plus(100)).dividedBy(100).toDecimalPlaces(2);
+}
+
+/**
  * Une ligne telle que les totaux la lisent. `supplement` : un travail ajouté
  * sur la facture, hors du devis, que la remise du devis ne touche pas.
  */
@@ -342,8 +355,15 @@ export function tauxOuverts(
  * poser deux TVA sur une facture (11 septembre 2026).
  */
 export function tauxTvaPropose(dejaOuverts: readonly string[]): string {
-  return ["10.00", "5.50", "20.00", "0.00"].find((t) => !dejaOuverts.includes(t)) ?? "10.00";
+  return TAUX_USUELS.find((t) => !dejaOuverts.includes(t)) ?? TAUX_USUELS[0];
 }
+
+/**
+ * Les taux français usuels, dans l'ordre où « Ajouter une TVA » les propose :
+ * 10 % d'abord (`tauxTvaPropose`). Le prix d'achat en tire ses pastilles
+ * (`TAUX_D_ACHAT`) : une seule liste des taux qu'il emploie.
+ */
+export const TAUX_USUELS: readonly string[] = ["10.00", "5.50", "20.00", "0.00"];
 
 /** « 20 » plutôt que « 20.00 » — personne n'écrit deux décimales sur un taux rond. */
 export function tauxLisible(taux: string): string {

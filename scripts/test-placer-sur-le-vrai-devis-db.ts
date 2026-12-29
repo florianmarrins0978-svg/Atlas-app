@@ -1,4 +1,7 @@
 import assert from "node:assert/strict";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+import { HAUTEUR_PAGE } from "../src/lib/places-du-papier";
 import { pool } from "../src/server/db/client";
 import { nettoyerBase } from "./_test-db";
 import { texteDuPdf } from "./_lecteur-pdf-protege";
@@ -79,6 +82,16 @@ const PNG_4_SUR_2 = Buffer.from(
 /** Les images que la page porte : leurs dictionnaires restent en clair, même protégés. */
 const imagesDe = (pdf: Uint8Array) => (Buffer.from(pdf).toString("latin1").match(/\/Subtype\s*\/Image/g) ?? []).length;
 
+/** La ligne de base d'un texte de la première page, en points depuis le bas, lue par pdf.js. */
+async function hauteurDuTexte(octets: Uint8Array, debut: string): Promise<number | null> {
+  const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  const standardFontDataUrl = `${pathToFileURL(path.resolve("node_modules/pdfjs-dist/standard_fonts")).href}/`;
+  const doc = await pdfjs.getDocument({ data: octets.slice(), standardFontDataUrl }).promise;
+  const items = (await (await doc.getPage(1)).getTextContent()).items;
+  const trouve = items.find((x) => "str" in x && x.str.startsWith(debut));
+  return trouve && "transform" in trouve ? (trouve.transform[5] as number) : null;
+}
+
 async function pageLue(ctx: Ctx): Promise<string> {
   const papier = await papierPourPlacerLeLogo(ctx);
   assert.ok(papier, "aucune page, alors qu'il a un devis");
@@ -105,6 +118,18 @@ async function main() {
     const texte = await pageLue(A);
     assert.match(texte, /Valois/, "la page n'est pas son brouillon : le client manque");
     assert.match(texte, /Tonte de pelouse/, "la page n'est pas son brouillon : sa ligne manque");
+  });
+
+  // Ses textes du bas se posent sous le pied qui suit le total (sa réponse du
+  // 27 décembre 2026) : l'écran doit savoir où ce pied finit sur la page qu'il
+  // montre, mesuré comme un lecteur la lit.
+  await cas("la page dit où finit le pied de son total, sous la légende du cadre de signature", async () => {
+    const papier = await papierPourPlacerLeLogo(A);
+    assert.ok(papier?.basDuPied != null, "le bas du pied n'est pas rendu");
+    const legende = await hauteurDuTexte(papier.pdf, "Bon pour accord");
+    assert.ok(legende !== null, "la légende du cadre de signature ne se lit pas sur la page");
+    const ecart = papier.basDuPied - (HAUTEUR_PAGE - legende);
+    assert.ok(ecart >= 0 && ecart < 15, `le bas du pied (${papier.basDuPied}) n'est pas sous la légende (${HAUTEUR_PAGE - legende})`);
   });
 
   await cas("avec un devis envoyé, la page est la sienne : son client, sa ligne", async () => {

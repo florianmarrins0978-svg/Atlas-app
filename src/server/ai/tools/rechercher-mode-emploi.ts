@@ -32,6 +32,7 @@ function lue(f: FicheModeEmploi) {
  */
 export const rechercherModeEmploi: Outil = {
   nom: "RechercherModeEmploi",
+  libelle: "Mode d'emploi",
   description:
     "Explique COMMENT on fait quelque chose dans Cause, et OÙ se trouve chaque chose : le geste exact, " +
     "écran par écran. À utiliser pour toute question du type « comment je fais pour… », « où est… », " +

@@ -204,7 +204,7 @@
 <tr>
 <td><code>derniere_echeance_de_l_archive</code> redéfinie</td>
 <td><code>grep -n "FROM " drizzle/0256_facture_d_acompte.sql</code> : la fonction relit toutes les pièces datées de 0210, plus la neuve</td>
-<td><code>grep -rln "derniere_echeance_de_l_archive" drizzle src</code> : 3 fichiers (0210, 0256, <code>fermeture-compte.ts:495</code>)</td>
+<td><code>grep -rln "derniere_echeance_de_l_archive" drizzle src</code> : 3 fichiers (0210, 0256, <code>fermeture-compte.ts:497</code>)</td>
 <td><code>test-facture-d-acompte-db.ts</code> (2037-12-31) : vert ; la fonction sans la table : rouge (2035-12-31)</td>
 </tr>
 <tr>
@@ -229,7 +229,7 @@
 <h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
 <ul>
 <li><strong>« La faire » aussi sur la facture des travaux</strong>, sur son « oui » du 22 décembre au soir : le planning ne montre plus les acomptes une fois la facture née. Le même bouton que la planche B, sous le nom de l'acompte (<code>ReglementsRecus.tsx</code>, <code>faire-la-facture-d-acompte-sur-la-facture</code>), sans planche neuve : c'est l'élément de la B, posé où il l'a demandé. <strong>Tant que la facture des travaux n'est pas partie</strong> : faite après, la facture d'acompte facturerait une seconde fois la somme que la facture des travaux déduit déjà ; le serveur le refuse (<code>refusDeLaFactureDAcompte</code>, <code>travauxPartis</code>). Le planning et la facture lisent la même règle (<code>offreLaFactureDAcompte</code>), qui ne l'offre plus sous un acompte sans devis parti (il était offert, puis refusé).</li>
-<li><strong>La flèche de retour de son écran</strong> dit « Retour au planning » : ce n'est que le repli. Elle ramène d'abord à la page d'avant (<code>src/components/atlas/FlecheRetour.tsx:83</code>), planning ou facture.</li>
+<li><strong>La flèche de retour de son écran</strong> dit « Retour au planning » : ce n'est que le repli. Elle ramène d'abord à la page d'avant (<code>src/components/atlas/FlecheRetour.tsx:64</code>), planning ou facture.</li>
 <li><strong>Le FEC la nomme, sur sa réponse du 22 décembre au soir</strong> (<em>« Met le numéro que tu penses être le bon elle pourra le changer dans tout les cas »</em>) : l'écriture de l'acompte reste au jour reçu, où la TVA est due, et prend pour pièce le numéro et la date de sa facture d'acompte quand elle existe (<code>EntreeDuFec.facturesDAcompte</code>, <code>piecesDesAcomptes</code>) ; sans elle, le devis, comme avant. Vu dans un FEC composé : <code>4191 … F2026-000001 20261222</code>. <strong>La liste des factures du dossier</strong> ne la montre toujours pas : l'y ajouter compterait deux fois la vente que la facture des travaux porte ; c'est la seconde moitié de la question 14 à sa comptable (<code>appli/soignee/questions-au-comptable.html#q14</code>), pas décidé ici.</li>
 </ul>
 <h2 id="les-contrôles">Les contrôles</h2>
@@ -313,7 +313,7 @@
 <tr>
 <td><code>git grep -n "&lt;AcomptesDuChantier" -- src</code></td>
 <td>6. « Retour au planning » depuis la facture à créer</td>
-<td>écarté : la flèche ramène à la page d'avant, le libellé n'est que le repli (<code>FlecheRetour.tsx:83</code>)</td>
+<td>écarté : la flèche ramène à la page d'avant, le libellé n'est que le repli (<code>FlecheRetour.tsx:64</code>)</td>
 </tr>
 <tr>
 <td><code>grep -n "export function refus" src/lib/facture-d-acompte.ts</code></td>

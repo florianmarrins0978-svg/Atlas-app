@@ -73,6 +73,7 @@ async function main() {
     reference: "CIM35",
     unite: "sac",
     prixHt: "8.00",
+    tauxTva: null,
     source: "Tapé le 19/10/2026",
     devisRecuId: devis.id,
   });
@@ -114,7 +115,7 @@ async function main() {
 
   await test("une autre entreprise ne peut pas ranger un prix sous SA société", async () => {
     await assert.rejects(
-      ajouterPrixAchat(B, aqua.id, { nom: "Volé", unite: "pièce", prixHt: "1.00", source: "x" }),
+      ajouterPrixAchat(B, aqua.id, { nom: "Volé", unite: "pièce", prixHt: "1.00", tauxTva: null, source: "x" }),
       "la clé étrangère seule laisserait passer la société d'une autre entreprise"
     );
   });
@@ -178,20 +179,20 @@ async function main() {
   });
 
   await test("une facture remplace le prix qu'elle corrige, et garde l'ancien", async () => {
-    const sable = await ajouterPrixAchat(A, aqua.id, { nom: "Sable 0/4", reference: "SAB04", unite: "sac", prixHt: "38.50", source: "Tapé" });
-    const nouveau = await remplacerPrixAchat(A, sable.id, { nom: "Sable 0/4", reference: "SAB04", unite: "sac", prixHt: "41.20", source: "Lu sur la facture", devisRecuId: facture.id });
+    const sable = await ajouterPrixAchat(A, aqua.id, { nom: "Sable 0/4", reference: "SAB04", unite: "sac", prixHt: "38.50", tauxTva: null, source: "Tapé" });
+    const nouveau = await remplacerPrixAchat(A, sable.id, { nom: "Sable 0/4", reference: "SAB04", unite: "sac", prixHt: "41.20", tauxTva: null, source: "Lu sur la facture", devisRecuId: facture.id });
     assert.deepEqual([nouveau?.prixHt, nouveau?.prixAvant, nouveau?.societeId], ["41.20", "38.50", aqua.id]);
     const restants = (await prixDeLaSociete(A, aqua.id)).filter((p) => p.reference === "SAB04");
     assert.deepEqual(restants.map((p) => p.prixHt), ["41.20"], "l'ancien prix est resté à côté du nouveau");
     // Un prix inchangé n'affiche rien de barré.
-    const meme = await remplacerPrixAchat(A, nouveau!.id, { nom: "Sable 0/4", reference: "SAB04", unite: "sac", prixHt: "41.20", source: "Lu sur la facture" });
+    const meme = await remplacerPrixAchat(A, nouveau!.id, { nom: "Sable 0/4", reference: "SAB04", unite: "sac", prixHt: "41.20", tauxTva: null, source: "Lu sur la facture" });
     assert.equal(meme?.prixAvant, null);
     await retirerPrixAchat(A, meme!.id);
   });
 
   await test("une autre entreprise ne peut pas remplacer son prix", async () => {
-    const ciment = await ajouterPrixAchat(A, aqua.id, { nom: "Ciment", unite: "sac", prixHt: "9.85", source: "Tapé" });
-    assert.equal(await remplacerPrixAchat(B, ciment.id, { nom: "Ciment", unite: "sac", prixHt: "0.01", source: "x" }), undefined);
+    const ciment = await ajouterPrixAchat(A, aqua.id, { nom: "Ciment", unite: "sac", prixHt: "9.85", tauxTva: null, source: "Tapé" });
+    assert.equal(await remplacerPrixAchat(B, ciment.id, { nom: "Ciment", unite: "sac", prixHt: "0.01", tauxTva: null, source: "x" }), undefined);
     assert.equal((await prixDeLaSociete(A, aqua.id)).find((p) => p.id === ciment.id)?.prixHt, "9.85", "le prix a été remplacé depuis l'autre entreprise");
     assert.deepEqual(await prixDeLaSociete(B, aqua.id), []);
     await retirerPrixAchat(A, ciment.id);
@@ -223,15 +224,15 @@ async function main() {
     nature: "pdf",
     genre: "devis",
   });
-  const photiniaMoreau = await ajouterPrixAchat(A, aqua.id, { nom: "Photinia C10L", unite: "pièce", prixHt: "12.00", source: "Lu sur le devis « Plantations Moreau »", devisRecuId: moreau.id });
-  const terreauTape = await ajouterPrixAchat(A, aqua.id, { nom: "Terreau 70 L", unite: "sac", prixHt: "9.40", source: "Tapé le 14/11/2026" });
-  const photiniaLu = await remplacerPrixAchat(A, photiniaMoreau.id, { nom: "Photinia C10L", unite: "pièce", prixHt: "14.00", source: "Lu sur le devis", devisRecuId: etiquette.id });
-  const terreauLu = await remplacerPrixAchat(A, terreauTape.id, { nom: "Terreau 70 L", unite: "sac", prixHt: "9.90", source: "Lu sur le devis", devisRecuId: etiquette.id });
-  const elaeagnus = await ajouterPrixAchat(A, aqua.id, { nom: "Elaeagnus C5L", unite: "pièce", prixHt: "8.90", source: "Lu sur le devis", devisRecuId: etiquette.id });
-  const elaeagnusCorrige = await remplacerPrixAchat(A, elaeagnus.id, { nom: "Elaeagnus C5L", unite: "pièce", prixHt: "9.10", source: "Lu sur le devis", devisRecuId: etiquette.id });
-  const lavandeMoreau = await ajouterPrixAchat(A, aqua.id, { nom: "Lavande C2L", unite: "pièce", prixHt: "5.00", source: "Lu sur le devis « Plantations Moreau »", devisRecuId: moreau.id });
-  const lavandeLue = await remplacerPrixAchat(A, lavandeMoreau.id, { nom: "Lavande C2L", unite: "pièce", prixHt: "5.50", source: "Lu sur le devis", devisRecuId: etiquette.id });
-  const lavandeTapee = await remplacerPrixAchat(A, lavandeLue!.id, { nom: "Lavande C2L", unite: "pièce", prixHt: "6.00", source: "Tapé le 20/12/2026" });
+  const photiniaMoreau = await ajouterPrixAchat(A, aqua.id, { nom: "Photinia C10L", unite: "pièce", prixHt: "12.00", tauxTva: null, source: "Lu sur le devis « Plantations Moreau »", devisRecuId: moreau.id });
+  const terreauTape = await ajouterPrixAchat(A, aqua.id, { nom: "Terreau 70 L", unite: "sac", prixHt: "9.40", tauxTva: null, source: "Tapé le 14/11/2026" });
+  const photiniaLu = await remplacerPrixAchat(A, photiniaMoreau.id, { nom: "Photinia C10L", unite: "pièce", prixHt: "14.00", tauxTva: null, source: "Lu sur le devis", devisRecuId: etiquette.id });
+  const terreauLu = await remplacerPrixAchat(A, terreauTape.id, { nom: "Terreau 70 L", unite: "sac", prixHt: "9.90", tauxTva: null, source: "Lu sur le devis", devisRecuId: etiquette.id });
+  const elaeagnus = await ajouterPrixAchat(A, aqua.id, { nom: "Elaeagnus C5L", unite: "pièce", prixHt: "8.90", tauxTva: null, source: "Lu sur le devis", devisRecuId: etiquette.id });
+  const elaeagnusCorrige = await remplacerPrixAchat(A, elaeagnus.id, { nom: "Elaeagnus C5L", unite: "pièce", prixHt: "9.10", tauxTva: null, source: "Lu sur le devis", devisRecuId: etiquette.id });
+  const lavandeMoreau = await ajouterPrixAchat(A, aqua.id, { nom: "Lavande C2L", unite: "pièce", prixHt: "5.00", tauxTva: null, source: "Lu sur le devis « Plantations Moreau »", devisRecuId: moreau.id });
+  const lavandeLue = await remplacerPrixAchat(A, lavandeMoreau.id, { nom: "Lavande C2L", unite: "pièce", prixHt: "5.50", tauxTva: null, source: "Lu sur le devis", devisRecuId: etiquette.id });
+  const lavandeTapee = await remplacerPrixAchat(A, lavandeLue!.id, { nom: "Lavande C2L", unite: "pièce", prixHt: "6.00", tauxTva: null, source: "Tapé le 20/12/2026" });
   assert.equal(lavandeTapee!.prixAvant, "5.50");
 
   await test("une autre entreprise ne peut pas retirer son devis", async () => {

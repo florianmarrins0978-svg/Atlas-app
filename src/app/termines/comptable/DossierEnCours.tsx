@@ -1,5 +1,6 @@
 "use client";
 
+import { nombreAccorde } from "@/lib/accord";
 import Link from "next/link";
 import { useEffect, useState, useTransition } from "react";
 import { colors, font, voile } from "@/lib/design-tokens";
@@ -141,7 +142,7 @@ export default function DossierEnCours({
         >
           <p className="flex items-center gap-2.5 text-[23px] leading-[1.2]" style={{ fontFamily: font.display, color: { neutre: colors.ink, rouge: colors.carteRougeTexte, vert: colors.carteVertTexte }[ton] }}>
             {!compte && <Icone nom={n > 0 ? "alerte" : "coche"} taille={24} epaisseur={2} />}
-            {compte ?? (n > 0 ? `${n} ${n > 1 ? "lignes à justifier" : "ligne à justifier"}` : "Tout est justifié")}
+            {compte ?? (n > 0 ? `${nombreAccorde(n, "ligne", "lignes")} à justifier` : "Tout est justifié")}
           </p>
           {(bilan || (n === 0 && perdus)) && (
             <p className="mt-1.5 text-[15px] leading-[1.45]" style={{ color: colors.ink }} data-atlas="bilan-check-up">

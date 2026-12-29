@@ -71,6 +71,7 @@ export default function PrixClient({
   // puis RECRÉAIT une ligne à l'annulation — un identifiant neuf pour la même
   // ligne, ce qui n'est pas la même chose.
   const retraits = useRetraits({
+    nom: "lignes-de-prix",
     valider: async (id) => {
       await supprimerLignePrixAction(id);
       setLignes((cur) => cur.filter((l) => l.id !== id));

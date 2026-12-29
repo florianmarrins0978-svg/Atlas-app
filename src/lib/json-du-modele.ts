@@ -113,5 +113,7 @@ export function estJsonTronque(texte: string | null | undefined): boolean {
 export function champDuModele(v: unknown, longueur: number): string | null {
   if (typeof v !== "string" && typeof v !== "number") return null;
   const p = String(v).replace(/\s+/g, " ").trim();
-  return p === "" || p.toLowerCase() === "null" ? null : p.slice(0, longueur);
+  // La coupe ne laisse pas de blanc au bout : un nom de 120 signes coupé sur
+  // une espace se rangerait avec elle.
+  return p === "" || p.toLowerCase() === "null" ? null : p.slice(0, longueur).trimEnd();
 }

@@ -3,7 +3,8 @@ import { pool } from "../src/server/db/client";
 import * as entreprisesRepo from "../src/server/repositories/entreprises";
 import * as chantiersRepo from "../src/server/repositories/chantiers";
 import * as clientsRepo from "../src/server/repositories/clients";
-import { getPlanificationEtat, trierParDatePlanifiee } from "../src/lib/chantier-etat";
+import { getPlanificationEtat, lienDeReprise, trierParDatePlanifiee } from "../src/lib/chantier-etat";
+import { lirePlanning } from "../src/server/ai/tools/lire-planning";
 import { nettoyerBase } from "./_test-db";
 import { NOTE_MAX } from "../src/lib/note-chantier";
 
@@ -265,6 +266,33 @@ async function main() {
       "Le code du portail est 1234.",
       "la note de A a été touchée par B"
     );
+  });
+
+  await test("un chantier fini sans date n'attend aucun jour : ni le planning, ni l'assistant, ni sa reprise ne le posent", async () => {
+    // La batterie commune du 28 décembre 2026 : « En attente d'un jour » le
+    // proposait, et posé sur un jour à venir le calendrier ne le peignait plus.
+    // Terminé ici comme le devis est envoyé plus haut, en base : « Fin de
+    // chantier » pose `termine_at` avec le brouillon de sa facture.
+    const fini = await chantiersRepo.creerChantier(A, { nom: "Chantier fini sans date" });
+    await marquerDevisEnvoye(fini.id, A.entrepriseId);
+    const c = await pool.connect();
+    try {
+      await c.query("BEGIN");
+      await c.query(`SELECT set_config('app.entreprise_id', $1, true)`, [A.entrepriseId]);
+      await c.query(`UPDATE chantiers SET termine_at = now() WHERE id = $1`, [fini.id]);
+      await c.query("COMMIT");
+    } finally {
+      c.release();
+    }
+    const lu = (await chantiersRepo.listerChantiersPourPlanning(A)).find((x) => x.id === fini.id);
+    assert.ok(lu, "le planning ne lit plus le chantier : rien n'est mesuré");
+    assert.equal(getPlanificationEtat(lu), "non_concerne");
+    const outil = (await lirePlanning.executer({ ctx: A, chantierId: null }, {})) as { sansDate: { chantierId: string }[] };
+    assert.ok(!outil.sansDate.some((x) => x.chantierId === fini.id), "l'assistant le compte parmi ceux qui attendent un jour");
+    assert.ok(outil.sansDate.length > 0, "l'assistant ne voit plus aucun chantier sans date : la mesure ne prouve rien");
+    const hub = await chantiersRepo.getChantierPourHub(A, fini.id);
+    assert.ok(hub);
+    assert.equal(lienDeReprise(fini.id, hub), `/chantiers/${fini.id}/facture`, "sa reprise mène au planning, où il n'est plus");
   });
 
   console.log(`\n${passed} test(s) réussi(s), ${failed} échoué(s).`);

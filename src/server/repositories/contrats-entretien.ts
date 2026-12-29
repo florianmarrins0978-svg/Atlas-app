@@ -7,15 +7,22 @@ import { createHash, randomBytes } from "node:crypto";
 import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { db } from "../db/client";
 import { withEntreprise } from "../db/with-entreprise";
-import { chantiers, clients, contratsEntretien, entreprises, factures } from "../db/schema";
+import { chantiers, clients, contratsEntretien, factures } from "../db/schema";
 import { TAUX_SANS_TVA } from "../../lib/autoliquidation";
 import { sansTva } from "../../lib/franchise-tva";
 import { tauxRegle } from "./pieces-sans-tva";
 import type { Ctx } from "./context";
-import { emettreFacture, emetteurDuJour, FacturePasseLePlafondError, type identiteDeLEmetteur, terminerChantier } from "./factures";
+import {
+  emettreFacture,
+  FacturePasseLePlafondError,
+  type identiteDeLEmetteur,
+  identiteDuJour,
+  manquesDeLaFactureAEmettre,
+  terminerChantier,
+} from "./factures";
 import { creerEnvoiFacture, dernierEnvoiFacture } from "./envois-factures";
 import { lirePassage } from "./passages-entretien";
-import { allureDesDocuments } from "./entreprises";
+import { allureDesDocuments, regimeDuCompte } from "./entreprises";
 import { composerContratPdf } from "../pdf/contrat-pdf";
 import { nomDuChantier } from "@/lib/nom-chantier";
 import {
@@ -80,7 +87,7 @@ async function enTeteDuJour(
   tx: Parameters<Parameters<typeof withEntreprise>[2]>[0],
   l: Pick<Ligne, "entrepriseId" | "clientId">
 ): Promise<EnTeteDuContrat> {
-  const emetteur = await emetteurDuJour(tx, l.entrepriseId);
+  const emetteur = await identiteDuJour(tx, l.entrepriseId);
   const [client] = await tx
     .select({ nom: clients.nom, civilite: clients.civilite, adresse: clients.adresse, telephone: clients.telephone })
     .from(clients)
@@ -257,18 +264,14 @@ export async function enregistrerContrat(
     // **En franchise, un contrat naît sans TVA** (6 décembre 2026, `sansTva`) ;
     // le régime qui change le fait suivre tant qu'il n'est pas parti
     // (`suivreLeRegime`).
-    const [e] = await tx
-      .select({ regimeTva: entreprises.regimeTva })
-      .from(entreprises)
-      .where(eq(entreprises.id, ctx.entrepriseId))
-      .limit(1);
+    const regimeTva = await regimeDuCompte(tx, ctx.entrepriseId);
     const [l] = await tx
       .insert(contratsEntretien)
       .values({
         ...champs,
         entrepriseId: ctx.entrepriseId,
         clientId: params.clientId,
-        tauxTva: sansTva({ autoliquidation: false, regimeTva: e?.regimeTva })
+        tauxTva: sansTva({ autoliquidation: false, regimeTva })
           ? TAUX_SANS_TVA
           : await tauxRegle(tx, ctx.entrepriseId),
         createdBy: ctx.utilisateurId,
@@ -600,6 +603,13 @@ export async function factureDuPassageAvecSonCompteRendu(
       // Une facture sans ligne (prix illisible) ne part pas toute seule : il
       // la complète, puis l'envoie à la main.
       if (Number(facture.totalTtc) <= 0) return refus;
+      // Une mention obligatoire absente arrête la pièce, ici comme à l'écran
+      // (son choix 1A) : elle attend dans Terminés, où l'envoi nomme ce qui
+      // manque. pansement assumé : la règle vit chez chaque appelant
+      // d'`emettreFacture` et non dans l'émission, que des dizaines de suites
+      // appellent sur des entreprises incomplètes (`TODO.md`, « Ce que vous
+      // facturez »).
+      if ((await manquesDeLaFactureAEmettre(ctx, facture.id, maintenant)).length > 0) return refus;
       await emettreFacture(ctx, facture.id, maintenant);
     }
     const [facture] = await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) =>

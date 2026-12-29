@@ -51,12 +51,17 @@ async function cas(nom: string, fn: () => Promise<void>) {
 }
 
 /** Un chantier commencé hier, son devis parti (30 % à la signature), et l'acompte de 360 € noté. */
-async function chantierAvecAcompte(nom: string, client: { nom: string; civilite: "entreprise" | "mr"; adresse?: string }) {
+async function chantierAvecAcompte(nom: string, client: { nom: string; civilite: "entreprise" | "mr"; adresse?: string; siret?: string }) {
   const [demo] = await db.select().from(users).where(eq(users.email, "demo@atlas.local")).limit(1);
   if (!demo) throw new Error("le compte de démonstration est absent : la base n'est pas amorcée");
   const [m] = await db.select({ e: membresEntreprise.entrepriseId }).from(membresEntreprise).where(eq(membresEntreprise.utilisateurId, demo.id)).limit(1);
   const ctx = { utilisateurId: demo.id, entrepriseId: m!.e };
-  const c = await clientsRepo.creerClient(ctx, { ...client, telephone: "06 79 98 45 14" });
+  const { siret, ...fiche } = client;
+  const c = await clientsRepo.creerClient(ctx, { ...fiche, telephone: "06 79 98 45 14" });
+  // Une entreprise établie en France a son SIRET : sans lui, sa facture
+  // d'acompte s'arrête au 1er septembre 2027 (`siretDuClientManque`), et la
+  // suite rougirait ce jour-là (trouvaille 3 de la quatrième revue).
+  if (siret) await clientsRepo.mettreAJourClient(ctx, c.id, { siret });
   const chantier = await chantiersRepo.creerChantier(ctx, { nom, clientId: c.id, adresseChantier: "10 rue des Lilas, Nantes" });
   await prixRepo.ajouterLignePrix(ctx, chantier.id, "Reprise de la toiture", "1000.00", { quantite: "1", prixUnitaire: "1000.00", tauxTva: "20.00" });
   const devis = await devisRepo.getOuCreerDevisBrouillon(ctx, chantier.id);
@@ -75,7 +80,7 @@ async function main() {
   mkdirSync(CAPTURES, { recursive: true });
   const NOM_PRO = `Charpente ${Date.now()}`;
   const NOM_PARTICULIER = `Haie ${Date.now()}`;
-  const pro = await chantierAvecAcompte(NOM_PRO, { nom: `SARL Bâtir Ouest ${Date.now()}`, civilite: "entreprise", adresse: "3 quai des Docks, 44000 Nantes" });
+  const pro = await chantierAvecAcompte(NOM_PRO, { nom: `SARL Bâtir Ouest ${Date.now()}`, civilite: "entreprise", adresse: "3 quai des Docks, 44000 Nantes", siret: "552 100 554 00025" });
   await chantierAvecAcompte(NOM_PARTICULIER, { nom: `Aubert ${Date.now()}`, civilite: "mr", adresse: "1 rue Basse, Nantes" });
   const enBase = async () =>
     (await pool.query<{ id: string; numero: string }>("SELECT id::text, numero FROM factures_d_acompte WHERE paiement_id = $1", [pro.paiementId])).rows;
@@ -194,7 +199,7 @@ async function main() {
     });
 
     await cas("sur la facture des travaux en cours, « La faire » sous l'acompte la fait, et son numéro la rouvre", async () => {
-      const tard = await chantierAvecAcompte(`Bardage ${Date.now()}`, { nom: `SAS Démo Bardage ${Date.now()}`, civilite: "entreprise", adresse: "5 rue du Port, 44000 Nantes" });
+      const tard = await chantierAvecAcompte(`Bardage ${Date.now()}`, { nom: `SAS Démo Bardage ${Date.now()}`, civilite: "entreprise", adresse: "5 rue du Port, 44000 Nantes", siret: "552 100 554 00025" });
       await terminerChantier(tard.ctx, tard.chantierId);
       await page.goto(`${BASE}/chantiers/${tard.chantierId}/facture`, { waitUntil: "networkidle" });
       const faire = page.locator('[data-atlas="faire-la-facture-d-acompte-sur-la-facture"]');

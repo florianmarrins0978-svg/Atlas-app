@@ -1,5 +1,5 @@
 import Decimal from "decimal.js";
-import { auMetreLineaire, lireAdresseMail, lireTelephone, nomDuPrix, referenceDuPrix, UNITES_ACHAT, type RubriqueAchat } from "./prix-achat";
+import { auMetreLineaire, lireAdresseMail, lireTelephone, nomDuPrix, referenceDuPrix, tauxDAchat, UNITES_ACHAT, type RubriqueAchat } from "./prix-achat";
 import { normaliserPourRecherche } from "./recherche-client";
 import { typeDuDocument } from "./vehicules";
 import { lignesLaisseesDeCote, montantLu, type LectureTableau } from "./import-tarifs";
@@ -31,6 +31,12 @@ export type LigneDevisLue = {
   unite: string;
   /** Le prix unitaire hors taxes, remise déduite quand le devis la porte sur la ligne. */
   prixHt: string;
+  /**
+   * Le taux de TVA imprimé pour la ligne (sa question du 28 décembre 2026),
+   * l'un des siens (`tauxDAchat`) ; `null` quand il ne se lit pas : la ligne
+   * dira « TVA à donner ».
+   */
+  tauxTva: string | null;
 };
 
 /**
@@ -48,6 +54,14 @@ export type DevisLu = {
   /** Les totaux imprimés d'une facture, lus et jamais calculés ; `null` quand ils ne se lisent pas. */
   totalHt: string | null;
   totalTtc: string | null;
+  /**
+   * La photo est l'étiquette d'une plante ou d'un article, pas un devis : sa
+   * capture du 28 décembre 2026, l'étiquette du photinia importée depuis sa
+   * photothèque, lue comme un devis et gardée sous « Devis » (« 1 ligne
+   * laissée de côté »). Le dépôt la passe au lecteur d'étiquette
+   * (`deposerDevisRecuAction`). Un tableur n'en est jamais une.
+   */
+  estUneEtiquette: boolean;
 };
 
 /**
@@ -126,7 +140,7 @@ export function lireReponseDevisFournisseur(texte: string, rubrique: RubriqueAch
   const debut = texte.indexOf("{");
   const fin = texte.lastIndexOf("}");
   if (debut === -1 || fin <= debut) return null;
-  let brut: { lignes?: unknown; total_ht?: unknown; total_ttc?: unknown; fournisseur?: unknown };
+  let brut: { lignes?: unknown; total_ht?: unknown; total_ttc?: unknown; fournisseur?: unknown; etiquette?: unknown };
   try {
     brut = JSON.parse(texte.slice(debut, fin + 1)) as typeof brut;
   } catch {
@@ -158,13 +172,23 @@ export function lireReponseDevisFournisseur(texte: string, rubrique: RubriqueAch
       quantite: chaine(l?.quantite),
       unite: uniteDeLaRubrique(chaine(l?.unite), rubrique),
       prixHt: apresRemise(prixHt, chaine(l?.remise_pourcent)),
+      tauxTva: tauxDAchat(chaine(l?.taux_tva)),
     });
   }
   const total = (v: unknown) => {
     const t = chaine(v);
     return t === null ? null : montantLu(t);
   };
-  return { emetteur: emetteurLu(brut.fournisseur, chaine), lignes, ecartees, totalHt: total(brut.total_ht), totalTtc: total(brut.total_ttc) };
+  return {
+    emetteur: emetteurLu(brut.fournisseur, chaine),
+    lignes,
+    ecartees,
+    totalHt: total(brut.total_ht),
+    totalTtc: total(brut.total_ttc),
+    // Seul un `true` du modèle le dit : un « oui » ou une absence ne font pas
+    // d'un devis une étiquette, qui ne se garderait pas.
+    estUneEtiquette: brut.etiquette === true,
+  };
 }
 
 /**
@@ -176,7 +200,8 @@ export const LIGNES_DU_DEVIS_MAX = 1200;
 /**
  * Un devis lu page par page, réuni : les lignes à la suite, l'en-tête de la
  * première page qui en porte un, et les totaux de la DERNIÈRE qui en porte,
- * parce que les pages d'avant n'impriment qu'un report.
+ * parce que les pages d'avant n'impriment qu'un report. Une seule page qui
+ * n'est pas une étiquette, et le document est un devis : il se garde.
  */
 export function reunirLesPages(pages: DevisLu[]): DevisLu {
   const derniere = pages.findLast((p) => p.totalHt !== null || p.totalTtc !== null);
@@ -186,6 +211,7 @@ export function reunirLesPages(pages: DevisLu[]): DevisLu {
     ecartees: pages.reduce((n, p) => n + p.ecartees, 0),
     totalHt: derniere?.totalHt ?? null,
     totalTtc: derniere?.totalTtc ?? null,
+    estUneEtiquette: pages.length > 0 && pages.every((p) => p.estUneEtiquette),
   };
 }
 
@@ -259,14 +285,14 @@ export function lignesDuTableau(lecture: LectureTableau, rubrique: RubriqueAchat
       ecartees++;
       continue;
     }
-    lignes.push({ designation, reference: null, quantite: null, unite: uniteDeLaRubrique(l.unite, rubrique), prixHt: l.prix });
+    lignes.push({ designation, reference: null, quantite: null, unite: uniteDeLaRubrique(l.unite, rubrique), prixHt: l.prix, tauxTva: null });
   }
-  return { emetteur: null, lignes, ecartees, totalHt: null, totalTtc: null };
+  return { emetteur: null, lignes, ecartees, totalHt: null, totalTtc: null, estUneEtiquette: false };
 }
 
 // ── Un devis ou une facture confrontés à ses prix ──────────────────────────
 
-export type PrixConnu = { id: string; nom: string; reference: string | null; unite: string; prixHt: string };
+export type PrixConnu = { id: string; nom: string; reference: string | null; unite: string; prixHt: string; tauxTva: string | null };
 
 export type Rapprochement =
   | { etat: "nouveau" }

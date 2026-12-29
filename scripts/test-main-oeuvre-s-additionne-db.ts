@@ -109,8 +109,8 @@ async function main() {
 
   await reglerMarge(A, "mainOeuvre", "1.20");
   const durand = await creerSociete(A, "partenaire", "Élagage Durand");
-  const journee = await ajouterPrixAchat(A, durand.id, { nom: "Démontage sur corde", unite: "journée", prixHt: "450", source: "essai" });
-  const heure = await ajouterPrixAchat(A, durand.id, { nom: "Broyage", unite: "heure", prixHt: "50", source: "essai" });
+  const journee = await ajouterPrixAchat(A, durand.id, { nom: "Démontage sur corde", unite: "journée", prixHt: "450", tauxTva: null, source: "essai" });
+  const heure = await ajouterPrixAchat(A, durand.id, { nom: "Broyage", unite: "heure", prixHt: "50", tauxTva: null, source: "essai" });
 
   await test("son équipe ET 2 gars d'un partenaire 1,5 jour, dans le même geste : une ligne, 10 jour/homme, 4 420 €", async () => {
     // 2 000 € déjà là, + 1 homme × 2 jours × 400 € (800 €), + 2 gars × 1,5 jour × 540 € (1 620 €).

@@ -3,6 +3,7 @@ import Decimal from "decimal.js";
 import { pool } from "../src/server/db/client";
 import { sousSonContexte } from "./_sous-son-contexte";
 import { nettoyerBase } from "./_test-db";
+import { mettreEnRegle } from "./_entreprise-en-regle";
 import * as entreprisesRepo from "../src/server/repositories/entreprises";
 import * as chantiersRepo from "../src/server/repositories/chantiers";
 import * as clientsRepo from "../src/server/repositories/clients";
@@ -66,6 +67,9 @@ async function nouvelle(nom: string): Promise<Ctx> {
     { email: `methode-des-taux-${Math.random().toString(36).slice(2)}@essai.local`, nom: "Patron" }
   );
   const ctx: Ctx = { utilisateurId, entrepriseId: entreprise.id };
+  // Une facture d'acompte porte ce que Mon entreprise doit porter, ce qu'il
+  // facture compris (migration 0262) : une entreprise vide se refuse.
+  await mettreEnRegle(ctx);
   await reglerExigibilite(ctx, "encaissements");
   return ctx;
 }

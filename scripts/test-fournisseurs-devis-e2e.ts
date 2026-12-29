@@ -111,7 +111,8 @@ async function main() {
     await page.locator('[data-atlas="partie-prix"]').click();
     const albizia = page.locator('[data-atlas="prix-achat"]', { hasText: `Albizia julibrissin 14/16 ${M}` });
     await albizia.waitFor();
-    assert.match(espaces(await albizia.innerText()), /235,00 €\s+par pièce/);
+    // Le hors taxes, puis ce qu'il paiera : un tableur ne dit pas la TVA (sa planche du 28 décembre 2026).
+    assert.match(espaces(await albizia.innerText()), /235,00 € HT\s+TVA à donner\s+par pièce/);
     assert.equal(await page.locator('[data-atlas="prix-achat"]').count(), 3);
     console.log("  ✓ la partie Prix montre les trois prix, tels qu'il les paie");
 
@@ -374,7 +375,7 @@ async function main() {
     assert.equal(apresRetrait.find((p) => p.nom.startsWith("Engrais"))?.devis_recu_id, complement);
     assert.equal(apresRetrait.find((p) => p.nom.startsWith("Gazon"))?.devis_recu_id, devis1);
     await engrais.filter({ hasText: `Devis complément ${M}` }).waitFor({ timeout: 15_000 });
-    assert.match(espaces(await engrais.innerText()), /18,90 €\s+par sac/, "L'engrais du complément n'est pas revenu à l'écran.");
+    assert.match(espaces(await engrais.innerText()), /18,90 € HT\s+TVA à donner\s+par sac/, "L'engrais du complément n'est pas revenu à l'écran.");
     assert.equal(await prixDuRevise.count(), 0, "Un prix du devis retiré se voit encore.");
     const journal = (await page.evaluate("window.__lignesDuRetire")) as number[];
     assert.deepEqual(journal.filter((n) => n > 0), [], `Une ligne du devis retiré a reparu entre l'écriture et la page redemandée : ${JSON.stringify(journal)}`);

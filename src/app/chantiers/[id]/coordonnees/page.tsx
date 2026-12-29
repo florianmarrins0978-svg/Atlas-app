@@ -3,6 +3,7 @@ import { getCurrentCtx } from "@/server/session-ctx";
 import { getChantierPourCoordonnees } from "@/server/repositories/chantiers";
 import FormulaireNouveauChantier from "../../nouveau/FormulaireNouveauChantier";
 import { provenanceDesCoordonnees } from "@/lib/retour-du-devis";
+import { ficheAOuvrir } from "@/lib/civilite";
 import { listerPhotosHorsFicheDeSecurite } from "@/server/repositories/photos";
 import { getNoteVocale } from "@/server/repositories/notes-vocales";
 import { garderLaPage } from "@/server/garde-page";
@@ -73,6 +74,11 @@ export default async function CoordonneesDuChantierPage({
     adresseClient.trim().length > 0 &&
     adresseClient.trim().toLowerCase() === adresseChantier.trim().toLowerCase();
 
+  // Le client comme sa fiche et « Nouveau devis » l'ouvrent (`ficheAOuvrir`) :
+  // « SARL Les Tilleuls » sans pastille sur « Entreprise », « M. Lefort » sur
+  // « Mr » et « Lefort ». En sortir sans rien toucher n'écrit rien.
+  const fiche = ficheAOuvrir({ nom: chantier.clientNom, civilite: chantier.clientCivilite ?? null });
+
   return (
     <FormulaireNouveauChantier
       reprise={{
@@ -80,8 +86,8 @@ export default async function CoordonneesDuChantierPage({
         provenance,
         photos,
         aUneNote: note !== null,
-        nomClient: chantier.clientNom ?? "",
-        civilite: chantier.clientCivilite ?? null,
+        nomClient: fiche.nom,
+        civilite: fiche.civilite,
         telephone: chantier.clientTelephone ?? "",
         email: chantier.clientEmail ?? "",
         canal: chantier.clientCanal ?? null,

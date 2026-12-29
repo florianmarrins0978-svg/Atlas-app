@@ -48,6 +48,8 @@ export function factureDExemple(regimeTva: "assujettie" | "franchise" | null) {
       ...l,
       libelle: franchise ? "Ligne d'exemple" : `Ligne d'exemple à ${tauxEcrit(TAUX[i])} %`,
       tauxTva: franchise ? "0.00" : TAUX[i],
+      // Aucune référence d'article : un exemple n'en invente pas.
+      reference: null,
       supplement: false,
       ordre: i,
     })),

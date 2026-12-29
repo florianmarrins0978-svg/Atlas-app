@@ -88,7 +88,7 @@ async function main() {
     // Les débits sont une OPTION qui se demande à l'administration : les poser
     // par défaut, c'est inviter à déclarer trop tôt.
     const ctx = await contexte("defaut");
-    assert.strictEqual(await exigibiliteDe(ctx), "encaissements");
+    assert.strictEqual((await exigibiliteDe(ctx)).reglage, "encaissements");
   });
 
   // --- LE contrôle du lot --------------------------------------------------

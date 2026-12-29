@@ -7,6 +7,8 @@ import { moisDuPatron } from "@/lib/jour";
 import { encreSurFond, LOGO_HAUTEUR, LOGO_LARGEUR_MAX, typographieDe, type Allure } from "@/lib/allure-documents";
 import {
   autreDuDocument,
+  boite,
+  estSousLesLignes,
   fondSurLaPage,
   HAUTEUR_PAGE,
   LARGEUR_PAGE,
@@ -17,9 +19,10 @@ import {
   type TailleImage,
 } from "@/lib/places-du-papier";
 import type { DocumentHabille } from "@/lib/reglages-du-papier";
+import { largeurDesColonnes, tableauImprime, type FormeEnCases, type PartieImprimee, type Situation } from "@/lib/tableau-en-cases";
 import { teintesDuTon, type Ton } from "@/components/atlas/reglages/PlageTon";
 import Picto from "@/components/atlas/reglages/Picto";
-import { TexteDessine, useTexteALEcran } from "./texte-encadre";
+import { TexteDessine, useTextesALEcran } from "./texte-encadre";
 
 /**
  * LES PIÈCES COMMUNES AUX QUATRE ÉCRANS DE « DEVIS & FACTURES ».
@@ -275,9 +278,11 @@ export function Enregistre({ enCours }: { enCours: boolean }) {
  * sa planche du 14 septembre 2026). L'aperçu centrait « DEVIS » depuis le
  * 23 août : il montrait une mise en page que le document n'a plus.
  *
- * **Le texte encadré et le fond de page y sont** (sa planche du 8 décembre
- * 2026) : le texte à l'échelle du premier logo, comme les autres logos ; le
- * fond derrière tout, à la part de la page qu'il occupe sur le papier.
+ * **Ses textes et le fond de page y sont** (sa planche du 8 décembre 2026) :
+ * chaque texte à l'échelle du premier logo, comme les autres logos, ceux du
+ * haut dans l'en-tête et ceux d'en bas sous le total (sa demande du
+ * 26 décembre : la phrase sous les lignes) ; le fond derrière tout, à la part
+ * de la page qu'il occupe sur le papier.
  */
 export function Feuille({
   document,
@@ -287,6 +292,8 @@ export function Feuille({
   fond: fondCle,
   nom,
   numero,
+  forme,
+  situation,
 }: {
   /** Le devis ou la facture : son titre. */
   document: DocumentHabille;
@@ -300,6 +307,10 @@ export function Feuille({
   nom: string;
   /** Le numéro d'exemple, au format qu'il a choisi. */
   numero: string;
+  /** Sa pièce en cases (sa planche du 27 décembre 2026), ou `null` : la forme Cause. */
+  forme: FormeEnCases | null;
+  /** Ce que ses pièces ordinaires imprimeront de ce tableau : sous son régime de TVA. */
+  situation: Situation;
 }) {
   const { encre, encreDouce } = encreSurFond(allure.fond);
   const typo = typographieDe(allure.typographie);
@@ -327,10 +338,21 @@ export function Feuille({
     const r = taille && tete && apercu ? autreDuDocument(l.place, taille.largeur, taille.hauteur) : null;
     return { ...l, pose: r && tete && apercu ? apercuDUnAutre(r, tete, apercu, sienVisible) : null };
   });
-  // Le texte, mesuré dans la police même du PDF ; vide, le papier ne le pose pas.
-  const ecrit = useTexteALEcran(places?.texte, typo.fichiers);
-  const texte = places?.texte && ecrit && !ecrit.vide ? texteDuDocument(places.texte, ecrit.compose.mesure) : null;
-  const texteDansLApercu = texte && tete && apercu ? apercuDUnAutre({ ...texte, intensite: 1, visible: true }, tete, apercu, sienVisible) : null;
+  // Ses textes, mesurés dans la police même du PDF ; vide, le papier ne pose
+  // pas un texte. Ceux du haut se posent comme un autre logo ; ceux d'en bas,
+  // à l'échelle du premier logo, sous le total.
+  const textes = places?.textes ?? [];
+  const ecrits = useTextesALEcran(textes, typo.fichiers);
+  const surLePapier = textes.flatMap((style, i) => {
+    const ecrit = ecrits?.[i];
+    const pose = ecrit && !ecrit.vide ? texteDuDocument(style, ecrit.compose.mesure) : null;
+    return pose && ecrit ? [{ style, ecrit, pose, enBas: estSousLesLignes(boite(pose)) }] : [];
+  });
+  const textesDuHaut = surLePapier.flatMap((x) =>
+    !x.enBas && tete && apercu ? [{ ...x, apercu: apercuDUnAutre({ ...x.pose, intensite: 1, visible: true }, tete, apercu, sienVisible) }] : []
+  );
+  const echelle = tete && apercu ? apercu.hauteur / tete.h : null;
+  const textesDuBas = surLePapier.filter((x) => x.enBas);
   // Le fond porte l'image qu'il lui a donnée, sinon son logo. La feuille est
   // la première page du document : il y est si « Sur le devis », ou « Sur la
   // facture », est allumé, la même règle que le papier.
@@ -338,7 +360,7 @@ export function Feuille({
   const sien = logos.find((l) => l.id === null);
   const srcDuFond = fondCle ? `/api/fichiers/${fondCle}` : sien ? `/api/fichiers/${sien.cle}` : null;
   // Le nom passe sous le plus bas de tous.
-  const dessous = Math.max(6, ...poses.map((p) => p.pose?.dessous ?? 0), texteDansLApercu?.dessous ?? 0);
+  const dessous = Math.max(6, ...poses.map((p) => p.pose?.dessous ?? 0), ...textesDuHaut.map((x) => x.apercu.dessous));
   return (
     <div
       data-atlas="allure-feuille"
@@ -379,7 +401,7 @@ export function Feuille({
           session ; l'optimiseur d'images de Next ne la traverserait pas.
           Caché dans « Placer mon logo », il ne garde aucune place, comme sur
           le PDF ; il reste seulement le repère des autres, sans hauteur. */}
-      {premier && (sienVisible || autres.length > 0 || texteDansLApercu) && (
+      {premier && (sienVisible || autres.length > 0 || textesDuHaut.length > 0) && (
         <Image
           src={`/api/fichiers/${premier.cle}`}
           alt=""
@@ -413,51 +435,84 @@ export function Feuille({
           style={l.pose ? l.pose.style : { visibility: "hidden", left: 0, top: 0 }}
         />
       ))}
-      {/* Sans logo, le texte garde sa place au-dessus du nom. */}
-      {!premier && texteDansLApercu && <div aria-hidden style={{ height: dessous }} />}
-      {texteDansLApercu && places?.texte && ecrit && (
-        <div data-atlas="allure-feuille-texte" className="pointer-events-none absolute" style={texteDansLApercu.style}>
-          <TexteDessine style={places.texte} ecrit={ecrit} />
-        </div>
-      )}
-      <p className="text-[19px] leading-[1.15]">{nom || "Votre entreprise"}</p>
-      {/* Les coordonnées et le numéro s'écrivent à l'encre, comme sur le papier
-          (`teintesDe` : `coordonnees` et `etiquette` valent l'encre depuis le
-          17 septembre 2026, §378) : en encre douce, la miniature annonçait un
-          gris que le devis n'a pas (§728). L'encre douce reste aux filets. */}
-      <p className="mt-[3px] text-[13px]" style={{ color: encre }}>
-        Adresse, SIRET, téléphone
-      </p>
-      <div className="mb-[9px] mt-2.5 h-[1.5px]" style={{ backgroundColor: encre }} />
-      <p className="flex items-baseline justify-between gap-3">
-        <span className="text-[15px] tracking-[0.2em]">{document === "facture" ? "FACTURE" : "DEVIS"}</span>
-        <span className="text-[13px]" style={{ color: encre, fontVariantNumeric: "tabular-nums" }}>
-          n° {numero}
-        </span>
-      </p>
-      <p className="mb-1 mt-[9px] text-[13px] font-bold tracking-[0.1em]" style={{ color: allure.accent }}>
-        CLIENT et LIEU DES TRAVAUX
-      </p>
-      {["Taille de haie", "Évacuation des déchets"].map((l) => (
+      {/* Sans logo, ses textes gardent leur place au-dessus du nom. */}
+      {!premier && textesDuHaut.length > 0 && <div aria-hidden style={{ height: dessous }} />}
+      {textesDuHaut.map((x, i) => (
         <div
-          key={l}
-          className="flex items-center justify-between py-1 text-[13.5px]"
-          style={{ boxShadow: `inset 0 -1px 0 ${voile(encreDouce, 0.45)}` }}
+          key={i}
+          data-atlas={i === 0 ? "allure-feuille-texte" : `allure-feuille-texte-${i + 1}`}
+          className="pointer-events-none absolute"
+          style={x.apercu.style}
         >
-          <span>{l}</span>
-          {/* Un trait, pas un montant : l'aperçu ne porte aucun prix. Il tient
-              la place d'un montant, que le papier écrit à l'encre. */}
-          <span aria-hidden className="block h-[2px] w-[14px]" style={{ backgroundColor: encre }} />
+          <TexteDessine style={x.style} ecrit={x.ecrit} />
         </div>
       ))}
-      {/* **Le total reste à l'ENCRE, et c'est ce que le PDF fait.** Il a été
-          dessiné en accent sur la planche du 7 septembre 2026, à tort : la
-          fabrique (`document-commun.ts`) ne colore que les intitulés de parties
-          et la remise. Un aperçu qui colore ce que le document ne colore pas
-          est un aperçu qui ment. */}
-      <p className="mt-2 text-right text-[14px]" style={{ color: encre }}>
-        Total TTC
-      </p>
+      {forme ? (
+        <TableauEnMiniature forme={forme} situation={situation} encre={encre} nom={nom} />
+      ) : (
+        <>
+          <p className="text-[19px] leading-[1.15]">{nom || "Votre entreprise"}</p>
+          {/* Les coordonnées et le numéro s'écrivent à l'encre, comme sur le papier
+              (`teintesDe` : `coordonnees` et `etiquette` valent l'encre depuis le
+              17 septembre 2026, §378) : en encre douce, la miniature annonçait un
+              gris que le devis n'a pas (§728). L'encre douce reste aux filets. */}
+          <p className="mt-[3px] text-[13px]" style={{ color: encre }}>
+            Adresse, SIRET, téléphone
+          </p>
+          <div className="mb-[9px] mt-2.5 h-[1.5px]" style={{ backgroundColor: encre }} />
+          <p className="flex items-baseline justify-between gap-3">
+            <span className="text-[15px] tracking-[0.2em]">{TITRE_DE_LA_PIECE[document]}</span>
+            <span className="text-[13px]" style={{ color: encre, fontVariantNumeric: "tabular-nums" }}>
+              n° {numero}
+            </span>
+          </p>
+          <p className="mb-1 mt-[9px] text-[13px] font-bold tracking-[0.1em]" style={{ color: allure.accent }}>
+            CLIENT et LIEU DES TRAVAUX
+          </p>
+          {["Taille de haie", "Évacuation des déchets"].map((l) => (
+            <div
+              key={l}
+              className="flex items-center justify-between py-1 text-[13.5px]"
+              style={{ boxShadow: `inset 0 -1px 0 ${voile(encreDouce, 0.45)}` }}
+            >
+              <span>{l}</span>
+              {/* Un trait, pas un montant : l'aperçu ne porte aucun prix. Il tient
+                  la place d'un montant, que le papier écrit à l'encre. */}
+              <span aria-hidden className="block h-[2px] w-[14px]" style={{ backgroundColor: encre }} />
+            </div>
+          ))}
+          {/* **Le total reste à l'ENCRE, et c'est ce que le PDF fait.** Il a été
+              dessiné en accent sur la planche du 7 septembre 2026, à tort : la
+              fabrique (`document-commun.ts`) ne colore que les intitulés de parties
+              et la remise. Un aperçu qui colore ce que le document ne colore pas
+              est un aperçu qui ment. */}
+          <p className="mt-2 text-right text-[14px]" style={{ color: encre }}>
+            Total TTC
+          </p>
+        </>
+      )}
+      {/* Ses textes sous les lignes : à la même part de la largeur que sur le
+          papier, centrés s'il les a centrés. */}
+      {echelle !== null &&
+        textesDuBas.map((x, i) => {
+          const largeur = x.pose.w * echelle;
+          const part = LARGEUR_PAGE - x.pose.w > 0.5 ? Math.min(Math.max(x.pose.x / (LARGEUR_PAGE - x.pose.w), 0), 1) : 0.5;
+          return (
+            <div
+              key={i}
+              data-atlas={i === 0 ? "allure-feuille-texte-bas" : `allure-feuille-texte-bas-${i + 1}`}
+              className="pointer-events-none relative mt-2.5"
+              style={{
+                width: largeur,
+                height: x.pose.h * echelle,
+                marginLeft: `max(0px, calc((100% - ${largeur}px) * ${part}))`,
+                transform: x.pose.a ? `rotate(${x.pose.a}deg)` : undefined,
+              }}
+            >
+              <TexteDessine style={x.style} ecrit={x.ecrit} />
+            </div>
+          );
+        })}
     </div>
   );
 }
@@ -515,4 +570,73 @@ function apercuDUnAutre(
     },
     dessous: haut + hauteur + 6 - BORD_FEUILLE - (sienVisible ? premier.hauteur : 0),
   };
+}
+
+/** Le titre que la pièce porte, en haut de sa page, comme le PDF. */
+const TITRE_DE_LA_PIECE: Record<DocumentHabille, string> = { devis: "DEVIS", facture: "FACTURE" };
+
+/**
+ * Son devis ou sa facture en cases, en petit (sa planche du 27 décembre 2026) : la bande
+ * « DEVIS » ou « FACTURE » et le client, ses cases, ses lignes, la case TVA et les totaux,
+ * chaque intitulé à la largeur qu'il lui a donnée, et ses coordonnées qui
+ * ferment la page, comme au bas de chaque page du PDF (`poserLeBasDePage`,
+ * `document-commun.ts`). Aucun chiffre, comme le reste de la
+ * miniature : un trait tient la place d'un montant.
+ *
+ * **Ce que la page imprime, par la règle même du PDF** (`tableauImprime`) : en
+ * franchise, ni colonne de TVA ni case TVA, et ce qu'un devis doit porter y
+ * est, comme sur le papier.
+ */
+function TableauEnMiniature({ forme, situation, encre, nom }: { forme: FormeEnCases; situation: Situation; encre: string; nom: string }) {
+  const imprime = tableauImprime(forme, situation);
+  const largeurDesLignes = largeurDesColonnes(imprime.lignes);
+  const bande = (partie: PartieImprimee, repere: string, rangees: readonly (readonly string[])[]) => (
+    <div
+      data-atlas={repere}
+      className="text-[7.5px] leading-[1.15]"
+      style={{ width: `${Math.min(1, largeurDesColonnes(partie) / largeurDesLignes) * 100}%`, border: `1px solid ${encre}` }}
+    >
+      {[partie.colonnes.map((c) => c.titre), ...rangees].map((rangee, r) => (
+        <div key={r} className="flex" style={{ borderTop: r > 0 ? `1px solid ${voile(encre, 0.35)}` : undefined, fontWeight: r === 0 ? 700 : 400 }}>
+          {partie.colonnes.map((c, i) => (
+            <span
+              key={i}
+              className="overflow-hidden px-[2px] py-[2px] text-center"
+              style={{ width: `${(c.largeur / largeurDesColonnes(partie)) * 100}%`, borderLeft: i > 0 ? `1px solid ${encre}` : undefined, containerType: "inline-size" }}
+            >
+              <span style={{ fontSize: tenirDansLaCase(rangee[i]) }}>{rangee[i]}</span>
+            </span>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+  // Comme sur le papier (`dansLaCase`) : un mot ne se coupe jamais, il rapetisse
+  // jusqu'à tenir dans sa colonne, et la phrase passe à la ligne entre deux mots.
+  // Un caractère prend environ 0,62 de sa taille en largeur.
+  const tenirDansLaCase = (texte: string) =>
+    `min(7.5px, calc((100cqi - 4px) / ${(Math.max(1, ...texte.split(/\s+/).map((m) => m.length)) * 0.62).toFixed(2)}))`;
+  const traits = (p: PartieImprimee) => p.colonnes.map((c) => (c.donnee ? "–" : ""));
+  const laLigne = (designation: string) => imprime.lignes.colonnes.map((c) => (c.donnee === "designation" ? designation : c.donnee ? "–" : ""));
+  return (
+    <div data-atlas="allure-feuille-tableau">
+      <p className="flex items-start justify-between gap-3">
+        <span className="text-[17px] font-bold">{TITRE_DE_LA_PIECE[situation.document]}</span>
+        <span className="text-right text-[11px] leading-[1.25]" style={{ color: encre }}>
+          <b>Le client</b>
+          <br />
+          Son adresse
+        </span>
+      </p>
+      <div className="mt-2">{bande(imprime.cases, "allure-feuille-cases", [imprime.cases.colonnes.map(() => "")])}</div>
+      <div className="mt-2">{bande(imprime.lignes, "allure-feuille-lignes", [laLigne("Taille de haie"), laLigne("Évacuation des déchets")])}</div>
+      <div className="mt-2 flex items-start justify-between gap-2">
+        {imprime.tva ? bande(imprime.tva, "allure-feuille-tva", [traits(imprime.tva)]) : <span />}
+        {bande(imprime.totaux, "allure-feuille-totaux", [traits(imprime.totaux)])}
+      </div>
+      <p className="mt-2.5 text-center text-[9px] font-bold" style={{ color: encre }}>
+        {nom || "Votre entreprise"}, adresse, SIRET, téléphone
+      </p>
+    </div>
+  );
 }

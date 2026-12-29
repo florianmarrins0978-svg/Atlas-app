@@ -92,6 +92,7 @@ import {
   liaisonsPlateformes,
   transmissionsFactures,
   facturesAtlas,
+  facturesAtlasEnAttente,
   objectifsAnnee,
   offresPrises,
   logosDocuments,
@@ -286,6 +287,7 @@ export async function exporterEntreprise(
       sesRetoursDuComptable,
       saConsommationIA,
       sesFacturesAtlas,
+      sesPaiementsEnAttente,
       sesObjectifs,
       sesHeures,
       sesAttestationsFiscales,
@@ -580,6 +582,9 @@ export async function exporterEntreprise(
       // Les factures d'abonnement qu'Atlas lui a émises (migration 0175) : ses
       // factures d'achat, que son comptable lui réclamera. Leur PDF part avec.
       tx.select().from(facturesAtlas).where(eq(facturesAtlas.entrepriseId, e)),
+      // Ses paiements dont la facture attend son SIRET ou son adresse (migration
+      // 0279) : ce qu'il a payé et que Cause lui doit encore.
+      tx.select().from(facturesAtlasEnAttente).where(eq(facturesAtlasEnAttente.entrepriseId, e)),
       // Ses objectifs de l'année (migration 0181) : SA saisie, que rien ne
       // reconstitue.
       tx.select().from(objectifsAnnee).where(eq(objectifsAnnee.entrepriseId, e)),
@@ -756,6 +761,7 @@ export async function exporterEntreprise(
       retours_comptable: sesRetoursDuComptable,
       consommation_ia: saConsommationIA,
       factures_atlas: sesFacturesAtlas,
+      factures_atlas_en_attente: sesPaiementsEnAttente,
       objectifs_annee: sesObjectifs,
       // Après les chantiers et les clients, qu'elles désignent.
       heures_d_intervention: sesHeures,

@@ -17,7 +17,7 @@ import * as chantiersRepo from "../src/server/repositories/chantiers";
 import * as clientsRepo from "../src/server/repositories/clients";
 import * as devisRepo from "../src/server/repositories/devis";
 import * as prixRepo from "../src/server/repositories/lignes-prix";
-import { emettreFacture, terminerChantier } from "../src/server/repositories/factures";
+import { emettreFacture, majCategorieDeLaFacture, terminerChantier } from "../src/server/repositories/factures";
 import { basculerAcquittee, facturesAvecPaiements, noterAcompteDuChantier, noterPaiement, poserReglementRecu, reglerExigibilite, remettrePaiement, retirerPaiement } from "../src/server/repositories/paiements-facture";
 import { creerAchatTva } from "../src/server/repositories/achats-tva";
 import { faireUnAvoir } from "../src/server/repositories/avoirs";
@@ -596,6 +596,61 @@ async function main() {
     const [range] = await listerDossiers(esp);
     const fecRange = await fecArrete(esp, range!.id);
     assert.match(fecRange, /\tRèglement en espèces, Mme Rendu\t/, "le dossier arrêté a perdu l'acompte");
+  });
+
+  // Sa réponse A du 27 décembre 2026 : la TVA d'une vente de biens est due à
+  // sa facture (CGI, art. 269, 2-a), même chez qui reverse aux encaissements.
+  // Chez qui fait les deux : c'est la facture qui le dit, pas l'entreprise.
+  await test("une vente de biens aux encaissements : sa TVA due au 44571 dès la facture, et rien n'y repasse quand son règlement est retiré après l'arrêt", async () => {
+    const vente = await contexte("vente");
+    await exerciceLoinDAujourdhui(vente);
+    await reglerExigibilite(vente, "encaissements");
+    await entreprisesRepo.reglerCeQueVousFacturez(vente, "les_deux");
+    const aujourdhui = jourIso(new Date());
+    const c = await clientsRepo.creerClient(vente, { nom: "Mme Plant", telephone: "0612345678" });
+    const chantier = await chantiersRepo.creerChantier(vente, { nom: "Plants livrés", clientId: c.id });
+    await prixRepo.ajouterLignePrix(vente, chantier.id, "Charmilles en godet", "100");
+    await devisRepo.envoyerDevis(vente, (await devisRepo.getOuCreerDevisBrouillon(vente, chantier.id)).id);
+    const brouillonDeVente = await terminerChantier(vente, chantier.id, new Date());
+    assert.equal((await majCategorieDeLaFacture(vente, brouillonDeVente.id, "biens")).ok, true);
+    const f = (await emettreFacture(vente, brouillonDeVente.id, new Date())) as { id: string; totalTtc: string; totalTva: string };
+    assert.equal((await noterPaiement(vente, f.id, { date: aujourdhui, montant: f.totalTtc, moyen: "especes" })).ok, true);
+    await arreterHierEtAujourdhui(vente);
+    const [range] = await listerDossiers(vente);
+    const rangees = (await fecArrete(vente, range!.id)).split("\r\n").slice(1).map((r) => r.split("\t")).filter((r) => r.length > 12);
+    // Au journal des ventes même : payée dans le dossier, une vente passée par
+    // le 44574 en ressortirait aussi, et le solde seul ne le verrait pas.
+    const auxVentes = rangees.filter((r) => r[0] === "VT");
+    assert.equal(soldeDe(auxVentes, (r) => r[4] === "44574"), 0, "la vente a attendu le paiement au 44574");
+    assert.equal(soldeDe(auxVentes, (r) => r[4] === "44571"), -Number(f.totalTva), "la TVA de la vente n'est pas due au 44571 dès la facture");
+    assert.equal(soldeDe(rangees, (r) => r[4] === "44571"), -Number(f.totalTva), "son règlement l'a déclarée une seconde fois");
+
+    await retirerPaiement(vente, (await premierReglement(vente, f.id)).id);
+    const annulation = annulations(await fecDuSuivant(vente));
+    assert.ok(annulation.length > 0, "l'annulation manque au dossier suivant");
+    assert.equal(soldeDe(annulation, (r) => r[4]!.startsWith("411")), Number(f.totalTtc), "le client ne redoit pas la vente");
+    assert.equal(soldeDe(annulation, (r) => r[4] === "44574"), 0, "la TVA d'une vente est repassée en attente");
+    assert.equal(soldeDe(annulation, (r) => r[4] === "44571"), 0);
+  });
+
+  // La trouvaille 1 de la revue du second temps : le dossier lisait la règle
+  // sur un régime qu'elle avait déjà rendu, et une prestation partie avant
+  // « Des ventes de biens » passait au 44571 sans avoir été payée.
+  await test("une prestation partie avant « Des ventes de biens » : sa TVA reste au 44574, et le registre dit pourquoi", async () => {
+    const pres = await contexte("prestation-puis-vente");
+    await exerciceLoinDAujourdhui(pres);
+    await reglerExigibilite(pres, "encaissements");
+    await entreprisesRepo.reglerCeQueVousFacturez(pres, "prestations");
+    const f = (await factureEmise(pres, "M. Taillé", "100", new Date())) as { id: string; totalTva: string };
+    await entreprisesRepo.reglerCeQueVousFacturez(pres, "biens");
+    const aujourdhui = jourIso(new Date());
+    const compose = await composerLeDossier(pres, { du: veilleDe(aujourdhui), au: aujourdhui, maintenant: new Date() });
+    assert.equal(compose.ok, true, JSON.stringify(compose).slice(0, 300));
+    const { fec, pdf } = (compose as { dossier: DossierCompose }).dossier;
+    const auxVentes = fec.split("\r\n").slice(1).map((r) => r.split("\t")).filter((r) => r.length > 12 && r[0] === "VT");
+    assert.equal(soldeDe(auxVentes, (r) => r[4] === "44574"), -Number(f.totalTva), "la prestation impayée a quitté le 44574");
+    assert.equal(soldeDe(auxVentes, (r) => r[4] === "44571"), 0, "la prestation impayée est due au 44571");
+    assert.ok(serre(await texteDuPdf(pdf)).includes(serre("TVA en attente du paiement au 44574")), "le registre tait le 44574 qu'il écrit");
   });
 
   await test("des espèces retirées que la caisse a déjà dépensées : elle rend ce qu'elle a, le reste est un apport", async () => {

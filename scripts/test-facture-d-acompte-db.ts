@@ -42,6 +42,11 @@ import { dossierEnCoursDuClient, passerChezLeClient, pieceDuDossierAuCabinet, pi
 import { arreter } from "./_annulation-au-dossier";
 import { EMAIL_DU_CABINET, entrer, inviterLeCabinet } from "./_session-de-la-comptable";
 import type { Ctx } from "../src/server/repositories/context";
+import { IDENTITE_EN_REGLE, mettreEnRegle } from "./_entreprise-en-regle";
+import { nomAvecForme } from "../src/lib/formes-juridiques";
+
+/** Le nom que sa pièce dit, sa forme juridique en règle comprise (`nomAvecForme`). */
+const avecSaForme = (nom: string) => nomAvecForme(nom, IDENTITE_EN_REGLE.formeJuridique);
 
 /**
  * LA FACTURE D'ACOMPTE — sa B du 22 décembre 2026 (migration 0256,
@@ -86,6 +91,8 @@ async function lire<T extends Record<string, unknown>>(ctx: Ctx, requete: string
 }
 
 async function main() {
+  // Un registre qui ne répond pas : un SIRET retapé reste à confirmer.
+  process.env.REGISTRE_ENTREPRISES_BASE = "http://127.0.0.1:9";
   await nettoyerBase();
   const nouvelle = async (nom: string) => {
     const { entreprise, utilisateurId } = await entreprisesRepo.creerEntreprise(
@@ -94,13 +101,16 @@ async function main() {
     );
     const ctx: Ctx = { utilisateurId, entrepriseId: entreprise.id };
     await entreprisesRepo.mettreAJourEntreprise(ctx, { conditions: { acomptePourcent: "30" } });
+    // Une facture d'acompte est une facture : Mon entreprise en règle, ce qu'il
+    // facture compris (migration 0262), sans quoi elle se refuse.
+    await mettreEnRegle(ctx);
     return ctx;
   };
   const ctx = await nouvelle("Atelier Démo");
   const autre = await nouvelle("Atelier voisin");
 
   console.log("\n=== La faire ===\n");
-  const pro = await devisParti(ctx, { nom: "SARL Bâtir Ouest", civilite: "entreprise", adresse: "3 quai des Docks, 44000 Nantes" });
+  const pro = await devisParti(ctx, { nom: "SARL Bâtir Ouest", civilite: "entreprise", adresse: "3 quai des Docks, 44000 Nantes", siret: "552 100 554 00025" });
   const paiementId = await acompteNote(ctx, pro.chantierId);
   let factureDAcompteId = "";
   let numero = "";
@@ -161,7 +171,7 @@ async function main() {
   });
 
   await essai("sans adresse du client, elle ne se fait pas, et aucun numéro n'est pris", async () => {
-    const s = await devisParti(ctx, { nom: "SAS Sans Adresse", civilite: "entreprise" });
+    const s = await devisParti(ctx, { nom: "SAS Sans Adresse", civilite: "entreprise", siret: "552 100 554 00025" });
     const id = await acompteNote(ctx, s.chantierId);
     const [avant] = await lire<{ n: number }>(ctx, "SELECT count(*)::int AS n FROM factures_d_acompte");
     const r = await faireLaFactureDAcompte(ctx, id);
@@ -169,6 +179,27 @@ async function main() {
     assert.match(r.ok ? "" : r.raison, /adresse/);
     const [apres] = await lire<{ n: number }>(ctx, "SELECT count(*)::int AS n FROM factures_d_acompte");
     assert.equal(apres?.n, avant?.n);
+  });
+
+  const chezLeRegistre = await nouvelle("Atelier du registre");
+  const auRegistre = await devisParti(chezLeRegistre, { nom: "SARL Le Registre", civilite: "entreprise", adresse: "5 rue Neuve, 44000 Nantes", siret: "552 100 554 00025" });
+  const acompteAuRegistre = await acompteNote(chezLeRegistre, auRegistre.chantierId);
+  const aucuneFaite = async () => (await lire<{ n: number }>(chezLeRegistre, "SELECT count(*)::int AS n FROM factures_d_acompte"))[0]?.n;
+
+  await essai("son SIRET retapé, que le registre n'a pas encore confirmé : elle attend, comme la facture des travaux, sans prendre de numéro", async () => {
+    await entreprisesRepo.mettreAJourEntreprise(chezLeRegistre, { siret: "732 829 320 00074" });
+    const r = await faireLaFactureDAcompte(chezLeRegistre, acompteAuRegistre);
+    assert.equal(r.ok, false, "la facture d'acompte est partie sur un SIRET que le registre n'a pas confirmé");
+    assert.match(r.ok ? "" : r.raison, /registre des entreprises n'a pas encore confirmé/);
+    assert.equal(await aucuneFaite(), 0);
+  });
+
+  await essai("son SIRET effacé de Mon entreprise : elle attend aussi", async () => {
+    await entreprisesRepo.mettreAJourEntreprise(chezLeRegistre, { siret: "" });
+    const r = await faireLaFactureDAcompte(chezLeRegistre, acompteAuRegistre);
+    assert.equal(r.ok, false, "la facture d'acompte est partie sans SIRET");
+    assert.match(r.ok ? "" : r.raison, /votre SIRET/);
+    assert.equal(await aucuneFaite(), 0);
   });
 
   await essai("une autre entreprise ne la fait pas, ne la lit pas, ne la voit pas", async () => {
@@ -303,7 +334,7 @@ async function main() {
   console.log("\n=== « La faire » sur la facture des travaux ===\n");
 
   await essai("repris par la facture avant sa facture d'acompte, l'acompte offre « La faire » sous lui, et elle se fait", async () => {
-    const tard = await devisParti(ctx, { nom: "SAS Démo Charpente", civilite: "entreprise", adresse: "5 rue du Port, 44000 Nantes" });
+    const tard = await devisParti(ctx, { nom: "SAS Démo Charpente", civilite: "entreprise", adresse: "5 rue du Port, 44000 Nantes", siret: "552 100 554 00025" });
     const id = await acompteNote(ctx, tard.chantierId);
     const travaux = (await terminerChantier(ctx, tard.chantierId)).id;
     const avant = (await reglementsRecus(ctx, travaux)).find((r) => r.id === id);
@@ -316,7 +347,7 @@ async function main() {
   });
 
   await essai("la facture des travaux partie, elle ne se fait plus : elle reprend déjà l'acompte", async () => {
-    const partie = await devisParti(ctx, { nom: "SCI Démo Toits", civilite: "entreprise", adresse: "7 rue Haute, 44000 Nantes" });
+    const partie = await devisParti(ctx, { nom: "SCI Démo Toits", civilite: "entreprise", adresse: "7 rue Haute, 44000 Nantes", siret: "552 100 554 00025" });
     const id = await acompteNote(ctx, partie.chantierId);
     const travaux = (await terminerChantier(ctx, partie.chantierId)).id;
     const emise = await emettreFacture(ctx, travaux, new Date());
@@ -332,6 +363,7 @@ async function main() {
 
   await essai("sans devis parti, l'acompte n'offre pas « La faire » au planning", async () => {
     const client = await clientsRepo.creerClient(ctx, { nom: "SARL Démo Sans Devis", civilite: "entreprise", adresse: "9 rue Basse, 44000 Nantes", telephone: "0698765432" });
+    await clientsRepo.mettreAJourClient(ctx, client.id, { siret: "552 100 554 00025" });
     const chantier = await chantiersRepo.creerChantier(ctx, { nom: "Clôture", adresseChantier: "9 rue Basse, 44000 Nantes", clientId: client.id });
     const n = await noterAcompteDuChantier(ctx, chantier.id, { date: AUJOURDHUI, montant: "200.00", moyen: "cheque" });
     assert.ok(n.ok, n.ok ? "" : n.raison);
@@ -357,7 +389,7 @@ async function main() {
     const p = await factureDAcompteParJeton(jeton);
     assert.ok(p, "la page du client ne lit rien : la RLS a mangé la lecture");
     assert.equal(p.numero, numero);
-    assert.equal(p.entrepriseNom, "Atelier Démo");
+    assert.equal(p.entrepriseNom, avecSaForme("Atelier Démo"));
     const f = await pdfFactureDAcompteParJeton(jeton);
     assert.ok(f && f.octets.length > 1000, "le papier ne se lit pas par le lien");
   });
@@ -366,7 +398,7 @@ async function main() {
   // pas, mais sa page relisait le nom de l'entreprise du jour (migration 0265).
   await essai("l'entreprise renommée, la page de la pièce dit le nom de son émission, celui de son PDF ; émise avant la 0265, elle dit celui du jour", async () => {
     const seule = await nouvelle("Jardins Gautier");
-    const chez = await devisParti(seule, { nom: "SARL Bâtir Ouest", civilite: "entreprise", adresse: "3 quai des Docks, 44000 Nantes" });
+    const chez = await devisParti(seule, { nom: "SARL Bâtir Ouest", civilite: "entreprise", adresse: "3 quai des Docks, 44000 Nantes", siret: "552 100 554 00025" });
     const faite = await faireLaFactureDAcompte(seule, await acompteNote(seule, chez.chantierId));
     if (!faite.ok) throw new Error(faite.raison);
     const lien = await preparerLienFactureDAcompte(seule, faite.factureDAcompte.id, "sms");
@@ -385,9 +417,9 @@ async function main() {
 
     assert.ok((await papier()).includes("Jardins Gautier"), "le cas ne mesure rien : le PDF ne porte pas le nom de l'émission");
     await entreprisesRepo.mettreAJourEntreprise(seule, { nom: "Jardins Gautier et Fils" });
-    assert.equal((await factureDAcompteParJeton(lien.jeton))?.entrepriseNom, "Jardins Gautier", "renommée, l'entreprise change le nom que sa pièce émise dit à son client");
+    assert.equal((await factureDAcompteParJeton(lien.jeton))?.entrepriseNom, avecSaForme("Jardins Gautier"), "renommée, l'entreprise change le nom que sa pièce émise dit à son client");
     assert.ok(!(await papier()).includes("Jardins Gautier et Fils"), "le PDF né à l'émission s'est refait");
-    assert.equal((await factureDAcompteParJeton(lienAvant.jeton))?.entrepriseNom, "Jardins Gautier et Fils", "émise avant la 0265, la pièce ne dit plus aucun nom");
+    assert.equal((await factureDAcompteParJeton(lienAvant.jeton))?.entrepriseNom, avecSaForme("Jardins Gautier et Fils"), "émise avant la 0265, la pièce ne dit plus aucun nom");
   });
 
   await essai("un jeton inconnu, ou celui d'une facture, ne lit rien", async () => {
@@ -429,7 +461,7 @@ async function main() {
 
   await essai("faite deux ans après son acompte, elle retient l'archive dix ans depuis SON jour", async () => {
     const archive = await nouvelle("Atelier archive");
-    const p = await devisParti(archive, { nom: "SARL Tardive", civilite: "entreprise", adresse: "2 rue Haute, 44000 Nantes" });
+    const p = await devisParti(archive, { nom: "SARL Tardive", civilite: "entreprise", adresse: "2 rue Haute, 44000 Nantes", siret: "552 100 554 00025" });
     const r = await noterAcompteDuChantier(archive, p.chantierId, { date: "2024-03-01", montant: "360.00", moyen: "virement" });
     if (!r.ok) throw new Error(`l'acompte ancien n'a pas été noté : ${r.raison}`);
     const faite = await faireLaFactureDAcompte(archive, r.acomptes.notes[0]!.id, new Date("2026-06-15T10:00:00Z"));

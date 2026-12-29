@@ -968,7 +968,7 @@ export function tailleLisible(octets: number): string {
  * sont celles du relevé, les mêmes que son comptable vérifie.
  */
 export function tailleEtLignes(octets: number, lignes: number): string {
-  const compte = lignes === 0 ? "aucune ligne" : `${lignes} ${lignes > 1 ? "lignes" : "ligne"}`;
+  const compte = lignes === 0 ? "aucune ligne" : nombreAccorde(lignes, "ligne", "lignes");
   return `${tailleLisible(octets)}, ${compte}`;
 }
 

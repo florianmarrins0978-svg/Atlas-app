@@ -34,8 +34,14 @@ import {
   margeEnPourcent,
   margeQuiVaut,
   phraseDeLaMargePropre,
+  pastilleDeTva,
   prixDAchatEnMots,
   prixEncoreLa,
+  ceQuIlPaieraEnMots,
+  TAUX_D_ACHAT,
+  tvaDeLaSource,
+  tvaDuPrixEnMots,
+  tvaQuiDemeure,
   resumeDeLaSociete,
   societesAMontrer,
   type RubriqueAchat,
@@ -47,7 +53,6 @@ import {
   ajouterLEtiquetteAction,
   augmenterLesPrixAction,
   changerPrixAction,
-  lireUneEtiquetteAction,
   lireUnDevisSansSocieteAction,
   rangerLeDevisLuAction,
   ajouterPrixAction,
@@ -70,7 +75,7 @@ import AnnulerLaFeuille from "@/components/atlas/AnnulerLaFeuille";
 import { apercuDeLaHausse, apresLaHausse, HAUSSES_PROPOSEES, lireUneHausse, lireUnPrix } from "@/lib/feuilles-du-taux";
 import { motAccorde, nombreAccorde } from "@/lib/accord";
 import { tauxLisible } from "@/lib/reduction-devis";
-import { detailDeLEtiquette, nomDeLEtiquette, seScanneUneEtiquette, UNITE_D_UNE_ETIQUETTE, type EtiquetteLue } from "@/lib/etiquette-lue";
+import { detailDeLEtiquette, etiquetteLueEnMots, nomDeLEtiquette, seScanneUneEtiquette, UNITE_D_UNE_ETIQUETTE, type EtiquetteLue } from "@/lib/etiquette-lue";
 import { jourIso } from "@/lib/jour";
 
 export type SocieteVue = {
@@ -80,7 +85,7 @@ export type SocieteVue = {
   email: string | null;
   /** Migration 0189 : tapé, ou lu sur son devis. */
   telephone: string | null;
-  prix: { id: string; nom: string; reference: string | null; unite: string; prixHt: string; prixAvant: string | null; source: string; devisRecuId: string | null }[];
+  prix: { id: string; nom: string; reference: string | null; unite: string; prixHt: string; prixAvant: string | null; tauxTva: string | null; source: string; devisRecuId: string | null }[];
   devis: Recu[];
   /** Les factures reçues, sa planche du 23 octobre 2026 (`appli/fournisseur-factures.html`, B). */
   factures: Recu[];
@@ -114,6 +119,21 @@ const PARTIES: readonly Partie[] = ["prix", "devis", "factures", "demandes"];
  * (`PlanningClient.tsx`, `montrerLesPortes`) : l'adresse se retouche sans
  * changer d'écran, et le journal la retient pour la flèche.
  */
+/**
+ * Une hausse telle que son geste l'a confiée au tiroir (`useRetraits`, `charge`),
+ * ou `null` si elle ne se relit pas. **Sa société voyage avec elle** : la trace
+ * se range sous l'adresse des fournisseurs, sans la fiche (`?fiche=`), et la
+ * page suivante peut ouvrir une autre société d'abord. Écrite sous la société
+ * de l'écran, la hausse ne touchait aucun prix, sans un mot (la revue des
+ * oublis du 28 décembre 2026).
+ */
+function hausseGardee(charge: unknown): { taux: string; ids: string[]; societeId: string } | null {
+  if (typeof charge !== "object" || charge === null) return null;
+  const { taux, ids, societeId } = charge as { taux?: unknown; ids?: unknown; societeId?: unknown };
+  if (typeof taux !== "string" || typeof societeId !== "string" || !Array.isArray(ids) || !ids.every((id) => typeof id === "string")) return null;
+  return { taux, ids, societeId };
+}
+
 function ficheDeLAdresse(question: string): { id: string | null; partie: Partie } {
   const q = new URLSearchParams(question);
   const partie = q.get("partie");
@@ -414,10 +434,16 @@ export default function FournisseursPartenaires({
   // 19 novembre 2026) : lu, puis rangé sur son appui dans la feuille.
   const [lectureEnCours, demarrerLecture] = useTransition();
   const [devisLu, setDevisLu] = useState<{ fichier: File; resultat: ResultatDeLecture } | null>(null);
+  // Une étiquette déposée d'ici (sa planche du 28 décembre 2026) : d'abord chez
+  // qui, puis son prix ; la porte par où elle est venue se rouvre pour la suivante.
+  const [etiquetteLue, setEtiquetteLue] = useState<{ lue: EtiquetteLue; siennes: SocieteProposee[]; porte: React.RefObject<HTMLInputElement | null> } | null>(null);
+  const [chezQui, setChezQui] = useState<{ id: string; nom: string } | { nouveau: string } | null>(null);
+  const [tvaDesEtiquettes, setTvaDesEtiquettes] = useState<string | null>(null);
+  const [, demarrerEtiquette] = useTransition();
   const appareil = useRef<HTMLInputElement>(null);
   const fichiers = useRef<HTMLInputElement>(null);
 
-  const lireLeDevis = (f: File | undefined) => {
+  const lireLeDevis = (f: File | undefined, porte: React.RefObject<HTMLInputElement | null>) => {
     if (!f) return;
     const donnees = new FormData();
     donnees.set("fichier", f);
@@ -429,7 +455,31 @@ export default function FournisseursPartenaires({
         return;
       }
       setRefus(null);
-      setDevisLu({ fichier: f, resultat: r });
+      if ("etiquette" in r) {
+        setChezQui(null);
+        setEtiquetteLue({ lue: r.etiquette, siennes: r.siennes, porte });
+      } else setDevisLu({ fichier: f, resultat: r });
+    });
+  };
+  // Le même geste que sur la fiche : la suivante rouvre sa porte dans le même
+  // toucher, l'ajout part pendant qu'il vise ; terminer ouvre la fiche où le
+  // prix est entré.
+  const ajouterLEtiquetteLue = (e: NonNullable<typeof etiquetteLue>, chez: { id: string; nom: string } | { nouveau: string }, prix: string, tva: string | null, suivante: boolean) => {
+    setEtiquetteLue(null);
+    setChezQui(null);
+    setTvaDesEtiquettes(tva);
+    if (suivante) e.porte.current?.click();
+    demarrerEtiquette(async () => {
+      const r = await ajouterLEtiquetteAction("id" in chez ? chez.id : chez, { nom: nomDeLEtiquette(e.lue), reference: e.lue.reference }, prix, tva);
+      if (!r.ok) {
+        setRefus(r.raison);
+        return;
+      }
+      setRefus(null);
+      if (!suivante) {
+        setRechercheDeLaFiche("");
+        setOuverte(r.societeId);
+      }
     });
   };
   const champDuDevis = (ref: React.RefObject<HTMLInputElement | null>, accept: string, capture?: "environment") => (
@@ -442,7 +492,7 @@ export default function FournisseursPartenaires({
       onChange={(e) => {
         const f = e.target.files?.[0];
         e.target.value = "";
-        lireLeDevis(f);
+        lireLeDevis(f, ref);
       }}
     />
   );
@@ -681,6 +731,20 @@ export default function FournisseursPartenaires({
         </p>
       )}
 
+      {etiquetteLue && chezQui === null && (
+        <ChezQuelFournisseur lue={etiquetteLue.lue} siennes={etiquetteLue.siennes} onChoisir={setChezQui} onFermer={() => setEtiquetteLue(null)} />
+      )}
+      {etiquetteLue && chezQui !== null && (
+        <FeuilleDeLEtiquette
+          key={nomDeLEtiquette(etiquetteLue.lue)}
+          lue={etiquetteLue.lue}
+          chez={"id" in chezQui ? chezQui.nom : chezQui.nouveau.trim()}
+          tvaInitiale={tvaDesEtiquettes}
+          onAjouter={(p, tva, suivante) => ajouterLEtiquetteLue(etiquetteLue, chezQui, p, tva, suivante)}
+          onFermer={() => setEtiquetteLue(null)}
+        />
+      )}
+
       {devisLu && (
         <RangerLeDevisLu
           key={devisLu.fichier.name + devisLu.fichier.size}
@@ -806,6 +870,7 @@ function Fiche({
   // La mécanique est celle de tous les écrans qui retirent (`useRetraits`) :
   // rien n'est écrit tant que le tiroir est ouvert.
   const retraits = useRetraits({
+    nom: "prix",
     valider: async (id) => {
       const r = await retirerPrixAction(id);
       return r.ok ? { succes: true } : { succes: false, erreur: r.raison };
@@ -816,6 +881,7 @@ function Fiche({
   // deux photos d'essai restaient sous sa fiche, sans moyen de les enlever).
   // Une facture n'en a pas : ses totaux ont pu entrer dans Ma TVA.
   const retraitsDevis = useRetraits({
+    nom: "devis-recus",
     valider: async (id) => {
       const r = await retirerDevisRecuAction(id);
       return r.ok ? { succes: true } : { succes: false, erreur: r.raison };
@@ -829,11 +895,14 @@ function Fiche({
   // les prix se montrent déjà augmentés (`apresLaHausse`), par la règle que le
   // serveur écrira.
   const [haussesPosees, setHaussesPosees] = useState<Record<string, { taux: string; ids: readonly string[] }>>({});
+  // Le taux, les prix et leur société partent avec le geste (`charge`) : la page
+  // suivante peut avoir à écrire la hausse, sans l'état de celle qui l'a posée.
   const augmentations = useRetraits({
-    valider: async (cle) => {
-      const h = haussesPosees[cle];
-      if (!h) return { succes: false, erreur: "Cette hausse n’est plus à l’écran. Rechargez la fiche." };
-      const r = await augmenterLesPrixAction(societe.id, h.ids, h.taux);
+    nom: "hausses",
+    valider: async (_, hausse) => {
+      const h = hausseGardee(hausse);
+      if (!h) return { succes: false, erreur: "Cette hausse ne s’est pas gardée. Refaites-la." };
+      const r = await augmenterLesPrixAction(h.societeId, h.ids, h.taux);
       return r.ok ? { succes: true } : { succes: false, erreur: r.raison };
     },
   });
@@ -851,8 +920,15 @@ function Fiche({
   const [choisis, setChoisis] = useState<string[] | null>(null);
   const [hausseOuverte, setHausseOuverte] = useState(false);
   const [importOuvert, setImportOuvert] = useState(false);
-  const [etiquette, setEtiquette] = useState<EtiquetteLue | null>(null);
-  const [lectureEtiquette, demarrerLectureEtiquette] = useTransition();
+  // L'étiquette lue, et la porte par où elle est venue : « étiquette suivante »
+  // rouvre la même, l'appareil après un scan, ses photos après la photothèque.
+  const [etiquette, setEtiquette] = useState<{ lue: EtiquetteLue; porte: React.RefObject<HTMLInputElement | null> } | null>(null);
+  // La TVA touchée sur une étiquette reste choisie pour la suivante (sa planche
+  // du 28 décembre 2026) : une tournée en pépinière ne change pas de taux.
+  const [tvaDesEtiquettes, setTvaDesEtiquettes] = useState<string | null>(null);
+  // La porte d'où vient le fichier qui se lit : « Scanner une étiquette » dit
+  // qu'il lit l'étiquette, les autres le devis ou la facture.
+  const [porteLue, setPorteLue] = useState<React.RefObject<HTMLInputElement | null> | null>(null);
   const appareilEtiquette = useRef<HTMLInputElement>(null);
   const photos = useRef<HTMLInputElement>(null);
   const documents = useRef<HTMLInputElement>(null);
@@ -900,14 +976,16 @@ function Fiche({
     });
   };
 
-  const deposer = (f: File | undefined) => {
+  const deposer = (f: File | undefined, porte: React.RefObject<HTMLInputElement | null>) => {
     if (!f) return;
     const donnees = new FormData();
     donnees.set("fichier", f);
     donnees.set("societeId", societe.id);
     donnees.set("nom", nomDevis);
     donnees.set("genre", partie === "factures" ? "facture" : "devis");
+    if (porte === appareilEtiquette) donnees.set("porte", "scan");
     setLuRien(null);
+    setPorteLue(porte);
     demarrerLecture(async () => {
       const r = await deposerDevisRecuAction(donnees);
       if (!r.ok) {
@@ -915,6 +993,12 @@ function Fiche({
         return;
       }
       setRefus(null);
+      // Une étiquette reconnue n'a rien gardé : elle se lit comme scannée (sa
+      // capture du 28 décembre 2026), et le nom tapé attend le prochain devis.
+      if ("etiquette" in r) {
+        setEtiquette({ lue: r.etiquette, porte });
+        return;
+      }
       setNomDevis("");
       const propose = prixAProposer(r.lecture);
       if (propose.propose) setLu({ devisId: r.devisId, ...propose.devis, gardees: propose.devis.lignes.map(() => true) });
@@ -932,7 +1016,7 @@ function Fiche({
       onChange={(e) => {
         const f = e.target.files?.[0];
         e.target.value = "";
-        deposer(f);
+        deposer(f, ref);
       }}
     />
   );
@@ -981,40 +1065,29 @@ function Fiche({
   // ligne que la hausse va remplacer, et la toucherait pour rien.
   const hausseEnCours = hausseVue !== null;
 
-  const lireLEtiquette = (f: File | undefined) => {
-    if (!f) return;
-    const donnees = new FormData();
-    donnees.set("fichier", f);
-    demarrerLectureEtiquette(async () => {
-      const r = await lireUneEtiquetteAction(donnees);
-      if (!r.ok) {
-        setRefus(r.raison);
-        return;
-      }
-      setRefus(null);
-      setEtiquette(r.etiquette);
-    });
-  };
-
   // L'étiquette lue entre au prix qu'il a tapé (son choix A). « Suivante »
-  // rouvre l'appareil dans le même toucher, sans quoi le téléphone refuse de
-  // l'ouvrir ; l'ajout part pendant qu'il vise.
-  const ajouterLEtiquette = (lue: EtiquetteLue, prixTape: string, suivante: boolean) => {
+  // rouvre sa porte (l'appareil, ou ses photos) dans le même toucher, sans quoi
+  // le téléphone refuse de l'ouvrir ; l'ajout part pendant qu'il vise.
+  const ajouterLEtiquette = ({ lue, porte }: NonNullable<typeof etiquette>, prixTape: string, tva: string | null, suivante: boolean) => {
     setEtiquette(null);
-    if (suivante) appareilEtiquette.current?.click();
+    setTvaDesEtiquettes(tva);
+    if (suivante) porte.current?.click();
     demarrer(async () => {
       await viderLesTiroirs();
-      apres(await ajouterLEtiquetteAction(societe.id, { nom: nomDeLEtiquette(lue), reference: lue.reference }, prixTape));
+      apres(await ajouterLEtiquetteAction(societe.id, { nom: nomDeLEtiquette(lue), reference: lue.reference }, prixTape, tva));
     });
   };
 
   // Ce qu'un document déposé a donné, montré là où il a été déposé : sous
-  // « Devis », ou sous « Prix » par « Importer un fichier ».
+  // « Devis », ou sous « Prix » par « Importer un fichier » ou le scan.
   const ceQuiEstLu = (
     <>
-      {lectureEnCours && (
-        <CauseLit repere="lecture-devis">{facture ? "Cause lit la facture" : "Cause lit le devis"}</CauseLit>
-      )}
+      {lectureEnCours &&
+        (porteLue === appareilEtiquette ? (
+          <CauseLit repere="lecture-etiquette">Cause lit l’étiquette</CauseLit>
+        ) : (
+          <CauseLit repere="lecture-devis">{facture ? "Cause lit la facture" : "Cause lit le devis"}</CauseLit>
+        ))}
       {luRien && (
         <p className="mx-[2px] mt-3 text-[14.5px] leading-[1.45]" style={{ color: colors.inkSoft }} data-atlas="garde-sans-prix">
           {facture ? "Facture gardée." : "Devis gardé."} {luRien} {partie === "prix" ? "Tapez les prix ci-dessus." : "Tapez les prix dans « Prix »."}
@@ -1053,19 +1126,7 @@ function Fiche({
         {champ(photos, "image/jpeg,image/png")}
         {champ(fichiers, DEVIS_RECU)}
         {champ(documents, DOCUMENT_RECU)}
-        <input
-          ref={appareilEtiquette}
-          type="file"
-          accept="image/jpeg,image/png"
-          capture="environment"
-          className="hidden"
-          data-atlas="appareil-etiquette"
-          onChange={(e) => {
-            const f = e.target.files?.[0];
-            e.target.value = "";
-            lireLEtiquette(f);
-          }}
-        />
+        {champ(appareilEtiquette, "image/jpeg,image/png", "environment")}
         <div className="mt-1 flex items-center gap-3">
           <h2 className="min-w-0 flex-1 text-[26px] leading-[1.15]" style={{ fontFamily: font.display, color: colors.ink }}>
             {societe.nom}
@@ -1257,6 +1318,7 @@ function Fiche({
                           </button>
                           <small className="mt-[3px] block text-[13.5px] leading-[1.35]" style={{ color: colors.inkSoft }}>
                             {p.source}
+                            {tvaDeLaSource(p.tauxTva)}
                           </small>
                           {refusRetrait && (
                             <small role="alert" className="mt-1 block text-[13.5px] font-semibold leading-[1.35]" style={{ color: colors.alert }}>
@@ -1264,7 +1326,9 @@ function Fiche({
                             </small>
                           )}
                         </span>
-                        {/* « 8,00 € par sac », l'ancien barré devant : l'écriture de Mes tarifs. */}
+                        {/* « 8,00 € HT par sac », l'ancien barré devant : l'écriture de Mes tarifs.
+                            Puis ce qu'il paie (sa planche du 28 décembre 2026) : son TTC,
+                            sans TVA, ou la TVA à donner, en or, ce qui reste à faire. */}
                         <span className="flex flex-none flex-col items-end text-right">
                           <span
                             className="whitespace-nowrap text-[16.5px] font-bold leading-[1.25]"
@@ -1275,8 +1339,15 @@ function Fiche({
                                 {enEuros(p.prixAvant)}
                               </s>
                             )}
-                            {enEuros(p.prixHt)}
+                            {enEuros(p.prixHt)} HT
                           </span>
+                          <small
+                            className="mt-0.5 whitespace-nowrap text-[14.5px] font-semibold"
+                            style={{ color: p.tauxTva === null ? colors.orTexte : colors.ink, fontVariantNumeric: "tabular-nums lining-nums" }}
+                            data-atlas="tva-du-prix"
+                          >
+                            {tvaDuPrixEnMots(p)}
+                          </small>
                           <small className="mt-0.5 whitespace-nowrap text-[14px]" style={{ color: colors.inkSoft }}>
                             par {p.unite}
                           </small>
@@ -1342,7 +1413,7 @@ function Fiche({
             {/* Là où il ajoute un prix, le scan et l'import (sa demande du
                 26 décembre 2026). Tant qu'une lecture court ou attend sa
                 réponse, ils s'effacent : un seul geste à la fois. */}
-            {!lectureEnCours && !lectureEtiquette && !lu && (
+            {!lectureEnCours && !lu && (
               <div className="mt-2.5 flex flex-col gap-2.5">
                 {seScanneUneEtiquette(rubrique) && (
                   <button
@@ -1369,9 +1440,6 @@ function Fiche({
                   Importer un fichier
                 </button>
               </div>
-            )}
-            {lectureEtiquette && (
-              <CauseLit repere="lecture-etiquette">Cause lit l’étiquette</CauseLit>
             )}
             {ceQuiEstLu}
           </>
@@ -1619,12 +1687,13 @@ function Fiche({
         lire={lireUnPrix}
         bouton={() => "Enregistrer"}
         repere="feuille-du-prix"
-        onValider={(nouveau) => {
+        tva={{ initiale: aChanger.tauxTva, pastilles: TAUX_D_ACHAT, enMots: pastilleDeTva, ceQuIlPaiera: ceQuIlPaieraEnMots }}
+        onValider={(nouveau, _mot, tva) => {
           const p = aChanger;
           setAChanger(null);
           demarrer(async () => {
             await viderLesTiroirs();
-            apres(await changerPrixAction(p.id, nouveau));
+            apres(await changerPrixAction(p.id, nouveau, tva));
           });
         }}
         onFermer={() => setAChanger(null)}
@@ -1699,27 +1768,18 @@ function Fiche({
           await viderLesTiroirs();
           const cle = `hausse ${Date.now()}`;
           setHaussesPosees((cur) => ({ ...cur, [cle]: { taux, ids } }));
-          augmentations.retirer(cle, `la hausse de ${tauxLisible(taux)} %`);
+          augmentations.retirer(cle, `la hausse de ${tauxLisible(taux)} %`, { taux, ids, societeId: societe.id });
         });
       }}
       onFermer={() => setHausseOuverte(false)}
     />
     {etiquette && (
-      <FeuilleDuTaux
-        key={nomDeLEtiquette(etiquette)}
-        ouverte
-        titre={etiquette.designation}
-        sousTitre={detailDeLEtiquette(etiquette)}
-        signe="€"
-        nomDeLaCase={`Votre prix hors taxes, par ${UNITE_D_UNE_ETIQUETTE}`}
-        valeurInitiale=""
-        raccourcis={[]}
-        lire={lireUnPrix}
-        precision={etiquette.prixPublicTtc ? `Sur l’étiquette : ${enEuros(etiquette.prixPublicTtc)} TTC, prix public.` : undefined}
-        bouton={() => "Ajouter, étiquette suivante"}
-        autre={{ bouton: "Ajouter et terminer", repere: "etiquette-terminer", onValider: (p) => ajouterLEtiquette(etiquette, p, false) }}
-        repere="feuille-etiquette"
-        onValider={(p) => ajouterLEtiquette(etiquette, p, true)}
+      <FeuilleDeLEtiquette
+        key={nomDeLEtiquette(etiquette.lue)}
+        lue={etiquette.lue}
+        chez={null}
+        tvaInitiale={tvaDesEtiquettes}
+        onAjouter={(p, tva, suivante) => ajouterLEtiquette(etiquette, p, tva, suivante)}
         onFermer={() => setEtiquette(null)}
       />
     )}
@@ -1737,6 +1797,138 @@ function Fiche({
       />
     )}
     </>
+  );
+}
+
+/**
+ * La feuille d'une étiquette lue : son prix hors taxes à taper (choix A), sa
+ * TVA à toucher, puis la suivante ou terminer. La même sur la fiche d'un
+ * fournisseur et depuis la liste, où elle dit chez qui (`chez`).
+ */
+function FeuilleDeLEtiquette({
+  lue,
+  chez,
+  tvaInitiale,
+  onAjouter,
+  onFermer,
+}: {
+  lue: EtiquetteLue;
+  chez: string | null;
+  tvaInitiale: string | null;
+  onAjouter: (prix: string, tva: string | null, suivante: boolean) => void;
+  onFermer: () => void;
+}) {
+  return (
+    <FeuilleDuTaux
+      ouverte
+      surtitre={chez === null ? undefined : `Chez ${chez}`}
+      titre={lue.designation}
+      sousTitre={detailDeLEtiquette(lue)}
+      signe="€"
+      nomDeLaCase={`Votre prix hors taxes, par ${UNITE_D_UNE_ETIQUETTE}`}
+      valeurInitiale=""
+      raccourcis={[]}
+      lire={lireUnPrix}
+      precision={lue.prixPublicTtc ? `Sur l’étiquette : ${enEuros(lue.prixPublicTtc)} TTC, prix public.` : undefined}
+      bouton={() => "Ajouter, étiquette suivante"}
+      autre={{ bouton: "Ajouter et terminer", repere: "etiquette-terminer", onValider: (p, tva) => onAjouter(p, tva, false) }}
+      repere="feuille-etiquette"
+      tva={{ initiale: tvaInitiale, pastilles: TAUX_D_ACHAT, enMots: pastilleDeTva, ceQuIlPaiera: ceQuIlPaieraEnMots }}
+      onValider={(p, _mot, tva) => onAjouter(p, tva, true)}
+      onFermer={onFermer}
+    />
+  );
+}
+
+/**
+ * Une étiquette déposée depuis la liste : chez quel fournisseur entre-t-elle ?
+ * Sa planche du 28 décembre 2026 (`appli/soignee/tva-du-prix-d-achat.html`,
+ * « Une étiquette depuis la liste ») : ses fournisseurs, ou un nouveau, dont
+ * le nom se tape. **Rien ne se crée ici** : un nouveau fournisseur naît avec
+ * son premier prix (`ajouterLEtiquetteAction`).
+ */
+function ChezQuelFournisseur({
+  lue,
+  siennes,
+  onChoisir,
+  onFermer,
+}: {
+  lue: EtiquetteLue;
+  siennes: readonly SocieteProposee[];
+  onChoisir: (chez: { id: string; nom: string } | { nouveau: string }) => void;
+  onFermer: () => void;
+}) {
+  const [nouveau, setNouveau] = useState<string | null>(null);
+  const idNom = useId();
+  return (
+    <BottomSheet open onBackdropClick={onFermer}>
+      <div data-atlas="chez-quel-fournisseur">
+        <div className="mt-1 flex items-center gap-3">
+          <h2 className="min-w-0 flex-1 text-[26px] leading-[1.15]" style={{ fontFamily: font.display, color: colors.ink }}>
+            Chez quel fournisseur ?
+          </h2>
+          <button type="button" onClick={onFermer} className="min-h-[44px] flex-none text-[16px] font-semibold" style={{ color: colors.rust }}>
+            Fermer
+          </button>
+        </div>
+        <p className="mt-1 text-[14.5px]" style={{ color: colors.inkSoft }} data-atlas="etiquette-lue-en-mots">
+          {etiquetteLueEnMots(lue)}
+        </p>
+        <div className="mt-3 overflow-hidden rounded-[6px] px-4" style={{ backgroundColor: colors.card }}>
+          {siennes.map((x, i) => (
+            <button
+              key={x.id}
+              type="button"
+              onClick={() => onChoisir({ id: x.id, nom: x.nom })}
+              data-atlas="chez-ce-fournisseur"
+              className="block min-h-[52px] w-full py-3 text-left text-[17.5px]"
+              style={{ fontFamily: font.display, color: colors.ink, borderTop: i > 0 ? `1px solid ${colors.lineSoft}` : undefined }}
+            >
+              {x.nom}
+            </button>
+          ))}
+          {nouveau === null ? (
+            <button
+              type="button"
+              onClick={() => setNouveau("")}
+              data-atlas="un-nouveau-fournisseur"
+              className="block min-h-[52px] w-full py-3 text-left text-[17.5px] font-semibold"
+              style={{ color: colors.orTexte, borderTop: siennes.length > 0 ? `1px solid ${colors.lineSoft}` : undefined }}
+            >
+              Un nouveau fournisseur
+            </button>
+          ) : (
+            <div style={{ borderTop: siennes.length > 0 ? `1px solid ${colors.lineSoft}` : undefined }}>
+              <LigneReglage libelle="Son nom" htmlFor={idNom}>
+                <input
+                  id={idNom}
+                  type="text"
+                  autoComplete="off"
+                  autoFocus
+                  value={nouveau}
+                  onChange={(e) => setNouveau(e.target.value)}
+                  aria-label="Son nom"
+                  data-atlas="nom-du-nouveau-fournisseur"
+                  style={styleValeurReglage}
+                />
+              </LigneReglage>
+            </div>
+          )}
+        </div>
+        {nouveau !== null && (
+          <button
+            type="button"
+            disabled={nouveau.trim() === ""}
+            onClick={() => onChoisir({ nouveau })}
+            data-atlas="chez-le-nouveau"
+            className={`mt-3 ${boutonPlein}`}
+            style={stylePlein}
+          >
+            Continuer
+          </button>
+        )}
+      </div>
+    </BottomSheet>
   );
 }
 
@@ -1788,6 +1980,7 @@ function LuSurLeDevis({
         const r = connus ? rapprocherDuPrix(l, connus.prix) : null;
         const detail = connus && r ? detailDeLaLigneLue(l.reference, r, connus.rubrique) : l.reference ? `réf. ${l.reference}` : null;
         const hausse = r?.etat === "plus cher";
+        const tvaLue = tvaQuiDemeure(l.tauxTva, r && r.etat !== "nouveau" ? r.ancien.tauxTva : null);
         return (
           <button
             key={i}
@@ -1816,6 +2009,14 @@ function LuSurLeDevis({
               style={{ color: hausse ? colors.carteRougeTexte : colors.ink, fontVariantNumeric: "tabular-nums lining-nums" }}
             >
               {enEuros(l.prixHt)} par {l.unite}
+              {/* La TVA que l'appui écrira : celle du devis, sinon celle du prix qu'il remplace. */}
+              <small
+                className="block text-[13.5px] font-semibold"
+                style={{ color: tvaLue === null ? colors.orTexte : colors.inkSoft }}
+                data-atlas="tva-lue"
+              >
+                {tvaDuPrixEnMots({ prixHt: l.prixHt, tauxTva: tvaLue })}
+              </small>
               {r && (r.etat === "plus cher" || r.etat === "moins cher") && (
                 <s className="block text-[13.5px] font-normal" style={{ color: colors.inkSoft }}>
                   {enEuros(r.ancien.prixHt)}

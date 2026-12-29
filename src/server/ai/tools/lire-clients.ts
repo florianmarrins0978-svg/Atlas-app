@@ -15,6 +15,7 @@ import { listerClients } from "../../repositories/clients";
  */
 export const lireClients: Outil = {
   nom: "LireClients",
+  libelle: "Clients",
   description:
     "Liste les clients de l'entreprise avec leur identifiant, leur téléphone, leur e-mail, leur adresse et le " +
     "canal convenu (SMS, e-mail ou WhatsApp). Filtre sur un bout du nom. À utiliser avant de proposer une correction " +

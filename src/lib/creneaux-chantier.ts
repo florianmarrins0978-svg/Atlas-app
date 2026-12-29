@@ -11,6 +11,7 @@ import {
 import { enCapitale } from "./capitale";
 import { lendemain } from "./dates-du-mois";
 import { lePlusTot } from "./jour";
+import { estFini, type JalonsDeFin } from "./chantier-etat";
 
 /**
  * ═══════════════════════════════════════════════════════════════════════════
@@ -121,8 +122,13 @@ export function dateDesTravauxQuiSuit(
  * demande — il a duré plus longtemps que prévu, et c'est lui qui le sait —
  * n'attend rien. Rendre `-1` ferait écrire « −1 demi-journée à poser » quelque
  * part, et ce genre de chiffre se lit comme un défaut de l'application.
+ *
+ * **Fini, il n'attend plus rien** (`estFini`) : comme un chantier fini sans
+ * date n'attend plus de jour, celui qu'il a déclaré terminé avant ses dernières
+ * demi-journées ne les réclame plus (batterie commune du 28 décembre 2026).
  */
-export function demiJourneesAPoser(chantier: ChantierPose, poses: readonly Creneau[]): number {
+export function demiJourneesAPoser(chantier: ChantierPose & JalonsDeFin, poses: readonly Creneau[]): number {
+  if (estFini(chantier)) return 0;
   const demande = chantier.dureeDemiJournees ?? DUREE_PAR_DEFAUT_DEMI_JOURNEES;
   return Math.max(0, demande - creneauxOccupes(chantier, poses).length);
 }

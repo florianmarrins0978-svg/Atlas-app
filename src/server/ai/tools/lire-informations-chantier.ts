@@ -7,6 +7,7 @@ import { listerPhotos } from "../../repositories/photos";
 
 export const lireInformationsChantier: Outil = {
   nom: "LireInformationsChantier",
+  libelle: "Informations chantier",
   description: "Lit les informations générales d'un chantier (nom, adresse, client, jalons, nombre de photos). " +
     "Sans chantierId, celui qui est ouvert ; sinon, celui que RechercherChantier a rendu.",
   schema: z.object({ ...CHAMP_CHANTIER_VISE }),

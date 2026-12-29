@@ -238,9 +238,16 @@ const gardee: LigneDuForfait = {
   partGrille: null,
   hommesMainDoeuvre: null,
   achatRetenu: null,
+  reference: "HAI40",
   lignesDuForfait: null,
   prestations: ["p1"],
 };
+
+cas("une ligne liée avant la référence (migration 0277) se relit sans elle, elle ne se refuse pas", () => {
+  const dAvant = Object.fromEntries(Object.entries(gardee).filter(([cle]) => cle !== "reference"));
+  assert.deepEqual(lireLesLignesDuForfait([dAvant, dAvant]), [{ ...gardee, reference: null }, { ...gardee, reference: null }]);
+  assert.deepEqual(lireLesLignesDuForfait([gardee, { ...gardee, reference: 12 }])?.[1], { ...gardee, reference: null }, "une référence illisible part seule");
+});
 
 cas("les lignes gardées se relisent telles quelles", () => {
   const lues = lireLesLignesDuForfait(JSON.parse(JSON.stringify([gardee, { ...gardee, libelle: "Évacuation" }])));
@@ -273,6 +280,7 @@ const deFacture: LigneDeFactureDuForfait = {
   prixUnitaire: "15.00",
   unite: "u",
   tauxTva: "10.00",
+  reference: "TU-12",
   lignesDuForfait: null,
 };
 
@@ -282,6 +290,11 @@ cas("facture : les lignes gardées se relisent telles quelles", () => {
   assert.deepEqual(lues[0], deFacture);
   assert.equal(lues[1].libelle, "Gouttière");
   assert.ok(seDelieSurLaFacture([deFacture, deFacture]));
+  // Un forfait lié avant la référence (migration 0278) se délie, sans elle.
+  const { reference: _sans, ...dAvant } = deFacture;
+  const anciennes = lireLesLignesDeFactureDuForfait([dAvant, dAvant]);
+  assert.ok(anciennes, "un forfait d'avant la référence ne se délie plus");
+  assert.equal(anciennes[0].reference, null);
 });
 
 cas("facture : un contenu abîmé ne se délie pas", () => {

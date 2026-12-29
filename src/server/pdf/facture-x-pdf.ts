@@ -2,8 +2,8 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { PDFArray, PDFDocument, PDFHexString, PDFName, PDFString, type PDFRef } from "pdf-lib";
-import { xmlFactureX } from "@/lib/facture-x";
-import { estUneEntreprise } from "@/lib/civilite";
+import { xmlFactureX, type FacturePourFactureX } from "@/lib/facture-x";
+import { recoitLaFactureElectronique } from "@/lib/civilite";
 import { logger } from "@/server/logger";
 import {
   composerFacturePdf,
@@ -48,11 +48,12 @@ import type { AttestationDocument } from "./document-commun";
 export type ResultatPdfFactureX = { ok: true; pdf: Uint8Array; xml: string } | { ok: false; raison: string };
 
 export async function fabriquerFactureX(
-  data: FacturePdfData,
+  // L'adresse électronique du client ne s'imprime pas : seul le XML la porte.
+  data: FacturePdfData & Pick<FacturePourFactureX, "clientAdresseElectronique">,
   options: OptionsFacturePdf = {},
   maintenant: Date = new Date()
 ): Promise<ResultatPdfFactureX> {
-  const r = xmlFactureX(data, mentionLegaleFacture(data));
+  const r = xmlFactureX(data, mentionLegaleFacture(data).notes);
   if (!r.ok) return r;
   const { pdf } = await composerFacturePdf(data, { ...options, archivable: true });
   const octets = await enPdfA3(pdf, r.xml, {
@@ -71,8 +72,9 @@ export async function fabriquerFactureX(
  * **Pour qui** (`ARCHITECTURE.md` §555) : la plateforme ne transmet comme
  * facture que celle d'une entreprise. Un particulier n'en reçoit que les
  * chiffres, une mairie passe par Chorus Pro : tous deux gardent le verrou du
- * 31 août, que la Factur-X ne peut pas porter. `estUneEntreprise` laisse déjà
- * la mairie dehors.
+ * 31 août, que la Factur-X ne peut pas porter. Une entreprise à l'étranger
+ * relève de l'e-reporting (`recoitLaFactureElectronique`, qui laisse aussi la
+ * mairie dehors).
  *
  * **Quand la règle refuse** (une adresse sans code postal, un numéro de TVA
  * absent), la pièce part en PDF ordinaire et le refus se journalise avec sa
@@ -86,7 +88,9 @@ export async function pieceDeLaFacture(
   options: OptionsFacturePdf = {},
   maintenant: Date = new Date()
 ): Promise<Uint8Array> {
-  if (!estUneEntreprise(data.clientNom, data.clientCivilite)) return genererPdfFacture(data, options);
+  if (!recoitLaFactureElectronique({ nom: data.clientNom, civilite: data.clientCivilite, aLEtranger: data.clientALEtranger })) {
+    return genererPdfFacture(data, options);
+  }
   const r = await fabriquerFactureX(data, options, maintenant);
   if (r.ok) return r.pdf;
   logger.warn("Factur-X refusée, la facture part en PDF ordinaire", {

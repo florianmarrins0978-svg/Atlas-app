@@ -22,6 +22,7 @@
  */
 import { chiffrerNombresDictes } from "./nombres-dictes";
 import { detacherCivilite, type CiviliteClient } from "./civilite";
+import { numeroTvaVide } from "./autoliquidation";
 
 export type CoordonneesDictees = {
   nom: string | null;
@@ -397,7 +398,7 @@ export function coordonneesVides(c: CoordonneesDictees): boolean {
  * est pourtant celle qui coûte cher si elle se trompe : elle décide de ce qui
  * s'efface.
  *
- * **La règle, la même pour les cinq champs : on ne remplit que le vide.**
+ * **La règle, la même pour chaque champ : on ne remplit que le vide.**
  * Écraser une saisie parce qu'on a dicté ensuite serait la pire façon d'aider —
  * le patron aurait tapé le numéro, dicté l'adresse, et perdu le numéro sans
  * comprendre pourquoi.
@@ -417,17 +418,37 @@ export type FicheEnCours = {
   telephone: string;
   email: string;
   adresse: string;
+  siret: string;
+  /** La case porte « FR » d'office : vide, pour `numeroTvaVide`. */
+  numeroTva: string;
+  codeService: string;
+};
+
+/**
+ * LES NUMÉROS D'UNE ENTREPRISE OU D'UN SERVICE PUBLIC, que seule une fiche
+ * retrouvée connaît : la dictée ne les donne jamais. Sa remarque du
+ * 28 décembre 2026 : *« quand je reprends mon client sarl et que j'ai déjà
+ * écrit son siret il me le réécrit pas »*. La fiche les gardait ; l'écran ne
+ * les reprenait pas. Ils suivent la règle des cinq autres, le vide seul.
+ */
+export type NumerosConnus = {
+  siret: string | null;
+  numeroTva: string | null;
+  codeService: string | null;
 };
 
 export function champsARemplir(
   actuel: FicheEnCours,
-  dictee: CoordonneesDictees
+  connu: CoordonneesDictees & Partial<NumerosConnus>
 ): Partial<FicheEnCours> {
   const aRemplir: Partial<FicheEnCours> = {};
-  if (dictee.nom && !actuel.nom.trim()) aRemplir.nom = dictee.nom;
-  if (dictee.civilite && actuel.civilite === null) aRemplir.civilite = dictee.civilite;
-  if (dictee.telephone && !actuel.telephone.trim()) aRemplir.telephone = dictee.telephone;
-  if (dictee.email && !actuel.email.trim()) aRemplir.email = dictee.email;
-  if (dictee.adresse && !actuel.adresse.trim()) aRemplir.adresse = dictee.adresse;
+  if (connu.nom && !actuel.nom.trim()) aRemplir.nom = connu.nom;
+  if (connu.civilite && actuel.civilite === null) aRemplir.civilite = connu.civilite;
+  if (connu.telephone && !actuel.telephone.trim()) aRemplir.telephone = connu.telephone;
+  if (connu.email && !actuel.email.trim()) aRemplir.email = connu.email;
+  if (connu.adresse && !actuel.adresse.trim()) aRemplir.adresse = connu.adresse;
+  if (connu.siret && !actuel.siret.trim()) aRemplir.siret = connu.siret;
+  if (connu.numeroTva && numeroTvaVide(actuel.numeroTva)) aRemplir.numeroTva = connu.numeroTva;
+  if (connu.codeService && !actuel.codeService.trim()) aRemplir.codeService = connu.codeService;
   return aRemplir;
 }

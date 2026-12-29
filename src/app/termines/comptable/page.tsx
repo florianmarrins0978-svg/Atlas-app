@@ -1,3 +1,4 @@
+import { nombreAccorde } from "@/lib/accord";
 import { after } from "next/server";
 import EnTeteEcran from "@/components/atlas/EnTeteEcran";
 import BoutonAssistant from "@/components/atlas/BoutonAssistant";
@@ -105,7 +106,7 @@ export default async function PageDossierEnCours() {
   // La ligne des jours travaillés : un artisan seul n'a personne à compter.
   const salaries = Math.min(MAX_SALARIES, entreprise?.nombreSalaries ?? 0);
   const mois = moisEtAnnee(moisDuJour(jourIso(maintenant))).split(" ")[0];
-  const joursTravailles = salaries > 0 ? `${enCapitale(mois)}, ${salaries} ${salaries > 1 ? "salariés" : "salarié"}` : null;
+  const joursTravailles = salaries > 0 ? `${enCapitale(mois)}, ${nombreAccorde(salaries, "salarié", "salariés")}` : null;
 
   // **Une seule façon de lire une ligne et de dire une période**, pour le dossier
   // comme pour l'année : deux écritures finiraient par compter autrement.

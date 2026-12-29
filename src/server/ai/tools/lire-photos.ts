@@ -17,6 +17,7 @@ import { jourIso } from "@/lib/jour";
  */
 export const lirePhotos: Outil = {
   nom: "LirePhotos",
+  libelle: "Photos",
   description:
     "Rend les photos d'un chantier, avec leur jour. Elles n'ont pas de légende : ne décris jamais ce " +
     "qu'elles montrent. Sans chantierId, celles du chantier courant.",

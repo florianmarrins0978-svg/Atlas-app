@@ -21,6 +21,7 @@ import { jourIso } from "@/lib/jour";
  */
 export const lireDiagnostics: Outil = {
   nom: "LireDiagnostics",
+  libelle: "Diagnostics",
   description:
     "Lit les derniers diagnostics végétaux faits sur photo : date, chantier, statut, et pour ceux qui ont " +
     "conclu, le problème reconnu, la confiance (elevee, probable, incertaine), la gravité, la conduite à " +

@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Reprendre son devis, lot 2 : le tableau en cases</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="reprendre-son-devis-lot-2--le-tableau-en-cases">Reprendre son devis, lot 2 : le tableau en cases</h1>
+<p><em>27 décembre 2026, branche <code>claude/pensive-noether-enq6ik</code>, avec le lot 1. Niveau 3 (la migration 0277) : la batterie (<code>npm run verifier:avant-livraison</code>) et <code>main</code> attendent son go ; sa réponse du jour : « Pas de batterie ».</em></p>
+<h2 id="le-verdict">Le verdict</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+<th>Ce qui le fonde</th>
+</tr></thead><tbody>
+<tr>
+<td>deux choix après la photo : la forme Cause avec son logo et sa phrase, ou un tableau en cases</td>
+<td><strong>fait</strong></td>
+<td>les cartes « Forme Cause » et « Un tableau en cases », <code>src/app/reglages/documents/allure/AllureClient.tsx</code> ; <code>test-votre-tableau-e2e.ts</code>, premier cas</td>
+</tr>
+<tr>
+<td>la photo comprend que son devis est un tableau, et dit ce qu'elle a lu</td>
+<td><strong>fait</strong> ; <strong>pas vérifiable ICI</strong> sur un vrai modèle (OpenAI répond 429, crédit épuisé)</td>
+<td><code>tableau</code> dans la consigne, <code>tableauDeLaLecture</code> et <code>formeLue</code>, <code>src/lib/tableau-en-cases.ts</code> ; « votre tableau (2 cases, 4 colonnes, 2 totaux) » (<code>ceQuiAEteLu</code>, remplacée au lot suivant : le compte passe sur les cadres de sa photo, <code>nomDeLaPartieLue</code>, <code>docs/lot-ce-qui-manquait.md</code>) ; <code>test-allure-photo-db.ts</code> ; <code>scripts/eprouver-tableau-de-la-photo.mts</code>, à jouer sur son espace</td>
+</tr>
+<tr>
+<td>un tableau prêt dans l'appli, et ses colonnes à lui quand la photo les lit</td>
+<td><strong>fait</strong></td>
+<td><code>formeDeLAppli</code>, <code>formeLue</code>, <code>src/lib/tableau-en-cases.ts</code> ; <code>test-tableau-en-cases.ts</code></td>
+</tr>
+<tr>
+<td>les intitulés des colonnes et des cases se réécrivent, sur la page ou dans la bande</td>
+<td><strong>fait</strong></td>
+<td>la feuille de « Votre tableau », <code>src/app/reglages/documents/allure/tableau/TableauClient.tsx</code> ; le doigt sur la page, <code>partieSousLeDoigt</code> et <code>colonneSousLeDoigt</code> ; cas navigateur « un intitulé touché SUR LA PAGE »</td>
+</tr>
+<tr>
+<td>les colonnes se retirent, s'ajoutent, changent de donnée ; ce qu'un devis doit porter ne se retire pas</td>
+<td><strong>fait</strong></td>
+<td><code>retirerLaColonne</code>, <code>ajouterUneColonne</code>, <code>montrerLaDonnee</code> ; cas navigateur « ce qu'un devis doit porter ne se retire pas »</td>
+</tr>
+<tr>
+<td>les lignes et les colonnes s'agrandissent ou rapetissent au doigt</td>
+<td><strong>fait</strong></td>
+<td><code>tirerLeTrait</code>, <code>changerLaHauteur</code> ; cas navigateur « un trait tiré au doigt »</td>
+</tr>
+<tr>
+<td>la case TVA par taux, gardée et supprimable</td>
+<td><strong>fait</strong></td>
+<td><code>basculerLaTva</code> ; cas navigateur « la case TVA se retire et se remet »</td>
+</tr>
+<tr>
+<td>la référence d'un article sur sa ligne</td>
+<td><strong>fait</strong> depuis le prix fournisseur ; <strong>pas fait</strong> à la main, dit plus bas</td>
+<td><code>lignes_devis.reference</code> (migration 0277), <code>ceQueLAchatLaisse</code>, <code>src/lib/prix-achat.ts</code> ; <code>test-tableau-en-cases-db.ts</code></td>
+</tr>
+<tr>
+<td>le papier du devis en cases, signé compris, sans rien couper dans une case</td>
+<td><strong>fait</strong></td>
+<td><code>pageEnCases</code>, <code>src/server/pdf/devis-pdf.ts</code> ; la page, <code>src/server/pdf/document-commun.ts</code> ; <code>test-tableau-en-cases-pdf.ts</code> (19 cas)</td>
+</tr>
+<tr>
+<td>ce qui est réglé attend « Valider », et tout se défait jusque-là (sa règle du 24 décembre)</td>
+<td><strong>fait</strong></td>
+<td>brouillon dans <code>allures_documents</code>, <code>formeQuittee</code> et <code>avecLaForme</code>, <code>src/lib/reglages-du-papier.ts</code> ; cas navigateur « Garder la forme Cause se défait, même après avoir rechargé »</td>
+</tr>
+<tr>
+<td>en franchise de TVA, ni colonne ni case de TVA</td>
+<td><strong>fait</strong></td>
+<td><code>situationOrdinaire</code>, <code>tableauImprime</code> ; <code>test-allure-photo-db.ts</code> et cas navigateur « en franchise de TVA »</td>
+</tr>
+<tr>
+<td>la bande montre une rangée d'exemple, et nomme des cases ou des colonnes, comme la planche</td>
+<td><strong>fait</strong></td>
+<td><code>exemple</code> dans la trace du PDF, <code>exempleDeLaColonne</code> ; <code>MOT_DE_LA_PARTIE</code>, <code>TableauClient.tsx</code> ; cas navigateur « sous chaque intitulé de la bande »</td>
+</tr>
+<tr>
+<td>l'étape « Lu » de la planche, son devis donné avec chaque partie encadrée</td>
+<td><strong>pas fait</strong>, dit plus bas ; <strong>fait au lot suivant</strong></td>
+<td><code>SaPageLue</code>, <code>docs/lot-ce-qui-manquait.md</code></td>
+</tr>
+<tr>
+<td>la facture en cases</td>
+<td><strong>pas fait</strong> : la planche ne la dessine pas</td>
+<td>la photo de sa facture ne prend pas de tableau et l'écran le dit, <code>lire-allure-devis.ts</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
+<ul>
+<li>l'état <code>tableauQuitte</code> de <code>AllureClient.tsx</code> : le tableau quitté vit dans le brouillon (<code>formeQuittee</code>), et il survit au rechargement ;</li>
+<li>trois peintures de la première page d'un PDF (Placer, la photo du devis, le logo en PDF) : <code>peindreLaPremierePage</code>, <code>src/components/atlas/premiere-page.ts</code> ;</li>
+<li>le <code>catch</code> du logo en PDF qui disait « Ce PDF ne s'ouvre pas » pour toute erreur, peinture comprise : seul <code>PdfQuiNeSOuvrePas</code> y mène ;</li>
+<li>la règle de la forme quittée écrite deux fois (l'action, la photo) : <code>avecLaForme</code> ;</li>
+<li>le régime de TVA recalculé à la main trois fois (<code>situationOrdinaire(sansTva({ autoliquidation: false, … }))</code>) : <code>situationOrdinaire(regimeTva)</code> ;</li>
+<li><code>SITUATION_ORDINAIRE</code>, que <code>src/</code> n'employait plus ;</li>
+<li>le second type <code>Alignement</code> (<code>tableau-en-cases.ts</code>) et la correspondance CSS écrite dans deux écrans : <code>Alignement</code> et <code>ALIGNEMENT_CSS</code>, <code>src/lib/places-du-papier.ts</code> ;</li>
+<li>la copie du type de la trace dans <code>TableauClient.tsx</code> et dans la suite navigateur : <code>TraceDocument["parties"]</code> ;</li>
+<li>la somme des largeurs écrite à la main : <code>largeurDesColonnes</code> ;</li>
+<li>dans le PDF de la facture, la même réponse « sans TVA » écrite trois fois : <code>sansTvaDue</code>, comme le devis ;</li>
+<li>le défaut de <code>formeDeLAppli()</code> (une situation supposée) : la situation est exigée ;</li>
+<li>l'image <code>&lt;img&gt;</code> de la page et son <code>eslint-disable</code> : la page se montre dans une toile ;</li>
+<li><code>overflowWrap: anywhere</code> de la miniature, qui coupait « Unité » : la taille s'ajuste à la colonne.</li>
+</ul>
+<h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
+<ul>
+<li><strong>Ce que la photo a lu se compte sur SON devis</strong> (« 2 cases, 4 colonnes, 2 totaux »), sans la validité ni le prix unitaire que l'appli ajoute ensuite : c'est ce que l'étape « Lu » de la planche compte.</li>
+<li><strong>L'étape « Lu » tient en une ligne</strong>, pas en un devis encadré : encadrer chaque partie demande que la photo rende sa place, une consigne de plus, qu'on ne retouche pas sans la rejouer sur un vrai modèle (§757), et <code>phrases</code> comme <code>tableau</code> attendent encore la leur. À faire après cette relecture, sur son espace. Encadrée au lot suivant (<code>docs/lot-ce-qui-manquait.md</code>).</li>
+<li><strong>Le devis signé suit la forme du jour</strong>, comme son logo et ses couleurs l'ont toujours fait (<code>composerLeDevisSigne</code>) : figer la forme seule ferait deux règles.</li>
+<li><strong>La référence ne se tape pas à la main</strong> : le document de la planche l'annonçait (<code>docs/lot-planche-reprendre-son-devis.md</code>), mais la planche validée ne l'a pas dessinée, et l'écran des lignes ne change pas sans planche (<code>CLAUDE.md</code> §3 bis).</li>
+<li><strong>« Garder la forme Cause » sur un tableau jamais validé laisse « Valider le devis »</strong> : le brouillon garde de quoi revenir, et « Valider » reste le seul geste qui l'oublie, comme un texte supprimé (§787).</li>
+<li><strong>Le rang de « Prix total HT »</strong> : un total de ligne, pas un prix unitaire ; et ce qui parle d'un autre que le devis (« N° client », « N° TVA », « Réf. commande ») ne se range dans aucune case.</li>
+</ul>
+<h2 id="la-demande">La demande</h2>
+<blockquote>Écoute, sur la planche, ça fonctionne pas, mais le but c'est que ça fonctionne une fois codé. Donc oui, ça me va. Et puis ensuite, tu peux coder tout ce qu'on a vu. Et Vérifie qu'il n'y a pas de doublon pas de rustine tout soit corriger à la racine / Je veux des teste en base réel pour vérifier avec plusieurs situation que tout fonctionne et rien n'ai passer ailleurs / Corrige à chaque problème et revérifie que ça fonctionne</blockquote>
+<p>Ce qu'il avait vu, dans ses mots du 26 et du 27 décembre 2026 :</p>
+<blockquote>Soit il reprend seulement les logos, la phrase, et on garde la forme que l'application propose comme devis. Soit, si c'est en mode tableau, on lui propose un tableau avec les lignes et les colonnes qu'il peut déplacer à la main</blockquote>
+<blockquote>il faut pouvoir aussi changer les intitulés. Donc désignation, prix, machin, etc. Pas les lignes […] mais seulement les intitulés des colonnes et des lignes.</blockquote>
+<blockquote>C'est bien par contre si la réf il y a un numéro comment on fait ?</blockquote>
+<blockquote>Garde aussi le tableau case tva par taux et si l'utilisateur veux le supprimer faut qu'il puisse le faire</blockquote>
+<blockquote>Faut pouvoir les supprimer les colonne si on veux ensuite oui tu peux coder ça</blockquote>
+<h2 id="les-inventaires">Les inventaires</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande qui l'a tirée du code</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>fichiers du lot 2</td>
+<td><code>git diff --name-only ee50d07</code> (le lot 1 et la suppression d'un texte fusionnés avant)</td>
+<td>59</td>
+</tr>
+<tr>
+<td>fichiers de la branche, contre <code>main</code></td>
+<td><code>git diff --name-only $(git merge-base origin/main HEAD)</code></td>
+<td>80</td>
+</tr>
+<tr>
+<td>écrans atteints</td>
+<td><code>npm run niveau</code></td>
+<td>89</td>
+</tr>
+<tr>
+<td>suites base et Node des fichiers touchés, première vague</td>
+<td><code>grep -lE "reglages-du-papier|allures-documents|tableau-en-cases|lire-allure-devis|devis-pdf|_allures|repositories/devis\"|premiere-page|logo-pret|photo-du-devis|fiches-mode-emploi" scripts/test-*.ts scripts/test-*.mts | grep -v -- "-e2e\."</code></td>
+<td>130</td>
+</tr>
+<tr>
+<td>les mêmes, après la seconde revue</td>
+<td>la liste précédente, plus <code>grep -lE "facture-pdf|document-commun|premiere-page|logo-pret|VisionneusePdf|visionneuse|places-du-papier\"|OutilsDuTexte|tableau-en-cases|reglages-du-papier" scripts/test-*.ts scripts/test-*.mts | grep -v -- "-e2e\."</code>, sans doublon</td>
+<td>152</td>
+</tr>
+<tr>
+<td>suites navigateur des écrans touchés</td>
+<td><code>npm run test:e2e -- --seulement "&lt;motifs&gt;"</code>, les 23 motifs ci-dessous</td>
+<td>28 suites</td>
+</tr>
+<tr>
+<td>ouvertures de pdf.js</td>
+<td><code>git grep -n "getDocument(" -- src</code></td>
+<td>4 (la visionneuse, la première page, deux à la lecture d'une pièce), toutes sans évaluation</td>
+</tr>
+<tr>
+<td>calculs « sans TVA » écrits à la main</td>
+<td><code>git grep -n "autoliquidation || enFranchise|autoliquidation || franchise" -- src</code></td>
+<td>3 : le devis et la facture, une fois chacun (<code>sansTvaDue</code>) ; l'écran de la facture (hors lot)</td>
+</tr>
+<tr>
+<td>types <code>Alignement</code></td>
+<td><code>git grep -n "export type Alignement" -- src</code></td>
+<td>1</td>
+</tr>
+</tbody></table></div>
+<p>Les 23 motifs navigateur : <code>acompte-coche, acomptes-notes, anneau-vers-devis, avoir-et-non-payee, corriger-la-facture, devis-client, devis-facture-a-l-encre, devis-refus-a-chiffrer, facture-d-acompte, facture-sans-devis, fiche-client, glisser-ligne-facture, montants-tapes, placer-mon-logo, plafond-des-especes, prix-negatif-partout, tout-telecharger-client, tva-collectee-par-facture, allure-de-mes-devis, apercu-colle, votre-tableau, visionneuse-pdf, marche-arriere</code>.</p>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué (la suite, ou « pas vérifié »)</th>
+</tr></thead><tbody>
+<tr>
+<td>la forme en cases (<code>tableau-en-cases.ts</code>, migration 0277)</td>
+<td><code>git grep -n "export type Alignement" -- src</code> : 1 après correction</td>
+<td><code>git grep -ln "tableau-en-cases" -- src</code> : la lecture, le PDF, trois écrans, la miniature</td>
+<td><code>test-tableau-en-cases</code> 20 cas ; <code>test-tableau-en-cases-db</code> ; <code>test-migration-0277-base-habitee</code> 5 cas ; les suites de « Les contrôles »</td>
+</tr>
+<tr>
+<td>la page du devis en cases (<code>document-commun.ts</code>, <code>devis-pdf.ts</code>)</td>
+<td><code>grep -c "cadreEnCases(ctx" src/server/pdf/document-commun.ts</code> : 2 appels, tous deux avec leur première rangée</td>
+<td><code>git grep -ln "composerDevisPdf" -- scripts</code> : 30 suites</td>
+<td>les 152 suites ; la forme Cause reste au point près (<code>test-colonnes-du-devis-pdf</code>, <code>test-fiche-chantier-pdf</code>, <code>test-mise-en-forme-pdf</code>, <code>test-tous-les-pdf</code>)</td>
+</tr>
+<tr>
+<td>la réponse « sans TVA » de la facture (<code>facture-pdf.ts</code>)</td>
+<td><code>git grep -n "autoliquidation || enFranchise" -- src</code> : 0 après correction</td>
+<td><code>git grep -ln "composerFacturePdf" -- scripts</code> : 17 suites</td>
+<td>les suites de la facture dans les 152 (<code>test-facture-pdf</code>, <code>test-facture-x</code>, <code>test-papier-franchise</code>)</td>
+</tr>
+<tr>
+<td>le brouillon de la forme (<code>reglages-du-papier.ts</code>, <code>actions.ts</code>)</td>
+<td><code>git grep -n "formeQuittee" -- src</code> : écrite par <code>avecLaForme</code> et <code>aImprimer</code> seuls</td>
+<td><code>git grep -ln "reglages-du-papier" -- src</code> : les écrans de l'allure, Placer, les actions, la photo</td>
+<td><code>test-reglages-du-papier</code>, <code>test-allure-de-la-facture-db</code>, <code>test-allure-photo-db</code> ; suite navigateur <code>votre-tableau</code> 17 sur 17</td>
+</tr>
+<tr>
+<td>la lecture de la photo (<code>lire-allure-devis.ts</code>)</td>
+<td><code>git grep -n "formeQuittee: null|formeQuittee:" -- src</code> : <code>avecLaForme</code> et <code>aImprimer</code> seuls</td>
+<td><code>git grep -ln "lireAllureDevis|reprendreAllureLue" -- src</code> : l'action de la photo et le service</td>
+<td><code>test-lecture-allure-devis</code>, <code>test-allure-photo-db</code> ; le vrai modèle : <strong>pas vérifié</strong> (429)</td>
+</tr>
+<tr>
+<td>la peinture d'un PDF (<code>premiere-page.ts</code>, <code>logo-pret.ts</code>, <code>photo-du-devis.ts</code>, Placer)</td>
+<td><code>git grep -n "getDocument(" -- src</code> : 4, sans évaluation</td>
+<td><code>git grep -ln "logoPret(" -- src</code> : l'allure, Placer, l'identité (services à la personne)</td>
+<td><code>test-logo-pdf-au-navigateur</code> 12 cas, dont la peinture ratée ; <code>placer-mon-logo</code> au navigateur ; l'écran de l'identité : <strong>pas regardé</strong>, son geste passe par la même fonction</td>
+</tr>
+<tr>
+<td>la visionneuse (<code>VisionneusePdf.tsx</code>, une option)</td>
+<td><code>git grep -n "getDocument(" -- src</code> : 4, toutes sans évaluation</td>
+<td><code>git grep -ln "VisionneusePdf" -- src</code> : l'écran des documents</td>
+<td><code>test-visionneuse-pdf</code>, au navigateur <code>visionneuse-pdf</code> et <code>marche-arriere</code></td>
+</tr>
+<tr>
+<td><code>ALIGNEMENT_CSS</code> dans les outils du texte (<code>OutilsDuTexte.tsx</code>)</td>
+<td><code>git grep -n 'gauche: "left"' -- src</code> : 1, la règle</td>
+<td><code>git grep -ln "OutilsDuTexte" -- src</code> : « Placer mon logo »</td>
+<td><code>placer-mon-logo</code> au navigateur</td>
+</tr>
+<tr>
+<td>la miniature (<code>pieces.tsx</code>)</td>
+<td>la seule <code>Feuille</code></td>
+<td><code>git grep -ln "TableauEnMiniature|&lt;Feuille" -- src</code> : <code>pieces.tsx</code> et « L'allure de mes devis »</td>
+<td><code>allure-de-mes-devis</code>, <code>apercu-colle</code>, et le cas « sans couper un mot »</td>
+</tr>
+<tr>
+<td>la fiche du mode d'emploi</td>
+<td><code>npx tsx scripts/test-mode-emploi.ts</code> : chaque preuve relue dans sa source</td>
+<td><code>git grep -ln "fiches-mode-emploi" -- src</code> : le mode d'emploi de l'assistant</td>
+<td><code>npx tsx scripts/test-mode-emploi.ts</code> : 39 sur 39 ; <code>npx tsx scripts/engendrer-questions-reponses.ts</code> : 593 questions</td>
+</tr>
+</tbody></table></div>
+<p><strong>Les écrans regardés</strong> (serveur de l'atelier, compte de démonstration, <code>npm run voir</code>) : « Votre tableau », « Placer » ouvert depuis lui, « L'allure de mes devis » avec la miniature en cases ; la miniature à 2x, aucun mot coupé. Après la seconde revue, la bande, les mots « case » et « colonne » et la phrase d'après « Valider » sont joués par la suite navigateur, pas regardés en image.</p>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<p>Première revue (skill <code>revue-des-oublis</code>, après le premier jet), 17 trouvailles :</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>les rôles, <code>scripts/test-acces-roles.ts</code></td>
+<td>« Votre tableau » ouvert au commercial</td>
+<td>fermé ; l'adresse ajoutée à la liste fermée, <code>scripts/test-acces-roles.ts</code> ; suite verte</td>
+</tr>
+<tr>
+<td>« pareils », <code>AllureClient.tsx</code> et <code>reglagesPareils</code></td>
+<td>« La même chose pour la facture » jamais « pareille » avec un tableau</td>
+<td><code>factureCommeLeDevis</code>, <code>src/lib/reglages-du-papier.ts</code> ; cas pur et cas navigateur « La même chose pour la facture »</td>
+</tr>
+<tr>
+<td>le texte « Repris », <code>lire-allure-devis.ts</code></td>
+<td>le compte écrit à la main</td>
+<td><code>ceQuiAEteLu</code>, <code>src/lib/tableau-en-cases.ts</code> (devenue <code>nomDeLaPartieLue</code> au lot suivant)</td>
+</tr>
+<tr>
+<td>la franchise, <code>formeLue</code> et <code>formeDeLAppli</code></td>
+<td>une colonne de TVA dans un tableau de franchise</td>
+<td><code>situationOrdinaire</code> dans la lecture et les écrans ; <code>test-allure-photo-db.ts</code>, cas « en franchise »</td>
+</tr>
+<tr>
+<td>les règles des intitulés, <code>REGLES</code> dans <code>tableau-en-cases.ts</code></td>
+<td>« Prix total HT » pris pour un prix unitaire, « N° client » pour le numéro</td>
+<td>l'ordre des règles, <code>D_UN_AUTRE</code> ; <code>scripts/test-tableau-en-cases.ts</code>, cas des intitulés</td>
+</tr>
+<tr>
+<td>le devis signé, <code>composerLeDevisSigne</code> (<code>src/server/repositories/devis.ts</code>)</td>
+<td>il suit la forme posée après l'envoi</td>
+<td>gardé, comme le logo et les couleurs : commentaire de <code>composerLeDevisSigne</code> ; §788 « Écarté »</td>
+</tr>
+<tr>
+<td>le toucher, <code>TableauClient.tsx</code></td>
+<td>la page ne répondait pas au doigt</td>
+<td><code>partieSousLeDoigt</code>, <code>colonneSousLeDoigt</code> ; cas navigateur « un intitulé touché SUR LA PAGE »</td>
+</tr>
+<tr>
+<td>la référence, <code>appli/soignee/reprendre-son-devis.html</code></td>
+<td>aucune saisie à la main</td>
+<td>écartée : <code>appli/scripts/reprendre-son-devis/planche.js:348-351</code> (« le travail n'en a pas, sa case reste vide »)</td>
+</tr>
+<tr>
+<td>le brouillon de la photo, <code>lire-allure-devis.ts</code></td>
+<td><code>forme ?? r.forme</code> implicite</td>
+<td>écrit, puis remplacé par <code>avecLaForme</code>, <code>src/lib/reglages-du-papier.ts</code></td>
+</tr>
+<tr>
+<td>le tableau quitté, <code>AllureClient.tsx</code> (<code>tableauQuitte</code>)</td>
+<td>perdu au rechargement</td>
+<td><code>formeQuittee</code> dans le brouillon ; cas navigateur après <code>page.reload</code></td>
+</tr>
+<tr>
+<td>le mode d'emploi, <code>src/lib/fiches-mode-emploi/reglages.ts</code></td>
+<td>« Votre tableau » sans fiche</td>
+<td><code>reglages-allure-tableau</code> ; <code>npx tsx scripts/test-mode-emploi.ts</code></td>
+</tr>
+<tr>
+<td>la mémoire, <code>git diff -- CHANGELOG.md TODO.md</code></td>
+<td>rien d'écrit pour le lot</td>
+<td><code>CHANGELOG.md</code>, <code>TODO.md</code>, <code>PROJECT_STATE.md</code>, <code>ARCHITECTURE.md</code> §788</td>
+</tr>
+<tr>
+<td>la migration, <code>drizzle/0277_le_tableau_en_cases.sql</code> (0260 à sa livraison, renumérotée à la batterie commune du 28 décembre)</td>
+<td>pas éprouvée sur une base habitée</td>
+<td><code>scripts/test-migration-0277-base-habitee.ts</code>, 5 cas, rouge quand la contrainte passe à 61 (81 à sa livraison, la borne d'alors)</td>
+</tr>
+<tr>
+<td>les doublons, <code>git grep -n "reduce((s, c) =&gt; s + c.largeur" -- src</code></td>
+<td>largeurs, bords, franchise, trois peintres de PDF</td>
+<td><code>largeurDesColonnes</code>, <code>bordsDesColonnes</code>, <code>enFranchise</code> une fois, <code>peindreLaPremierePage</code> ; <code>npx tsx scripts/test-pas-de-doublon.ts</code></td>
+</tr>
+<tr>
+<td>le retour de Placer, <code>src/app/reglages/documents/allure/placer/page.tsx</code></td>
+<td>sa flèche ramenait à « L'allure »</td>
+<td><code>?depuis=tableau</code>, <code>placer/page.tsx</code> ; cas navigateur « Placer le logo et les phrases »</td>
+</tr>
+<tr>
+<td>les écrans, <code>npm run voir</code></td>
+<td>pas regardés</td>
+<td>regardés : <code>npm run voir -- /reglages/documents/allure/tableau</code>, <code>/placer?depuis=tableau</code>, <code>/reglages/documents/allure</code></td>
+</tr>
+<tr>
+<td>Placer depuis le tableau, <code>scripts/test-votre-tableau-e2e.ts</code></td>
+<td>pas éprouvé</td>
+<td>cas navigateur : <code>ensemble</code> vrai, la flèche, une page neuve</td>
+</tr>
+</tbody></table></div>
+<p>Seconde revue (même skill, sur les corrections), 15 trouvailles et une de « ce qu'elle n'a pas pu vérifier » :</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>le document de retour, <code>ls docs/lot-tableau-en-cases.md</code>, <code>node scripts/verifier-memoire.mjs</code></td>
+<td>absent, quatre renvois morts</td>
+<td>ce fichier ; sa forme relue par <code>manquesDuDocument</code> (<code>scripts/_document-de-retour.mjs</code>)</td>
+</tr>
+<tr>
+<td>ce que la photo compte, <code>sed -n 105,131p appli/scripts/reprendre-son-devis/composer.mjs</code></td>
+<td>la forme de l'appli, pas son devis</td>
+<td><code>ceQuiAEteLu(lu)</code>, <code>src/lib/tableau-en-cases.ts</code> (devenue <code>nomDeLaPartieLue</code> au lot suivant) ; cas pur rouge quand il compte <code>formeLue</code> (« 4 cases » au lieu de 3)</td>
+</tr>
+<tr>
+<td>pdf.js ailleurs, <code>git grep -n 'getDocument(' -- src</code></td>
+<td>la visionneuse évaluait ; « quatre copies » sans commande</td>
+<td><code>isEvalSupported: false</code>, <code>src/app/documents/pdf/VisionneusePdf.tsx</code> ; §788 corrigé : <code>git grep -n "getDocument(" 903e260 -- src</code> (3)</td>
+</tr>
+<tr>
+<td>les mots de la planche, <code>appli/scripts/reprendre-son-devis/planche.js:388</code> et <code>composer.mjs:182</code></td>
+<td>« La colonne » partout ; rien après « Valider »</td>
+<td><code>MOT_DE_LA_PARTIE</code> et <code>tableau-valide</code>, <code>TableauClient.tsx</code> ; cas navigateur, rouges sous mutation</td>
+</tr>
+<tr>
+<td>ce qui lui était renvoyé, <code>sed -n 106,115p docs/lot-planche-reprendre-son-devis.md</code>, <code>planche.js:476</code></td>
+<td>la rangée d'exemple et la référence tapée</td>
+<td>la rangée codée (<code>exemple</code> de la trace, <code>exempleDeLaColonne</code>) ; la référence écartée : <code>planche.js:348-351</code>, sa raison corrigée dans <code>TODO.md</code></td>
+</tr>
+<tr>
+<td>la mémoire, <code>sed -n 45167,45171p ARCHITECTURE.md</code></td>
+<td>§788 et <code>TODO.md</code> se contredisaient sur le devis signé</td>
+<td>une seule réponse : il suit la forme du jour, <code>composerLeDevisSigne</code> ; la ligne de <code>TODO.md</code> retirée</td>
+</tr>
+<tr>
+<td>la forme quittée, <code>git grep -n 'formeQuittee' -- src</code></td>
+<td>écrite deux fois, hors de <code>src/lib</code></td>
+<td><code>avecLaForme</code>, <code>src/lib/reglages-du-papier.ts</code> ; <code>scripts/test-tableau-en-cases-db.ts</code> l'emploie</td>
+</tr>
+<tr>
+<td>le régime de TVA, <code>git grep -n 'situationOrdinaire(sansTva' -- src</code></td>
+<td>trois copies</td>
+<td><code>situationOrdinaire(regimeTva)</code>, <code>src/lib/tableau-en-cases.ts</code></td>
+</tr>
+<tr>
+<td>le <code>catch</code> du logo, <code>git show HEAD:src/components/atlas/logo-pret.ts</code></td>
+<td>toute erreur dite « ne s'ouvre pas »</td>
+<td><code>PdfQuiNeSOuvrePas</code>, <code>src/components/atlas/premiere-page.ts</code> ; cas navigateur de la peinture ratée, rouge quand le <code>catch</code> reprend tout</td>
+</tr>
+<tr>
+<td>« Valider » sans changement, <code>sed -n 458,471p scripts/test-reglages-du-papier.ts</code></td>
+<td>un brouillon qui ne garde que le tableau quitté</td>
+<td>gardé, comme un texte supprimé (§787) ; épinglé : <code>documentsAValider(quitte)</code> dans <code>scripts/test-reglages-du-papier.ts</code></td>
+</tr>
+<tr>
+<td>le code mort, <code>git grep -n 'SITUATION_ORDINAIRE' -- src</code></td>
+<td>la constante, sans lecteur</td>
+<td>supprimée ; <code>npx tsx scripts/test-pas-de-code-mort.ts</code></td>
+</tr>
+<tr>
+<td>les appelants, <code>git grep -n 'logoPret(' -- src</code></td>
+<td>pas écrits joués</td>
+<td>« Ce que chaque modification peut casser ailleurs » ; les 152 suites de « Les inventaires », <code>npx tsx scripts/&lt;suite&gt;.ts</code> une à une</td>
+</tr>
+<tr>
+<td>la somme des largeurs, <code>git grep -n 'reduce((s, c) =&gt; s + c.largeur' -- src</code></td>
+<td>écrite à la main</td>
+<td><code>largeurDesColonnes({ colonnes: ramenees })</code>, <code>src/lib/tableau-en-cases.ts</code></td>
+</tr>
+<tr>
+<td>le type de la trace, <code>sed -n 413,421p src/server/pdf/document-commun.ts</code></td>
+<td>copié dans l'écran et la suite</td>
+<td><code>NonNullable&lt;TraceDocument["parties"]&gt;[number]</code>, <code>TableauClient.tsx</code> et <code>scripts/test-votre-tableau-e2e.ts</code></td>
+</tr>
+<tr>
+<td>la facture, <code>git grep -n 'autoliquidation || enFranchise' -- src</code></td>
+<td>« sans TVA » trois fois</td>
+<td><code>sansTvaDue</code>, <code>src/server/pdf/facture-pdf.ts</code></td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>« N° TVA » seul</td>
+<td>joué : <code>rangerLIntitule("cases", "N° TVA")</code> rendait <code>numero</code> (la normalisation garde « ° ») ; <code>D_UN_AUTRE</code> corrigé, quatre graphies dans <code>scripts/test-tableau-en-cases.ts</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="la-mesure">La mesure</h2>
+<ul>
+<li>trouvé par la revue : 33</li>
+<li>trouvé par le patron après livraison : 0</li>
+</ul>
+<h2 id="les-contrôles">Les contrôles</h2>
+<ul>
+<li>Base montée (<code>source scripts/monter-base-locale.sh</code>) ; les suites base une à une, jamais deux à la fois.</li>
+<li>Première vague : 130 suites sur 130 vertes.</li>
+<li>Seconde vague, après les corrections : 152 suites sur 152 vertes, une à une (<code>npx tsx scripts/&lt;suite&gt;.ts</code>, la liste de « Les inventaires »).</li>
+<li>Suite navigateur <code>votre-tableau</code> contre le serveur de l'atelier : 17 sur 17.</li>
+<li>Suites navigateur par le banc (<code>npm run test:e2e -- --seulement "&lt;les 23 motifs&gt;"</code>, base de l'atelier rensemencée) : « 28/28 suites réussies. », dont <code>votre-tableau</code>, <code>placer-mon-logo</code>, <code>allure-de-mes-devis</code>, <code>apercu-colle</code>, <code>visionneuse-pdf</code> et <code>marche-arriere</code>.</li>
+<li>Mutations, chacune vue rouge par son propre contrôle puis le code remis : <code>D_UN_AUTRE</code> retiré ; l'ancien ordre des règles ; « N° TVA » (l'ancienne règle) ; <code>aImprimer</code> qui garde la forme quittée ; <code>factureCommeLeDevis</code> sans la reprise ; la page de la photo sur fond transparent ; la contrainte de la migration à 81 ; le toucher de la page retiré ; <code>formeDeLAppli()</code> sans situation ; le retour de Placer forcé ; l'action qui oublie la forme quittée ; l'ancienne règle « pareils » ; la photo lue hors de son régime ; la miniature qui coupe les mots ; le compte sur la forme de l'appli ; <code>avecLaForme</code> qui perd le tableau au second « Garder la forme Cause » ; l'exemple de la trace faux ; la bande sans exemple ; tout appelé « colonne » ; la phrase d'après « Valider » cachée ; le <code>catch</code> du logo qui reprend tout.</li>
+<li><code>npx tsc --noEmit -p .</code> : vert. <code>npx eslint</code> sur les fichiers de <code>src/</code> touchés : 0 erreur, les 10 avertissements <code>&lt;img&gt;</code> de <code>PlacerClient.tsx</code>, déjà là.</li>
+<li>Règles : <code>test-pas-de-doublon</code>, <code>test-pas-de-code-mort</code>, <code>test-pas-de-pansement</code>, <code>test-couches</code>, <code>test-aucune-fleche</code>, <code>test-nom-cause</code>, <code>test-une-seule-recherche</code>, <code>test-chiffre-dans-la-case</code>, <code>test-mode-emploi</code> (39), <code>test-todo-sans-titre-menteur</code> : verts. <code>garde-tirets</code> et <code>garde-doublons</code> sur chaque fichier changé : rien.</li>
+<li>La consigne <code>tableau</code> sur un vrai modèle : <strong>pas vérifiable ICI</strong> (OpenAI : 429, <code>credit_balance_exhausted</code>) ; <code>npx tsx scripts/eprouver-tableau-de-la-photo.mts</code> sur son espace (trois devis inventés).</li>
+</ul>
+<h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
+<ul>
+<li><strong>À lui</strong> : la batterie (<code>npm run verifier:avant-livraison</code>), puis <code>main</code>.</li>
+<li><strong>À lui, sur son espace</strong> : <code>npx tsx scripts/eprouver-tableau-de-la-photo.mts</code> et <code>npx tsx scripts/eprouver-phrases-de-la-photo.mts</code>.</li>
+<li>~~<strong>À lui</strong> : ses coordonnées au pied de la dernière page du devis en cases seulement.~~ Au bas de chaque page depuis le lot suivant (<code>poserLeBasDePage</code>, <code>docs/lot-ce-qui-manquait.md</code>).</li>
+<li><strong>À dessiner d'abord</strong> : la référence tapée à la main sur une ligne ; la facture en cases.</li>
+<li>~~<strong>Après la relecture des consignes</strong> : l'étape « Lu », son devis donné avec chaque partie encadrée.~~ Faite au lot suivant (<code>SaPageLue</code>, <code>docs/lot-ce-qui-manquait.md</code>).</li>
+</ul>
+</main>
+</body>
+</html>

@@ -1,5 +1,5 @@
-import type { ChantierStatut, EtatPourPlanification } from "./chantier-etat";
-import { getPlanificationEtat } from "./chantier-etat";
+import type { ChantierStatut, EtatPourPlanification, JalonsDeFin } from "./chantier-etat";
+import { estFini, getPlanificationEtat } from "./chantier-etat";
 import { jourIso } from "./jour";
 import { dernierJourDuChantier } from "./creneaux-chantier";
 import type { Creneau } from "./disponibilites";
@@ -116,16 +116,13 @@ export function ongletDuChantier(
  * Les deux portes rendent forcément le même onglet — `test-onglet-chantier.ts`
  * l'exige sur toutes les combinaisons.
  */
-export type JalonsDeRangement = PoseDuChantier & {
-  termineAt?: Date | string | null;
-  factureEnvoyeeAt?: Date | string | null;
-};
+export type JalonsDeRangement = PoseDuChantier & JalonsDeFin;
 
 export function ongletDepuisJalons(
   c: JalonsDeRangement,
   aujourdHui: string = jourIso(new Date())
 ): OngletChantier {
-  return rangement(Boolean(c.factureEnvoyeeAt || c.termineAt), c, aujourdHui);
+  return rangement(estFini(c), c, aujourdHui);
 }
 
 /**

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { mettreEnRegle } from "./_entreprise-en-regle";
 import { pool } from "../src/server/db/client";
 import { nettoyerBase } from "./_test-db";
 import * as entreprisesRepo from "../src/server/repositories/entreprises";
@@ -79,8 +80,13 @@ async function essai(nom: string, fn: () => Promise<void> | void) {
 const AUJOURDHUI = jourIso(new Date());
 
 /** Un devis de 1 200 € TTC parti, 30 % à la signature (360 €), 50 % cumulés à mi-parcours (240 €). */
-async function devisParti(ctx: Ctx, qui: { nom: string; civilite: "mme" | "mr" | "entreprise"; adresse?: string }) {
-  const client = await clientsRepo.creerClient(ctx, { ...qui, telephone: "0698765432" });
+async function devisParti(ctx: Ctx, qui: { nom: string; civilite: "mme" | "mr" | "entreprise"; adresse?: string; siret?: string }) {
+  const { siret, ...fiche } = qui;
+  const client = await clientsRepo.creerClient(ctx, { ...fiche, telephone: "0698765432" });
+  // Une entreprise établie en France a son SIRET : sans lui, sa facture
+  // s'arrête au 1er septembre 2027 (`siretDuClientManque`), et la suite
+  // rougirait ce jour-là (trouvaille 3 de la quatrième revue).
+  if (siret) await clientsRepo.mettreAJourClient(ctx, client.id, { siret });
   const chantier = await chantiersRepo.creerChantier(ctx, { nom: "Haie", adresseChantier: "8 rue des Lilas, 84000 Avignon", clientId: client.id });
   await prixRepo.ajouterLignePrix(ctx, chantier.id, "Taille de la haie", "1000.00", { quantite: "1", prixUnitaire: "1000.00", unite: "forfait", tauxTva: "20.00" });
   const d = await devisRepo.getOuCreerDevisBrouillon(ctx, chantier.id);
@@ -157,6 +163,9 @@ async function main() {
     );
     const ctx: Ctx = { utilisateurId, entrepriseId: entreprise.id };
     await entreprisesRepo.mettreAJourEntreprise(ctx, { conditions: { acomptePourcent: "30" } });
+    // Une facture d'acompte est une facture : Mon entreprise en règle, ce qu'il
+    // facture compris (migration 0262), sans quoi elle se refuse.
+    await mettreEnRegle(ctx);
     return ctx;
   };
 
@@ -433,7 +442,7 @@ async function main() {
     // Sa réponse du 23 décembre 2026 : « Facture d'acompte F… » à la place du
     // devis, et la ligne ouvre son PDF, comme une ligne payée par une facture.
     // Un professionnel : un particulier n'a pas besoin de facture d'acompte.
-    await devisParti(ctx, { nom: "SARL Perrin", civilite: "entreprise", adresse: "3 rue du Port, 13002 Marseille" });
+    await devisParti(ctx, { nom: "SARL Perrin", civilite: "entreprise", adresse: "3 rue du Port, 13002 Marseille", siret: "552 100 554 00025" });
     const v = await virement(ctx, "360.00", "VIR SARL PERRIN");
     assert.deepEqual((await oui(ctx, v.id)).r, note("chantier", "virement"));
     assert.equal(await ajouterMouvements(ctx, [{ cle: v.cle, date: AUJOURDHUI, montant: "360.00", sens: "entree", contrepartie: null, libelle: "VIR SARL PERRIN" }]), 1);
@@ -610,7 +619,7 @@ async function main() {
     assert.ok(numero, "la ligne de Perrin n'a pas sa facture d'acompte : le cas ne mesure rien");
     const [cle] = await lire<{ cle: string }>(ctx, "SELECT pdf_storage_key AS cle FROM factures_d_acompte WHERE numero = $1", [numero]);
     // Un second acompte du même jour, sans sa facture d'acompte à l'arrêt.
-    await devisParti(ctx, { nom: "SARL Martel", civilite: "entreprise", adresse: "5 quai du Port, 13002 Marseille" });
+    await devisParti(ctx, { nom: "SARL Martel", civilite: "entreprise", adresse: "5 quai du Port, 13002 Marseille", siret: "552 100 554 00025" });
     const vm = await virement(ctx, "360.00", "VIR SARL MARTEL");
     assert.deepEqual((await oui(ctx, vm.id)).r, note("chantier", "virement"));
     assert.equal(await ajouterMouvements(ctx, [{ cle: vm.cle, date: AUJOURDHUI, montant: "360.00", sens: "entree", contrepartie: null, libelle: "VIR SARL MARTEL" }]), 1);

@@ -15,6 +15,7 @@ import { pieceDuContrat, pieceDuDossier } from "@/lib/pieces-de-l-assistant";
  */
 export const lireDossierClient: Outil = {
   nom: "LireDossierClient",
+  libelle: "Dossier du client",
   description:
     "Rend tous les documents d'un client : ses devis, ses factures, ses avoirs, ses rapports d'entretien et " +
     "son contrat d'entretien, chacun avec sa pièce à ouvrir. Prend le clientId rendu par LireClients. " +

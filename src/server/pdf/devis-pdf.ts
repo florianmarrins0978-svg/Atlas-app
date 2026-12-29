@@ -1,7 +1,8 @@
+import { sommeDesMontants } from "@/lib/euros";
 import { numeroDuDevisSurLePapier } from "@/lib/numero-documents";
 import { mentionFranchise, sousFranchise } from "@/lib/franchise-tva";
 import { MENTION_AUTOLIQUIDATION } from "@/lib/autoliquidation";
-import { estUnClientProfessionnel } from "@/lib/civilite";
+import { categorieDuClient } from "@/lib/civilite";
 import { DEBUT_DES_TRAVAUX, TITRE_FORMULAIRE, paragraphesFormulaire } from "@/lib/retractation";
 import { nomAvecForme } from "@/lib/formes-juridiques";
 import {
@@ -15,6 +16,7 @@ import {
   type AttestationDocument,
   type LogoDocument,
   type OptionsDocument,
+  type PageEnCases,
   type ServicesALaPersonneDocument,
 } from "./document-commun";
 import { jourNumerique } from "../../lib/jour";
@@ -28,6 +30,7 @@ import type { Allure } from "@/lib/allure-documents";
 import type { PlacesDuPapier } from "@/lib/places-du-papier";
 import { LIBELLE_TOTAL_A_PAYER } from "@/lib/lignes-du-papier";
 import { LIBELLE_MAIN_DOEUVRE } from "@/lib/main-doeuvre-devis";
+import { situationDeLaPiece, tableauImprime, type FormeEnCases } from "@/lib/tableau-en-cases";
 import {
   TITRE_CONDITIONS_GENERALES,
   conditionsGeneralesRemplies,
@@ -38,6 +41,7 @@ import {
   libelleLigneAcompte,
   phrasesAcomptesDuDevis,
   type AcompteDevis,
+  type EcheancierDevis,
 } from "@/lib/acomptes-devis";
 
 // Le devis, à l'image du modèle d'Arborea (`appli/devis-modele.html`).
@@ -158,6 +162,12 @@ function libelleValiditeDevis(jours: number | null | undefined): string | null {
 export type OptionsDevisPdf = {
   sansChiffrage?: boolean;
   /**
+   * LE DEVIS EN CASES (migration 0277) : la forme qu'il a validée, ou `null`
+   * pour la forme Cause. Comme l'allure, elle ne sert pas la feuille de
+   * chantier, qui reste la feuille de travail qu'elle est.
+   */
+  forme?: FormeEnCases | null;
+  /**
    * L'allure réglée par le patron (23 août 2026). Absente : le devis d'avant.
    *
    * **Elle ne sert PAS la feuille de chantier**, et c'est sa décision : le
@@ -233,7 +243,7 @@ function blocNotes(data: DevisPdfData, sansPrix: boolean): { sien: string | null
     lireConditions(data.conditionsReglees),
     data.totalTtc,
     phrasesAcomptesDuDevis(data.statut, data.acomptes ?? [], data.totalTtc),
-    estUnClientProfessionnel(data.clientNom, data.clientCivilite)
+    categorieDuClient(data.clientNom, data.clientCivilite)
   );
   return { sien, reglees };
 }
@@ -320,13 +330,63 @@ function enFranchise(d: DevisPdfData): boolean {
  * Sous le Total TTC : chaque acompte en gris, puis « Reste à régler » dans la
  * fonte du total — sa planche du 14 septembre 2026.
  */
-function lignesApresTotal(data: DevisPdfData): { libelle: string; montant: string; style?: "doux" | "grand" }[] {
-  const echeancier = echeancierDevis(data.acomptes ?? [], data.totalTtc);
+function lignesApresTotal(echeancier: EcheancierDevis): { libelle: string; montant: string; style?: "doux" | "grand" }[] {
   if (!echeancier.lignes.length) return [];
   return [
     ...echeancier.lignes.map((l) => ({ libelle: libelleLigneAcompte(l), montant: l.montant, style: "doux" as const })),
     { libelle: "Reste à régler", montant: echeancier.reste, style: "grand" as const },
   ];
+}
+
+/**
+ * Les références du devis, chacune sous sa donnée : la forme Cause les écrit
+ * en haut à droite, le devis en cases dans ses cases. Une seule liste, pour
+ * que les deux formes disent la même chose.
+ */
+function referencesDuDevis(data: DevisPdfData, sansPrix: boolean): { donnee: string; libelle: string; valeur: string }[] {
+  const validite = libelleValiditeDevis(data.validiteJours);
+  return [
+    // Jour/mois/année : personne, en France, ne lit « 2026-08-04 » sur un
+    // devis. Le format ISO reste celui de la base, jamais celui du papier.
+    { donnee: "date", libelle: "Date", valeur: jourNumerique(data.dateEmission) },
+    // Absente quand l'artisan l'a retirée : une ligne « Validité : — » ferait
+    // croire à une donnée perdue.
+    ...(validite ? [{ donnee: "validite", libelle: "Validité", valeur: validite }] : []),
+    // Le début des travaux, obligatoire pour un particulier (L111-1, 2A) ; la
+    // durée, quand le chantier la connaît. Rien sur la feuille de travail.
+    ...(sansPrix ? [] : [{ donnee: "debut", libelle: "Début des travaux", valeur: DEBUT_DES_TRAVAUX }]),
+    ...(!sansPrix && data.dureeEstimee ? [{ donnee: "duree", libelle: "Durée estimée", valeur: data.dureeEstimee }] : []),
+  ];
+}
+
+/**
+ * La page du devis en cases : la forme qu'il a validée, imprimée selon sa
+ * situation par la règle (`tableauImprime`), et ce que ses cases montrent.
+ * L'acompte est la somme de ceux que l'échéancier demande.
+ */
+function pageEnCases(
+  data: DevisPdfData,
+  forme: FormeEnCases,
+  references: ReturnType<typeof referencesDuDevis>,
+  echeancier: EcheancierDevis,
+  mainDoeuvre: string | null,
+  tva: { franchise: boolean; sansTva: boolean }
+): PageEnCases {
+  return {
+    tableau: tableauImprime(
+      forme,
+      situationDeLaPiece("devis", { ...tva, reductionPourcent: data.reductionPourcent ?? null, mainDoeuvre: mainDoeuvre !== null, operations: false })
+    ),
+    cases: {
+      numero: numeroDuDevisSurLePapier(data.numeroCommercial, data.numeroVersion),
+      ...(data.titre?.trim() ? { titre: data.titre.trim() } : {}),
+      ...Object.fromEntries(references.map((r) => [r.donnee, r.valeur])),
+    },
+    totaux: {
+      ...(mainDoeuvre ? { mo: mainDoeuvre } : {}),
+      ...(echeancier.lignes.length ? { acompte: sommeDesMontants(echeancier.lignes.map((l) => l.montant)) } : {}),
+    },
+  };
 }
 
 export async function composerDevisPdf(
@@ -337,7 +397,15 @@ export async function composerDevisPdf(
   // La feuille de travail ne se signe pas : elle n'a ni cadre ni accord.
   const signature = sansPrix ? null : (options.signature ?? null);
   const notes = blocNotes(data, sansPrix);
+  const references = referencesDuDevis(data, sansPrix);
+  const echeancier = echeancierDevis(data.acomptes ?? [], data.totalTtc);
+  // Nommée sous le total HT de la forme Cause, dans sa case sur le devis en cases.
+  const mainDoeuvre = data.mainDoeuvreHt || null;
+  // Une seule réponse pour la page en cases comme pour la forme Cause.
+  const franchise = enFranchise(data);
+  const sansTvaDue = !!data.autoliquidation || franchise;
   return composerDocument({ ...data, conditionsPaiement: notes.sien }, {
+    enCases: sansPrix || !options.forme ? null : pageEnCases(data, options.forme, references, echeancier, mainDoeuvre, { franchise, sansTva: sansTvaDue }),
     // La feuille de chantier ne reprend pas ses sauts : ils mettent en page le
     // devis qu'il envoie, pas la feuille de travail qu'on en tire.
     sauts: sansPrix ? [] : (data.sautsDePage ?? []),
@@ -346,16 +414,14 @@ export async function composerDevisPdf(
     // Les conditions réglées, en gras, sous ses notes.
     notesEnGras: notes.reglees,
     // « dont main d'œuvre HT », sous le total HT, sans rien changer aux totaux.
-    sousLeTotalHt: data.mainDoeuvreHt
-      ? [{ libelle: LIBELLE_MAIN_DOEUVRE, montant: data.mainDoeuvreHt }]
-      : [],
+    sousLeTotalHt: mainDoeuvre ? [{ libelle: LIBELLE_MAIN_DOEUVRE, montant: mainDoeuvre }] : [],
     // L'échéancier sous le total ; `sansChiffrage` le saute avec les totaux.
-    apresTotal: lignesApresTotal(data),
+    apresTotal: lignesApresTotal(echeancier),
     // En franchise comme en sous-traitance, aucune TVA ; en franchise, ni
     // « TVA % » ni « TOTAL TTC » dans les colonnes (sa A du 6 décembre 2026).
-    sansTva: !!data.autoliquidation || enFranchise(data),
-    sansColonnesDeTva: enFranchise(data),
-    libelleTotalTtc: data.autoliquidation || enFranchise(data) ? LIBELLE_TOTAL_A_PAYER : undefined,
+    sansTva: sansTvaDue,
+    sansColonnesDeTva: franchise,
+    libelleTotalTtc: sansTvaDue ? LIBELLE_TOTAL_A_PAYER : undefined,
     // Ses conditions générales, après le bon pour accord.
     // Ses conditions générales, puis le formulaire de rétractation.
     annexes: [annexeConditionsGenerales(data, sansPrix), annexeFormulaire(data, sansPrix)].filter(
@@ -392,20 +458,7 @@ export async function composerDevisPdf(
     // Le numéro à droite du titre, plus dans les références (sa planche).
     numero: numeroDuDevisSurLePapier(data.numeroCommercial, data.numeroVersion),
     titreLibre: sansPrix ? null : data.titre,
-    references: [
-      // Jour/mois/année : personne, en France, ne lit « 2026-08-04 » sur un
-      // devis. Le format ISO reste celui de la base, jamais celui du papier.
-      ["Date", jourNumerique(data.dateEmission)],
-      // Absente quand l'artisan l'a retirée : une ligne « Validité : — » ferait
-      // croire à une donnée perdue.
-      ...(libelleValiditeDevis(data.validiteJours)
-        ? ([["Validité", libelleValiditeDevis(data.validiteJours) as string]] as [string, string][])
-        : []),
-      // Le début des travaux, obligatoire pour un particulier (L111-1, 2A) ; la
-      // durée, quand le chantier la connaît. Rien sur la feuille de travail.
-      ...(sansPrix ? [] : ([["Début des travaux", DEBUT_DES_TRAVAUX]] as [string, string][])),
-      ...(!sansPrix && data.dureeEstimee ? ([["Durée estimée", data.dureeEstimee]] as [string, string][]) : []),
-    ],
+    references: references.map((r): [string, string] => [r.libelle, r.valeur]),
     titreNotes: "NOTES / CONDITIONS",
     // **Ni « bon pour accord » ni cadre à signer sur la feuille de travail.**
     // Elle ne s'accepte pas : elle se lit sur le chantier. Lui laisser la

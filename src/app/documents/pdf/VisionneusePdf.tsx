@@ -270,7 +270,9 @@ export default function VisionneusePdf({
       }
       const octets = await reponse.arrayBuffer();
       const pdfjs = await import("pdfjs-dist/webpack.mjs");
-      const document_ = await pdfjs.getDocument({ data: octets }).promise;
+      // Une pièce importée vient d'un autre : comme partout où pdf.js ouvre un
+      // fichier (`premiere-page.ts`, `lire-piece.ts`), il n'évalue rien.
+      const document_ = await pdfjs.getDocument({ data: octets, isEvalSupported: false }).promise;
       if (abandonne) return;
 
       // La toile a la définition de l'écran (Retina : 2 ou 3 points par

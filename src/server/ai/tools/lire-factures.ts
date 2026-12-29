@@ -28,6 +28,7 @@ const LIMITE = 30;
  */
 export const lireFactures: Outil = {
   nom: "LireFactures",
+  libelle: "Factures",
   description:
     "Lit les factures ÉMISES de l'entreprise : numéro, date, client, montants, paiements reçus, reste dû et " +
     "état (en_attente, partielle, soldee), et si elle a été déclarée non payée. Rend aussi le total restant dû " +

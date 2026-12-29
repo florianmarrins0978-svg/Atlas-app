@@ -3,7 +3,8 @@ import { cleDuDossier } from "@/lib/cle-de-stockage";
 import { and, between, desc, eq, gte, inArray, isNull, lte, or, sql, type SQL } from "drizzle-orm";
 import { withEntreprise } from "../db/with-entreprise";
 import type { DbOrTx } from "../db/client";
-import { achatsDistincts, achatsTva, entreprises, fichiersAPurger, mouvementsBancaires } from "../db/schema";
+import { achatsDistincts, achatsTva, fichiersAPurger, mouvementsBancaires } from "../db/schema";
+import { regimeDuCompte } from "./entreprises";
 import { achatARetirer, paiementDAbord, porteLaQuestion, questionDeDouble, sontEnDouble, type QuestionDeDouble } from "@/lib/achat-en-double";
 import { achatTenu, ouLAchatEstEcrit, ouLePaiementEstEcrit, paiementADire, paiementQuiPasse, payeParADemander, resteAPayer } from "@/lib/achats-par-la-piece";
 import { fenetreDuDossierRange, ligneFigee, type Arret } from "@/lib/pour-mon-comptable";
@@ -221,8 +222,7 @@ async function chiffresDeLAchat(tx: DbOrTx, ctx: Ctx, data: ChiffresDeLAchat) {
 
 /** Les colonnes d'une facture autoliquidée : sa TVA due sur le hors taxe, et ce qui s'en déduit, rien en franchise. */
 async function autoliquide(tx: DbOrTx, entrepriseId: string, baseHt: number | null, taux: TauxAutoliquidation): Promise<ChiffresDUnTicket> {
-  const [e] = await tx.select({ regimeTva: entreprises.regimeTva }).from(entreprises).where(eq(entreprises.id, entrepriseId)).limit(1);
-  const auto = achatAutoliquide({ baseHt, taux, franchise: e?.regimeTva === "franchise" });
+  const auto = achatAutoliquide({ baseHt, taux, franchise: (await regimeDuCompte(tx, entrepriseId)) === "franchise" });
   // L'action refuse avant d'arriver ici un hors taxe vide : ce cas n'a pas
   // d'écran, il se dit fort plutôt que d'enregistrer une TVA nulle.
   if (!auto || baseHt === null) throw new Error("Un achat autoliquidé sans montant hors taxe lisible.");

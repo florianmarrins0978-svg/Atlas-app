@@ -103,6 +103,10 @@ function retouches(etat) {
   // tant qu'il est fermé, est figé avec l'écran : il dit ce qu'il fait.
   for (const nom of ["auj-accueil", "b-accueil"]) {
     const accueil = etat(nom);
+    // Le vrai accueil porte la ligne depuis qu'elle est codée
+    // (`RubanFactureCause`, 27 décembre 2026) : la planche montre l'écran
+    // d'avant, et B la sienne, plus bas.
+    accueil.querySelector('[data-atlas="ruban-facture-cause"]')?.remove();
     accueil.querySelector('[data-atlas="ruban-essai-sabonner"]').dataset.dit = "Dans l'appli : ouvre Réglages, Abonnement.";
     accueil.querySelectorAll('button[aria-hidden="true"].fixed.inset-0').forEach((v) => (v.dataset.dit = "Dans l'appli : referme l'assistant."));
   }

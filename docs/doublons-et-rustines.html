@@ -430,6 +430,12 @@
 <td>« 1ᵉʳ trimestre » contre « 1er trimestre »</td>
 <td>corrigé le 20 décembre 2026 : <code>rangDuTrimestre</code> (<code>src/lib/periode.ts</code>), que les deux emploient, écrit « 1ᵉʳ trimestre » (sa décision)</td>
 </tr>
+<tr>
+<td>une somme décimale écrite en ligne (<code>reduce((s, x) =&gt; s.plus(…), new Decimal(0))</code>), que <code>sommeDesMontants</code> (<code>src/lib/euros.ts</code>) fait</td>
+<td><code>git grep -n -E 'reduce\(\(\w+, \w+\) =&gt; \w+\.plus\(' -- src</code> : 34 hors de <code>euros.ts</code> (<code>proposition-prix.ts</code>, <code>reduction-devis.ts</code>, <code>tva-par-taux.ts</code>, <code>factures.ts:3307</code>…), relevé le 28 décembre 2026 par la revue du lot de la facture en cases</td>
+<td>aucun écart mesuré ; beaucoup gardent un <code>Decimal</code> pour la suite du calcul, ou arrondissent autrement (<code>toFixed()</code> sans centimes) : chacune demande ses suites. Les trois du lot (<code>devis-pdf.ts</code>, <code>facture-pdf.ts</code>, <code>totalRecu</code>) passent par <code>sommeDesMontants</code></td>
+<td>relevé</td>
+</tr>
 </tbody></table></div>
 <h3 id="sécurité">Sécurité</h3>
 <div class="tablewrap"><table><thead><tr>
@@ -523,6 +529,11 @@
 <td>relevé</td>
 </tr>
 <tr>
+<td>deux mises en groupes du SIRET</td>
+<td><code>siretLu</code> (<code>src/lib/siren.ts:22</code>, la règle de toute pièce et de l'e-mail du registre) ; <code>siretLisible</code> (<code>src/lib/recapitulatif-compte.ts:67</code>), qui rend le texte tapé quand il n'a pas quatorze chiffres, là où <code>siretLu</code> rend <code>null</code>. Vu le 28 décembre 2026, au neuvième temps du lot « Ce que vous facturez », hors de son périmètre</td>
+<td>relevé</td>
+</tr>
+<tr>
 <td>~~trois copies de « en mots » (<code>normaliser</code>), quarante et une de la capitale en tête~~</td>
 <td><code>mode-emploi.ts</code>, <code>perimetre-assistant.ts</code>, <code>retouches-devis.ts</code> ; la capitale dans trente-six fichiers de <code>src/lib</code>, <code>src/server</code> et des écrans (<code>maj</code>, <code>majuscule</code>, <code>capitale</code>, <code>enPhrase</code> et des lignes recopiées)</td>
 <td><strong>corrigé le 20 décembre 2026</strong> : <code>normaliserEnMots</code> (<code>recherche-client.ts</code>), <code>enCapitale</code> (<code>src/lib/capitale.ts</code>, <code>scripts/test-une-seule-capitale.ts</code>)</td>
@@ -563,6 +574,11 @@
 <td>relevé le 17 décembre (<code>docs/lot-photo-d-un-devis.md</code>)</td>
 </tr>
 <tr>
+<td>le test « est un objet » écrit en ligne ou en petite fonction locale, à côté de <code>objet</code> (<code>src/lib/logo-de-la-photo.ts</code>)</td>
+<td><code>git grep -n -E 'typeof [a-zA-Z_.]+ === "object"' -- src</code> : 32 lignes le 27 décembre 2026, dont quatre <code>estObjet</code> privés (<code>arrosage/plan-enregistre.ts</code>, <code>fiche-securite.ts</code>, <code>recaler-sur-la-base.ts</code>, <code>paiement/stripe.ts</code>). Le service de la photo s'y est rangé ce jour-là ; <code>places-du-papier.ts</code> ne peut pas l'importer (<code>logo-de-la-photo.ts</code> l'importe) : la règle doit descendre dans un module plus bas</td>
+<td>relevé le 27 décembre 2026 (<code>docs/lot-ce-qui-manquait.md</code>)</td>
+</tr>
+<tr>
 <td>« a, b et c » écrit en ligne une douzaine de fois</td>
 <td>Le 27 décembre 2026 (méthode des taux), une écriture partagée, <code>enListe</code> (<code>src/lib/en-liste.ts</code>), que <code>attestation-fiscale.ts</code> et <code>methode-des-taux.ts</code> prennent. Restent les copies de <code>git grep -n 'slice(0, -1).join(", ")' -- src</code> (11 lignes ce jour hors <code>en-liste.ts</code>, dont <code>jour.ts</code>, <code>jours-feries.ts</code>, <code>contrats-entretien.ts</code>, <code>FeuilleAchat.tsx</code> ; une dit « ou » : pas la même phrase)</td>
 <td>règle unique ; les copies relevées</td>
@@ -571,6 +587,11 @@
 <td>deux règles du téléphone français</td>
 <td><code>coordonnees-dictees.ts</code> (<code>TELEPHONE</code>, reprise par la photo d'un devis), <code>import-pieces.ts</code> (la sienne, plus stricte, avec des groupes pour le réécrire). Les unir change ce que l'import de ses anciennes pièces accepte</td>
 <td>relevé le 17 décembre (même lot)</td>
+</tr>
+<tr>
+<td>les rangées à pastille d'un réglage, écrites en ligne</td>
+<td><code>ChoixEnPhrases</code> (<code>src/components/atlas/reglages/</code>) tient « Je reverse ma TVA aux impôts », « Un acompte ou un règlement paie » et « Vous facturez » ; <code>ChoixEnRangees</code>, la même pièce écrite par le lot « Ce que vous facturez », est retirée à la fusion du 28 décembre 2026. Restent des copies au dessin voisin, titre en 18 px ou marges à elles (<code>git grep -ln 'absolute left-\[34px\]' -- src ':!src/components/atlas/reglages/ChoixEnPhrases.tsx'</code> : 5 fichiers le 28 décembre, <code>ZonesDeDeplacement.tsx</code>, <code>ConditionsClient.tsx</code>, <code>NumeroClient.tsx</code>, <code>Organigramme.tsx</code>, <code>ImporterTableau.tsx</code>). Les fondre change le dessin de cinq écrans : une vague à elle, planche d'abord</td>
+<td>relevé le 27 décembre (<code>docs/lot-ce-que-vous-facturez.md</code>)</td>
 </tr>
 <tr>
 <td>sept copies du nettoyage d'un champ rendu par un modèle (« null » ou vide vaut rien)</td>
@@ -586,6 +607,13 @@
 <td>~~trois phrases pour refuser la même hausse, et trois nettoyages du nom d'un prix~~</td>
 <td><code>RepriseDuDevis.tsx</code> et <code>devis-complet/actions.ts</code> (« Entre 0,1 et 100 %. »), <code>lireUneHausse</code> (une autre) ; <code>ajouterPrixAction</code>, <code>prendreLesLignes</code>, <code>lignesDuTableau</code></td>
 <td><strong>corrigé le 27 décembre 2026</strong> : <code>HAUSSE_REFUSEE</code> (<code>src/lib/hausse-du-devis.ts</code>), <code>nomDuPrix</code> (<code>src/lib/prix-achat.ts</code>)</td>
+</tr>
+<tr>
+<td>~~ce que la saisie porte pour la fiche d'un client, lu deux fois~~</td>
+<td>la reprise d'un chantier tenait sa copie de l'e-mail, du canal et de l'adresse, et ne passait à la porte de la fiche que ses numéros</td>
+<td><code>ceQuiVaSurSaFiche</code>, <code>src/lib/saisie-fiche-client.ts</code></td>
+<td>la copie de <code>reprendreChantierAction</code> (<code>src/app/chantiers/[id]/coordonnees/actions.ts</code>)</td>
+<td>batterie commune, 28 décembre</td>
 </tr>
 </tbody></table></div>
 <h3 id="les-homonymes-qui-ne-sont-pas-la-même-règle-32-noms">Les homonymes qui ne sont pas la même règle (32 noms)</h3>

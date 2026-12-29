@@ -99,6 +99,7 @@ export default function InformationsClient({
   // le patron a retenu — un tiroir par écran, pas un par rubrique. Le crochet
   // retrouve seul de quelle liste vient l'identifiant.
   const retraits = useRetraits({
+    nom: "prestations-et-materiel",
     valider: async (id) => {
       const estPrestation = prestations.some((p) => p.id === id);
       await (estPrestation ? supprimerPrestationAction(id) : supprimerMaterielAction(id));

@@ -1,5 +1,6 @@
 import { lancerNavigateur } from "./e2e-browser";
 import { nomDuChantier } from "../src/lib/nom-chantier";
+import { ficheAOuvrir } from "../src/lib/civilite";
 import { jourIso } from "../src/lib/jour";
 import assert from "node:assert";
 import { creerPuisFiche } from "./_creer-chantier-e2e";
@@ -145,12 +146,23 @@ async function main() {
   // vit là où il se corrige — dans le formulaire. Un `text=` n'y voit rien : la
   // valeur d'un champ n'est pas du texte de page, et le contrôle aurait rougi
   // sur un écran parfaitement juste.
+  // **« M. » tapé dans la case revient en pastille**, le 28 décembre 2026 : les
+  // coordonnées ouvrent la fiche comme le nom la dit (`ficheAOuvrir`, sa A du
+  // 27 décembre). Le client se reconnaît à son nom ET à sa pastille ; la règle
+  // du produit dit lesquels, ce contrôle ne les recompose pas.
+  const attendu = ficheAOuvrir({ nom: client, civilite: null });
   const champNom = page.locator('input[placeholder="Bernard"]');
   await champNom.waitFor({ state: "visible", timeout: 10_000 });
   assert.equal(
     (await champNom.inputValue()).trim(),
-    client,
+    attendu.nom,
     "Le chantier n'a pas pris le nom de son client : il est devenu impossible à reconnaître."
+  );
+  assert.equal(attendu.civilite, "mr", "la règle ne lit plus « M. » dans le nom : ce contrôle ne dit plus rien");
+  assert.equal(
+    await page.locator('[data-atlas="civilite-mr"]').getAttribute("aria-pressed"),
+    "true",
+    "Le « M. » du client s'est perdu : ni dans la case, ni en pastille."
   );
   // **Ce contrôle réclamait « Ajouter des photos » dans le tiroir — il ne le
   // peut plus, et c'est le parcours qui a changé, pas un défaut.** Depuis le

@@ -9,6 +9,7 @@ import { estProprietaire } from "@/server/autorisation";
 import IdentiteClient from "./IdentiteClient";
 import PeriodiciteTvaReglage from "../PeriodiciteTva";
 import ExigibiliteTva from "../ExigibiliteTva";
+import CeQueVousFacturez from "../CeQueVousFacturez";
 import MethodeDesTaux from "../MethodeDesTaux";
 import { libellePeriode, periodeCourante, PERIODICITE_TVA_PAR_DEFAUT } from "@/server/periode-tva";
 import { relevesSousLesDeuxRegimes } from "@/server/repositories/factures";
@@ -116,6 +117,7 @@ export default async function IdentitePage() {
             : []
         }
         compteFranchise={<CompteurDeLaFranchise compte={franchise.compte} />}
+        ceQueVousFacturez={<CeQueVousFacturez initial={e?.ceQueVousFacturez ?? null} />}
         servicesALaPersonne={{
           declaree: e?.sapDeclaree ?? false,
           numero: e?.sapNumero ?? null,
@@ -129,7 +131,8 @@ export default async function IdentitePage() {
           <>
             <PeriodiciteTvaReglage initiale={periodicite} />
             <ExigibiliteTva
-              actuelle={releves.retenu.regime}
+              actuelle={releves.retenu.reglage}
+              vousFacturez={e?.ceQueVousFacturez ?? null}
               periode={libellePeriode(courante)}
               tvaRetenue={enEuros(Number(releves.retenu.totalTva))}
               tvaAutre={enEuros(Number(releves.autre.totalTva))}

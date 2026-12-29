@@ -16,6 +16,7 @@ import { jourIso } from "@/lib/jour";
  */
 export const lireEquipes: Outil = {
   nom: "LireEquipes",
+  libelle: "Équipes",
   description:
     "Lit les équipes de l'entreprise (rang et nom) et leurs absences en cours ou à venir : premier et dernier " +
     "jour, demi-journée, motif. À utiliser pour « qui est absent », « l'équipe 2 travaille jeudi ? », ou avant " +

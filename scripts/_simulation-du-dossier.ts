@@ -215,15 +215,23 @@ export function fautesDeFormat(texte: string, du: string, au: string): string[] 
 // ─── Le PDF relu ─────────────────────────────────────────────────────────────
 
 export async function texteDuPdf(octets: Uint8Array): Promise<string> {
+  return (await pagesDuPdf(octets)).map((textes) => textes.map((t) => t.texte).join(" ")).join("\n");
+}
+
+/** Un texte du PDF tel que pdf.js le lit : sa page (de 1), sa ligne de base et son bord gauche en points depuis le bas et la gauche, son corps. */
+export type TexteLuDuPdf = { page: number; x: number; y: number; taille: number; texte: string };
+
+/** Les textes du PDF, page par page, avec leur place : ce que la mise en page promet se mesure sur le papier même. */
+export async function pagesDuPdf(octets: Uint8Array): Promise<TexteLuDuPdf[][]> {
   const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
   const standardFontDataUrl = `${pathToFileURL(path.resolve("node_modules/pdfjs-dist/standard_fonts")).href}/`;
   const doc = await pdfjs.getDocument({ data: octets.slice(), standardFontDataUrl }).promise;
-  const pages: string[] = [];
+  const pages: TexteLuDuPdf[][] = [];
   for (let i = 1; i <= doc.numPages; i++) {
-    const items = (await (await doc.getPage(i)).getTextContent()).items.flatMap((x) => ("str" in x ? [x.str] : []));
-    pages.push(items.join(" "));
+    const items = (await (await doc.getPage(i)).getTextContent()).items;
+    pages.push(items.flatMap((x) => ("str" in x ? [{ page: i, x: x.transform[4] as number, y: x.transform[5] as number, taille: Math.abs(x.transform[3] as number), texte: x.str }] : [])));
   }
-  return pages.join("\n");
+  return pages;
 }
 /** Le texte sans aucune espace : « 6 040,00 € » se lit « 6040,00€ », quelle que soit l'espace posée. */
 export const serre = (t: string) => t.replace(/\s+/g, "");

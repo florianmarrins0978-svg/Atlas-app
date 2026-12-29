@@ -15,7 +15,7 @@ Puis, aux deux questions posées (le jardinier d'entretien l'a-t-il aussi ? un c
 | Point | Verdict | Ce qui le fonde |
 |---|---|---|
 | l'appli sait-elle le métier d'une entreprise ? | **non** : aucune colonne ne le dit | `git grep -n -i "metier" -- src/server/db/schema.ts` : seulement `termes_metier`, le vocabulaire partagé ; `METIER_ATLAS` (`src/lib/metier-atlas.ts`) ne parle qu'aux IA |
-| le module des outils de paysage peut-il en tenir lieu ? | **non** : c'est un abonnement, vide pendant l'essai ; s'en servir cacherait la ligne à un paysagiste qui essaie l'appli | `modulesChoisis`, `src/lib/abonnements.ts:235` |
+| le module des outils de paysage peut-il en tenir lieu ? | **non** : c'est un abonnement, vide pendant l'essai ; s'en servir cacherait la ligne à un paysagiste qui essaie l'appli | `modulesChoisis`, `src/lib/abonnements.ts:243` |
 | comment la réserver | **une question « Votre métier ? », dessinée sur les vrais écrans** : à la création du compte, juste après le nom de l'entreprise ; dans Mon entreprise, sous le nom ; sur ses fiches, la ligne ou rien | `appli/soignee/metier-de-l-entreprise.html`, en tête de `appli/essais.html` |
 | le jardinier | **la ligne, comme le paysagiste et l'élagueur** (son « Oui pour le jardinier ») | la variante « Paysagiste, élagueur ou jardinier » |
 | un compte qui n'a pas répondu | **la ligne reste**, comme aujourd'hui (son « 2 oui ») ; le sien compris, tant qu'il n'a rien coché | la variante « Rien de coché » |

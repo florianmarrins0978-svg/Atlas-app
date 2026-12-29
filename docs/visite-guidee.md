@@ -20,11 +20,11 @@ Un bouton, à toute étape, demande « Quitter la visite ? » : écrit en toutes
 |---|---|
 | La fiche d'un client | Vos clients, la fiche de Mme Costa : ses devis, ses factures (ouverte, due), son dernier devis repris, + 10 % sur les prix |
 | Le client | l'accueil, Créer un devis, Entreprise, Public, retour à Mr, les champs qui s'écrivent seuls |
-| Le devis | le micro, la dictée, « Avant de chiffrer » (25 m de haie), le devis rédigé, le micro en haut à droite pour corriger à la voix, **les boutons à essayer librement** (Remise, Main d'œuvre, Acompte, Ajouter une TVA, Ajouter une ligne : chacun ouvre sa vraie feuille et pose son résultat), l'aperçu PDF, **une nouvelle page avant le tilleul et un espace avant le ramassage** (22 novembre), le retour au devis, Choisir la date |
+| Le devis | le micro, la dictée, « Avant de chiffrer » (25 m de haie), le devis rédigé, le micro en haut à droite pour corriger à la voix, **les boutons à essayer librement** (Remise, Main d'œuvre, Acompte, Ajouter une TVA, Ajouter une ligne : chacun ouvre sa vraie feuille et pose son résultat), l'aperçu PDF, **une nouvelle page avant le tilleul et un espace avant les totaux** (22 novembre), le retour au devis, Choisir la date |
 | La date | deux dates proposées, le devis envoyé |
 | Chez le client | sa page, la date qu'il choisit, sa signature au doigt |
 | Le planning | le 25, la journée, Paul et Kévin ajoutés matin et après-midi, la fiche d'intervention, la fiche de sécurité (sa page s'ouvre sur le décret 2021-1833), les travaux à faire |
-| La facture | Terminés, les retours d'intervention (celui de Mme Costa), la facture reprise du devis, **ses boutons à essayer** (Voir le PDF, Travaux en plus, Facture acquittée ; dans Travaux en plus, depuis le 22 : Ajouter un travail, Main d'œuvre, Ajouter une TVA, Règlement reçu ; l'envoi par SMS reste hors d'atteinte), l'envoi, ce que reçoit le client |
+| La facture | Terminés, les retours d'intervention (celui de Mme Costa), la facture reprise du devis, **ses boutons à essayer** (Voir le PDF, Modifier la facture, Facture acquittée et son moyen de paiement ; dans Modifier la facture : Ajouter un travail, Main d'œuvre, Ajouter une TVA, Règlement reçu ; l'envoi par SMS reste hors d'atteinte), l'envoi, ce que reçoit le client |
 | Le paiement | le virement vu par la banque sur l'accueil, « Oui », la facture payée |
 | Ma TVA | toute la page, un achat écrit à la main, le ticket de carburant scanné, les chiffres de gauche (collectée, déductible, par taux) |
 | Le comptable | Ma banque, le check up, les lignes justifiées, le relevé du mois, le dossier arrêté, le document du comptable |
@@ -99,21 +99,23 @@ sous l'onglet de la fiche client est replacé par la règle de l'appli.
 
 ## Ce qui reste ouvert, et c'est à toi de trancher
 
-1. **La longueur** : 89 étapes, une dizaine de minutes. On peut en retirer.
+1. **La longueur** : 92 étapes depuis le 28 décembre 2026 (la hausse des prix et le scan d'une étiquette chez un fournisseur, puis l'aperçu du dossier du comptable avant de le ranger), une dizaine de minutes. On peut en retirer.
 2. **Les retours d'intervention sur la fiche du client** : aujourd'hui ils sont dans Terminés seulement.
 3. ~~**Le bouton sur le site**~~ : posé sur le vrai site le 23 novembre (`appli/vente/cause-2-visite.html`), à trois places : sous l'ouverture, la bande avant les prix, et sous l'option des outils.
-4. **Dans l'appli elle-même**, trois champs montrent « 06 12 34 56 78 » comme exemple (envoi du devis, transmission, facture). Ce numéro peut appartenir à quelqu'un. Le passer en 06 39 98 00 00 serait plus sûr. C'est un changement de `src/`, il attend ton « oui ».
+4. **Dans l'appli elle-même**, neuf écrans montrent « 06 12 34 56 78 » comme exemple (`git grep -l "06 12 34 56 78" -- 'src/app/**/*.tsx'` : l'envoi du devis, sa transmission, la facture et sa transmission, le nouveau chantier, les coordonnées du client, l'import d'un tableau, et deux pages de la planche de style). Ce numéro peut appartenir à quelqu'un. Le passer en 06 39 98 00 00 serait plus sûr. C'est un changement de `src/`, il attend ton « oui ».
 
 ## Pour la refaire quand un écran change
 
-`scripts/planche-figee/visite-guidee/tout.sh` rejoue tout le parcours dans
-l'appli bâtie, puis assemble et vérifie la planche. Il demande une base de
-démonstration neuve, donc ton accord.
+`appli/scripts/visite-guidee/histoire.mjs` refige TOUTE la visite d'une
+commande (depuis le 28 décembre 2026) : il rejoue l'histoire de Mme Costa et de
+M. Lefèvre dans l'appli bâtie, du 2 au 27 novembre, la base et l'appli vivant au
+jour de chaque scène, puis pose les écrans et retire ceux que l'appli n'a plus.
+Il ne touche que la base de démonstration locale, qu'il réensemence. Son mode
+d'emploi : `appli/scripts/visite-guidee/LISEZ-MOI.md`.
 
-**Corrigé le 21 novembre : ce dossier n'est pas dans le dépôt.** Ni
-`tout.sh`, ni `histoire.mjs`, ni `parcourir-visite.mjs` n'ont été commités ;
-ils sont restés dans la session qui a fait la planche. Seuls `figer.mjs`,
-`composer.mjs` et `parcourir.mjs` existent sous `scripts/planche-figee/`.
-Refaire la visite demande donc de réécrire son parcours. **Depuis le 21 au soir, les écrans ajoutés** (fiche de sécurité jusqu'au PDF, véhicules, portes des Réglages, et depuis le 22 l'aperçu et ses coupures, les travaux en plus de la facture) se refont, eux, par `appli/scripts/visite-guidee/` (son `LISEZ-MOI.md`).
+Les scripts d'origine (20 au 22 novembre, `scripts/planche-figee/visite-guidee/`)
+sont restés sur la branche d'une autre session, jamais arrivés sur `main` : de
+là venait une visite qui montrait encore « Travaux en plus », l'ancien devis et
+des rubriques des Réglages d'avant.
 
-**Vérifié ici :** le parcours entier touché doigt par doigt, à 390 px (téléphone) et à 1280 px (ordinateur). Les 74 doigts mènent tous à l'étape suivante, les 19 rubriques s'ouvrent et reviennent, aucune page ne déborde, aucune erreur.
+**Vérifié ici, le 28 décembre 2026 :** la visite rejouée entière par `histoire.mjs` (131 écrans, 92 étapes), puis touchée doigt par doigt par `parcourir.mjs` à 320, 390, 1024 et 1280 px : 41 portes des Réglages ouvertes, 374 boutons d'essai touchés, aucun défaut.

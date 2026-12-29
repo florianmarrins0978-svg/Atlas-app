@@ -1,6 +1,6 @@
 import Decimal from "decimal.js";
 import { LIBELLE_LIGNE_MAIN_DOEUVRE } from "@/lib/main-doeuvre-devis";
-import { lireMarge, margeEnMots, margeQuiVaut, prixDepuisAchat, venteAvecMarge, type PrixAchatCandidat } from "@/lib/prix-achat";
+import { lireMarge, margeEnMots, margeQuiVaut, montantDAchat, prixDepuisAchat, TVA_A_DONNER, venteAvecMarge, type CoutDAchat, type PrixAchatCandidat } from "@/lib/prix-achat";
 import { montantDeLaLigne } from "@/lib/montant-de-ligne";
 import { lireLeNombreTape } from "@/lib/montant-ecrivable";
 import { enEuros } from "@/lib/euros";
@@ -159,6 +159,8 @@ export type PrixDePartenaire = {
   unite: string;
   /** Son prix, HT, pour une unité. */
   prixHt: string;
+  /** Ce qu'il lui coûte, pour une unité, selon son réglage de TVA (`coutDAchat`) ; `null`, sa TVA est à donner. */
+  cout: CoutDAchat | null;
   /** La marge qui s'applique : la sienne, sinon celle de la main d'œuvre ; `null` si aucune. */
   marge: string | null;
   margePropre: boolean;
@@ -183,6 +185,7 @@ export function prixDesPartenaires(
       nom: c.nom,
       unite: c.unite,
       prixHt: new Decimal(c.prixHt).toFixed(2),
+      cout: c.cout,
       marge: margeQuiVaut(c.margePropre, marges.mainOeuvre),
       margePropre: c.margePropre !== null,
       venteHt: prixDepuisAchat(c, 1, marges).venteHt,
@@ -216,7 +219,7 @@ export function ligneDeSonPartenaire(p: PrixDePartenaire, quantite: number): Lig
  * y tape chiffre la ligne par la règle de la ligne dictée (`venteAvecMarge`).
  */
 export function avecLaMarge(p: PrixDePartenaire, marge: string | null): PrixDePartenaire {
-  return { ...p, marge, venteHt: marge === null ? null : venteAvecMarge(p.prixHt, marge) };
+  return { ...p, marge, venteHt: marge === null || p.cout === null ? null : venteAvecMarge(p.cout.montant, marge) };
 }
 
 /**
@@ -262,10 +265,14 @@ export function enUnite(unite: string, n: number): string {
   return `${virgule(n)} ${m ? m[n > 1 ? 1 : 0] : unite}`;
 }
 
-/** « 380 € la journée », « 32 € le m² » : le prix tel qu'il le lit sur sa fiche. */
+/**
+ * « 380 € la journée », « 32 € le m² » : ce qu'il lui coûte (`montantDAchat`),
+ * « 456 € TTC la journée » en franchise ; sa TVA à donner, il le dit.
+ */
 export function prixEnMots(p: PrixDePartenaire): string {
   const article: Record<string, string> = { journée: "la journée", heure: "l’heure", forfait: "le forfait" };
-  return `${sansCentimes(p.prixHt)} ${article[p.unite] ?? `le ${p.unite}`}`;
+  const { montant, apres } = montantDAchat(p);
+  return `${sansCentimes(montant)}${apres} ${article[p.unite] ?? `le ${p.unite}`}${p.cout === null ? `, ${TVA_A_DONNER}` : ""}`;
 }
 
 /**
@@ -288,7 +295,9 @@ export function mainOeuvreDUnPartenaire(
     calcul:
       p.marge === null
         ? "Marge sur la main d’œuvre à donner : la ligne arrivera à chiffrer."
-        : `${bras > 1 ? `${bras} hommes × ` : ""}${enUnite(p.unite, quantite)} × ${sansCentimes(p.prixHt)}, ${margeEnMots(p.marge) === "sans marge" ? "sans marge" : `plus ${margeEnMots(p.marge)}`}`,
+        : p.cout === null
+          ? "TVA de ce prix à donner : la ligne arrivera à chiffrer."
+          : `${bras > 1 ? `${bras} hommes × ` : ""}${enUnite(p.unite, quantite)} × ${sansCentimes(montantDAchat(p).montant)}${montantDAchat(p).apres}, ${margeEnMots(p.marge) === "sans marge" ? "sans marge" : `plus ${margeEnMots(p.marge)}`}`,
   };
 }
 

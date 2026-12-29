@@ -134,6 +134,7 @@ export function ChampNu({
   grand,
   long,
   prefixe,
+  dansLaLigne,
 }: {
   valeur: string;
   onChange: (v: string) => void;
@@ -172,6 +173,14 @@ export function ChampNu({
    * dire la même chose que le papier.
    */
   long?: boolean;
+  /**
+   * Une case de texte parmi celles de la ligne, à leur mesure
+   * (`CASE_DE_LIGNE`) : la référence (sa réponse du 28 décembre 2026, la case
+   * « Réf. » que l'écran ne montre que si la page l'imprime,
+   * `montreLaReference`). `repere` la nomme aux suites, `auPlus` borne ce que
+   * la base garde.
+   */
+  dansLaLigne?: { repere: string; auPlus: number };
 }) {
   if (long) {
     return (
@@ -195,13 +204,26 @@ export function ChampNu({
       aria-label={aria}
       onChange={(e) => onChange(e.target.value)}
       onBlur={(e) => onFini(e.currentTarget.value)}
-      className="block w-full border-0 bg-transparent p-0 py-0.5 outline-none focus:bg-[var(--voile-champ)]"
-      style={{
-        color: colors.ink,
-        // 16 px au minimum : en dessous, iOS agrandit la page au premier appui.
-        fontSize: grand ? "22px" : "16px",
-        fontFamily: grand ? font.display : undefined,
-      }}
+      {...(dansLaLigne
+        ? {
+            "data-atlas": dansLaLigne.repere,
+            maxLength: dansLaLigne.auPlus,
+            // Une référence s'écrit en capitales, et le correcteur n'y a rien à corriger.
+            autoCapitalize: "characters",
+            autoComplete: "off",
+            spellCheck: false,
+            className: CASE_DE_LIGNE,
+            style: { color: colors.ink, fontSize: "16px", minHeight: 44 },
+          }
+        : {
+            className: "block w-full border-0 bg-transparent p-0 py-0.5 outline-none focus:bg-[var(--voile-champ)]",
+            style: {
+              color: colors.ink,
+              // 16 px au minimum : en dessous, iOS agrandit la page au premier appui.
+              fontSize: grand ? "22px" : "16px",
+              fontFamily: grand ? font.display : undefined,
+            },
+          })}
     />
   );
 
@@ -264,6 +286,9 @@ export function Colonne({ children, droite }: { children: React.ReactNode; droit
  * disparaît dès qu'un chiffre est écrit — sur le papier, un devis rempli n'a
  * pas de cases.
  */
+/** Une case de la ligne hors du prix : ses chiffres et sa référence, à la même mesure. */
+const CASE_DE_LIGNE = "w-24 border-0 bg-transparent px-1 text-right outline-none focus:bg-[var(--voile-champ)] sm:w-full";
+
 /**
  * Tout sélectionner dans une case — le geste « B » du 13 septembre 2026 (voir
  * `ChiffreSaisi`), partagé avec `ChampUnite` : un appui remplace, il n'ajoute
@@ -373,7 +398,7 @@ export function ChiffreSaisi({
       className={
         enCase
           ? "atlas-case atlas-case-prix"
-          : "w-24 border-0 bg-transparent px-1 text-right outline-none focus:bg-[var(--voile-champ)] sm:w-full"
+          : CASE_DE_LIGNE
       }
       style={
         enCase

@@ -101,7 +101,7 @@ de l'imprimer, et le papier est alors juste. Même chose pour l'envoi
 | | Date | Texte |
 |---|---|---|
 | **Recevoir** les factures de ses fournisseurs en électronique | **depuis le 1er septembre 2026**, pour toute entreprise : il doit avoir choisi une plateforme agréée. Ce n'est pas Atlas | loi 2023-1322, art. 91 |
-| **Émettre** ses factures aux entreprises en électronique, avec 4 mentions neuves (SIREN du client, nature de l'opération, option TVA sur les débits, adresse de livraison) | 1er septembre 2027 | ordonnance 2021-1190 ; décret 2022-1299 |
+| **Émettre** ses factures aux entreprises en électronique, avec 4 mentions neuves (SIREN du client, nature de l'opération, option TVA sur les débits, adresse de livraison) | 1er septembre 2027 pour une PME ou une micro-entreprise ; le 1er septembre 2026 pour une grande entreprise ou une ETI (lu le 27 décembre 2026 sur Service-Public, « Mentions obligatoires sur une facture », page vérifiée le 11 août 2026) | ordonnance 2021-1190 ; loi 2023-1322, art. 91 ; CGI ann. II, art. 242 nonies A dans la rédaction du décret 2024-1195 |
 
 ## Ce qui était faux dans ce que j'ai dit, et se corrige ici
 

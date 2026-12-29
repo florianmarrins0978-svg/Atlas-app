@@ -31,6 +31,6 @@ export async function GET(req: Request) {
   const papier = document === "facture" ? await papierDeLaFacturePourPlacerLeLogo(ctx) : await papierPourPlacerLeLogo(ctx);
   const sansCache = { headers: { "Cache-Control": "no-store" } };
   if (!papier) return NextResponse.json({ aucun: true }, sansCache);
-  const { pdf, enTete, fond, services } = papier;
-  return NextResponse.json({ pdf: Buffer.from(pdf).toString("base64"), enTete, fond, services }, sansCache);
+  const { pdf, enTete, fond, services, basDuPied } = papier;
+  return NextResponse.json({ pdf: Buffer.from(pdf).toString("base64"), enTete, fond, services, basDuPied }, sansCache);
 }

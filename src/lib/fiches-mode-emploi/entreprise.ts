@@ -251,7 +251,8 @@ export const FICHES_ENTREPRISE: FicheModeEmploi[] = [
       "Touchez la société, puis « Prix » : tapez la fourniture, choisissez l'unité et le « Prix HT », puis « Ajouter ce prix ». " +
       "Plus vite : « Importer un fichier » (une photo, la photothèque ou un PDF, qui ouvre aussi un tableau Excel), " +
       "ou dans « Devis » et « Factures », « Prendre un devis en photo », puis cochez les prix lus et ajoutez-les. " +
-      "En pépinière, « Scanner une étiquette » : Cause lit le nom, le pot, la taille et la référence, vous tapez votre prix. " +
+      "En pépinière, « Scanner une étiquette » : Cause lit le nom, le pot, la taille et la référence, vous tapez votre prix ; un devis photographié par là se lit comme un devis. " +
+      "Une étiquette déposée depuis la liste demande « Chez quel fournisseur ? » : l'un des vôtres, ou « Un nouveau fournisseur ». " +
       "Touchez une ligne pour changer son prix ; « Choisir » pour en retirer plusieurs ; « Augmenter les prix » de 5, 10, 15 % ou du taux que vous tapez.",
     reserve:
       "Réservé au patron. Un prix qui a monté se voit, l'ancien barré dessous. " +
@@ -259,7 +260,7 @@ export const FICHES_ENTREPRISE: FicheModeEmploi[] = [
       "Une hausse ne touche que les prix montrés : une recherche posée la limite. Un retrait et une hausse ont leur « Annuler » quelques secondes. " +
       "Un prix que vous changez ou augmentez devient le vôtre : retirer plus tard le devis d'où il venait ne l'emporte pas. " +
       "Un devis gardé par erreur se retire, « Retirer » : ses prix partent avec lui, ceux qu'il remplaçait reviennent, et « Annuler » le rend. Une facture ne se retire pas. " +
-      "Une étiquette scannée ne garde ni photo ni document.",
+      "Une étiquette, scannée ou importée en photo, ne garde ni photo ni document.",
     source: FOURNISSEURS,
     preuves: [
       'libelle: "Prix"',
@@ -277,7 +278,32 @@ export const FICHES_ENTREPRISE: FicheModeEmploi[] = [
       "raccourcis={HAUSSES_PROPOSEES}",
       "Choisir",
     ],
-    ailleurs: [{ source: "src/lib/feuilles-du-taux.ts", preuves: ['HAUSSES_PROPOSEES = ["5", "10", "15"]'] }],
+    ailleurs: [
+      { source: "src/lib/feuilles-du-taux.ts", preuves: ['HAUSSES_PROPOSEES = ["5", "10", "15"]'] },
+      { source: FOURNISSEURS, preuves: ["Chez quel fournisseur ?", "Un nouveau fournisseur"] },
+    ],
+  },
+  {
+    id: "fournisseur-tva-du-prix",
+    ecran: "Ce que je paie",
+    ou: `${R}, puis « Fournisseurs et partenaires », puis la société, « Prix »`,
+    intitule: "Noter la TVA que je paie sur un prix d'achat",
+    motsCles: ["tva", "ttc", "taxe", "taxes", "franchise", "achat", "prix", "fournisseur", "etiquette", "taux"],
+    geste:
+      "Sous chaque prix hors taxes, Cause écrit ce que vous payez : son prix TTC, « sans TVA », ou « TVA à donner ». " +
+      "Touchez la ligne, puis sa TVA : 5,5 %, 10 %, 20 % ou « Sans TVA », et « Enregistrer ». " +
+      "Un devis photographié donne la TVA qu'il imprime ; sur une étiquette, touchez-la avec votre prix : elle reste choisie pour la suivante.",
+    reserve:
+      "En franchise de TVA, le devis prend le prix TTC, ce que vous payez vraiment, puis votre marge ; un prix dont la TVA est à donner laisse la ligne à chiffrer. " +
+      "Assujetti, il prend le prix hors taxes : la TVA, vous la récupérez. Changer seulement la TVA ne barre pas le prix.",
+    source: FOURNISSEURS,
+    preuves: ['data-atlas="tva-du-prix"', "tva={{ initiale: aChanger.tauxTva", "tva={{ initiale: tvaInitiale"],
+    ailleurs: [
+      { source: "src/components/atlas/FeuilleDuTaux.tsx", preuves: ["Sa TVA"] },
+      { source: "src/lib/prix-achat.ts", preuves: ['export const TVA_A_DONNER = "TVA à donner"', 'if (regimeTva !== "franchise") return', 'isZero() ? "Sans TVA"'] },
+      { source: "src/server/ai/services/lire-devis-fournisseur.ts", preuves: ['"taux_tva": string|null'] },
+      { source: "src/server/repositories/fournisseurs-partenaires.ts", preuves: ["tauxTva: tvaQuiDemeure(ligne.tauxTva, ancien.tauxTva)"] },
+    ],
   },
   {
     id: "fournisseur-marge",
@@ -405,14 +431,16 @@ export const FICHES_ENTREPRISE: FicheModeEmploi[] = [
     id: "logo-texte",
     ecran: "Placer mon logo",
     ou: OU_PLACER,
-    intitule: "Écrire un texte sur la page du devis, l'arquer, changer sa police",
-    motsCles: ["texte", "arquer", "arc", "courber", "slogan", "gras", "italique", "souligne", "surligner", "encadre"],
+    intitule: "Écrire des textes sur la page du devis, les arquer, changer leur police",
+    motsCles: ["texte", "phrase", "arquer", "arc", "courber", "slogan", "gras", "italique", "souligne", "surligner", "encadre", "retirer", "supprimer", "remettre"],
     geste:
-      "Allumez « Un texte » et écrivez-le. Choisissez police, taille, couleur, gras, italique, souligné, alignement. " +
-      "Pour le courber, touchez « Arquer », puis glissez vers le haut ou vers le bas. « Valider » le met sur vos documents.",
+      "Touchez « Ajouter un texte » et écrivez-le, jusqu'à six. En haut de la page, il est dans l'en-tête ; en bas, sous les lignes. " +
+      "Choisissez police, taille, couleur, gras, italique, souligné, alignement. Pour le courber, touchez « Arquer », " +
+      "puis glissez vers le haut ou vers le bas. L'interrupteur de chacun le garde ou le retire. Touchez un texte puis « Supprimer le texte » : " +
+      "il quitte la page et libère sa place, sa ligne reste barrée avec « Remettre » jusqu'à « Valider ». « Valider » les met sur vos documents.",
     reserve: "Réservé au patron.",
     source: PLACER,
-    preuves: ['libelle="Un texte"', "Arquer", "Glissez vers le haut ou vers le bas pour arquer le texte."],
+    preuves: ["Ajouter un texte", "Arquer", "Glissez vers le haut ou vers le bas pour arquer le texte.", "libelle={`Garder ${nom.toLowerCase()}`}", "Supprimer le texte", "Remettre"],
     ailleurs: [
       {
         source: "src/app/reglages/documents/allure/placer/OutilsDuTexte.tsx",

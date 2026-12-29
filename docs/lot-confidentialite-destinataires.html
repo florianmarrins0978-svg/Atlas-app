@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — La politique de confidentialité dit vrai</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="la-politique-de-confidentialité-dit-vrai">La politique de confidentialité dit vrai</h1>
+<p>Le 28 décembre 2026, branche <code>claude/friendly-wright-xn3y45</code>, après le lot de la fiche du registre sous le SIRET (<code>docs/lot-registre-sous-le-siret.md</code>). Pas sur <code>main</code> : niveau 3 avec les deux lots d'avant, la batterie attend ton oui.</p>
+<h2 id="le-verdict">Le verdict</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+<th>Ce qui le fonde</th>
+</tr></thead><tbody>
+<tr>
+<td>le registre des entreprises et VIES nommés</td>
+<td>fait</td>
+<td><code>appli/confidentialite.html</code>, article 5</td>
+</tr>
+<tr>
+<td>les autres destinataires</td>
+<td>fait : l'ancienne page en nommait 1 sur 18</td>
+<td><code>scripts/test-destinataires-declares.ts</code>, joué sur l'ancienne page : 17 manques</td>
+</tr>
+<tr>
+<td>ce que chacun reçoit, lu dans le code</td>
+<td>fait</td>
+<td>une ligne par service, son fichier dans <code>docs/RGPD.md</code> §3</td>
+</tr>
+<tr>
+<td>« un prestataire envoie le SMS ou l'e-mail au client »</td>
+<td>faux, corrigé : le lien part de ton téléphone (SMS, e-mail ou WhatsApp)</td>
+<td><code>lienTransmission</code>, <code>src/lib/message-client.ts:699</code></td>
+</tr>
+<tr>
+<td>l'éditeur, l'hébergeur, le contact</td>
+<td>ceux des conditions générales déjà publiées</td>
+<td><code>appli/conditions-utilisation.html:170</code>, <code>versions.ts:1977</code>, <code>src/lib/contact-cause.ts:11</code></td>
+</tr>
+<tr>
+<td>les fournisseurs d'IA</td>
+<td>Anthropic et OpenAI ; Gemini, Deepgram et Google ne transmettent rien</td>
+<td><code>src/server/ai/providers/llm/gemini.ts:4</code> ; leurs clés ne servent qu'à l'affichage (<code>src/app/reglages/ia/page.tsx:59</code>)</td>
+</tr>
+<tr>
+<td>ce que l'assistant envoie au modèle</td>
+<td>ajouté : les clients et leurs coordonnées, leurs devis et factures, le planning, l'équipe</td>
+<td><code>src/server/ai/tools/registre.ts</code>, <code>lire-clients.ts:19</code>, <code>lire-factures.ts</code></td>
+</tr>
+<tr>
+<td>les durées de conservation</td>
+<td>celles du registre interne : le devis accepté passe de cinq à dix ans ; la fermeture du compte existe, son effacement attend un planificateur</td>
+<td><code>docs/RGPD.md</code> §4 ; <code>src/app/api/cron/purge-fichiers/route.ts:48</code>, qu'aucun planificateur du dépôt n'appelle</td>
+</tr>
+<tr>
+<td>l'effacement d'un client</td>
+<td>il existe : « Supprimer ce client »</td>
+<td><code>SupprimerCeClient.tsx:83</code>, <code>effacerClient</code> (<code>donnees-client.ts:546</code>)</td>
+</tr>
+<tr>
+<td>l'idée pour l'appli, l'avance immédiate</td>
+<td>leur traitement ajouté (2.4, 2.5)</td>
+<td><code>docs/RGPD.md</code> §2.6 et §2.7</td>
+</tr>
+<tr>
+<td>« validation d'un code SMS »</td>
+<td>retirée : il n'y en a pas</td>
+<td><code>src/server/db/schema.ts:356</code> (« Aucun SMS »)</td>
+</tr>
+<tr>
+<td>un retour vers l'appli</td>
+<td>fait : dans l'en-tête et au pied, <code>./</code> mène à l'appli (ou à <code>/bienvenue</code> sans session) ; le pied menait à <code>essais.html</code>, qui n'est pas servi</td>
+<td><code>src/middleware.ts:137</code></td>
+</tr>
+<tr>
+<td>la page datée par version</td>
+<td>0.2, du 28 décembre 2026 ; la 0.1 reste dans git</td>
+<td>l'article 12</td>
+</tr>
+<tr>
+<td>le nom Cause</td>
+<td>7 « Atlas » devenus Cause</td>
+<td><code>grep -c -w "Atlas|ATLAS" appli/confidentialite.html</code> : 7 avant, 0 après</td>
+</tr>
+<tr>
+<td>le registre interne (<code>docs/RGPD.md</code> §3)</td>
+<td>remis au code : il en taisait 11</td>
+<td>le contrôle joué sur l'ancien fichier</td>
+</tr>
+<tr>
+<td>que ça ne se reproduise pas</td>
+<td><code>scripts/test-destinataires-declares.ts</code></td>
+<td>rouge sur les deux anciens fichiers, et sur chaque manque fabriqué</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-a-été-fait">Ce qui a été fait</h2>
+<ul>
+<li><strong>L'article 5 refait</strong> : 25 lignes, une par usage, avec ce qui part et qui le reçoit. Les services publics sont dits services de l'État, pas sous-traitants, interrogés depuis le serveur.</li>
+<li><strong>Le reste de la page remis au code</strong> : éditeur et contact (article 1, article 12), deux traitements de plus (article 2), ce qui sort vers l'IA (article 3), WhatsApp et la preuve sans code SMS (article 4), la table des durées (article 6), le réglage d'entraînement chez Anthropic dit à vérifier (article 7), le chiffrement au repos à vérifier chez Scaleway (article 8), l'effacement d'un client (article 9), le bandeau sans l'éditeur ni l'hébergeur à venir, un retour.</li>
+<li><strong>Le registre interne</strong> (<code>docs/RGPD.md</code>) : son §3 remis au code (envois au client, Brevo, Stripe, Google Agenda, iCloud, Enable Banking, Géoplateforme, Urssaf, Pennylane, l'itinéraire, les notifications, la connexion, le comptable, Scaleway, la limitation dans la base, les coquilles d'IA) ; son §2.4 sans code SMS ; son §4 pour la fermeture du compte.</li>
+<li><strong>Le contrôle</strong> : chaque adresse <code>https://</code> écrite dans <code>src/server</code> et <code>src/app/api</code> (hors commentaires) a son nom (<code>DESTINATAIRES</code>), et chaque service posé par réglage le sien (<code>PAR_REGLAGE</code>) ; chaque nom doit se lire aux deux endroits.</li>
+<li><strong>Un commentaire faux</strong> : <code>src/server/adresses/base-adresse-nationale.ts:26</code> disait « jamais le chantier » ; le module envoie aussi l'adresse d'un chantier.</li>
+</ul>
+<h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
+<ul>
+<li>la ligne « Envoi des SMS et des e-mails, [à choisir] » de la page, et ses deux sœurs du registre : aucun prestataire de Cause n'envoie au client ;</li>
+<li>le paragraphe du registre « Chaque canal ajoute un sous-traitant à autoriser » ;</li>
+<li>« ne reçoit que la rue tapée » (page, registre, commentaire du module) : la Base Adresse Nationale reçoit aussi l'adresse d'un chantier, la tienne, un point GPS, l'adresse lue au registre, celle d'un client de l'avance immédiate ;</li>
+<li>Deepgram, Google et Gemini présentés comme possibles ;</li>
+<li>neuf « [À COMPLÉTER] » ou « [à choisir] » sur seize, dont l'éditeur, l'hébergeur, le contact et les trois fournisseurs d'IA ;</li>
+<li>deux puces du bandeau (l'éditeur qui n'existe pas, l'hébergement pas choisi) ;</li>
+<li>« Devis accepté : 5 ans », « aucun chemin de fermeture n'existe », « l'effacement d'un client n'existe pas », « validation d'un code SMS » ;</li>
+<li>le lien « Retour aux maquettes » vers une page que l'appli ne sert pas ;</li>
+<li>dans le contrôle, sa propre fonction de parcours des dossiers : <code>readdirSync(…, { recursive: true })</code> de Node la remplace (la revue y voyait une douzième copie).</li>
+</ul>
+<h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
+<ul>
+<li><strong>Pas de préavis de trente jours pour la version 0.2</strong> (l'article 12 en promet un pour une modification substantielle) : elle ne change aucun traitement, elle dit ceux qui avaient déjà lieu. Retarder une information due serait la faute.</li>
+<li><strong>La page sœur des conditions générales n'est pas touchée</strong> : elle dit encore « ATLAS » en tête, que l'éditeur n'existe pas, et renvoie à <code>essais.html</code>. C'est le texte qu'on accepte à la porte : il ne change que par une version nouvelle, acceptée de nouveau par chacun (<code>TODO.md</code>). À toi. <strong>Corrigé le 28 décembre 2026 (<code>docs/lot-conditions-version-7.md</code>) : je me trompais encore, ces trois lignes sont dans l'en-tête, le bandeau et le pied, que <code>texteDeLaPage</code> retire du texte accepté ; elles se corrigent sans version nouvelle.</strong></li>
+<li><strong>Les durées de conservation</strong> sont reprises du registre interne (<code>docs/RGPD.md</code> §4), qui cite son code. Deux sont relues ici dans le code : la fermeture du compte et l'absence de planificateur des purges. Les autres : pas revérifiées.</li>
+<li><strong>La région de Scaleway</strong> : écrite « dans l'Union européenne ». Paris ou Amsterdam selon <code>SCW_REGION</code> (<code>docs/lot-deploiement-scaleway.md:86</code>), les deux dans l'Union. Ce qui est posé chez Scaleway ne se lit pas d'ici.</li>
+<li><strong>Les transferts de Google, Apple et Sentry</strong> : marqués à vérifier, car leur localisation ne se lit pas dans le code. Pour Stripe, l'entité est celle des conditions générales.</li>
+<li><strong>Le canevas <code>confidentialite</code> de <code>versions.ts</code> n'est pas touché</strong> : il ne parle que des données de l'abonné et n'a pas de liste de destinataires.</li>
+<li><strong><code>ARCHITECTURE.md:1064</code></strong> (« Uniquement la rue en cours de frappe ») reste : ce paragraphe décrit la saisie d'adresse, et pour elle c'est vrai.</li>
+<li><strong>Je m'étais trompé</strong> : j'avais écrit que la page « s'accepte à l'entrée ». La porte fait accepter les conditions et renvoie à elle (<code>src/app/bienvenue/page.tsx:92</code>). Corrigé dans <code>docs/lot-registre-sous-le-siret.md</code> et <code>TODO.md</code>.</li>
+</ul>
+<h2 id="la-demande">La demande</h2>
+<blockquote>Corrige la page de Confidentialité</blockquote>
+<p>Après ma ligne : « la page de confidentialité ne cite ni le registre des entreprises ni VIES. La changer, c'est en publier une nouvelle version. »</p>
+<h2 id="les-inventaires">Les inventaires</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>les hôtes que le serveur appelle</td>
+<td><code>git grep -nE "[\"'\</code>]https://[a-z0-9.-]+" -- 'src/server/<em>' 'src/app/api/</em>'`, hors commentaires (le contrôle)</td>
+<td>15 hôtes, 13 services ; aucun dans <code>src/app/api</code></td>
+</tr>
+<tr>
+<td>les variables que le serveur lit</td>
+<td><code>grep -o -E '(optionnel|requis)\("[A-Z0-9_]+"' src/server/env.ts | sed -E 's/.*\("//; s/"//' | sort -u</code>, et <code>process.env.SENTRY_DSN</code> (<code>src/server/logger.ts:117</code>)</td>
+<td>41 et 1 ; 12 branchent un service, chacun a sa ligne ; les clés de Gemini, Deepgram et Google ne branchent rien</td>
+</tr>
+<tr>
+<td>les destinataires que le contrôle tient</td>
+<td><code>npx tsx scripts/test-destinataires-declares.ts</code></td>
+<td>18 (13 par adresse, 5 par réglage)</td>
+</tr>
+<tr>
+<td>ce que le téléphone ouvre lui-même</td>
+<td><code>git grep -n "sms:|mailto:|whatsapp://|maps.apple.com|google.com/maps|waze.com" -- src/lib</code></td>
+<td>11 fichiers ; deux usages portent une donnée de client hors de chez nous : le lien au client (<code>message-client.ts:728</code>, <code>ouvrir-messagerie.ts</code>) et l'itinéraire (<code>itineraire.ts:68</code>). Les autres écrivent à Cause (<code>contact-cause.ts</code>), commandent du matériel sans rien du client (<code>arrosage/postes.ts:609</code>), ou ne citent <code>sms:</code> qu'en commentaire</td>
+</tr>
+<tr>
+<td>les appels à la Base Adresse Nationale</td>
+<td><code>git grep -n "chercherAdresses(|adresseAuPoint(|adresseDecoupee(" -- src</code></td>
+<td>7 hors du module (dont un depuis l'écran, par la route) : la saisie, le chantier, les zones, le point GPS (deux), le registre, l'avance immédiate</td>
+</tr>
+<tr>
+<td>les outils de l'assistant qui lisent</td>
+<td><code>sed -n 15,40p src/server/ai/tools/registre.ts</code></td>
+<td>14 <code>lire…</code></td>
+</tr>
+<tr>
+<td>les e-mails que Brevo porte</td>
+<td><code>git grep -n "envoyerCourriel(" -- src | grep -v "export async"</code></td>
+<td>13 appels : l'artisan, son comptable, l'éditeur ; aucun client</td>
+</tr>
+<tr>
+<td>les traitements du registre interne</td>
+<td><code>grep -n '^### 2\.' docs/RGPD.md</code></td>
+<td>7 ; la page en avait 3, elle en a 5 (2.4 et 2.6 du registre sont aux articles 4 et 3)</td>
+</tr>
+<tr>
+<td>ce que l'ancienne page taisait</td>
+<td>le contrôle joué sur <code>git show HEAD:appli/confidentialite.html</code></td>
+<td>17 sur 18</td>
+</tr>
+<tr>
+<td>ce que l'ancien registre taisait</td>
+<td>le contrôle joué sur <code>git show HEAD:docs/RGPD.md</code></td>
+<td>11</td>
+</tr>
+<tr>
+<td>les cases à compléter de la page</td>
+<td><code>grep -c "acompleter" appli/confidentialite.html</code></td>
+<td>16 avant, 7 après</td>
+</tr>
+<tr>
+<td>le vieux nom sur la page</td>
+<td><code>grep -c -w "Atlas|ATLAS" appli/confidentialite.html</code></td>
+<td>7 avant, 0 après</td>
+</tr>
+<tr>
+<td>ceux qui lisent la page</td>
+<td><code>grep -rln "confidentialite.html" scripts src</code></td>
+<td>3 : <code>test-pages-legales-uniques.ts</code>, <code>test-porte-bienvenue.ts</code>, <code>src/app/bienvenue/page.tsx</code> ; et le contrôle neuf</td>
+</tr>
+<tr>
+<td>ceux qui lisent les lignes changées du registre</td>
+<td><code>git grep -ln "Envoi de SMS|Envoi d'e-mails|Les deux lignes sur les envois|code SMS" -- scripts src</code></td>
+<td>0</td>
+</tr>
+<tr>
+<td>les fichiers du lot</td>
+<td><code>git diff --name-only HEAD</code> (après <code>git add -N .</code>)</td>
+<td>12 : la page et son double, le registre interne, le contrôle neuf, le commentaire du module d'adresses, <code>TODO.md</code>, <code>CHANGELOG.md</code>, <code>ARCHITECTURE.md</code>, ce document et celui du lot d'avant, avec leurs deux pages</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué (la suite, ou « pas vérifié »)</th>
+</tr></thead><tbody>
+<tr>
+<td><code>appli/confidentialite.html</code>, l'article 5 et le reste</td>
+<td><code>grep -o -w "ATLAS|Atlas" public/*.html | sort | uniq -c</code> : un seul, <code>conditions-utilisation.html</code>, texte accepté, laissé (<code>TODO.md</code>)</td>
+<td><code>grep -rln "confidentialite.html" scripts src</code> : 3, et le contrôle neuf</td>
+<td><code>test-pages-legales-uniques.ts</code> : aucun écart entre les deux pages ; <code>test-destinataires-declares.ts</code> : vert</td>
+</tr>
+<tr>
+<td>la page, à la porte</td>
+<td><code>grep -ln 'essais.html' public/*.html</code> : <code>conditions-utilisation.html</code> seule, laissée pour la même raison</td>
+<td><code>src/app/bienvenue/page.tsx:92</code>, le lien vers elle</td>
+<td><code>test-porte-bienvenue.ts</code> : 8 sur 8</td>
+</tr>
+<tr>
+<td>le lien de retour <code>./</code></td>
+<td><code>grep -n 'essais.html' public/confidentialite.html</code> : plus rien</td>
+<td>servi par l'appli, <code>/</code> sans session ramène à <code>/bienvenue</code> (<code>src/middleware.ts:137</code>) ; publié, <code>ls appli/index.html</code> : présent</td>
+<td>pas vérifié dans l'appli servie, la redirection est lue dans le code ; regardé à 390 px, clair et sombre, par Playwright</td>
+</tr>
+<tr>
+<td>le texte de la page</td>
+<td><code>test-aucun-tiret.ts</code> et <code>test-aucune-fleche.ts</code> lisent toutes les pages</td>
+<td><code>grep -rln "confidentialite.html" scripts src</code> : 3</td>
+<td><code>test-aucun-tiret.ts</code>, <code>test-aucune-fleche.ts</code>, <code>test-nom-cause.ts</code> : verts</td>
+</tr>
+<tr>
+<td>la page sur un téléphone</td>
+<td><code>grep -ln "white-space:nowrap" public/*.html</code> : cette page seule</td>
+<td><code>grep -c 'class="defile"' appli/confidentialite.html</code> : 5 tableaux</td>
+<td>regardée par Playwright à 390 px, claire et sombre (<code>scrollWidth</code> de chaque <code>.defile</code>) : les cinq tableaux défilent sur 460 px pour 346, comme leur largeur minimale le veut (l'ancienne page en portait un à 509). <strong>Trouvé en la regardant, après la revue</strong> : ma première version portait le tableau de l'article 6 à 980 px, une phrase dans sa colonne d'état, qui ne revient pas à la ligne ; la phrase est passée dans la colonne des durées. Le retour du haut, seul sous l'en-tête, prenait le bleu du navigateur : il est monté dans l'en-tête, à sa couleur</td>
+</tr>
+<tr>
+<td><code>docs/RGPD.md</code></td>
+<td><code>git grep -n -E "ne reçoit que la rue|Uniquement la rue|jamais le chantier"</code> : restent <code>ARCHITECTURE.md:1065</code> et <code>CHANGELOG.md:31105</code>, qui décrivent la saisie d'adresse, et pour elle c'est vrai</td>
+<td><code>git grep -ln "Envoi de SMS|Envoi d'e-mails|Les deux lignes sur les envois|code SMS" -- scripts src</code> : 0 ; le contrat de sous-traitance renvoie à son §3 par une note « À compléter par l'annexe réelle » (<code>versions.ts:2358</code>) : son texte ne change pas</td>
+<td><code>test-destinataires-declares.ts</code> ; <code>test-documents-legaux.ts</code>, base montée : 12 sur 12</td>
+</tr>
+<tr>
+<td>le commentaire de <code>base-adresse-nationale.ts</code></td>
+<td><code>git grep -n -E "ne reçoit que la rue|jamais le chantier" -- src/server/adresses</code> : plus rien</td>
+<td><code>git grep -l "base-adresse-nationale" -- src</code> : 8 ; rien d'exécuté ne change</td>
+<td><code>test-recherche-adresse.ts</code> : 0 échec ; <code>npx tsc --noEmit</code> : 0 erreur</td>
+</tr>
+<tr>
+<td>le contrôle neuf</td>
+<td><code>git grep -n "^function fichiers(" -- scripts</code> : 13 copies ailleurs, d'avant ce lot, hors de son périmètre ; la sienne est retirée</td>
+<td><code>scripts/run-all-tests.ts:13</code> le ramasse seul</td>
+<td>lui-même : vert, et rouge sur chaque état dégradé (la mesure) ; <code>test-pas-de-doublon.ts</code>, <code>test-pas-de-pansement.ts</code>, <code>test-pas-de-code-mort.ts</code>, <code>test-couches.ts</code>, <code>test-types-perimes.ts</code> : verts ; <code>npx tsc --noEmit</code> : 0 erreur</td>
+</tr>
+<tr>
+<td><code>TODO.md</code>, <code>CHANGELOG.md</code>, <code>ARCHITECTURE.md</code> §784</td>
+<td><code>grep -n "page publique « Atlas »" TODO.md</code> : plus aucune</td>
+<td><code>test-todo-sans-titre-menteur.ts</code> lit <code>TODO.md</code></td>
+<td><code>test-todo-sans-titre-menteur.ts</code>, <code>test-toujours-un-retour.ts</code> : verts</td>
+</tr>
+</tbody></table></div>
+<p>Et partout, sur l'état final : 14 gardes vertes (<code>test-destinataires-declares</code>, <code>test-pages-legales-uniques</code>, <code>test-porte-bienvenue</code>, <code>test-aucun-tiret</code>, <code>test-aucune-fleche</code>, <code>test-nom-cause</code>, <code>test-pas-de-doublon</code>, <code>test-pas-de-pansement</code>, <code>test-pas-de-code-mort</code>, <code>test-couches</code>, <code>test-todo-sans-titre-menteur</code>, <code>test-recherche-adresse</code>, <code>test-toujours-un-retour</code>, <code>test-types-perimes</code>), <code>test-documents-legaux.ts</code> 12 sur 12, <code>npx tsc --noEmit</code> sans erreur. La batterie : pas jouée, elle attend ton oui.</p>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<p>Jouée une fois (skill <code>revue-des-oublis</code>) sur la première version du lot, qui ne refaisait que l'article 5. Elle a rendu 23 trouvailles ; chacune a été relue dans le code avant d'être corrigée ou écartée.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>le même défaut sur les pages publiques (<code>git grep -n -E '133 ?027 ?037|contact@cause\.fr'</code>)</td>
+<td>1. l'éditeur, l'hébergeur et le contact, que deux pages publiques nomment déjà</td>
+<td>vrai, <code>sed -n 170,183p appli/conditions-utilisation.html</code> : repris aux articles 1 et 12, au tableau, au bandeau</td>
+</tr>
+<tr>
+<td>les appels à la Base Adresse Nationale (<code>git grep -n -E "chercherAdresses|adresseAuPoint|adresseDecoupee" -- src</code>)</td>
+<td>2. elle reçoit aussi le chantier, ta propre adresse, un point GPS</td>
+<td>vrai, <code>src/server/planning/appariement.ts:215</code>, <code>src/server/zones-deplacement.ts:44</code>, <code>src/app/api/carte/adresse/route.ts:23</code> : la ligne, le registre interne et le commentaire du module corrigés</td>
+</tr>
+<tr>
+<td>les outils de l'assistant (<code>sed -n 22,35p src/server/ai/tools/registre.ts</code>)</td>
+<td>3. l'assistant envoie bien plus que <code>lire-clients</code></td>
+<td>vrai, 14 outils <code>lire…</code> dans <code>registre.ts</code>, <code>lire-factures.ts:97</code> : articles 3 et 5</td>
+</tr>
+<tr>
+<td>les fournisseurs de connexion (<code>git grep -n "next-auth/providers" -- src</code>)</td>
+<td>4. la connexion avec Google ou Apple, absente</td>
+<td>vrai, <code>src/auth.ts:194</code> et <code>:205</code> : une ligne, et <code>PAR_REGLAGE</code></td>
+</tr>
+<tr>
+<td>les durées (<code>sed -n 309,311p docs/RGPD.md</code> ; <code>ls src/app/reglages/donnees/fermer</code>)</td>
+<td>5. « Devis accepté : 5 ans », « aucun chemin de fermeture »</td>
+<td>vrai, <code>docs/RGPD.md:310</code> dit dix ans ; la fermeture existe, son effacement ne tourne que dans <code>purge-fichiers/route.ts:48</code>, que rien n'appelle : la table de l'article 6 refaite</td>
+</tr>
+<tr>
+<td>l'effacement d'un client (<code>git grep -n "supprimerClientAction" -- src/app</code>)</td>
+<td>6. il existe</td>
+<td>vrai, <code>SupprimerCeClient.tsx:83</code>, <code>effacerClient</code> (<code>donnees-client.ts:546</code>) : articles 8 et 9</td>
+</tr>
+<tr>
+<td>les traitements du registre interne (<code>grep -n '^### 2\.' docs/RGPD.md</code>)</td>
+<td>7. l'idée pour l'appli et l'avance immédiate manquent à l'article 2</td>
+<td>vrai, <code>docs/RGPD.md</code> §2.6 et §2.7 : 2.4 et 2.5 ajoutés</td>
+</tr>
+<tr>
+<td>les liens du pied (<code>ls public/essais.html</code>)</td>
+<td>8. le pied mène à <code>essais.html</code>, que l'appli ne sert pas</td>
+<td>vrai, introuvable : un retour <code>./</code> dans l'en-tête et au pied (<code>src/middleware.ts:137</code>)</td>
+</tr>
+<tr>
+<td>les adresses écrites hors du serveur (<code>git grep -n "liensItineraire|google.com/maps" -- src</code>)</td>
+<td>9. l'itinéraire envoie l'adresse du chantier à Google, Apple ou Waze</td>
+<td>vrai, <code>src/lib/itineraire.ts:68</code> : une ligne</td>
+</tr>
+<tr>
+<td>les notifications (<code>git grep -n "HOTES_RECONNUS" -- src</code>)</td>
+<td>10. les services de notification, absents</td>
+<td>vrai, <code>src/lib/notifications-telephone.ts:67</code>, chiffrées par <code>web-push.ts:153</code> : une ligne, et <code>PAR_REGLAGE</code></td>
+</tr>
+<tr>
+<td>les réglages des fournisseurs (<code>sed -n 228,240p docs/RGPD.md</code>)</td>
+<td>11. « nous exigeons » le refus d'entraînement, non noté chez Anthropic</td>
+<td>vrai, <code>docs/RGPD.md:243</code> dit « À vérifier et noter » : réglé chez OpenAI, à vérifier chez Anthropic</td>
+</tr>
+<tr>
+<td>le vieux nom hors de <code>src/</code> (<code>grep -o -w "ATLAS|Atlas" public/*.html</code>)</td>
+<td>12. la page des conditions générales a les mêmes défauts</td>
+<td>vrai, <code>grep -n 'ATLAS|essais.html' appli/conditions-utilisation.html</code> : lignes 125 et 477 ; écarté, c'est un texte accepté (<code>CLAUDE.md</code> §3), noté dans <code>TODO.md</code></td>
+</tr>
+<tr>
+<td>les nombres du document, rejoués (<code>git grep -n "envoyerCourriel(" -- src | grep -v "export async" | wc -l</code>)</td>
+<td>13. « 10 appels » à Brevo</td>
+<td>vrai, <code>git grep -n "envoyerCourriel(" -- src</code> rend 13 appels hors sa définition : corrigé</td>
+</tr>
+<tr>
+<td>les fichiers du lot (<code>git diff --name-only HEAD | wc -l</code> ; <code>ls docs/lot-confidentialite-destinataires.*</code>)</td>
+<td>14. le nombre de fichiers, la page du document</td>
+<td>vrai : recomptés par <code>git diff --name-only HEAD</code>, page faite par <code>node scripts/md-en-page.mjs</code></td>
+</tr>
+<tr>
+<td>la commande des services posés par réglage (<code>grep -o -E '(optionnel)\("[A-Z0-9_]+"' src/server/env.ts</code>)</td>
+<td>15. elle ne cherchait que ce qu'elle savait</td>
+<td>vrai, <code>grep -o -E '(optionnel|requis)\("[A-Z0-9_]+"' src/server/env.ts</code> rend 41 variables : la liste les lit toutes</td>
+</tr>
+<tr>
+<td>la mémoire du dépôt (<code>sed -n 1295p TODO.md</code>)</td>
+<td>16. <code>TODO.md:1295</code> disait encore « Atlas »</td>
+<td>vrai, <code>TODO.md:1295</code> lue : corrigée</td>
+</tr>
+<tr>
+<td>les transferts (<code>grep -n "Stripe Payments Europe" appli/conditions-utilisation.html</code>)</td>
+<td>17. Stripe déjà nommé par les conditions ; Sentry absent des transferts</td>
+<td>vrai, <code>conditions-utilisation.html:410</code> : Stripe Payments Europe repris, Sentry ajouté aux transferts à vérifier</td>
+</tr>
+<tr>
+<td>le préavis (<code>sed -n 385,388p appli/confidentialite.html</code>)</td>
+<td>18. pas de préavis de trente jours</td>
+<td>écarté, lu dans l'article 12 et dans <code>preavis-documents.ts</code>, qui ne couvre que <code>versions.ts</code> : la version 0.2 ne change aucun traitement, elle dit ceux qui avaient lieu</td>
+</tr>
+<tr>
+<td>la politique de sécurité (<code>sed -n 36p next.config.ts</code>)</td>
+<td>19. « le navigateur ne joint aucun autre hôte » : Sentry y est</td>
+<td>vrai, <code>next.config.ts:36</code> : le contrôle et <code>ARCHITECTURE.md</code> §784 corrigés</td>
+</tr>
+<tr>
+<td>les canaux vers le client (<code>grep -n whatsapp src/lib/message-client.ts</code>)</td>
+<td>20. WhatsApp manque à l'article 4</td>
+<td>vrai, <code>src/lib/message-client.ts:728</code> : ajouté</td>
+</tr>
+<tr>
+<td>le SIRET de l'artisan (<code>git grep -n "reconfirmerLeSiret(ctx)" -- src</code>)</td>
+<td>21. ton SIRET part aussi au registre à l'envoi d'un devis ou d'une facture</td>
+<td>vrai, <code>devis.ts:873</code>, <code>factures.ts:2064</code> : ajouté</td>
+</tr>
+<tr>
+<td>les doublons (<code>git grep -n "^function fichiers(" -- scripts</code>)</td>
+<td>22. le parcours des dossiers recopié une fois de plus</td>
+<td>vrai, <code>scripts/test-destinataires-declares.ts:63</code> : retiré, Node le fait (<code>readdirSync</code>, <code>recursive</code>)</td>
+</tr>
+<tr>
+<td>les titres de l'article 2 (<code>grep -n "&lt;h3&gt;2\." appli/confidentialite.html</code>)</td>
+<td>23. « 2.2, » au lieu de « 2.2 : »</td>
+<td>vrai, <code>appli/confidentialite.html:192</code> lue : corrigé</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>les suites elles-mêmes ; le code par SMS de l'article 4 ; ce que voit le comptable ; la page en sombre ; ce qui est hors du dépôt</td>
+<td>les suites : jouées (ci-dessus). Le code par SMS : <code>git grep -i -E "code.{0,20}sms" -- src</code> ne rend rien et <code>schema.ts:356</code> dit « Aucun SMS » : la phrase est retirée. Le comptable : <code>lignes-a-verifier.ts:142</code> lui montre le nom du client : une ligne ajoutée. La page en sombre : regardée. Hors du dépôt (la région de Sentry, où sont Stripe, Google et Apple) : pas vérifiable ici, marqué à vérifier sur la page</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-mesure">La mesure</h2>
+<ul>
+<li>trouvé par la revue : 23</li>
+<li>trouvé par le patron après livraison : 0</li>
+</ul>
+<div class="tablewrap"><table><thead><tr>
+<th>Contrôle</th>
+<th>Résultat</th>
+</tr></thead><tbody>
+<tr>
+<td>savoir échouer</td>
+<td>l'ancienne page : 17 manques nommés ; l'ancien registre : 11 ; un hôte neuf, un hôte disparu, un nom retiré, une variable disparue : chacun rouge, avec son nom</td>
+</tr>
+<tr>
+<td>le contrôle sur l'état corrigé</td>
+<td><code>test-destinataires-declares.ts</code> : 15 hôtes et 5 services posés par réglage, 18 destinataires, nommés aux deux endroits</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Qui le tranche</th>
+</tr></thead><tbody>
+<tr>
+<td>~~la page des conditions générales (« ATLAS », l'éditeur, le lien du pied) : une version nouvelle, acceptée de nouveau~~ : corrigée le 28 décembre 2026 sans version nouvelle (<code>docs/lot-conditions-version-7.md</code>)</td>
+<td>fait</td>
+</tr>
+<tr>
+<td>la localisation de Google, Apple et Sentry ; le refus d'entraînement chez Anthropic ; le chiffrement au repos chez Scaleway</td>
+<td>toi, puis un juriste ; pas vérifiable ici</td>
+</tr>
+<tr>
+<td>le planificateur des purges et de l'effacement des comptes fermés (<code>/api/cron/purge-fichiers</code>)</td>
+<td>déjà dans <code>TODO.md</code> ; la page le dit « pas encore »</td>
+</tr>
+<tr>
+<td>la page entière, toujours un brouillon « non publiable en l'état »</td>
+<td>un juriste (<code>TODO.md</code>)</td>
+</tr>
+<tr>
+<td>le contrat de sous-traitance accepté laisse son annexe « à compléter » (<code>versions.ts:2358</code>) ; la liste existe maintenant (article 5, <code>docs/RGPD.md</code> §3), l'y écrire est une version nouvelle du contrat</td>
+<td>un juriste (<code>TODO.md:1295</code>)</td>
+</tr>
+<tr>
+<td>la batterie, puis <code>main</code></td>
+<td>ton oui</td>
+</tr>
+</tbody></table></div>
+</main>
+</body>
+</html>

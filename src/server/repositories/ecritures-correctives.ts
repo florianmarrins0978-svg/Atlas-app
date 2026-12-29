@@ -4,6 +4,7 @@ import { ecrituresCorrectives, factures, paiementsFacture, reglementsRetires } f
 import { nomAcompte } from "@/lib/acomptes-facture";
 import { enCentimes } from "@/lib/dossier-du-comptable";
 import type { Correction } from "@/lib/ecritures-correctives";
+import { categorieDeLaFacture } from "@/lib/cadre-de-facturation";
 import type { Ctx } from "./context";
 
 /**
@@ -30,11 +31,16 @@ export async function lireLesCorrections(tx: DbOrTx): Promise<Correction[]> {
   // acompte qu'aucune facture n'avait repris (`annulerApresLArretDans`) : son
   // devis. La facture liée le dit, pas le numéro, qu'un devis peut partager.
   const lues = await tx
-    .select({ l: ecrituresCorrectives, numeroDeLaFacture: factures.numeroCommercial })
+    .select({
+      l: ecrituresCorrectives,
+      numeroDeLaFacture: factures.numeroCommercial,
+      ceQueVousFacturez: factures.entrepriseCeQueVousFacturez,
+      categorieOperations: factures.categorieOperations,
+    })
     .from(ecrituresCorrectives)
     .leftJoin(factures, and(eq(factures.id, ecrituresCorrectives.factureId), eq(factures.entrepriseId, ecrituresCorrectives.entrepriseId)))
     .orderBy(asc(ecrituresCorrectives.saisieLe));
-  return lues.map(({ l, numeroDeLaFacture }) => ({
+  return lues.map(({ l, numeroDeLaFacture, ceQueVousFacturez, categorieOperations }) => ({
     reglementId: l.reglementId,
     jour: l.jour,
     saisieLe: l.saisieLe,
@@ -46,6 +52,7 @@ export async function lireLesCorrections(tx: DbOrTx): Promise<Correction[]> {
     reprise: l.reprise,
     montant: enCentimes(l.montant),
     tva: enCentimes(l.tva),
+    categorie: categorieDeLaFacture(ceQueVousFacturez, categorieOperations),
     acompteHt: l.acompteHt === null ? null : enCentimes(l.acompteHt),
     surSonDevis: numeroDeLaFacture !== l.factureNumero,
     jourDOrigine: l.jourDOrigine,
