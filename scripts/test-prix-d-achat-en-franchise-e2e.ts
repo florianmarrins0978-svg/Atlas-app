@@ -6,6 +6,8 @@ import { lancerNavigateur } from "./e2e-browser";
 import { ADRESSE } from "./_adresse";
 import { creerPuisFiche } from "./_creer-chantier-e2e";
 import { enEuros } from "../src/lib/euros";
+import { ajouterUneColonne, formeDeLAppli, situationOrdinaire, type FormeEnCases } from "../src/lib/tableau-en-cases";
+import { sonDevisEnCases } from "./_allures-e2e";
 
 // **Sous une ligne du devis, en franchise de TVA, ce qu'il paie** : ses mots du
 // 28 décembre 2026, *« Et quand on la note dans le devis on note le prix ttc
@@ -26,7 +28,7 @@ const M = `E2E${Date.now() % 100_000_000}`;
 const PIECE = `Terreau horticole ${M}`;
 const PRIX = [
   { societe: `Négoce A ${M}`, ht: "9.00", taux: "20.00" },
-  { societe: `Négoce B ${M}`, ht: "10.00", taux: "5.50" },
+  { societe: `Négoce B ${M}`, ht: "10.00", taux: "5.50", reference: "TER40B" },
   { societe: `Négoce C ${M}`, ht: "8.00", taux: null },
 ] as const;
 const espaces = (t: string) => t.replace(/\s+/g, " ").trim();
@@ -39,11 +41,19 @@ async function main() {
   );
   const entrepriseId = rows[0]?.entreprise_id as string | undefined;
   assert.ok(entrepriseId, "le compte de démonstration est absent : la base n'est pas amorcée");
-  const avant = (await pool.query(`SELECT regime_tva FROM entreprises WHERE id = $1`, [entrepriseId])).rows[0].regime_tva;
+  const { regime_tva: avant, doc_forme: formeAvant } = (
+    await pool.query<{ regime_tva: string; doc_forme: FormeEnCases | null }>(`SELECT regime_tva, doc_forme FROM entreprises WHERE id = $1`, [entrepriseId])
+  ).rows[0];
+  // Son devis en cases avec la colonne Réf. : la référence de l'article (migration
+  // 0277) et ce qu'il paie en franchise (migration 0276) se rencontrent à
+  // l'écran (la revue de la batterie commune du 29 décembre 2026).
+  const geste = ajouterUneColonne(formeDeLAppli(situationOrdinaire("franchise", "devis")), "lignes", "devis");
+  assert.ok("forme" in geste && geste.forme.lignes.colonnes.at(-1)?.donnee === "reference", "le tableau de l'essai n'a pas de colonne Réf.");
   const societes: string[] = [];
   const navigateur = await lancerNavigateur();
   try {
     await pool.query(`UPDATE entreprises SET regime_tva = 'franchise' WHERE id = $1`, [entrepriseId]);
+    await sonDevisEnCases(pool, geste.forme);
     for (const p of PRIX) {
       // Sa marge à part, sur chaque société (un multiplicateur : 1,20 vaut + 20 %) :
       // la marge générale du compte reste la sienne.
@@ -53,8 +63,8 @@ async function main() {
       );
       societes.push(s.rows[0].id);
       await pool.query(
-        `INSERT INTO prix_achat (entreprise_id, societe_id, nom, unite, prix_ht, taux_tva, source) VALUES ($1, $2, $3, 'sac', $4, $5, 'Tapé pour la suite')`,
-        [entrepriseId, s.rows[0].id, PIECE, p.ht, p.taux]
+        `INSERT INTO prix_achat (entreprise_id, societe_id, nom, reference, unite, prix_ht, taux_tva, source) VALUES ($1, $2, $3, $4, 'sac', $5, $6, 'Tapé pour la suite')`,
+        [entrepriseId, s.rows[0].id, PIECE, "reference" in p ? p.reference : null, p.ht, p.taux]
       );
     }
 
@@ -92,19 +102,21 @@ async function main() {
     const ligneEnBase = async () =>
       (
         await pool.query(
-          `SELECT prix_unitaire::text AS prix, achat_retenu FROM lignes_prix WHERE chantier_id = $1 AND libelle = $2`,
+          `SELECT prix_unitaire::text AS prix, achat_retenu, reference FROM lignes_prix WHERE chantier_id = $1 AND libelle = $2`,
           [chantierId, PIECE]
         )
-      ).rows as { prix: string | null; achat_retenu: string | null }[];
+      ).rows as { prix: string | null; achat_retenu: string | null; reference: string | null }[];
     assert.ok(
-      (await ligneEnBase()).every((l) => Number(l.prix) === 0 && l.achat_retenu === null),
+      (await ligneEnBase()).every((l) => Number(l.prix) === 0 && l.achat_retenu === null && l.reference === null),
       `un prix sans TVA a chiffré la ligne : ${JSON.stringify(await ligneEnBase())}`
     );
+    assert.equal(await page.getByLabel("Référence 1").inputValue(), "", "un prix refusé a posé une référence à l'écran");
     console.log("  ✓ un prix dont la TVA est à donner ne chiffre rien, et le dit");
 
     await proposes.nth(0).click();
     await page.locator('[data-atlas="achat-retenu"]', { hasText: `${PRIX[1].societe}, 10,55 € TTC le sac` }).waitFor();
     assert.equal(await page.getByLabel("Prix unitaire 1").inputValue(), "12,66");
+    assert.equal(await page.getByLabel("Référence 1").inputValue(), "TER40B", "la case Réf. ne porte pas la référence de l'article choisi");
     const fin = Date.now() + 10_000;
     let lu = await ligneEnBase();
     while (!(lu.length === 1 && lu[0].prix === "12.66") && Date.now() < fin) {
@@ -112,12 +124,13 @@ async function main() {
       lu = await ligneEnBase();
     }
     // La ligne garde les mots de `achatRetenuEnMots`, espaces insécables comprises.
-    assert.deepEqual(lu, [{ prix: "12.66", achat_retenu: `${PRIX[1].societe}, ${enEuros("10.55")} TTC le sac` }]);
-    console.log("  ✓ le choix pose le TTC plus sa marge (12,66 €), et la ligne dit ce qu'il a payé");
+    assert.deepEqual(lu, [{ prix: "12.66", achat_retenu: `${PRIX[1].societe}, ${enEuros("10.55")} TTC le sac`, reference: "TER40B" }]);
+    console.log("  ✓ le choix pose le TTC plus sa marge (12,66 €), la ligne dit ce qu'il a payé, et sa case Réf. la référence de l'article");
 
     console.log("✅ Le devis en franchise part de ce qu'il paie.");
   } finally {
     await pool.query(`UPDATE entreprises SET regime_tva = $2 WHERE id = $1`, [entrepriseId, avant]);
+    await sonDevisEnCases(pool, formeAvant);
     if (societes.length > 0) {
       await pool.query(`DELETE FROM prix_achat WHERE societe_id = ANY($1::uuid[])`, [societes]);
       await pool.query(`DELETE FROM societes_achat WHERE id = ANY($1::uuid[])`, [societes]);

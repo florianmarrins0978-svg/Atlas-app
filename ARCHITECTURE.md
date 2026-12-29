@@ -17907,6 +17907,13 @@ la ligne vend **exactement une** prestation mesurée ; tout le reste est un
 forfait. Additionner celles de plusieurs prestations serait le pire des cas —
 800 ml de haie plus 2 souches ne font pas 802 de quoi que ce soit.
 
+Depuis le 28 décembre 2026, le chiffrage la lit par `mesureDuTravail` : les
+accessoires sont écartés d'abord, et une ligne qui réunit **un seul travail**
+et ce qui le suit (la taille de haie et son ramassage) prend la mesure de ce
+travail ; deux travaux restent un forfait. La mesure répondue à la question de
+la dictée passe avant la colonne (`quantiteDeLaMesure`). Le détail :
+`docs/lot-visite-sur-main.md`.
+
 **Et la quantité physique atteint enfin le calcul.** Elle vivait en colonne
 depuis le lot B et le chiffrage relisait « (800 ml) » dans le libellé : corriger
 la colonne ne changeait donc **rien** au prix, elle était décorative.

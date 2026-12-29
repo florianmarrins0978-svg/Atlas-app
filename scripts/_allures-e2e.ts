@@ -1,6 +1,7 @@
 import type { Page } from "playwright";
 import type { Pool } from "pg";
 import type { Allure } from "../src/lib/allure-documents";
+import type { FormeEnCases } from "../src/lib/tableau-en-cases";
 
 /** Ce que l'écran de l'allure garde pour un document du compte de démonstration, ou `null` sans ligne (migration 0253). */
 export async function allureReglee(pool: Pool, document: "devis" | "facture", etat: "brouillon" | "valide" = "brouillon") {
@@ -26,6 +27,15 @@ export async function sansAllure(pool: Pool): Promise<void> {
     `UPDATE entreprises SET doc_typographie = NULL, doc_fond = NULL, doc_accent = NULL,
             doc_places = NULL, doc_forme = NULL, fond_storage_key = NULL, fond_mime = NULL`
   );
+}
+
+/**
+ * Son devis dans ce tableau en cases (`null` : la forme Cause), sans passer par
+ * « L'allure ». La base est la même pour toutes les suites : qui le pose le
+ * rend en sortant.
+ */
+export async function sonDevisEnCases(pool: Pool, forme: FormeEnCases | null): Promise<void> {
+  await pool.query(`UPDATE entreprises SET doc_forme = $1::jsonb WHERE id = (SELECT id FROM entreprises ORDER BY created_at LIMIT 1)`, [forme && JSON.stringify(forme)]);
 }
 
 /** Touche la barre du bas, qui doit porter ce mot, et attend que le serveur l'ait faite. */
