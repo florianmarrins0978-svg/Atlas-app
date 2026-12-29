@@ -93,6 +93,17 @@ export function joursEntre(de: string, a: string): number {
 }
 
 /**
+ * Le plus tôt de deux jours écrits ; sans le second, le premier. Ce qui est
+ * dit fini ne finit pas après : la date des travaux d'une facture qui part ou
+ * d'un chantier dit réalisé (`datesDeLaFactureQuiPart`,
+ * `dateDesTravauxProposee`), le jour d'intervention d'un chantier déclaré fini
+ * après son dernier jour (`fiche-chantier-pdf.ts`).
+ */
+export function lePlusTot<J extends string>(jour: J, autre: J | null): J {
+  return autre !== null && autre < jour ? autre : jour;
+}
+
+/**
  * Un jour écrit « 2026-08-31 », et qui existe. Le 31 février s'écrit
  * parfaitement sur dix caractères : `Date` le décale au 3 mars, on compare donc
  * ce qu'elle rend à ce qu'on lui a donné. Un treizième mois ne se lit pas du

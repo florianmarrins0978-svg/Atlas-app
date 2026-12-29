@@ -88,9 +88,15 @@ export default async function TvaCollecteePage({
       sous: [
         // Le numéro seul, comme sur la planche : « Facture » devant le coupait
         // en deux lignes. Un avoir, lui, se nomme : ce n'est pas la facture.
-        // Un acompte reçu avant sa facture se justifie par son devis ; le mot
-        // « Acompte » est monté dans l'intertitre.
-        l.motif === "avoir" ? `Avoir ${l.numeroCommercial}` : l.motif === "acompte" ? `Devis ${l.numeroCommercial}` : l.numeroCommercial,
+        // Un acompte reçu avant sa facture se justifie par sa pièce : son
+        // devis, ou sans devis sa facture d'acompte (migration 0274), une
+        // facture, donc son numéro seul : « Facture d'acompte » devant sortait
+        // de la colonne ; le mot « Acompte » est monté dans l'intertitre.
+        l.motif === "avoir"
+          ? `Avoir ${l.numeroCommercial}`
+          : l.motif === "acompte" && !l.sansDevis
+            ? `Devis ${l.numeroCommercial}`
+            : l.numeroCommercial,
         // Combien, puis quand : un seul règlement garde sa date seule ; en
         // plusieurs fois, chaque rangée porte la sienne.
         ...(p.lignes.length > 1 ? [`${p.lignes.length} ${l.motif === "acompte" ? "acomptes" : "règlements"}`] : []),

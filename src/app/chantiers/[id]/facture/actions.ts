@@ -52,7 +52,7 @@ import {
   reglementsRecus,
 } from "@/server/repositories/paiements-facture";
 import { faireUnAvoir } from "@/server/repositories/avoirs";
-import { faireLaFactureDAcompte, preparerLienFactureDAcompte } from "@/server/repositories/factures-d-acompte";
+import { faireLaFactureDAcompte, noterLAcompteEtFaireSaFacture, preparerLienFactureDAcompte } from "@/server/repositories/factures-d-acompte";
 import { declarerNonPayee } from "@/server/repositories/factures-non-payees";
 import type { MoyenDePaiement, MoyenPropose } from "@/lib/acomptes-facture";
 import { mainDoeuvreAdditionnee, type ChoixDeMainOeuvre } from "@/lib/feuille-main-oeuvre";
@@ -85,11 +85,18 @@ export type ResultatFinChantier =
   | { succes: true; factureId: string }
   | { succes: false; erreur: string };
 
-export async function terminerChantierAction(chantierId: string): Promise<ResultatFinChantier> {
+/**
+ * `realise` : vient-il de répondre « Le chantier est réalisé ? » ? Alors la
+ * facture le termine, quel que soit le jour ; ouverte par « Créer une facture »
+ * et son nom, elle ne le termine qu'une fois ses jours passés (sa 2 du
+ * 28 décembre 2026, `laFactureOuverteLeTermine`). Chaque porte le dit : le
+ * compilateur ne laisse pas l'une hériter du choix de l'autre.
+ */
+export async function terminerChantierAction(chantierId: string, realise: boolean): Promise<ResultatFinChantier> {
   const ctx = await getCurrentCtx();
   await exigerFacturation(ctx, "terminer le chantier et préparer la facture");
   try {
-    const facture = await terminerChantier(ctx, chantierId);
+    const facture = await terminerChantier(ctx, chantierId, new Date(), { realise });
     declarerLEcriture();
     return { succes: true, factureId: facture.id };
   } catch (err) {
@@ -746,6 +753,19 @@ export async function faireLaFactureDAcompteSurLaFactureAction(factureId: string
   await exigerFacturation(ctx, "faire une facture d'acompte");
   return enReglements("Facture d'acompte faite", async () => {
     const r = await faireLaFactureDAcompte(ctx, paiementId);
+    return r.ok ? { ok: true as const, reglements: await reglementsRecus(ctx, factureId) } : r;
+  });
+}
+
+/**
+ * « Facture d'acompte » sur la facture (son « La A » du 28 décembre 2026) :
+ * l'acompte reçu aujourd'hui, et sa facture d'acompte, d'un seul geste.
+ */
+export async function noterLAcompteEtFaireSaFactureAction(factureId: string, saisie: { montant: string; moyen: MoyenDePaiement }): Promise<ResultatReglements> {
+  const ctx = await getCurrentCtx();
+  await exigerFacturation(ctx, "faire une facture d'acompte");
+  return enReglements("Facture d'acompte faite", async () => {
+    const r = await noterLAcompteEtFaireSaFacture(ctx, factureId, saisie);
     return r.ok ? { ok: true as const, reglements: await reglementsRecus(ctx, factureId) } : r;
   });
 }

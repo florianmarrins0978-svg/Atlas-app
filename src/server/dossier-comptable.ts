@@ -141,7 +141,7 @@ async function avecSaPiece({ l, ligne }: LigneLue): Promise<LignePourLeDossier> 
           : l.factureEmise
             ? { genre: "facture-emise", numero: l.factureEmise.numero }
             : l.acompteRecu
-              ? { genre: "acompte", devis: l.acompteRecu.devis, facture: l.acompteRecu.facture }
+              ? { genre: "acompte", devis: l.acompteRecu.devis, piece: l.acompteRecu.piece, facture: l.acompteRecu.facture }
               : null;
   return { ...ligne, piece, ticketPerdu: l.justification === "ticket_perdu", motif: l.justification === "motif" ? l.motif : null, ecart: l.ecart };
 }

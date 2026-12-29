@@ -1,6 +1,7 @@
 "use client";
 
 import type { CiviliteClient } from "@/lib/civilite";
+import type { ObjetDeLAcompte } from "@/lib/facture-d-acompte";
 import { useState } from "react";
 import PrimaryButton from "@/components/atlas/PrimaryButton";
 import { colors } from "@/lib/design-tokens";
@@ -140,7 +141,7 @@ export default function TransmettreLaFacture({
    * `factureId` est alors le sien, et son lien est à elle
    * (`/factures/acompte/<jeton>`) : elle naît avant la facture des travaux.
    */
-  factureDAcompte?: { devis: string } | null;
+  factureDAcompte?: ObjetDeLAcompte | null;
   /**
    * **La facture est entièrement réglée : c'est l'exemplaire acquitté qui
    * part** (sa demande du 23 octobre 2026, `appli/facture-acquittee.html`).
@@ -200,7 +201,7 @@ export default function TransmettreLaFacture({
   /** Le message, pour la facture ou pour l'avoir : écrit une fois, lu aux deux départs. */
   function message(lien: string) {
     if (factureDAcompte) {
-      return composerMessageFactureDAcompte({ clientCivilite, clientNom, entrepriseNom, numero: numeroFacture, numeroDevis: factureDAcompte.devis, lien });
+      return composerMessageFactureDAcompte({ clientCivilite, clientNom, entrepriseNom, numero: numeroFacture, paie: factureDAcompte, lien });
     }
     return avoir
       ? composerMessageAvoir({ clientCivilite, clientNom, entrepriseNom, numeroAvoir: avoir.numero, numeroFacture, lien })

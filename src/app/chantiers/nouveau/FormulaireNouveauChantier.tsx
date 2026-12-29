@@ -861,14 +861,15 @@ export default function FormulaireNouveauChantier({
     if (vers === "facture" && !reprise && clientConnu) {
       const aFacturer = await chantierDuClientAFacturerAction(clientConnu, adresseChantier);
       if (aFacturer.type === "plusieurs") {
-        setErreur("Ce client a plusieurs devis à facturer : ouvrez le chantier concerné.");
+        setErreur("Ce client a plusieurs chantiers à facturer : ouvrez le chantier concerné.");
         setEnCoursVers(null);
         return;
       }
       if (aFacturer.type === "un") {
         // Sur sa fiche AVANT la facture : elle recopie son SIRET en naissant.
         await garderSurSaFicheAction(clientConnu, saisieDeLaFiche);
-        const r = await terminerChantierAction(aFacturer.chantierId);
+        // Il ouvre sa facture, il ne dit rien du chantier : ses jours le terminent.
+        const r = await terminerChantierAction(aFacturer.chantierId, false);
         if (!r.succes) {
           setErreur(r.erreur);
           setEnCoursVers(null);

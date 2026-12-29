@@ -169,6 +169,8 @@ export const QUESTIONS_PAR_ZONE: Record<string, [string, string][]> = {
     ["j'ai reçu un règlement en plus de l'acompte, je le déduis où sur la facture", "facture-reglement-recu"],
     ["comment je mets qu'il a payé par chèque et le numéro du chèque", "facture-moyen-paiement"],
     ["je veux écrire arrhes au lieu d'acompte", "facture-reglement-nommer"],
+    ["ma cliente veut une facture d'acompte pour les 700 euros qu'elle m'a versés", "facture-d-acompte-sur-la-facture"],
+    ["faire une facture d'acompte pour un particulier", "facture-d-acompte-sur-la-facture"],
     ["comment enlever un règlement que j'ai mis par erreur sur la facture", "facture-reglement-retirer"],
     ["comment je mets facture acquittée", "facture-acquittee"],
     ["comment télécharger la facture sur mon téléphone", "facture-telecharger"],

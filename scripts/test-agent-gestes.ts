@@ -435,7 +435,7 @@ async function main() {
     const tous = await chantiersRepo.listerChantiersPourAffichage(A);
     const ligne = tous.find((c) => c.id === fini.id)!;
     assert.equal(
-      ongletDuChantier({ statut: getStatutAffiche(ligne), datePlanifiee: ligne.datePlanifiee }),
+      ongletDuChantier({ ...ligne, statut: getStatutAffiche(ligne) }),
       "termines",
       "le chantier d'essai n'est pas dans l'onglet Terminés : ce cas ne prouverait rien"
     );

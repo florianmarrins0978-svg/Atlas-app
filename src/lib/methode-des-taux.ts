@@ -136,10 +136,13 @@ const pareil = (a: string, b: string) => new Decimal(a).equals(new Decimal(b));
  * `categories` : ce que la pièce porte à chaque taux, la facture (avoirs
  * retirés) ou le devis d'un acompte ; `parts` : ce que ce règlement paie à
  * chaque taux. `null` : la pièce n'a qu'un taux, il n'y a rien à expliquer.
+ * `qui` : un acompte reçu avant sa facture, ou un règlement de la facture ;
+ * sans devis, un acompte a la facture pour pièce (migration 0274).
  */
 export function pourquoiCesTaux(o: {
   methode: MethodeDesTaux;
   piece: "facture" | "devis";
+  qui: "acompte" | "reglement";
   categories: readonly CategoriePiece[];
   parts: readonly { taux: string | null; ttc: string }[];
   /** Le règlement solde la facture : il prend ce qui reste à chaque taux. */
@@ -155,9 +158,7 @@ export function pourquoiCesTaux(o: {
     // Arrondis un à un, trois tiers feraient 99 % : les parts dites font 100.
     const pourcents = repartirAuProrata(new Decimal(100), desTaux.map((c) => c.ttc), 0);
     const parts = desTaux.map((c, i) => `${pourcents[i]!.toString()} % à ${tauxLisible(c.taux)}`);
-    return o.piece === "facture"
-      ? `Un règlement paie toute la facture, à proportion de ses taux : ${parts.join(", ")}.`
-      : `Un acompte paie tout le devis, à proportion de ses taux : ${parts.join(", ")}.`;
+    return `${o.qui === "acompte" ? "Un acompte" : "Un règlement"} paie ${o.piece === "facture" ? "toute la facture" : "tout le devis"}, à proportion de ses taux : ${parts.join(", ")}.`;
   }
   const siennes = o.parts
     .filter((p): p is { taux: string; ttc: string } => p.taux !== null && !new Decimal(p.ttc).isZero())

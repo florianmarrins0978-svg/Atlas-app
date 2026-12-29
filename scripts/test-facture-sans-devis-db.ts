@@ -21,6 +21,7 @@ import {
   terminerChantier,
 } from "../src/server/repositories/factures";
 import { reglerExigibilite, soldera } from "../src/server/repositories/paiements-facture";
+import { enregistrerContrat } from "../src/server/repositories/contrats-entretien";
 import { withEntreprise } from "../src/server/db/with-entreprise";
 import { chantiers, lignesFacture } from "../src/server/db/schema";
 import { nettoyerBase } from "./_test-db";
@@ -518,6 +519,58 @@ async function main() {
       chantierId: second.id,
     });
     assert.deepEqual(await chantierDuClientAFacturer(c, client.id, "ailleurs"), { type: "plusieurs" });
+  });
+
+  await test("RÉGRESSION — sans devis, « Créer une facture » retombe sur la facture qui attend en brouillon", async () => {
+    // Sa demande du 27 décembre 2026 : « en rentrant le nom de mon client dont
+    // le chantier n'est pas fini, il faudrait que je puisse retomber sur la
+    // facture ». Sans devis, la fiche ouvrait un second chantier et une
+    // seconde facture vide.
+    const c = await contexte("retombe");
+    const client = await clientsRepo.creerClient(c, { nom: "Mme Retombe" });
+    const chantier = await chantiersRepo.creerChantier(c, { nom: "Chez elle", adresseChantier: "8 rue Haute", clientId: client.id });
+    const attend = await creerFactureSansDevis(c, chantier.id);
+    assert.deepEqual(await chantierDuClientAFacturer(c, client.id, ""), { type: "un", chantierId: chantier.id });
+    // Le geste qui suit rend la MÊME facture, rien de neuf.
+    assert.equal((await terminerChantier(c, chantier.id)).id, attend.id);
+    // Partie, elle ne se rouvre plus : le dépannage suivant redevient direct.
+    const ligne = await ajouterLigneDeFacture(c, attend.id, "10.00");
+    assert.ok(ligne.ok);
+    await majLigneDeFacture(c, attend.id, ligne.ligne.id, { libelle: "Taille", quantite: "1", prixUnitaire: "300.00" });
+    const emise = await emettreFacture(c, attend.id);
+    assert.equal(emise.statut, "emise", "la facture ne part pas : le cas ne prouverait rien");
+    assert.deepEqual(await chantierDuClientAFacturer(c, client.id, ""), { type: "aucun" });
+  });
+
+  await test("RÉGRESSION — le brouillon d'un passage de contrat ne détourne pas « Créer une facture »", async () => {
+    // Trouvé par la revue du 28 décembre 2026 : la facture d'un passage naît
+    // en brouillon. Comptée comme « celle qui attend », elle ouvrait le passage
+    // d'avril à la place du dépannage du jour, ou refusait « plusieurs
+    // chantiers » dès deux passages.
+    const c = await contexte("contrat");
+    const client = await clientsRepo.creerClient(c, { nom: "Mme Contrat", adresse: "4 chemin Vert" });
+    const r = await enregistrerContrat(c, {
+      id: null,
+      clientId: client.id,
+      saisi: {
+        prestations: [{ libelle: "Tonte", famille: "Pelouse", mois: [4, 5], foisParMois: 1, prixPassageHt: "45" }],
+        debut: "2027-04-01",
+        dureeMois: 2,
+        reconduit: false,
+        facturation: "passage",
+        avecCompteRendu: false,
+      },
+    });
+    assert.ok(r.ok, "le contrat ne s'enregistre pas : le cas ne prouverait rien");
+    if (!r.ok) return;
+    for (const passage of ["2027-04-10", "2027-05-10"]) {
+      const p = await chantiersRepo.creerChantier(c, { nom: `Tonte ${passage}`, adresseChantier: "4 chemin Vert", clientId: client.id });
+      await withEntreprise(c.utilisateurId, c.entrepriseId, (tx) =>
+        tx.update(chantiers).set({ contratEntretienId: r.contrat.id, contratPassage: passage }).where(eq(chantiers.id, p.id))
+      );
+      assert.equal((await terminerChantier(c, p.id)).statut, "brouillon");
+    }
+    assert.deepEqual(await chantierDuClientAFacturer(c, client.id, "4 chemin Vert"), { type: "aucun" });
   });
 
   await test("le client d'une AUTRE entreprise ne se lit pas", async () => {

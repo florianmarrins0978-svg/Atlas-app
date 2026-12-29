@@ -34,6 +34,9 @@ import {
   type TraceDuClient,
 } from "@/lib/documents-du-client";
 import { surUneFacture } from "../../lib/acomptes-du-chantier";
+import { dernierJourDuChantier, finiDepuis } from "../../lib/creneaux-chantier";
+import type { Creneau } from "../../lib/disponibilites";
+import { A_SA_FACTURE, creneauxParChantier } from "./occupation-chantiers";
 
 /**
  * Tout ce que l'application sait d'un client, en une lecture.
@@ -179,7 +182,11 @@ function pieceImportee(p: {
   };
 }
 
-export async function chargerFicheClient(ctx: Ctx, clientId: string): Promise<FicheClientComplete | null> {
+export async function chargerFicheClient(
+  ctx: Ctx,
+  clientId: string,
+  maintenant: Date = new Date()
+): Promise<FicheClientComplete | null> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const [client] = await tx.select().from(clients).where(eq(clients.id, clientId)).limit(1);
     if (!client) return null;
@@ -194,6 +201,11 @@ export async function chargerFicheClient(ctx: Ctx, clientId: string): Promise<Fi
         datePlanifiee: chantiers.datePlanifiee,
         termineAt: chantiers.termineAt,
         creeLe: chantiers.createdAt,
+        // De quoi lire sa fin quand sa facture, ouverte avant son dernier jour,
+        // ne l'a pas déclaré fini (`finiDepuis`).
+        creneauDebut: chantiers.creneauDebut,
+        dureeDemiJournees: chantiers.dureeDemiJournees,
+        aSaFacture: A_SA_FACTURE,
       })
       .from(chantiers)
       .where(and(eq(chantiers.clientId, clientId), isNull(chantiers.deletedAt)));
@@ -549,8 +561,28 @@ export async function chargerFicheClient(ctx: Ctx, clientId: string): Promise<Fi
     // C'est aussi ce qui aligne cet endroit sur la colonne « Fiche chantier »,
     // qui n'existe que pour les chantiers terminés : les deux disent la même
     // chose du même chantier.
+    //
+    // **Terminé : déclaré fini, ou sa facture ouverte et son dernier jour
+    // passé** (sa 2 du 28 décembre 2026, `finiDepuis`). Ouverte au jour 1 pour
+    // la facture d'acompte, elle ne le déclare plus fini : sans sa fin lue sur
+    // ses demi-journées, il ne serait la dernière prestation qu'une fois sa
+    // facture partie. **Le jour se compare au jour du patron**, comme le
+    // rangement de Terminés (`ongletDepuisJalons`) : l'instant de `finiDepuis`
+    // est un jour civil lu à minuit UTC, et une heure de Paris l'aurait décalé.
+    const poses = sesChantiers.some((c) => c.termineAt === null && c.aSaFacture)
+      ? await creneauxParChantier(tx, ctx.entrepriseId)
+      : new Map<string, Creneau[]>();
     const termines = new Set(
-      sesChantiers.filter((c) => c.termineAt !== null).map((c) => c.id)
+      sesChantiers
+        .filter((c) => {
+          const dernier = dernierJourDuChantier(
+            { jour: c.datePlanifiee, moment: c.creneauDebut, dureeDemiJournees: c.dureeDemiJournees },
+            poses.get(c.id) ?? []
+          );
+          const depuis = finiDepuis(c, dernier);
+          return depuis !== null && jourIso(depuis) <= jourIso(maintenant);
+        })
+        .map((c) => c.id)
     );
     const faits = composables.filter((c) => termines.has(c.id));
     const idDernier = rangerDuPlusRecent(faits)[0]?.id;

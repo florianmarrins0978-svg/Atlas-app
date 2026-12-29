@@ -40,6 +40,7 @@ import { lireLaLiaison, reglementsARemettre, reglementsRemis, refusDuVirementRan
 import { lireLesCorrections } from "./ecritures-correctives";
 import type { Correction } from "@/lib/ecritures-correctives";
 import { facturesEnAttente } from "./paiements-facture";
+import { pieceDeLAcompte } from "@/lib/exigibilite-tva";
 import { venteDemandee } from "@/lib/acces-comptable";
 import { clesDesVentes, lireFacturesDuDossier, lireReglementsDuDossier } from "./ventes-du-dossier";
 import { reglementEnLigne, type ReglementDuDossier } from "@/lib/dossier-du-comptable";
@@ -342,7 +343,7 @@ async function completer(tx: DbOrTx, lignes: (typeof mouvementsBancaires.$inferS
         .where(and(inArray(virementsRecus.cle, cles), eq(virementsRecus.etat, "confirme"), isNotNull(paiementsFacture.tvaDeLAcompte)))
     : [];
   const parAcompte = new Map(
-    acomptes.flatMap((a) => (a.tva ? [[a.cle, { devis: a.tva.devis, client: a.tva.client, paiementId: a.paiementId, montant: a.montant, moyen: a.moyen }] as const] : []))
+    acomptes.flatMap((a) => (a.tva ? [[a.cle, { devis: a.tva.devis, piece: pieceDeLAcompte(a.tva), client: a.tva.client, paiementId: a.paiementId, montant: a.montant, moyen: a.moyen }] as const] : []))
   );
   const aLArret = telles === "a-l-arret" ? await reponsesALArret(tx, lignes) : new Map<string, ReponseALArret>();
   // **Sa facture d'acompte la nomme** (sa réponse du 23 décembre 2026) : la
@@ -459,7 +460,8 @@ async function reponsesALArret(
   const acompteDe = (c: Correction): AcompteSansSaFacture | null => {
     const tva = figeAuRetrait.get(c.reglementId);
     if (!c.surSonDevis && !tva) return null;
-    return { devis: tva?.devis ?? c.facture, client: tva?.client ?? c.client, paiementId: c.reglementId, montant: (c.montant / 100).toFixed(2), moyen: c.moyen };
+    // Sans sa TVA figée, l'annulation l'a rangé sous son devis (`surSonDevis`).
+    return { devis: tva ? tva.devis : c.facture, piece: tva ? pieceDeLAcompte(tva) : c.facture, client: tva?.client ?? c.client, paiementId: c.reglementId, montant: (c.montant / 100).toFixed(2), moyen: c.moyen };
   };
   const numeros = [...new Set([...parCle.values()].filter((c) => acompteDe(c) === null).map((c) => c.facture))];
   const totaux = new Map(

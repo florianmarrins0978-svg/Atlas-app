@@ -34,7 +34,7 @@ dire(jourIso(new Date("2026-01-15T22:30:00Z")) === "2026-01-15", "23 h 30 l'hive
 dire(jourIso(new Date("2026-08-25T12:00:00Z")) === "2026-08-25", "midi : le jour est celui qu'on croit");
 
 // ── Ce qu'il demandait vraiment : quand son chantier change d'onglet ─────────
-const chantier = { termineAt: null, factureEnvoyeeAt: null, datePlanifiee: "2026-08-25" };
+const chantier = { termineAt: null, factureEnvoyeeAt: null, datePlanifiee: "2026-08-25", creneauDebut: null, dureeDemiJournees: null, creneaux: null };
 dire(
   ongletDepuisJalons(chantier, jourIso(new Date("2026-08-25T21:59:00Z"))) === "planning",
   "à 23 h 59, son chantier du jour est ENCORE au planning",

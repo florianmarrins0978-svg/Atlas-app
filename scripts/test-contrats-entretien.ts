@@ -203,10 +203,10 @@ cas("un passage de contrat attend son jour sans devis : « Sans date », puis pl
 });
 
 cas("un passage sans jour se range au planning, pas dans les chantiers à préparer", () => {
-  assert.equal(ongletDuChantier({ statut: "brouillon", datePlanifiee: null, contratEntretienId: "c1" }, "2027-04-01"), "planning");
-  assert.equal(ongletDuChantier({ statut: "brouillon", datePlanifiee: null }, "2027-04-01"), "chantiers");
+  assert.equal(ongletDuChantier({ creneauDebut: null, dureeDemiJournees: null, creneaux: null, statut: "brouillon", datePlanifiee: null, contratEntretienId: "c1" }, "2027-04-01"), "planning");
+  assert.equal(ongletDuChantier({ creneauDebut: null, dureeDemiJournees: null, creneaux: null, statut: "brouillon", datePlanifiee: null }, "2027-04-01"), "chantiers");
   // Posé puis passé : Terminés, comme tout chantier.
-  assert.equal(ongletDuChantier({ statut: "planifie", datePlanifiee: "2027-03-30", contratEntretienId: "c1" }, "2027-04-01"), "termines");
+  assert.equal(ongletDuChantier({ creneauDebut: null, dureeDemiJournees: null, creneaux: null, statut: "planifie", datePlanifiee: "2027-03-30", contratEntretienId: "c1" }, "2027-04-01"), "termines");
 });
 
 cas("la ligne de facture d'un passage : sa prestation, au prix du contrat, et son jour", () => {

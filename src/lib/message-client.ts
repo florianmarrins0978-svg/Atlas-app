@@ -17,6 +17,7 @@
 // pas par retour de courrier.
 
 import { avecCivilite, type CiviliteChoisie } from "./civilite";
+import { objetDeLaFactureDAcompte, type ObjetDeLAcompte } from "./facture-d-acompte";
 import { VALIDITE_LIEN_JOURS } from "./etat-envoi";
 import { jourLisible } from "./jour";
 import { numeroInternational } from "./numero-telephone";
@@ -503,15 +504,17 @@ export function composerMessageFactureDAcompte(params: {
   clientCivilite?: CiviliteChoisie;
   entrepriseNom: string;
   numero: string;
-  numeroDevis: string;
+  /** Son devis, ou sans devis les travaux (migration 0274), comme son papier. */
+  paie: ObjetDeLAcompte;
   lien: string;
 }): MessageClient {
-  const { clientNom, clientCivilite, entrepriseNom, numero, numeroDevis, lien } = params;
+  const { clientNom, clientCivilite, entrepriseNom, numero, paie, lien } = params;
+  const surQuoi = paie.devis !== null ? `le ${objetDeLaFactureDAcompte(paie)}` : `les travaux : ${objetDeLaFactureDAcompte(paie)}`;
   return {
     objet: `Votre facture d'acompte ${numero} de ${entrepriseNom}`,
     corps: rendreMessage(
       enveloppe(
-        `Voici votre facture d'acompte [numero], pour l'acompte reçu sur le devis ${numeroDevis}. ` +
+        `Voici votre facture d'acompte [numero], pour l'acompte reçu sur ${surQuoi}. ` +
           "Vous pouvez la consulter et la télécharger ici :"
       ),
       {

@@ -11,16 +11,19 @@
  * **La facture directe n'existe que pour ce qui n'a pas de devis** (sa
  * décision du 10 septembre, `creerFactureSansDevis`). Un client dont un devis
  * envoyé n'est pas encore facturé se facture donc par la porte ordinaire, sur
- * CE chantier-là.
+ * CE chantier-là. Un client dont la facture attend en brouillon retombe sur
+ * elle (sa demande du 27 décembre 2026) : une seconde naîtrait vide, sur un
+ * second chantier. Le brouillon d'un passage de contrat n'en est pas un : il
+ * se facture par son contrat.
  *
  * | candidats | ce qu'on fait |
  * |---|---|
  * | aucun | la facture directe, comme avant |
- * | un seul, ou un seul à l'adresse saisie | sa facture, reprise du devis |
+ * | un seul, ou un seul à l'adresse saisie | sa facture : reprise du devis, ou celle qui attend |
  * | plusieurs, sans que l'adresse tranche | on ne choisit pas à sa place |
  *
- * **Deviner entre deux devis serait facturer un client sur le mauvais prix** :
- * l'adresse départage, sinon on le dit.
+ * **Deviner entre deux chantiers serait facturer un client sur le mauvais
+ * prix** : l'adresse départage, sinon on le dit.
  */
 
 export type ChantierCandidat = { id: string; adresseChantier: string | null };

@@ -1555,8 +1555,8 @@ délibérément autorisé depuis le 3 août, et il faisait disparaître la factu
 **Ce qui a changé structurellement.** Un seul cœur, `rangement()`, et deux portes
 selon la donnée dont on dispose :
 
-- `ongletDuChantier(statut, date)` — pour les écrans, qui ont le statut affiché ;
-- `ongletDepuisJalons(date, termineAt, factureEnvoyeeAt)` — pour les dépôts, qui
+- `ongletDuChantier(statut, pose)` — pour les écrans, qui ont le statut affiché ;
+- `ongletDepuisJalons(pose, termineAt, factureEnvoyeeAt)` — pour les dépôts, qui
   ont les jalons datés. Leur faire dériver le statut aurait été la troisième
   recopie.
 - `estAuPlanning(...)` — **le filtre du planning, sorti du composant.** C'est le
@@ -3563,8 +3563,9 @@ l'endroit d'où on l'atteint.
 ### Ce qui a été vérifié et n'était pas un défaut
 
 `listerChantiersTermines` compte un chantier du 20 comme terminé **le 21**, pas
-le 20 à minuit : `ongletDepuisJalons` range sur `datePlanifiee < aujourdHui`, et
-la journée entière reste au planning. C'est de là que le patron clôture en
+le 20 à minuit : `ongletDepuisJalons` range sur son dernier jour posé
+(`dernierJourDuChantier` < `aujourdHui`, §793), et la journée entière reste au
+planning. C'est de là que le patron clôture en
 rentrant.
 
 ---
@@ -8699,7 +8700,7 @@ nouveau geste (migration 0043) :
 | Rappel | Ce qu'il lit | Défaut |
 |---|---|---|
 | **Devis sans réponse** | `envois_devis.envoye_at`, `reponse IS NULL`, lien encore valable | 7 jours |
-| **Chantier fini, pas facturé** | `chantiers.termine_at`, `facture_envoyee_at IS NULL` | 3 jours |
+| **Chantier fini, pas facturé** | `chantiers.termine_at`, `facture_envoyee_at IS NULL` (depuis le 28 décembre 2026, aussi sa facture ouverte avant son dernier jour, comptée depuis la fin de celui-ci : §793) | 3 jours |
 
 **Ils apparaissent sur l'ACCUEIL, à côté des réponses de clients.** Un réglage
 qui ne produirait rien à l'écran est exactement ce que le patron a interdit sur
@@ -32601,7 +32602,7 @@ Deux portes menaient là :
 
 | | |
 |---|---|
-| « Créer une facture » (10 septembre 2026) | `creerFactureSansDevis` pose `termine_at` et ne touche jamais `date_planifiee` |
+| « Créer une facture » (10 septembre 2026) | `creerFactureSansDevis` pose `termine_at` (depuis le 28 décembre 2026, plus avant le dernier jour posé : §793) et ne touche jamais `date_planifiee` |
 | « retirer du planning » | `deplanifierChantier` remettait la date à NULL **sans regarder si une facture existait déjà** — le chantier restait terminé, et perdait sa date pour toujours |
 
 ### La règle retenue
@@ -32643,7 +32644,8 @@ des chantiers : un lot de niveau 3 n'attend pas un lot de niveau 2
 `deplanifierChantier` remet `date_planifiee` à NULL, efface les créneaux et
 replie les équipes. C'est juste pour un chantier qu'on repose ailleurs. Mais il
 ne regardait **pas** si une facture existait déjà : un chantier terminé —
-`termine_at` ne s'écrit qu'en posant la facture brouillon (§400) — restait dans
+`termine_at` s'écrivait alors en posant la facture brouillon (§400 ; depuis le
+28 décembre 2026, à partir de son dernier jour, ou à son envoi : §793) — restait dans
 « Terminés » et **perdait la date du jour où il a été fait**, sans un mot.
 
 Rien ne l'empêchait par ses boutons à lui : le planning, le geste dicté à
@@ -34083,7 +34085,7 @@ pour tout client, même reconnu avec un devis envoyé sur un autre chantier.
 | | |
 |---|---|
 | la question | posée AVANT de créer le chantier, sinon le doublon est déjà né |
-| les candidats | chantiers du client, devis `envoye`, aucune facture `emise` (`chantierDuClientAFacturer`) |
+| les candidats | chantiers du client, devis `envoye` ou facture en brouillon (hors passage de contrat, §793), aucune facture `emise` (`chantierDuClientAFacturer`) |
 | le choix | pur, dans `src/lib/chantier-a-facturer.ts` : un seul, ou un seul à l'adresse saisie ; plusieurs, on refuse |
 | un devis en brouillon | n'en fait pas un candidat : le client n'a vu aucun prix |
 | la date de fin | n'entre pas en jeu, comme pour « Fin de chantier » (§33) |
@@ -45541,3 +45543,26 @@ Document de retour `docs/lot-la-facture-en-cases.md`. Avant d'y toucher :
 - **Trouvé par la suite du devis en franchise** : chaque ligne d'un devis en franchise ou en sous-traitance s'appelait « Description 0 » (et « Prix unitaire 0 », « la ligne 0 »). Les catégories d'un devis sans TVA portent des copies sans taux (`lignesDeLaPiece`, `src/lib/franchise-tva.ts`), et l'écran retrouvait la ligne par l'objet (`lignes.indexOf(l)`) : −1. Il la retrouve par son identifiant (`DevisCompletClient.tsx`). **Après `lignesDeLaPiece`, une ligne ne se retrouve jamais par identité.**
 - **Écarté, avec sa raison** : la société créée puis son premier prix écrit dans deux transactions (`ajouterLEtiquetteAction`, `rangerLeDevisLuAction`). `prendreLesLignes` écrit déjà chaque prix dans la sienne, depuis le 16 décembre : la rendre atomique refait ce chemin et ses quatre appelants, avec l'ordre des verrous des retraits et des hausses. Noté dans `TODO.md`.
 - Éprouvé par `scripts/test-prix-achat.ts` (le coût, les mots, le tri, la famille d'un prix), `scripts/test-feuille-main-oeuvre.ts`, `scripts/test-devis-fournisseur-lu.ts` (le taux lu), `scripts/test-etiquette-lue.ts`, `scripts/test-devis-prix-achat-db.ts` (la dictée en franchise : 37,44 € pour 3 sacs à 8 € HT et 20 %, la ligne écrite avec « 9,60 € TTC le sac » ; une TVA à donner laisse la ligne à chiffrer), `scripts/test-gestes-des-prix-db.ts` (sous `atlas_app`, par les actions : le taux seul s'écrit sur place, un nouveau montant garde sa TVA, la hausse la garde, l'étiquette et le devis la donnent ou la gardent, un taux forgé se refuse, le coût lu en franchise puis assujetti ; la porte de la liste et le nouveau fournisseur ; le remplaçant d'un prix remplacé), `scripts/test-migration-0276-base-habitee.ts` et `scripts/eprouver-etiquette-importee.mts` (au doigt : la liste, « Chez … », les pastilles, le TTC sous la ligne, la TVA changée sur place, le nouveau fournisseur). **Ce que le vrai modèle lit comme taux sur son devis ne s'éprouve qu'avec une clé créditée** : sur son téléphone, après le déploiement.
+
+## §793 : La facture d'acompte pour tous, sur la facture
+
+*Sa A du 28 décembre 2026, sur `appli/soignee/facture-d-acompte-pour-tous.html` : une cliente particulière lui verse 700 € sur 3 000 € et veut sa facture d'acompte.*
+
+| Décision | Pourquoi |
+|---|---|
+| **« Facture d'acompte » sur la facture en brouillon** (`ReglementsRecus`, `offreSaFactureDAcompte`), la feuille du montant tapé puis du moyen, et `noterLAcompteEtFaireSaFacture` : l'acompte et sa pièce d'un seul geste, pour tout client | la facture d'acompte d'un particulier est permise (CGI art. 289 ne l'exige que d'un assujetti) ; le refus du particulier est retiré de `refusDeLaFactureDAcompte`. « La faire » sous l'acompte déjà noté reste offert aux seuls professionnels (`veutSaFactureDAcompte`) |
+| **sans devis, la pièce nomme les travaux** (`travaux`, le nom du chantier à l'émission) et sa TVA suit les lignes de la facture ce jour-là (`acompteDeSaFactureDAcompte`, `categoriesDeLaFacture`) ; `TvaDeLAcompte` dit son devis ou sa pièce (`pieceDeLAcompte`) | il n'y a pas de devis dont lire les taux ; le relevé de TVA, le FEC et le dossier du comptable nomment la pièce par `factureQuiLeNomme` |
+| **0274 étend seulement** : `devis_numero` nullable, `travaux` nullable, une contrainte veut l'un des deux ; aucune ligne réécrite | la table est immuable (0256) et chaque pièce émise porte son devis ; l'ancien code écrit toujours un devis (`.claude/rules/deployment-safety.md`) |
+| **l'ordre des refus avant le numéro** : moyen, montant, client, adresse, puis `attribuerNumero` | un refus rendu en valeur commit la transaction : un numéro pris avant serait perdu, et la suite des factures aurait un trou |
+| **le numéro du chèque d'un acompte facturé se tape encore** (`rienDeSaPieceNeChange`) | le papier de la facture d'acompte n'imprime que le moyen et la date ; la facture des travaux liste le numéro sous « Montants versés » |
+| **« Créer une facture » retombe sur la facture qui attend en brouillon**, hors passage de contrat, et range ce qu'il a tapé dans la fiche du client reconnu (`completerLaFicheDuClientAction`, la règle de `completerLaFiche`) | sans devis, il ouvrait un second chantier et une seconde facture vide ; le brouillon d'un passage se facture par son contrat ; le chemin qui retombe sautait l'enregistrement de la fiche |
+| **un chantier se range par son dernier jour posé** (`dernierJourDuChantier`, seul calcul, que lit aussi `dateDesTravauxProposee`) | sa question : un chantier de quatre jours passait dans Terminés le lendemain de son premier |
+| **sa 2 : la facture ouverte avant le dernier jour ne termine plus le chantier** (`laFactureOuverteLeTermine`, dans `poserLaFactureBrouillon`) ; le dernier jour même, ou après, ou sans pose, elle le termine comme avant ; **l'envoi le termine** (`emettreFacture` pose `termine_at` avec `facture_envoyee_at`) ; **« Le chantier est réalisé ? » puis « Créer la facture » le termine quel que soit le jour** (`realise`, que chaque porte de `terminerChantierAction` doit dire) | sa question du 27 : au jour 1, ouvrir la facture pour la facture d'acompte envoyait le chantier dans Terminés et le retirait du planning ; sa réponse devant `appli/soignee/facture-avant-le-dernier-jour.html` : *« Je confirme la 2 »*, dont « l'envoi de la facture ou « Fin de chantier » le termine ». « Fin de chantier », c'est la question de la page de sa facture (sa règle du 3 août : il peut clôturer plus tôt que prévu) ; « Créer une facture » par son nom et l'assistant ouvrent la facture sans la poser. Les deux portes partageaient la même action : sans `realise`, la naissance ne savait pas laquelle parlait |
+| **la date des travaux propose le dernier jour même à venir** (`dateDesTravauxProposee`), et **ne part pas dans l'avenir** : à l'envoi, une date à venir prend le jour de l'envoi (`datesDeLaFactureQuiPart`, avec l'émission et l'échéance) | ouvrir la facture ne dit plus que le chantier est fini ; une facture partie ne dit pas des travaux réalisés demain |
+| **« Chantier fini, pas facturé » et la dernière prestation de la fiche du client comptent depuis la fin du dernier jour** d'un chantier dont la facture attend sans `termine_at` (`finiDepuis`, à côté de `laFactureOuverteLeTermine` ; `A_SA_FACTURE` et `creneauxParChantier`, `occupation-chantiers.ts`) | sans elle, une facture ouverte tôt puis oubliée ne serait jamais rappelée, et son chantier ne serait la dernière prestation qu'à l'envoi ; avant la 2, le rappel sonnait trois jours après sa naissance, chantier en cours. `A_SA_FACTURE` nomme sa table en toutes lettres : `${chantiers.id}` se rend `"id"` dans une requête sur la seule table des chantiers, et la sous-requête aurait lu l'identifiant de la facture |
+| **la fin du chantier s'écrit d'un seul endroit** (`direLeChantierFini`, `factures.ts`) : la naissance de la facture, la question restée ouverte pendant que sa facture naissait ailleurs (`terminerChantier`, `realise`), l'envoi ; la première fin dite reste (`COALESCE`) | trois écrivains de `termine_at` copiaient la même ligne ; une quatrième raison de finir un chantier n'aura qu'un appel à ajouter |
+| **ce qui est dit fini ne finit pas après** (`lePlusTot`, `jour.ts`) : dit réalisé, une date des travaux à venir prend aujourd'hui (`dateDesTravauxProposee(…, declareRealise)`, et la facture déjà ouverte la ramène) ; à l'envoi, le jour de l'envoi (`datesDeLaFactureQuiPart`) ; la fiche chantier imprime la fin déclarée, jamais après le dernier jour posé (`fiche-chantier-pdf.ts`) | depuis la 2, l'envoi pose la fin : une facture partie une semaine après le chantier aurait daté la fiche de l'envoi ; et « Le chantier est réalisé ? » au jour 1 aurait laissé des travaux « réalisés » jeudi |
+| **la date des travaux d'un brouillon suit ses jours déplacés** (`dateDesTravauxQuiSuit`, appelée par le seul écrivain des créneaux, `ecrireLesCreneaux`) ; une date qu'il a choisie reste | ouverte avant le dernier jour, la facture laisse le chantier au planning, où ses jours bougent encore ; sans quoi elle partait avec un jour où il n'avait pas travaillé |
+| **la fusion avec la méthode des taux de `main`** (§780 à §782) : un acompte sans devis suit le réglage comme celui d'un devis (`partsAuJourRecu`, partagé par l'acompte reçu et la facture d'acompte) ; sous « d'abord le plus haut », sa pièce dit « Acompte sur la part à 20 % des travaux : … » (`lignesDeLaFactureDAcompte`) ; « à proportion », « Un acompte paie toute la facture… » (`pourquoiCesTaux`, `qui`) | les deux lots changeaient la même pièce : son devis devenu facultatif ici, sa répartition par taux là-bas ; un acompte sans devis ne devait ni retomber sur la proportion, ni se dire « règlement » |
+
+Contrôles : `test-facture-d-acompte-db.ts`, `test-facture-sans-devis-db.ts`, `test-migration-0274-base-habitee.ts` (la migration sur une base qui a des pièces, sous `FORCE RLS`), `test-onglet-chantier.ts`, `test-facture-d-acompte-e2e.ts` (par la porte : la pastille, 700 tapés, Virement, sa pièce), `test-facture-sans-devis-e2e.ts`, `test-facture-avant-le-dernier-jour-db.ts` (la 2 : la naissance au jour 1, le dernier jour, après, sans pose ; l'envoi plus tôt et sa date ; le rappel), `test-echeance-facture.ts`, `test-documents-en-regle.ts`, `test-methode-des-taux.ts` (l'acompte sans devis, sous les deux réglages).

@@ -133,6 +133,18 @@ export async function equipesParChantier(
 }
 
 /**
+ * Le chantier a-t-il sa facture, brouillon ou partie ? Lu avec ses
+ * demi-journées par ce qui dit depuis quand il est fini (`finiDepuis`) : sa
+ * facture ouverte avant son dernier jour ne le déclare plus fini (sa 2 du
+ * 28 décembre 2026).
+ *
+ * **La table se nomme en toutes lettres** : une requête sur la seule table des
+ * chantiers rend `${chantiers.id}` sans elle (`"id"`), et dans la sous-requête
+ * ce nom désigne alors l'identifiant de la facture.
+ */
+export const A_SA_FACTURE = sql<boolean>`EXISTS (SELECT 1 FROM factures f WHERE f.chantier_id = "chantiers"."id")`;
+
+/**
  * OÙ CHAQUE CHANTIER EST POSÉ, quand il ne tient plus en un seul bloc.
  *
  * **Écrite à côté de `equipesParChantier`, et pour la même raison :** les trois
