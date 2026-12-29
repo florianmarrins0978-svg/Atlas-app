@@ -103,7 +103,7 @@ SCW-16 (la copie horaire elle-même) : voir la partie D, et ses gestes de branch
 | `ATLAS_VENDEUR_TVA` (les quatre autres posés le 21 décembre 2026) | la facture d'abonnement de Cause | **`ATLAS_VENDEUR_TVA` reste vide tant que Cause n'a pas de numéro de TVA actif** (sa réponse du 21 décembre 2026) : la facture de Cause ne part pas, et en franchise sa TVA à 20 % codée en dur serait fausse (`TODO.md`) |
 | `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`, `AUTH_APPLE_ID`, `AUTH_APPLE_SECRET` | entrer avec Google ou Apple : les boutons se dessinent toujours (`src/lib/fournisseurs-connexion.ts`), et répondent « pas encore branché » | s'il veut ces boutons (`docs/entrer-avec-google.md`) |
 | `ATLAS_GOOGLE_CLIENT_ID`, `ATLAS_GOOGLE_CLIENT_SECRET`, `ATLAS_GOOGLE_REDIRECTION` | la liaison avec l'agenda Google (`src/server/agenda/google.ts`) | s'il veut la proposer |
-| `ATLAS_PENNYLANE_FLUX_URL`, `ATLAS_PENNYLANE_JETON_URL` | Pennylane n'est pas proposé (`src/server/plateformes/catalogue.ts`) | s'il veut le proposer |
+| `ATLAS_PENNYLANE_FLUX_URL`, `ATLAS_PENNYLANE_JETON_URL`, `ATLAS_PENNYLANE_ANNUAIRE_URL` | Pennylane n'est pas proposé (`src/server/plateformes/catalogue.ts`) | s'il veut le proposer |
 | `SENTRY_DSN` | le relevé automatique des erreurs | facultatif |
 | `REDIS_URL` | rien d'éteint : la limite des essais de mot de passe se tient en mémoire, par instance (`src/server/env.ts`, plus exigée depuis le 4 décembre 2026) | facultatif |
 

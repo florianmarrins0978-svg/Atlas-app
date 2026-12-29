@@ -173,7 +173,7 @@
 </tr>
 <tr>
 <td>écritures des moyens de paiement en base</td>
-<td><code>git grep -n "moyensPaiement:" -- src/server/repositories</code>, puis <code>src/server/repositories/entreprises.ts:323</code> lu</td>
+<td><code>git grep -n "moyensPaiement:" -- src/server/repositories</code>, puis <code>src/server/repositories/entreprises.ts:324</code> lu</td>
 <td>6 : <code>mettreAJourEntreprise</code>, par <code>normaliserConditions</code> (la photo, l'assistant, les pastilles) ; la création du compte, déjà fermée par <code>estUnMoyenAccepte</code> (<code>creation-compte.ts:167</code>) ; 4 copies de la valeur de l'entreprise sur un devis ou une facture (<code>devis.ts:297</code>, <code>:744</code>, <code>factures.ts:2135</code>, <code>:2162</code>)</td>
 </tr>
 <tr>
@@ -299,12 +299,12 @@
 </tr>
 <tr>
 <td>la photo range les moyens lus, et dit quand elle ne peut pas (<code>src/server/ai/services/lire-allure-devis.ts:231</code>) ; le bas de page refuse les coordonnées d'une entreprise (<code>:125</code> à <code>:152</code>) et la franchise (<code>:239</code>)</td>
-<td>un autre lecteur qui écrit dans ses réglages : <code>git grep -ln "mettreAJourEntreprise" -- src/server/ai</code> : 1, celui-ci. L'attestation décennale range ce qu'elle a lu à part (<code>src/server/repositories/entreprises.ts:415</code>) ; le calendrier de l'école est rendu à l'écran sans écriture (<code>src/app/reglages/actions.ts:900</code>)</td>
+<td>un autre lecteur qui écrit dans ses réglages : <code>git grep -ln "mettreAJourEntreprise" -- src/server/ai</code> : 1, celui-ci. L'attestation décennale range ce qu'elle a lu à part (<code>src/server/repositories/entreprises.ts:416</code>) ; le calendrier de l'école est rendu à l'écran sans écriture (<code>src/app/reglages/actions.ts:900</code>)</td>
 <td><code>git grep -n "lireReponseAllure(" -- src scripts</code> : 13 ; <code>git grep -n "reprendreAllureLue(" -- src scripts</code> : 3</td>
 <td><code>npx tsx scripts/test-lecture-allure-devis.ts</code> : 4 rouges avant, 0 après ; <code>npx tsx scripts/test-allure-photo-db.ts</code> sous <code>atlas_app</code> : 3 rouges sur 6 sans la correction, 6 sur 6 avec (12 sur 12 sur le code final) ; le geste : 14 constats sur 5 photos, « ✅ 0 échec »</td>
 </tr>
 <tr>
-<td>la liste des voies (<code>VOIES</code>, <code>import-pieces.ts:150</code>) et les formes de société (<code>FORMES_DE_SOCIETE</code>, <code>civilite.ts:346</code>) exportées, reprises au lieu d'une copie</td>
+<td>la liste des voies (<code>VOIES</code>, <code>import-pieces.ts:150</code>) et les formes de société (<code>FORMES_DE_SOCIETE</code>, <code>civilite.ts:350</code>) exportées, reprises au lieu d'une copie</td>
 <td><code>git grep -lnE "boulevard" -- src</code> : une seconde liste des voies, <code>EST_UNE_VOIE</code> de <code>commune-adresse.ts</code>, préexistante (voir « Ce qui reste ouvert »)</td>
 <td><code>git grep -nw "VOIES" -- src/lib/import-pieces.ts src/server</code> : l'import (3 lignes), la photo ; <code>git grep -nw "FORMES_DE_SOCIETE" -- src</code> : la civilité, la photo</td>
 <td>seul le mot <code>export</code> change : <code>npx tsx scripts/test-import-pieces.ts</code>, <code>npx tsx scripts/test-civilite.ts</code>, <code>npx tsx scripts/test-rapport-civilite-pdf.ts</code> dans les 141, verts ; <code>npx tsc --noEmit</code> : 0 erreur</td>

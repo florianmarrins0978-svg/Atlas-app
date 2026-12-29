@@ -77,7 +77,7 @@ export default function EcranChantiers({
   chantiers: BrinChantier[];
   /** Notifications et annonces, rendues par le serveur et posées sous le titre. */
   bandeaux: ReactNode;
-  /** Le ruban de l'essai, tout en haut — `null` pour une entreprise sans essai. */
+  /** Le ruban de l'essai et la ligne de ce qu'attend la facture Cause (SIRET, adresse), tout en haut ; rien pour son Atlas à lui. */
   ruban?: ReactNode;
   /**
    * La phrase à dire sous le bouton ÉTEINT quand l'essai est terminé, `null`

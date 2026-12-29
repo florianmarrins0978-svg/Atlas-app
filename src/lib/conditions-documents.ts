@@ -2,6 +2,8 @@ import { TEXTE_ORIGINE_CONDITIONS_GENERALES, paragraphesConditionsGenerales } fr
 import { nombreAccorde } from "./accord";
 import { phrasesDuReglage } from "./acomptes-devis";
 import { moyenAccepteLu } from "./modalites-paiement";
+import { phraseDuRetard } from "./mention-de-la-facture";
+import type { CategorieClient } from "./civilite";
 
 /**
  * Les conditions qui s'impriment sur un devis, réglées au lieu d'être en dur.
@@ -226,13 +228,17 @@ export function lignesConditionsDevis(
    */
   phrasesAcomptes?: readonly string[],
   /**
-   * Un client professionnel : seul lui doit l'indemnité de 40 € (C. com.
-   * L441-10 et D441-5, achats « pour une activité professionnelle »). La
-   * réclamer à un particulier, c'est lui demander ce qu'il ne doit pas
-   * (`docs/check-up-legal-documents.md`, point 5). Faute de le savoir, le
-   * particulier : c'est le client d'Atlas le plus courant.
+   * La catégorie du client (`categorieDuClient`). Seul un professionnel doit
+   * l'indemnité de 40 € (C. com. L441-10 et D441-5, achats « pour une activité
+   * professionnelle ») : la réclamer à un particulier, c'est lui demander ce
+   * qu'il ne doit pas (`docs/check-up-legal-documents.md`, point 5). Un
+   * acheteur public la doit aussi, mais à son propre taux : le devis d'une
+   * mairie lui annonçait « trois fois le taux d'intérêt légal » quand sa
+   * facture disait le taux de la commande publique (revue du 26 décembre
+   * 2026). Faute de le savoir, le particulier : c'est le client d'Atlas le plus
+   * courant.
    */
-  clientProfessionnel = false
+  client: CategorieClient = "particulier"
 ): string[] {
   const lignes: string[] = [];
 
@@ -255,16 +261,9 @@ export function lignesConditionsDevis(
   // acceptés : . » sur le devis d'un client.
   if (c.moyensPaiement) lignes.push(`Moyens de paiement acceptés : ${c.moyensPaiement}.`);
 
-  if (c.rappelerPenalites) {
-    // Le TEXTE de la facture, rappelé mot pour mot : deux formulations
-    // différentes pour la même pénalité se lisent comme deux pénalités.
-    lignes.push(
-      clientProfessionnel
-        ? "En cas de retard de paiement : pénalités au taux de trois fois le taux d'intérêt légal, " +
-            "et indemnité forfaitaire de 40 € pour frais de recouvrement."
-        : "En cas de retard de paiement : pénalités au taux de trois fois le taux d'intérêt légal."
-    );
-  }
+  // La phrase de la facture, mot pour mot (sa décision du 27 décembre 2026) :
+  // deux formulations de la même pénalité se lisent comme deux pénalités.
+  if (c.rappelerPenalites) lignes.push(phraseDuRetard(client));
 
   // Même règle : allumé sans rien écrire n'ajoute pas une ligne vide au bas du
   // devis.

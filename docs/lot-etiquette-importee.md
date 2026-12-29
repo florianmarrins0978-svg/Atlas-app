@@ -1,6 +1,6 @@
 # Une étiquette importée se lit comme scannée
 
-*28 décembre 2026. Branche `claude/intelligent-bell-53zc8t`, partie de `main` `5337e50` (le commit que Scaleway sert depuis 11 h 24 UTC). `ARCHITECTURE.md` §783.*
+*28 décembre 2026. Branche `claude/intelligent-bell-53zc8t`, partie de `main` `5337e50` (le commit que Scaleway sert depuis 11 h 24 UTC). `ARCHITECTURE.md` §790 (§783 avant la fusion avec `main`).*
 
 ## Le verdict
 

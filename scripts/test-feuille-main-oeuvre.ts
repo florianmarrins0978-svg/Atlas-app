@@ -48,6 +48,7 @@ const candidat = (c: Partial<Omit<PrixAchatCandidat, "cout">>, regime: "assujett
   const sans = {
     id: "p1",
     nom: "Pose de faïence",
+    reference: null,
     unite: "journée",
     prixHt: "380",
     tauxTva: "20.00",

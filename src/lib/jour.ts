@@ -364,8 +364,16 @@ export function numeroDuJour(iso: string): string {
  */
 export function duJourAuJour(premierJour: string, dernierJour: string): string {
   if (premierJour === dernierJour) return `le ${jourEtMois(premierJour)}`;
-  const memeMois = premierJour.slice(0, 7) === dernierJour.slice(0, 7);
-  return `du ${memeMois ? numeroDuJour(premierJour) : jourEtMois(premierJour)} au ${jourEtMois(dernierJour)}`;
+  return `du ${premierDesDeux(premierJour, dernierJour)} au ${jourEtMois(dernierJour)}`;
+}
+
+/**
+ * Le premier de deux jours, quand le second s'écrit entier juste après : son
+ * mois seulement s'il n'est pas celui du second (« du 8 au 12 septembre »,
+ * « le 9, puis le 16 décembre », la relance de la facture Cause).
+ */
+export function premierDesDeux(premierJour: string, dernierJour: string): string {
+  return premierJour.slice(0, 7) === dernierJour.slice(0, 7) ? numeroDuJour(premierJour) : jourEtMois(premierJour);
 }
 
 /**

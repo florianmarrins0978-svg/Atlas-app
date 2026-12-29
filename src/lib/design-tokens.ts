@@ -258,6 +258,13 @@ export const surPlein = colors.card;
 export const surPhoto = {
   fond: "rgba(28,28,26,0.6)",
   trait: "#f6f1e6",
+  /**
+   * Ce que la lecture a trouvé, encadré sur SA page (`SaPageLue`) : l'or de sa
+   * planche, le même dans les sept chartes, puisque sa page ne change pas.
+   */
+  cadre: "#B98B47",
+  /** Le nom d'un cadre, écrit sur cet or : le crème de la planche n'y avait que 2,9 de contraste. */
+  surCadre: "#1c1c1a",
 } as const;
 
 /**
@@ -348,6 +355,13 @@ export const smallCaps = "text-[11px] font-semibold uppercase tracking-[0.18em]"
 // vieux qui ont du mal à se servir de leur téléphone »* — puis son accord du 6,
 // planche en main (`appli/lire-au-soleil.html`).
 export const libelleCaps = "text-[11px] font-medium uppercase tracking-[0.28em]";
+
+// **La part du SIRET dans sa rangée**, à côté du n° TVA ou du code service : il
+// a quatorze chiffres et trois espaces. « Ses coordonnées » la lui donnait ; la
+// fiche de création les partageait à parts égales, et le dernier chiffre de
+// « 812 345 678 00021 » sortait de la case à 390 px (trouvé en figeant la
+// planche du 28 décembre 2026 ; `test-registre-sous-le-siret-e2e.ts` le mesure).
+export const partDuSiret = "min-w-0 flex-[1.12]";
 
 // **La voix de la situation** : l'adresse sous un nom, ce que change une
 // durée, d'où viennent les informations affichées. Elle se lit, elle ne se

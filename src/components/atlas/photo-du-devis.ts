@@ -3,6 +3,7 @@ import { feuilleARedresser, pageBlanchie, pageRedressee, PAGE_COTE_MAX } from "@
 import type { LogoDecoupe } from "@/lib/logo-de-la-photo";
 import { estUnPdf } from "@/lib/type-de-fichier";
 import { toileEnFichier } from "./logo-pret";
+import { peindreLaPremierePage } from "./premiere-page";
 import { toile, versToile } from "./nettoyer-photo";
 
 /**
@@ -32,7 +33,16 @@ export type DocumentPrepare = {
   envoi: File;
   /** La page où le logo se découpera, ou `null` : rien à découper. */
   page: ImageRvba | null;
+  /**
+   * Cette page en JPEG, que l'écran montre avec ce que la lecture y a trouvé
+   * encadré, ou `null` : son téléphone n'a pas su la peindre. Celle d'une photo
+   * est son envoi même ; celle d'un PDF, qui part tel quel, s'encode à part.
+   */
+  montree: { fichier: File; largeur: number; hauteur: number } | null;
 };
+
+const SANS_PAGE = (fichier: File): DocumentPrepare => ({ envoi: fichier, page: null, montree: null });
+const enMontree = (fichier: File, page: ImageRvba) => ({ fichier, largeur: page.largeur, hauteur: page.hauteur });
 
 function pixelsDe(source: CanvasImageSource, largeur: number, hauteur: number): ImageRvba | null {
   const t = toile(largeur, hauteur);
@@ -43,22 +53,16 @@ function pixelsDe(source: CanvasImageSource, largeur: number, hauteur: number): 
 }
 
 async function pageDuPdf(fichier: File): Promise<ImageRvba | null> {
-  // Chargé à l'appui, comme pour un logo en PDF (`logo-pret.ts`).
-  const pdfjs = await import("pdfjs-dist/webpack.mjs");
-  const document_ = await pdfjs.getDocument({ data: await fichier.arrayBuffer(), isEvalSupported: false }).promise;
-  try {
-    const page = await document_.getPage(1);
-    const naturelle = page.getViewport({ scale: 1 });
-    const vue = page.getViewport({ scale: PAGE_COTE_MAX / Math.max(naturelle.width, naturelle.height) });
-    const t = toile(Math.ceil(vue.width), Math.ceil(vue.height));
-    if (!t) return null;
-    // Le papier en blanc : la découpe cherche ce qui s'en écarte.
-    await page.render({ canvas: t.toile, canvasContext: t.ctx, viewport: vue, background: "rgb(255,255,255)" }).promise;
-    const p = t.ctx.getImageData(0, 0, t.toile.width, t.toile.height);
-    return { data: p.data, largeur: p.width, hauteur: p.height };
-  } finally {
-    await document_.destroy();
-  }
+  // Le papier en blanc : la découpe cherche ce qui s'en écarte.
+  const peinte = await peindreLaPremierePage(
+    await fichier.arrayBuffer(),
+    (largeur, hauteur) => PAGE_COTE_MAX / Math.max(largeur, hauteur),
+    "rgb(255,255,255)",
+    true
+  );
+  if (!peinte) return null;
+  const p = peinte.contexte.getImageData(0, 0, peinte.toile.width, peinte.toile.height);
+  return { data: p.data, largeur: p.width, hauteur: p.height };
 }
 
 /**
@@ -76,12 +80,16 @@ export async function preparerLeDocument(fichier: File): Promise<DocumentPrepare
     return await preparerSurLeTelephone(fichier);
   } catch (panne) {
     console.error("[photo du devis] la page n'a pas pu être préparée sur ce téléphone", panne);
-    return { envoi: fichier, page: null };
+    return SANS_PAGE(fichier);
   }
 }
 
 async function preparerSurLeTelephone(fichier: File): Promise<DocumentPrepare> {
-  if (estUnPdf(fichier.type, fichier.name)) return { envoi: fichier, page: await pageDuPdf(fichier) };
+  if (estUnPdf(fichier.type, fichier.name)) {
+    const page = await pageDuPdf(fichier);
+    const jpeg = page && (await pageEnJpeg(page, "page-lue"));
+    return { envoi: fichier, page, montree: page && jpeg ? enMontree(jpeg, page) : null };
+  }
   // L'orientation de la prise de vue est appliquée par défaut : une page
   // prise en portrait reste debout.
   const bitmap = await createImageBitmap(fichier);
@@ -99,10 +107,14 @@ async function preparerSurLeTelephone(fichier: File): Promise<DocumentPrepare> {
   } finally {
     bitmap.close();
   }
-  if (!page) return { envoi: fichier, page: null };
+  if (!page) return SANS_PAGE(fichier);
+  const envoi = await pageEnJpeg(page, fichier.name || "devis");
+  return envoi ? { envoi, page, montree: enMontree(envoi, page) } : SANS_PAGE(fichier);
+}
+
+async function pageEnJpeg(page: ImageRvba, nom: string): Promise<File | null> {
   const t = versToile(page);
-  const envoi = t && (await toileEnFichier(t, fichier.name || "devis", "image/jpeg"));
-  return envoi ? { envoi, page } : { envoi: fichier, page: null };
+  return t ? toileEnFichier(t, nom, "image/jpeg") : null;
 }
 
 /** Le logo découpé, en PNG : sa transparence est ce qui le pose sur un devis à fond crème. */

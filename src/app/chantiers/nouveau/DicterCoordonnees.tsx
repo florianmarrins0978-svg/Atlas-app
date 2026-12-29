@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useEcranAllume } from "@/components/atlas/useEcranAllume";
 import { colors, surPlein } from "@/lib/design-tokens";
 import PointsQuiSoufflent from "@/components/atlas/PointsQuiSoufflent";
 import {
@@ -70,6 +71,8 @@ export type DicteeDesCoordonnees = ReturnType<typeof useDicterCoordonnees>;
 
 export function useDicterCoordonnees(onCoordonnees: (c: CoordonneesDictees) => void) {
   const [etat, setEtat] = useState<"repos" | "enregistre" | "traite">("repos");
+  // Il dicte sans toucher le téléphone : la veille ne doit pas couper le micro.
+  useEcranAllume(etat === "enregistre");
   /** `reprise` : des cases viennent d'être remplies, la phrase porte la coche. */
   const [message, setMessage] = useState<{ texte: string; reprise: boolean } | null>(null);
   const [attente, setAttente] = useState<EtapeAttente>("normale");

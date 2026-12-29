@@ -13,7 +13,9 @@ import Sommaire from "./Sommaire";
 import PorteDesIdees from "./PorteDesIdees";
 import { estEditeur } from "@/server/editeur";
 import { nombreDIdeesNouvelles, uneIdeeVientDEtreFaite } from "@/server/repositories/idees";
+import { nombreDeFacturesCauseEnAttente } from "@/server/repositories/factures-atlas";
 import { nouvellesEnMots } from "@/lib/idees";
+import { etatDeLaPorte } from "@/lib/factures-cause";
 import { derniereIssueMiseAJour } from "./actions";
 import { getEntreprise } from "@/server/repositories/entreprises";
 import { liaisonDeLEntreprise } from "@/server/repositories/banque";
@@ -72,6 +74,7 @@ export default async function ReglagesPage() {
   // refuserait tout autre compte, et une ligne qui n'est pas la sienne ne se
   // calcule pas.
   const nouvelles = editeur ? nouvellesEnMots(await nombreDIdeesNouvelles(ctx)) : null;
+  const facturesEnAttente = editeur ? etatDeLaPorte(await nombreDeFacturesCauseEnAttente(ctx)) : null;
   const version = etatVersion?.ligne ?? null;
 
   // **LA BASE PORTE-T-ELLE LE SCHÉMA QUE CE CODE ATTEND ? — sa panne du
@@ -113,7 +116,7 @@ export default async function ReglagesPage() {
 
         {/* **Sous Moi, au-dessus de Se déconnecter** : sa planche du
             5 novembre 2026, « Une idée pour l'appli ». Pour tous les rôles. */}
-        <PorteDesIdees editeur={editeur ? { nouvelles } : null} ideeFaite={ideeFaite} />
+        <PorteDesIdees editeur={editeur ? { nouvelles, facturesEnAttente } : null} ideeFaite={ideeFaite} />
 
         {/* **Un écran court dit pourquoi il est court.** Sans cette phrase, le
             salarié lit une application amputée et va demander au patron de

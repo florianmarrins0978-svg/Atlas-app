@@ -468,9 +468,9 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
     geste:
       "Sous « Factures en attente », chaque facture dit « Ouverte le », « Réception confirmée le » ou « Pas encore ouverte. ». " +
       "Le client confirme en touchant « J'ai bien reçu cette facture » sur sa page.",
-    reserve: "Cette liste n'existe que si votre TVA est déclarée aux encaissements.",
+    reserve: "Cette liste n'existe que si votre TVA est déclarée aux encaissements. Une vente de biens n'y est pas : sa TVA compte dès sa facture.",
     source: ATT,
-    preuves: ["<CeQueLeClientEnAFait", 'if (regime === "debits") return null;'],
+    preuves: ["<CeQueLeClientEnAFait", 'if (regime === "debits" && factures.length === 0) return null;'],
     ailleurs: [
       { source: "src/lib/reception-facture.ts", preuves: ['"Réception confirmée le "', '"Ouverte le "', '"Pas encore ouverte."'] },
       { source: "src/app/factures/[jeton]/AccuseDeReception.tsx", preuves: ["J&apos;ai bien reçu cette facture"] },
@@ -660,9 +660,9 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
     motsCles: ["paye", "payee", "payees", "paiement", "encaisse", "encaisser", "regle", "reglement", "attente", "impaye", "impayees"],
     geste: "Sous « Factures en attente », appuyez sur « J'ai reçu le paiement », ou « J'ai reçu une partie » pour un acompte.",
     reserve:
-      "Une facture payée quitte cette liste et entre au relevé de TVA. La liste n'existe que si votre TVA est déclarée aux encaissements.",
+      "Une facture payée quitte cette liste et entre au relevé de TVA. La liste n'existe que si votre TVA est déclarée aux encaissements. Une vente de biens n'y est pas : sa TVA compte dès sa facture.",
     source: ATT,
-    preuves: ["Factures en attente", "J'ai reçu le paiement", "J&apos;ai reçu une partie", 'if (regime === "debits") return null;'],
+    preuves: ["Factures en attente", "J'ai reçu le paiement", "J&apos;ai reçu une partie", 'if (regime === "debits" && factures.length === 0) return null;'],
     ailleurs: [{ source: "src/app/termines/page.tsx", preuves: ["Ma TVA à déclarer"] }],
     lieu: true,
   },
@@ -696,7 +696,7 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
     intitule: "Voir toutes les factures pas encore payées",
     motsCles: ["toutes", "impayees", "impaye", "attente", "liste", "voir", "plus", "doivent", "doit", "suivre"],
     geste: "Sous les trois premières factures en attente, appuyez sur « Voir toutes les factures en attente ».",
-    reserve: "La liste n'existe que si votre TVA est déclarée aux encaissements.",
+    reserve: "La liste n'existe que si votre TVA est déclarée aux encaissements. Une vente de biens n'y est pas : sa TVA compte dès sa facture.",
     source: ATT,
     preuves: ["Voir toutes les factures en attente", "const QUELQUES = 3;"],
   },

@@ -10,6 +10,7 @@ import { jourNumerique } from "./jour";
 import { tauxLisible, tauxTvaValide, ttcAuTaux, TAUX_USUELS } from "./reduction-devis";
 import { TAUX_SANS_TVA } from "./autoliquidation";
 import { champDuModele } from "./json-du-modele";
+import { enCapitale } from "./capitale";
 
 /**
  * CE QU'IL PAIE, ET LA MARGE QU'IL Y MET — sa planche du 18 et du 19 octobre
@@ -112,6 +113,9 @@ export function nomDuPrix(brut: unknown): string | null {
   return champDuModele(brut, 160);
 }
 
+/** La plus longue référence d'article : la case « Réf. » de l'écran, et la base (migrations 0277, 0278). */
+export const REFERENCE_AU_PLUS = 60;
+
 /**
  * Le nom d'une société (fournisseur, partenaire) ou d'un document reçu, tel
  * qu'il se range : une ligne, 120 signes au plus, par la même règle. `null` :
@@ -124,10 +128,11 @@ export function nomDeLaSociete(brut: unknown): string | null {
 /**
  * Sa référence (le code de l'article, ou le code-barres), par la même règle :
  * 60 signes au plus, `null` si rien n'est écrit. Lue sur un devis, sur une
- * étiquette, ou renvoyée par l'écran, elle ne se borne qu'ici.
+ * étiquette, renvoyée par l'écran, ou tapée dans la case « Réf. » d'une ligne
+ * de devis ou de facture (sa A du 28 décembre 2026), elle ne se borne qu'ici.
  */
 export function referenceDuPrix(brut: unknown): string | null {
-  return champDuModele(brut, 60);
+  return champDuModele(brut, REFERENCE_AU_PLUS);
 }
 
 /** Le plus long début ou fin de message gardé (0133). */
@@ -300,6 +305,24 @@ export function ceQuiManqueEnMots(manque: CeQuiManque, rubrique: RubriqueAchat):
     : "Votre marge sur le matériel est à donner, dans Ce que je paie.";
 }
 
+/**
+ * CE QU'UN PRIX D'ACHAT LAISSE SUR LA LIGNE QU'IL CHIFFRE : le fournisseur en
+ * mots, pour lui seul (migration 0188), et la référence de l'article, que le
+ * devis en cases imprime (migration 0277). Les deux viennent du même choix ;
+ * un prix retapé ôte la mention du fournisseur et garde la référence, qui nomme
+ * l'article et non d'où vient son prix (`lignes-prix.ts`, depuis le
+ * 28 décembre 2026). Une référence vide ne se recopie pas : la case reste
+ * vide. Les mots disent ce qu'il paie (`coutDAchat`) : un prix dont la TVA
+ * est à donner, en franchise, ne chiffre rien et ne laisse rien
+ * (`prixDepuisAchat`, seul à l'appeler pour une ligne).
+ */
+export function ceQueLAchatLaisse(c: { societeNom: string; cout: CoutDAchat; unite: string; reference: string | null }): {
+  achatRetenu: string;
+  reference: string | null;
+} {
+  return { achatRetenu: achatRetenuEnMots(c), reference: referenceDuPrix(c.reference) };
+}
+
 /** La marge qui vaut chez une société : la sienne, sinon la générale de sa rubrique. */
 export function margeQuiVaut(propre: string | null, generale: string | null): string | null {
   return propre ?? generale;
@@ -414,7 +437,11 @@ const MOTS_VIDES = new Set([
   "sac", "sacs", "big", "bag", "bags", "palette", "palettes", "seau", "seaux",
   "bidon", "bidons", "carton", "cartons", "paquet", "paquets",
 ]);
-const racine = (mot: string) => mot.replace(/s$/, "");
+// Le pluriel en x compte autant que celui en s (sa question du 28 décembre
+// 2026, un article neuf) : « copeau » dicté doit trouver « Copeaux de bois »,
+// « tuyau » ses « Tuyaux ». Depuis la règle A, le mot de l'article est exigé :
+// un pluriel manqué n'y affaiblit plus un rang, il retire le prix.
+const racine = (mot: string) => mot.replace(/(au|eu)x$/, "$1").replace(/s$/, "");
 const motsDe = (texte: string) =>
   normaliserPourRecherche(texte)
     .split(" ")
@@ -429,6 +456,8 @@ export function quantiteDictee(texte: string): number {
 export type PrixAchatCandidat = {
   id: string;
   nom: string;
+  /** La référence de l'article chez son fournisseur, ou `null`. */
+  reference: string | null;
   unite: string;
   prixHt: string;
   /** Sa TVA (« 5.50 », « 0.00 » sans TVA) ; `null`, elle est à donner (migration 0276). */
@@ -449,11 +478,12 @@ export type PrixAchatCandidat = {
 
 /**
  * Les lignes qui partagent le plus de mots avec ce qui est dicté. Aucun mot en
- * commun : aucune. **La même règle pour ses tarifs de vente et ses prix
+ * commun : aucune. **La même mesure pour ses tarifs de vente et ses prix
  * d'achat** : si l'achat se trouvait par les mots et la vente seulement à la
  * lettre, « 3 sacs de ciment » prendrait le prix d'achat devant son tarif
  * « Sac de ciment », à l'envers de son ordre (trouvé le 19 octobre 2026 par
- * `test-devis-prix-achat-db.ts`).
+ * `test-devis-prix-achat-db.ts`). L'achat passe d'abord une porte de plus :
+ * la ligne doit dire l'article (`prixAchatsProposes`).
  */
 function lesMieuxNommees<T>(texte: string, candidats: readonly T[], nom: (c: T) => string): T[] {
   const dictes = motsDe(texte);
@@ -472,12 +502,28 @@ function lesMieuxNommees<T>(texte: string, candidats: readonly T[], nom: (c: T) 
 }
 
 /**
- * Le prix d'achat qui répond à une ligne dictée : celui qui partage le plus de
- * mots avec elle, et à égalité le moins cher (la planche validée). Aucun mot en
- * commun : aucun prix, la ligne reste à chiffrer.
+ * Le prix d'achat qui répond à une ligne dictée : le premier de
+ * `prixAchatsProposes` (la ligne dit l'article ; le plus de mots en commun, et
+ * à égalité le moins cher, la planche validée). Sinon aucun prix : la ligne
+ * reste à chiffrer.
  */
 export function prixAchatCorrespondant(texte: string, candidats: readonly PrixAchatCandidat[]): PrixAchatCandidat | null {
   return prixAchatsProposes(texte, candidats)[0] ?? null;
+}
+
+/**
+ * **Ce qu'on achète, dans le nom d'un prix** : son premier mot qui compte, tel
+ * qu'il s'écrit (« Nordman » pour « NORDMAN COUPE 150/175 », « terreau » pour
+ * « Sac de terreau »), `null` s'il n'en a aucun. La ligne qui le dit reçoit ce
+ * prix (`prixAchatsProposes`), et la dictée l'écoute (`indicePourDictee`).
+ */
+export function articleDuPrix(nom: string): string | null {
+  for (const brut of nom.split(/\s+/)) {
+    const mot = brut.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
+    if (motsDe(mot).length === 0) continue;
+    return enCapitale(mot.toLocaleLowerCase("fr"));
+  }
+  return null;
 }
 
 /**
@@ -485,13 +531,24 @@ export function prixAchatCorrespondant(texte: string, candidats: readonly PrixAc
  * ce que le devis tapé à la main lui propose sous la ligne (sa planche du
  * 20 novembre 2026, `appli/le-prix-d-une-piece.html`), et dont le devis dicté
  * garde le premier. Une seule règle pour les deux (`CLAUDE.md` §3).
+ *
+ * **La ligne doit dire ce qu'on achète : le premier mot qui compte du nom de
+ * l'article** (son choix A du 28 décembre 2026). Un mot commun ne suffisait
+ * plus : « bois coupé en 50 cm », sous l'élagage d'un chêne, recevait ses
+ * sapins « NORDMAN COUPE », par le seul « coupé ». Le reste du nom (et celui
+ * du fournisseur) ne fait plus que départager les articles qui le portent.
  */
 export function prixAchatsProposes<T extends PrixAchatCandidat>(texte: string, candidats: readonly T[]): T[] {
+  const dictes = new Set(motsDe(texte));
+  const nommes = candidats.filter((c) => {
+    const article = articleDuPrix(c.nom);
+    return article !== null && dictes.has(motsDe(article)[0]);
+  });
   // Le moins cher selon ce qu'il paie (`coutDAchat`) : en franchise, 9,80 € à
   // 5,5 % coûte moins que 8,90 € à 20 %. Un prix dont la TVA est à donner ne
   // se compare pas : il passe après, toujours proposé, jamais choisi d'office.
   const cout = (c: T) => (c.cout === null ? null : new Decimal(c.cout.montant));
-  return lesMieuxNommees(texte, candidats, (c) => `${c.nom} ${c.societeNom}`)
+  return lesMieuxNommees(texte, nommes, (c) => `${c.nom} ${c.societeNom}`)
     .map((c, rang) => ({ c, rang, cout: cout(c) }))
     .sort((a, b) => {
       if (a.cout === null || b.cout === null) return (a.cout === null ? 1 : 0) - (b.cout === null ? 1 : 0) || a.rang - b.rang;
@@ -504,11 +561,12 @@ export type PrixDepuisAchat = { quantite: number; source: string } & (
   | {
       venteHt: string;
       manque: null;
-      /** Ce qui reste écrit sous la ligne qu'il chiffre (`achatRetenuEnMots`). */
+      /** Ce qui reste écrit sous la ligne qu'il chiffre, et la référence de l'article (`ceQueLAchatLaisse`). */
       achatRetenu: string;
+      reference: string | null;
     }
   /** La marge ou, en franchise, la TVA du prix est à donner : la ligne reste à chiffrer, jamais à zéro. */
-  | { venteHt: null; manque: CeQuiManque; achatRetenu: null }
+  | { venteHt: null; manque: CeQuiManque; achatRetenu: null; reference: null }
 );
 
 /**
@@ -555,9 +613,9 @@ export function prixDepuisAchat(
               c.margePropre !== null ? ", sa marge à part." : c.rubrique === "partenaire" ? ", votre marge sur la main d’œuvre." : ", votre marge sur le matériel."
             }`;
   const source = debut + fin;
-  if (marge === null) return { venteHt: null, quantite, source, manque: "marge", achatRetenu: null };
-  if (cout === null) return { venteHt: null, quantite, source, manque: "tva", achatRetenu: null };
-  return { venteHt: venteAvecMarge(achat, marge), quantite, source, manque: null, achatRetenu: achatRetenuEnMots({ ...c, cout }) };
+  if (marge === null) return { venteHt: null, quantite, source, manque: "marge", achatRetenu: null, reference: null };
+  if (cout === null) return { venteHt: null, quantite, source, manque: "tva", achatRetenu: null, reference: null };
+  return { venteHt: venteAvecMarge(achat, marge), quantite, source, manque: null, ...ceQueLAchatLaisse({ ...c, cout }) };
 }
 
 // ── L'ordre des prix d'une ligne dictée : « le A », 19 octobre 2026 ──────────
@@ -582,6 +640,8 @@ export type PrixDUneLigne = {
    * `appli/devis-fournisseur-pour-vous-seul.html`).
    */
   achatRetenu?: string;
+  /** La référence de l'article, du même prix d'achat (`ceQueLAchatLaisse`). */
+  reference?: string | null;
 };
 
 /**
@@ -678,7 +738,7 @@ export function prixDUneLigneDictee(
     unite: achat.unite,
     prixUnitaire: p.venteHt === null ? "0" : new Decimal(p.venteHt).div(q).toDecimalPlaces(2).toFixed(2),
     detail: `${achat.nom} : ${p.source}`,
-    ...(p.achatRetenu === null ? {} : { achatRetenu: p.achatRetenu }),
+    ...(p.venteHt === null ? {} : { achatRetenu: p.achatRetenu, reference: p.reference }),
   };
 }
 

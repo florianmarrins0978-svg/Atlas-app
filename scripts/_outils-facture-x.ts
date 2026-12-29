@@ -6,6 +6,7 @@
 // |---|---|---|
 // | les règles EN 16931 (XSLT) et le schéma CII D16B | le XML : forme, totaux, TVA | ConnectingEurope/eInvoicing-EN16931, la Commission européenne |
 // | veraPDF | le PDF : PDF/A-3, polices, couleurs, fichier joint | le validateur de référence de la PDF Association |
+// | les règles françaises (XSLT `BR-FR-Flux2`) | le XML : ce que XP Z12-012 ajoute à l'EN 16931 (notes codées, cadre de facturation, adresses) | le paquet de la FNFE, fnfe-mpe.org, que le validateur de Super PDP cite |
 //
 // **Versions FIXÉES.** Une règle qui change sous nos pieds ferait rougir une
 // facture d'hier sans qu'une ligne d'Atlas ait bougé ; on monte de version
@@ -15,12 +16,14 @@
 // règles vivent dans `~/.cache/atlas-facture-x` (ou `ATLAS_OUTILS_FACTURE_X`),
 // récupérés au premier besoin par Maven et git, puis relus tels quels.
 //
-// **Maven et git ne sont exigés QUE là où ils servent** : au premier besoin.
+// **Maven et git (curl et unzip pour le paquet français) ne sont exigés QUE là
+// où ils servent** : au premier besoin.
 // Un cache déjà posé se relit avec Java seul, et une machine qui n'a ni l'un ni
 // l'autre mesure quand même (`test-outil-requis.ts`, « un outil déclaré est un
 // outil appelé »).
 import { spawnSync, type SpawnSyncOptions } from "node:child_process";
-import { existsSync, mkdirSync, writeFileSync, readdirSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, writeFileSync, readdirSync, readFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { exigerLesOutils } from "./_outil-requis";
@@ -30,6 +33,17 @@ export const VERSIONS = {
   saxon: "12.5",
   // Schematron 1.3.17, mis à jour le 9 octobre 2026.
   en16931: "b17b2695e5e3e021945c38658326b78a76f80f84",
+  // Paquet des règles françaises du 4 septembre 2026, ajouté le 26 décembre.
+  fnfe: "2026_09_04_FNFE_SCHEMATRONS_FR_CTC_V1.4.0.04",
+};
+
+/**
+ * Le paquet n'a pas de dépôt à un commit fixé : son empreinte tient lieu de
+ * version. Un fichier changé sous la même adresse est refusé, pas relu.
+ */
+const PAQUET_FNFE = {
+  adresse: `https://fnfe-mpe.org/wp-content/uploads/2026/09/${VERSIONS.fnfe}.zip`,
+  sha256: "9fddfbbb081ec969374dcefd24615fb1d736fdd974155890fc24a413afd0c01e",
 };
 
 const DEPOT_EN16931 = "https://github.com/ConnectingEurope/eInvoicing-EN16931.git";
@@ -91,10 +105,25 @@ function regles(racine: string): { xslt: string; xsd: string } {
   return { xslt, xsd };
 }
 
+function reglesFrancaises(racine: string): string {
+  const dossier = path.join(racine, "fnfe");
+  const xslt = path.join(dossier, VERSIONS.fnfe, "CII", "EN16931", "2xslt", "BR-FR-Flux2-Schematron-CII.xslt");
+  if (existsSync(xslt)) return xslt;
+  mkdirSync(dossier, { recursive: true });
+  const paquet = path.join(dossier, `${VERSIONS.fnfe}.zip`);
+  jouer("curl", ["-sSfL", "--max-time", "300", "-o", paquet, PAQUET_FNFE.adresse]);
+  const empreinte = createHash("sha256").update(readFileSync(paquet)).digest("hex");
+  if (empreinte !== PAQUET_FNFE.sha256) {
+    throw new Error(`Le paquet de la FNFE n'a pas l'empreinte attendue (${empreinte}) : ${PAQUET_FNFE.adresse}`);
+  }
+  jouer("unzip", ["-q", "-o", paquet, `${VERSIONS.fnfe}/CII/*`, "-d", dossier]);
+  return xslt;
+}
+
 /** Les chemins des contrôleurs, récupérés au besoin. Lève avec la commande fautive. */
-export function outilsFactureX(): { classpath: string; xslt: string; xsd: string } {
+export function outilsFactureX(): { classpath: string; xslt: string; xsd: string; xsltFrancais: string } {
   const racine = dossierDesOutils();
   const lib = bibliotheques(racine);
   const { xslt, xsd } = regles(racine);
-  return { classpath: path.join(lib, "*"), xslt, xsd };
+  return { classpath: path.join(lib, "*"), xslt, xsd, xsltFrancais: reglesFrancaises(racine) };
 }

@@ -185,7 +185,7 @@
 <tr>
 <td>le même défaut ailleurs (la trouvaille 3 cherchée dans tout <code>src</code>) : un instant lu en temps universel</td>
 <td>corrigé, vingt et une lectures passées par <code>jourIso</code> : le jour d'envoi du calendrier des dates du mois, les fenêtres de créneaux (proposition au client, planning du patron, calendrier de l'envoi, jours sans place, premiers jours libres, mémoire du planning), le nom d'une sauvegarde, le PDF d'un dossier d'arrosage, trois outils de l'assistant (diagnostics, rappels, recherche d'un chantier), les dates d'un paiement en ligne, l'échéance de conservation d'un client, l'export, la fiche d'un chantier terminé, la fiche d'un client (trois). Toute fenêtre de jours part de <code>midiDuPatron</code> (neuve)</td>
-<td><code>src/lib/disponibilites.ts</code> (<code>midiDuPatron</code>), <code>src/server/repositories/preparation-envoi.ts</code>, <code>src/server/contexte-planning.ts</code>, <code>src/server/repositories/dates-du-mois.ts</code>, <code>src/lib/nom-sauvegarde.ts</code>, <code>src/server/paiement/stripe.ts</code>, <code>src/server/repositories/donnees-client.ts:188</code>, <code>export-entreprise.ts:754</code>, <code>fiche-chantier-pdf.ts:133</code>, <code>fiche-client.ts</code> ; <code>test-fenetre-lointaine</code>, <code>test-preparation-envoi</code>, <code>test-dates-du-mois-db</code>, <code>test-nom-cause</code>, <code>test-paiement-stripe</code> (rouges avant), et <code>test-jour-du-patron</code>, qui refuse désormais une coupe en UTC d'un instant dans <code>src</code></td>
+<td><code>src/lib/disponibilites.ts</code> (<code>midiDuPatron</code>), <code>src/server/repositories/preparation-envoi.ts</code>, <code>src/server/contexte-planning.ts</code>, <code>src/server/repositories/dates-du-mois.ts</code>, <code>src/lib/nom-sauvegarde.ts</code>, <code>src/server/paiement/stripe.ts</code>, <code>src/server/repositories/donnees-client.ts:188</code>, <code>export-entreprise.ts:759</code>, <code>fiche-chantier-pdf.ts:133</code>, <code>fiche-client.ts</code> ; <code>test-fenetre-lointaine</code>, <code>test-preparation-envoi</code>, <code>test-dates-du-mois-db</code>, <code>test-nom-cause</code>, <code>test-paiement-stripe</code> (rouges avant), et <code>test-jour-du-patron</code>, qui refuse désormais une coupe en UTC d'un instant dans <code>src</code></td>
 </tr>
 <tr>
 <td>trouvaille 6 : au-delà de la molette, « 201 jours ½ » pour 402 demi-journées</td>
@@ -542,7 +542,7 @@
 <tr>
 <td>à la revue de la décision : rangs écrits à la main</td>
 <td>`<code>git grep -nP '\b1re\b|["\s]2e\s' &lt;commit&gt; -- src ':!src/app/design' | wc -l</code>`</td>
-<td>8 lignes sur <code>0fa1a17ab</code>, 3 après : deux de ses phrases, citées en commentaire (<code>FormulaireNouveauChantier.tsx:1427-1428</code>, <code>CalendrierPeriodes.tsx:19</code>)</td>
+<td>8 lignes sur <code>0fa1a17ab</code>, 3 après : deux de ses phrases, citées en commentaire (<code>FormulaireNouveauChantier.tsx:1439-1438</code>, <code>CalendrierPeriodes.tsx:19</code>)</td>
 </tr>
 <tr>
 <td>dates et heures écrites par le navigateur ou le serveur</td>
@@ -1342,7 +1342,7 @@
 </tr>
 <tr>
 <td>une période recomposée (<code>git grep -nE '[Dd]u \$\{[A-Za-z]+\([^}]*\)\}\s*au\s*\$\{' -- src ':!src/lib/jour.ts'</code>)</td>
-<td>2. « Bilan du 1ᵉʳ déc. 2026 au 1ᵉʳ déc. 2026 » pour un dossier d'un jour (<code>pieces-de-l-assistant.ts:210</code>) ; la ligne de la facture de l'abonnement (<code>facture-atlas.ts:130</code>)</td>
+<td>2. « Bilan du 1ᵉʳ déc. 2026 au 1ᵉʳ déc. 2026 » pour un dossier d'un jour (<code>pieces-de-l-assistant.ts:210</code>) ; la ligne de la facture de l'abonnement (<code>facture-atlas.ts:173</code>)</td>
 <td>corrigé : <code>duJourAuJourEnEntier(du, au, ecrireLeJour)</code>, qui prend désormais l'écriture du jour (<code>dateAbregee</code>, <code>jourNumerique</code>). La garde « aucune date ne se recompose » lit toute fonction recollée « du X au X » ; <code>pieceDuBilan</code> éprouvé sur un jour et sur une année. Reste une ligne, l'Urssaf (<code>branchement.ts:600</code>) : ses jours sont deux clés distinctes d'une table, jamais le même jour, et son texte est éprouvé tel quel (<code>test-urssaf-branchement</code>)</td>
 </tr>
 <tr>

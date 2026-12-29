@@ -31,15 +31,6 @@ export function echeanceMaxJours(clientPublic: boolean): number {
 }
 
 /**
- * Les retards, pour un acheteur public. La phrase des entreprises (« trois fois
- * le taux d'intérêt légal ») ne vaut pas pour lui : la commande publique a son
- * propre taux, dû de plein droit.
- */
-export const MENTION_RETARD_PUBLIC =
-  "En cas de retard de paiement, intérêts moratoires au taux de la BCE majoré de 8 points, " +
-  "et indemnité forfaitaire pour frais de recouvrement de 40 €. Pas d'escompte pour paiement anticipé.";
-
-/**
  * Un numéro d'engagement ou un code service, tel qu'il se garde.
  *
  * **La casse ne se touche pas** : Chorus Pro compare le code service à la

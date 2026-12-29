@@ -1,5 +1,6 @@
 "use server";
 
+import { estCeQueLOnFacture } from "@/lib/cadre-de-facturation";
 import { exigerFacturation } from "@/server/garde-action";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { declarerLEcriture } from "@/server/declarer-l-ecriture";
@@ -23,6 +24,7 @@ import {
   majDateTravauxFacture,
   majAutoliquidationFacture,
   majServicesALaPersonneFacture,
+  majCategorieDeLaFacture,
   majTvaClientFacture,
   manquesDeLaFactureAEmettre,
   FactureDejaEmiseError,
@@ -479,6 +481,7 @@ export async function majLigneDeFactureAction(
     quantite?: string;
     prixUnitaire?: string;
     unite?: string | null;
+    reference?: string | null;
     tauxTva?: string | null;
     miseEnForme?: unknown;
   }
@@ -841,6 +844,26 @@ export async function majAutoliquidationFactureAction(
       : { succes: false, erreur: r.raison };
   } catch (err) {
     logger.error("Sous-traitance non enregistrée", { erreur: err instanceof Error ? err.message : String(err) });
+    return { succes: false, erreur: "Le changement n'a pas pu être enregistré. Réessayez." };
+  }
+}
+
+/** « Cette facture » (son choix A du 27 décembre 2026). Un refus revient en valeur, avec sa phrase. */
+export async function majCategorieDeLaFactureAction(
+  factureId: string,
+  categorie: unknown
+): Promise<{ succes: true } | { succes: false; erreur: string }> {
+  const ctx = await getCurrentCtx();
+  await exigerFacturation(ctx, "dire ce que la facture porte");
+  if (!estCeQueLOnFacture(categorie)) return { succes: false, erreur: "Ce choix ne se lit pas." };
+  try {
+    const r = await majCategorieDeLaFacture(ctx, factureId, categorie);
+    declarerLEcriture();
+    return r.ok ? { succes: true } : { succes: false, erreur: r.raison };
+  } catch (err) {
+    logger.error("Ce que la facture porte non enregistré", {
+      erreur: err instanceof Error ? err.message : String(err),
+    });
     return { succes: false, erreur: "Le changement n'a pas pu être enregistré. Réessayez." };
   }
 }

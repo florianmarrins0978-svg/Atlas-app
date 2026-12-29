@@ -4,7 +4,9 @@ import { db, type DbOrTx } from "./client";
 /**
  * LES ENTREPRISES, UNE PAR UNE, POUR UNE TÂCHE PLANIFIÉE — impayés, fermetures,
  * préavis, notifications : le seul chemin par lequel le code parcourt toutes
- * les entreprises.
+ * les entreprises. **Et pour l'éditeur**, derrière `exigerEditeur` : ses
+ * factures Cause de tous les abonnés (`lesFacturesCause`, 28 décembre 2026),
+ * sans politique de plus sur les tables, chaque entreprise sous son contexte.
  *
  * **Le verrou de `entreprises`** (migrations 0271 et 0272, `ARCHITECTURE.md`
  * §779) ferme la table sans contexte : sous lui, une tâche qui la lirait directement

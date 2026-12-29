@@ -1,6 +1,6 @@
 # Le prix d'achat porte sa TVA, et en franchise le devis part du TTC
 
-*28 décembre 2026. Branche `claude/intelligent-bell-53zc8t`, au-dessus du lot « Une étiquette importée se lit comme scannée » (`42b428b`) et de `main` refusionné (`8af2d1b`). `ARCHITECTURE.md` §784. Sa planche : `appli/soignee/tva-du-prix-d-achat.html`.*
+*28 décembre 2026. Branche `claude/intelligent-bell-53zc8t`, au-dessus du lot « Une étiquette importée se lit comme scannée » (`42b428b`) et de `main` refusionné (`8af2d1b`). `ARCHITECTURE.md` §791. Sa planche : `appli/soignee/tva-du-prix-d-achat.html`.*
 
 ## Le verdict
 

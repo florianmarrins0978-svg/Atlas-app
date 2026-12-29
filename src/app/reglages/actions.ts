@@ -9,7 +9,8 @@ import { montantLu, rapprocher, type LigneImportee, type TarifExistant } from "@
 import { exigerProprietaire } from "@/server/autorisation";
 import { exigerFonction } from "@/server/garde-action";
 import { verifierLimite, LIMITES } from "@/server/rate-limit";
-import { mettreAJourEntreprise } from "@/server/repositories/entreprises";
+import { mettreAJourEntreprise, reglerCeQueVousFacturez } from "@/server/repositories/entreprises";
+import { estCeQueLOnFacture } from "@/lib/cadre-de-facturation";
 import { reglerExigibilite, reglerMethodeDesTaux } from "@/server/repositories/paiements-facture";
 import type { Exigibilite } from "@/lib/exigibilite-tva";
 import type { MethodeDesTaux } from "@/lib/methode-des-taux";
@@ -348,6 +349,25 @@ export async function mettreAJourPeriodiciteTvaAction(periodiciteTva: "mensuelle
   const e = await mettreAJourEntreprise(ctx, { periodiciteTva });
   declarerLEcriture();
   return { periodiciteTva: e?.periodiciteTva ?? PERIODICITE_TVA_PAR_DEFAUT };
+}
+
+/**
+ * « Vous facturez » (sa planche du 27 décembre 2026). Un refus revient en
+ * valeur, avec sa phrase : le message d'une exception levée ici ne lui
+ * arriverait jamais (`HANDOVER.md`, piège 0 ter).
+ */
+export async function reglerCeQueVousFacturezAction(valeur: unknown): Promise<{ ok: true } | { ok: false; raison: string }> {
+  const ctx = await getCurrentCtx();
+  await exigerProprietaire(ctx, "dire ce que vous facturez");
+  if (!estCeQueLOnFacture(valeur)) return { ok: false, raison: "Ce choix ne se lit pas." };
+  try {
+    await reglerCeQueVousFacturez(ctx, valeur);
+  } catch (err) {
+    logger.error("Ce que vous facturez non enregistré", { erreur: err instanceof Error ? err.message : String(err) });
+    return { ok: false, raison: "Le changement n'a pas pu être enregistré. Réessayez." };
+  }
+  declarerLEcriture();
+  return { ok: true };
 }
 
 /**

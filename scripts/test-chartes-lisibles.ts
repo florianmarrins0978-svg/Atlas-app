@@ -1,6 +1,7 @@
 import assert from "node:assert";
 import { readFileSync } from "node:fs";
 import { CHARTES, contraste, estSombre, type Charte } from "../src/lib/chartes";
+import { surPhoto } from "../src/lib/design-tokens";
 
 /**
  * TOUTES LES CHARTES SE LISENT — chacune, et sur chaque couple que l'écran pose.
@@ -91,6 +92,8 @@ const ABSOLUS: (Couple & { seuil: number })[] = [
   // `design-tokens.ts` à poser `surPlein = card` plutôt qu'un crème en clair.
   { quoi: "ce qu'on écrit sur l'accent plein (surPlein)", devant: (c) => c.jetons.card, derriere: (c) => c.jetons.rust, seuil: TEXTE },
   { quoi: "ce qu'on écrit sur le rouge d'alerte (surPlein)", devant: (c) => c.jetons.card, derriere: (c) => c.jetons.alerte, seuil: TEXTE },
+  // Sur sa photo, le nom de ce que la lecture a trouvé : la même pastille dans toutes les chartes.
+  { quoi: "le nom d'un cadre sur sa photo (surPhoto)", devant: () => surPhoto.surCadre, derriere: () => surPhoto.cadre, seuil: TEXTE },
   // Le fond de page sert lui aussi d'encre sur l'accent — `CalendrierPeriodes`.
   // (`ActionPrincipale` le faisait aussi ; supprimé le 8 septembre 2026, mort.)
   { quoi: "le fond de page écrit sur l'accent", devant: (c) => c.jetons.cream, derriere: (c) => c.jetons.rust, seuil: TEXTE },

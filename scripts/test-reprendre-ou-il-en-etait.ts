@@ -6,6 +6,7 @@ import {
   lienDeReprise,
   statutLabel,
   type EtatChantierPourAction,
+  type JalonsDeFin,
 } from "../src/lib/chantier-etat";
 
 // **« Il n'y a pas de mémoire dans les actions. »** — le patron, 13 août 2026.
@@ -46,7 +47,7 @@ const JADIS = new Date("2026-08-13T09:00:00Z");
 /** Un chantier neuf : rien n'a été fait. */
 // Typé explicitement : sans cela, `null` se déduit en type `null` et les jalons
 // posés plus bas ne s'y glissent plus.
-const NEUF: EtatChantierPourAction = {
+const NEUF: EtatChantierPourAction & Required<JalonsDeFin> = {
   photosCount: 0,
   aUneNoteVocale: false,
   informationsVerifieesAt: null,
@@ -54,6 +55,8 @@ const NEUF: EtatChantierPourAction = {
   devisGenereAt: null,
   devisEnvoyeAt: null,
   datePlanifiee: null,
+  termineAt: null,
+  factureEnvoyeeAt: null,
 };
 
 console.log("=== Reprendre où il en était ===\n");
@@ -359,6 +362,16 @@ cas("la reprise ne renvoie JAMAIS sur la fiche retirée", () => {
   }
 });
 
+cas("un chantier fini se reprend sur sa facture, plus sur le planning", () => {
+  // La batterie commune du 28 décembre 2026 : fini sans date, il n'est plus au
+  // planning (`estFini`), et « Planifier le chantier » y menait à vide.
+  for (const fin of [{ termineAt: JADIS }, { factureEnvoyeeAt: JADIS }]) {
+    for (const avant of [{ devisEnvoyeAt: JADIS }, { devisEnvoyeAt: JADIS, datePlanifiee: "2026-09-01" }]) {
+      assert.equal(lienDeReprise(CHANTIER, { ...NEUF, ...avant, ...fin }), `/chantiers/${CHANTIER}/facture`, JSON.stringify({ ...avant, ...fin }));
+    }
+  }
+});
+
 cas("la reprise et l'étape suivante ne peuvent pas diverger", () => {
   // Deux règles pour une même question finiraient par se contredire : la fiche
   // proposerait un geste et la liste en ouvrirait un autre. `lienDeReprise` est
@@ -376,10 +389,10 @@ cas("la reprise et l'étape suivante ne peuvent pas diverger", () => {
     const action = getNextAction(etat);
     assert.ok(action, "un chantier non planifié a toujours une étape suivante");
     const reprise = lienDeReprise(CHANTIER, etat);
-    // **La reprise EST l'écran de l'étape suivante, sans exception.** Elle en
-    // avait une jusqu'au 4 septembre 2026 — la fiche du chantier absorbait les
-    // photos et la dictée. Cette fiche partie, il ne reste qu'une règle, donc
-    // plus rien à faire diverger.
+    // **La reprise EST l'écran de l'étape suivante, tant qu'il n'est pas fini.**
+    // Elle avait une autre exception jusqu'au 4 septembre 2026 — la fiche du
+    // chantier absorbait les photos et la dictée. Fini, il n'a plus d'étape :
+    // il se reprend sur sa facture (cas précédent).
     assert.equal(
       reprise,
       getNextActionHref(CHANTIER, action),

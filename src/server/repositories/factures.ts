@@ -1,10 +1,13 @@
 import { and, asc, desc, eq, gt, inArray, isNotNull, isNull, or, sql } from "drizzle-orm";
 import Decimal from "decimal.js";
 import { withEntreprise } from "../db/with-entreprise";
-import { allureDesDocuments, attestationLue, formatNumeroDe, reconfirmerLeSiret, regimeDuCompte } from "./entreprises";
+import { allureDesDocuments, attestationLue, formatNumeroDe, habillageDesReglages, reconfirmerLeSiret, regimeDuCompte } from "./entreprises";
+import { reglagesARegler } from "./allures-documents";
+import type { TraceDocument } from "../pdf/document-commun";
 import { ecrireNumero, numeroDuDevisSurLePapier, repartChaqueAnnee } from "@/lib/numero-documents";
 import { lignesDuDocument } from "@/lib/preparation-devis";
 import { formeDuLibelle } from "@/lib/mise-en-forme";
+import { lireForme } from "@/lib/tableau-en-cases";
 import type { DbOrTx } from "../db/client";
 import {
   chantiers,
@@ -28,7 +31,7 @@ import { porterLesAcomptesNotes } from "./paiements-facture";
 import { composerFacturePdf, genererPdfFacture, type FacturePdfData } from "../pdf/facture-pdf";
 import { composerLePapierAPlacer, type PapierAPlacer } from "./papier-a-placer";
 import { fabriquerFactureX, pieceDeLaFacture } from "../pdf/facture-x-pdf";
-import { deposerDansLaTransaction, marquerLaPlateformeCoupee, plateformePourDeposer } from "./plateforme-facture";
+import { adresseDuClientPourLaPlateforme, deposerDansLaTransaction, marquerLaPlateformeCoupee, plateformePourDeposer } from "./plateforme-facture";
 import { transmettreALUrssafDansLaTransaction } from "./avance-immediate";
 import type { Refus as RefusDeLaPlateforme } from "../plateformes/api-commune";
 import { enregistrerObjet } from "../storage";
@@ -58,10 +61,12 @@ import { ligneDuPassage, ttcDuPassage } from "../../lib/contrats-entretien";
 import {
   dansLaPeriode,
   enAttenteDeReglement,
+  regimeDeCeQuiEstFacture,
   entreeDeLAcompte,
   entreesDuReleve,
   pourquoiDeLAcompte,
   type Exigibilite,
+  type RegimeDeLEntreprise,
   type EntreeReleve,
   type TvaDeLAcompte,
 } from "../../lib/exigibilite-tva";
@@ -75,11 +80,12 @@ import {
   porteUnAutreIban,
 } from "../../lib/modalites-paiement";
 import { uniteAdmise } from "../../lib/unite-de-ligne";
+import { referenceDuPrix } from "../../lib/prix-achat";
 import { arretDeLaFacture, compterLaFranchise, type ArretDuPlafond } from "../../lib/franchise-plafond";
 import { chiffresDeLAnnee } from "./franchise-plafond";
 import { dateDesTravauxProposee } from "../../lib/creneaux-chantier";
-import { manquesDeLaFacture, type Manque } from "../../lib/mentions-manquantes";
-import { estUneEntreprise, estUnClientPublic } from "../../lib/civilite";
+import { manquesDeLaFacture, type EmetteurAVerifier, type Manque } from "../../lib/mentions-manquantes";
+import { estUneEntreprise, estUnClientPublic, recoitLaFactureElectronique, siretDuClient } from "../../lib/civilite";
 import { caseParDefaut, laCaseExiste } from "../../lib/services-a-la-personne";
 import { papierServicesALaPersonne, type CaseDuDocument } from "./services-a-la-personne";
 import { delaiDePaiement, echeanceMaxJours, referenceChorusLue } from "../../lib/facture-publique";
@@ -93,6 +99,8 @@ import {
   rendreLesTaux,
 } from "./pieces-sans-tva";
 import { avecCivilite, type CiviliteChoisie, type CiviliteClient } from "../../lib/civilite";
+import { clientChange, clientDuBrouillon } from "../../lib/client-du-brouillon";
+import { categorieDeLaFacture, type CeQueLOnFacture } from "../../lib/cadre-de-facturation";
 import { regrouperParPiece, type PieceRegroupee, type Repartition } from "../../lib/tva-par-taux";
 
 // Fin de chantier, facture et TVA — docs/AGENT.md §2.3.
@@ -336,6 +344,8 @@ export type EntreprisePourFacture = Pick<
   | "mentionsLegalesPosition"
   | "regimeTva"
   | "numeroTva"
+  | "ceQueVousFacturez"
+  | "tvaExigibilite"
 >;
 
 export const COLONNES_EMETTEUR = {
@@ -361,8 +371,17 @@ export const COLONNES_EMETTEUR = {
   mentionsLegalesPosition: entreprises.mentionsLegalesPosition,
   regimeTva: entreprises.regimeTva,
   numeroTva: entreprises.numeroTva,
+  ceQueVousFacturez: entreprises.ceQueVousFacturez,
+  tvaExigibilite: entreprises.tvaExigibilite,
 } as const;
 
+/**
+ * **L'identité que chaque pièce fige de son émetteur** : la facture, et le
+ * contrat d'entretien, qui la fige telle quelle dans son en-tête (migration
+ * 0264, écrite en SQL). Ce que seule la facture y ajoute vit dans
+ * `emetteurDeLaFacture` : ajouté ici, il entrerait dans chaque contrat envoyé,
+ * et les contrats figés par la 0264 ne l'auraient pas.
+ */
 export function identiteDeLEmetteur(e: EntreprisePourFacture | undefined) {
   return {
     // **Le nom ne peut pas être vide en base**, et une facture sans émetteur
@@ -401,6 +420,17 @@ export function identiteDeLEmetteur(e: EntreprisePourFacture | undefined) {
   };
 }
 
+/** L'émetteur tel que la facture le fige : son identité, et ce que seule la facture porte. */
+export function emetteurDeLaFacture(e: EntreprisePourFacture | undefined) {
+  return {
+    ...identiteDeLEmetteur(e),
+    // Deux des mentions de la loi du 1er septembre 2027 (migration 0262),
+    // celles de l'émetteur : ce qu'il facture, et son option pour les débits.
+    entrepriseCeQueVousFacturez: e?.ceQueVousFacturez ?? null,
+    entrepriseTvaSurLesDebits: e ? e.tvaExigibilite === "debits" : null,
+  };
+}
+
 /**
  * L'émetteur tel qu'il est AUJOURD'HUI — ce qu'un brouillon portera en partant.
  *
@@ -409,41 +439,57 @@ export function identiteDeLEmetteur(e: EntreprisePourFacture | undefined) {
  * diverger (`CLAUDE.md` §3).
  */
 export async function emetteurDuJour(tx: DbOrTx, entrepriseId: string) {
+  return emetteurDeLaFacture(await entrepriseDuJour(tx, entrepriseId));
+}
+
+/** L'identité du jour, sans ce que seule la facture porte : ce que le contrat d'entretien fige. */
+export async function identiteDuJour(tx: DbOrTx, entrepriseId: string) {
+  return identiteDeLEmetteur(await entrepriseDuJour(tx, entrepriseId));
+}
+
+async function entrepriseDuJour(tx: DbOrTx, entrepriseId: string) {
   const [e] = await tx
     .select(COLONNES_EMETTEUR)
     .from(entreprises)
     .where(eq(entreprises.id, entrepriseId))
     .limit(1);
-  return identiteDeLEmetteur(e);
+  return e;
 }
 
 /**
- * L'adresse du client et celle du chantier, complétées depuis sa fiche si la
- * facture n'en portait pas.
+ * Un brouillon reprend de la fiche de son client ce qui lui manque, **EN BASE**
+ * (`clientDuBrouillon`), seulement tant qu'il est brouillon.
  *
- * **Seulement ce qui est VIDE**, et seulement sur un brouillon : l'adresse est
- * une mention obligatoire de la facture (242 nonies A, I-2°), et le refus
- * d'émettre l'envoie la compléter sur la fiche du client. Sans cette relecture,
- * la facture garderait le vide figé à sa création, et le refus ne se lèverait
- * jamais. Ce qui était rempli ne bouge pas : c'est ce que le devis portait.
+ * **Écrit, et non recomposé à chaque lecture — 26 décembre 2026.** La reprise
+ * se faisait au vol, à trois endroits (l'aperçu, le refus, l'émission) ;
+ * l'écran de la facture, la case des services à la personne à l'émission, la
+ * sous-traitance et l'échéance d'une mairie lisaient la ligne figée, et une
+ * même facture se disait « Entreprise » sur son PDF et « Mr. » sur son écran
+ * (revue du lot `docs/lot-notes-codees-factur-x.md`). Écrite dans la ligne,
+ * comme le brouillon d'un devis se réécrit depuis la fiche à chaque ouverture
+ * (`getOuCreerDevisBrouillon`), elle est la même pour tous. Une facture émise
+ * ne passe jamais ici : elle est immuable (trigger PostgreSQL).
  */
-async function adressesDuJour(
-  tx: DbOrTx,
-  f: { chantierId: string; clientAdresse: string | null; adresseChantier: string | null }
-) {
-  if (f.clientAdresse?.trim() && f.adresseChantier?.trim()) {
-    return { clientAdresse: f.clientAdresse, adresseChantier: f.adresseChantier };
-  }
+async function brouillonALaFiche(tx: DbOrTx, f: typeof factures.$inferSelect): Promise<typeof factures.$inferSelect> {
+  if (f.statut !== "brouillon") return f;
   const [fiche] = await tx
-    .select({ adresse: clients.adresse, adresseChantier: chantiers.adresseChantier })
+    .select({
+      nom: clients.nom,
+      adresse: clients.adresse,
+      adresseChantier: chantiers.adresseChantier,
+      civilite: clients.civilite,
+      siret: clients.siret,
+      aLEtranger: clients.aLEtranger,
+    })
     .from(chantiers)
     .leftJoin(clients, eq(clients.id, chantiers.clientId))
     .where(eq(chantiers.id, f.chantierId))
     .limit(1);
-  return {
-    clientAdresse: f.clientAdresse?.trim() ? f.clientAdresse : (fiche?.adresse ?? null),
-    adresseChantier: f.adresseChantier?.trim() ? f.adresseChantier : (fiche?.adresseChantier ?? null),
-  };
+  const repris = clientDuBrouillon(f, fiche ?? null);
+  if (!clientChange(f, repris)) return f;
+  const [relue] = await tx.update(factures).set(repris).where(eq(factures.id, f.id)).returning();
+  if (!relue) throw new Error("Facture introuvable");
+  return relue;
 }
 
 /** Une ligne d'une facture qui naît ou se reprend, avant d'avoir sa facture. */
@@ -488,6 +534,8 @@ function lignesDuDevis(lignes: (typeof lignesDevis.$inferSelect)[]): LigneDeLaFa
     tauxTva: l.tauxTva,
     // « 3 ml », pas « 3 » : l'unité suivait le devis et s'arrêtait ici (0092).
     unite: l.unite,
+    // Sa référence aussi : la facture en cases l'imprime dans sa colonne « Réf. » (0278).
+    reference: l.reference,
     ordre: l.ordre,
   }));
 }
@@ -610,7 +658,7 @@ async function poserLaFactureDuPassage(
       conditionsPaiement: null,
       clientNom: client?.nom ?? null,
       clientCivilite: client?.civilite ?? null,
-      clientSiret: client?.siret ?? null,
+      clientSiret: client ? siretDuClient(client) : null,
       clientAdresse: client?.adresse ?? null,
       clientTelephone: client?.telephone ?? null,
       clientEmail: client?.email ?? null,
@@ -774,7 +822,7 @@ async function poserLaFactureBrouillon(
       // De l'entreprise, à cet instant : l'émetteur et ses modalités de
       // paiement. L'ordre compte peu ici (les deux ne partagent aucune clé),
       // mais il se lit dans le sens de la règle.
-      ...identiteDeLEmetteur(entrepriseCourante),
+      ...emetteurDeLaFacture(entrepriseCourante),
       dateEmission: jourIso(maintenant),
       dateEcheance: jourIso(echeance),
       dateTravaux,
@@ -930,7 +978,7 @@ export async function creerFactureSansDevis(
         conditionsPaiement: null,
         clientNom: client?.nom ?? null,
         clientCivilite: client?.civilite ?? null,
-        clientSiret: client?.siret ?? null,
+        clientSiret: client ? siretDuClient(client) : null,
         clientAdresse: client?.adresse ?? null,
         clientTelephone: client?.telephone ?? null,
         clientEmail: client?.email ?? null,
@@ -951,12 +999,15 @@ export async function creerFactureSansDevis(
 
 export async function getFacturePourChantier(ctx: Ctx, chantierId: string) {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const [facture] = await tx
+    const [lue] = await tx
       .select()
       .from(factures)
       .where(eq(factures.chantierId, chantierId))
       .limit(1);
-    if (!facture) return null;
+    if (!lue) return null;
+    // Ce que l'écran montre est ce qui partira : la fiche complétée depuis
+    // s'écrit ici, comme à l'aperçu et à l'émission.
+    const facture = await brouillonALaFiche(tx, lue);
     const lignes = await tx
       .select()
       .from(lignesFacture)
@@ -1078,7 +1129,7 @@ export async function reprendreLeDevisSurLaFacture(
         // La sous-traitance vient du devis repris, avec ses taux : la facture
         // suit le devis, elle ne la décide pas (4 octobre 2026).
         ...instantane,
-        ...identiteDeLEmetteur(entrepriseCourante),
+        ...emetteurDeLaFacture(entrepriseCourante),
         tauxAvantAutoliquidation: null,
         // Le délai du devis repris, compté depuis la date de la facture.
         dateEcheance: jourIso(echeanceDuDelai(new Date(`${f.dateEmission}T00:00:00Z`), d.delaiPaiementJours, estUnClientPublic(d.clientNom, d.clientCivilite))),
@@ -1372,6 +1423,8 @@ export async function majLigneDeFacture(
     prixUnitaire?: string;
     /** « ml », « m³ »… — vide : aucune. Même colonne que le devis (0092). */
     unite?: string | null;
+    /** La référence de l'article (migration 0278), relue comme sur le devis : vide, aucune. */
+    reference?: string | null;
     tauxTva?: string | null;
     /** La forme de la description, posée au bandeau comme sur le devis (migration 0220). */
     miseEnForme?: unknown;
@@ -1431,6 +1484,7 @@ export async function majLigneDeFacture(
         prixUnitaire: prixUnitaire.valeur,
         montant,
         ...(champs.unite !== undefined ? { unite: uniteAdmise(champs.unite) } : {}),
+        ...(champs.reference !== undefined ? { reference: referenceDuPrix(champs.reference) } : {}),
         // **La forme se relit ici, jamais telle qu'elle arrive** : l'action
         // s'appelle avec l'objet qu'on veut. Seuls les morceaux de la liste
         // fermée passent, et seulement si leur texte redonne le libellé
@@ -1540,6 +1594,7 @@ export async function lierEnForfaitSurLaFacture(
       prixUnitaire: l.prixUnitaire,
       unite: l.unite,
       tauxTva: l.tauxTva,
+      reference: l.reference,
       lignesDuForfait: lireLesLignesDeFactureDuForfait(l.lignesDuForfait),
     }));
     const forfait = regle.forfait;
@@ -1600,6 +1655,7 @@ export async function delierLeForfaitDeLaFacture(
           prixUnitaire: g.prixUnitaire,
           montant: montantDeLaLigne(g.quantite, g.prixUnitaire),
           unite: g.unite,
+          reference: g.reference,
           tauxTva: garde.sansTva ? TAUX_SANS_TVA : g.tauxTva,
           ordre: forfait.ordre + rang,
           supplement: forfait.supplement,
@@ -1977,6 +2033,24 @@ export async function majAutoliquidationFacture(
 }
 
 /**
+ * « Cette facture » (son choix A du 27 décembre 2026) : chez qui fait les
+ * deux, ce que la facture porte. Elle se change tant qu'elle est un
+ * brouillon ; l'action a déjà lu la valeur.
+ */
+export async function majCategorieDeLaFacture(
+  ctx: Ctx,
+  factureId: string,
+  categorie: CeQueLOnFacture
+): Promise<{ ok: true; categorie: CeQueLOnFacture } | Refus> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const garde = await factureEncoreEnBrouillon(tx, factureId);
+    if (!garde.ok) return garde;
+    await tx.update(factures).set({ categorieOperations: categorie }).where(eq(factures.id, factureId));
+    return { ok: true, categorie };
+  });
+}
+
+/**
  * LA CASE « SERVICES À LA PERSONNE » DE LA FACTURE (migration 0178).
  *
  * Reprise du devis, elle **se change encore tant que la facture est un
@@ -2051,42 +2125,69 @@ export async function majTvaClientFacture(
 }
 
 /**
+ * L'ÉMETTEUR DU JOUR TEL QUE LES MANQUES D'UNE FACTURE LE LISENT : celui que
+ * la pièce portera en partant (`emetteurDuJour`), et le drapeau du registre,
+ * qu'elle n'imprime pas. La facture des travaux et la facture d'acompte le
+ * lisent pareil.
+ */
+export async function emetteurAVerifierDuJour(
+  tx: DbOrTx,
+  entrepriseId: string
+): Promise<{ emetteur: Awaited<ReturnType<typeof emetteurDuJour>>; aVerifier: EmetteurAVerifier }> {
+  const e = await emetteurDuJour(tx, entrepriseId);
+  const [drapeau] = await tx
+    .select({ siretAConfirmer: entreprises.siretAConfirmer })
+    .from(entreprises)
+    .where(eq(entreprises.id, entrepriseId))
+    .limit(1);
+  return {
+    emetteur: e,
+    aVerifier: {
+      nom: e.entrepriseNom,
+      adresse: e.entrepriseAdresse,
+      siret: e.entrepriseSiret,
+      formeJuridique: e.entrepriseFormeJuridique,
+      capitalSocial: e.entrepriseCapitalSocial,
+      villeRcs: e.entrepriseVilleRcs,
+      mediateurNom: e.entrepriseMediateurNom,
+      assureurDecennale: e.entrepriseAssureurDecennale,
+      regimeTva: e.entrepriseRegimeTva,
+      numeroTva: e.entrepriseNumeroTva,
+      telephone: e.entrepriseTelephone,
+      email: e.entrepriseEmail,
+      adresseAssureurDecennale: e.entrepriseAdresseAssureurDecennale,
+      siretAConfirmer: drapeau?.siretAConfirmer ?? false,
+      attestationDecennale: !!e.entrepriseAttestationDecennaleCle,
+    },
+  };
+}
+
+/**
  * Ce qui manque à la facture pour partir en règle — son choix 1A du 3 octobre
  * 2026. Lu sur l'émetteur DU JOUR, celui que la pièce portera en partant
- * (`emetteurDuJour`), et sur le client figé sur la facture.
+ * (`emetteurDuJour`), et sur le client figé sur la facture, au jour où elle
+ * partirait (le SIRET du client au 1er septembre 2027).
  */
-export async function manquesDeLaFactureAEmettre(ctx: Ctx, factureId: string): Promise<Manque[]> {
+export async function manquesDeLaFactureAEmettre(ctx: Ctx, factureId: string, maintenant: Date = new Date()): Promise<Manque[]> {
   await reconfirmerLeSiret(ctx);
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const [f] = await tx.select().from(factures).where(eq(factures.id, factureId)).limit(1);
-    if (!f) return [];
-    const e = await emetteurDuJour(tx, ctx.entrepriseId);
-    const [drapeau] = await tx
-      .select({ siretAConfirmer: entreprises.siretAConfirmer })
-      .from(entreprises)
-      .where(eq(entreprises.id, ctx.entrepriseId))
-      .limit(1);
-    const adresses = await adressesDuJour(tx, f);
+    const [lue] = await tx.select().from(factures).where(eq(factures.id, factureId)).limit(1);
+    if (!lue) return [];
+    const f = await brouillonALaFiche(tx, lue);
+    const { emetteur: e, aVerifier } = await emetteurAVerifierDuJour(tx, ctx.entrepriseId);
     return manquesDeLaFacture(
+      aVerifier,
       {
-        nom: e.entrepriseNom,
-        adresse: e.entrepriseAdresse,
-        siret: e.entrepriseSiret,
-        formeJuridique: e.entrepriseFormeJuridique,
-        capitalSocial: e.entrepriseCapitalSocial,
-        villeRcs: e.entrepriseVilleRcs,
-        mediateurNom: e.entrepriseMediateurNom,
-        assureurDecennale: e.entrepriseAssureurDecennale,
-        regimeTva: e.entrepriseRegimeTva,
-        numeroTva: e.entrepriseNumeroTva,
-        telephone: e.entrepriseTelephone,
-        email: e.entrepriseEmail,
-        adresseAssureurDecennale: e.entrepriseAdresseAssureurDecennale,
-        siretAConfirmer: drapeau?.siretAConfirmer ?? false,
-        attestationDecennale: !!e.entrepriseAttestationDecennaleCle,
+        nom: f.clientNom,
+        adresse: f.clientAdresse,
+        adresseChantier: f.adresseChantier,
+        civilite: f.clientCivilite,
+        aLEtranger: f.clientALEtranger,
+        siret: f.clientSiret,
       },
-      { nom: f.clientNom, adresse: adresses.clientAdresse, adresseChantier: adresses.adresseChantier },
-      { active: f.autoliquidation, numeroTvaClient: f.clientNumeroTva }
+      { active: f.autoliquidation, numeroTvaClient: f.clientNumeroTva },
+      e.entrepriseCeQueVousFacturez,
+      jourIso(maintenant)
     );
   });
 }
@@ -2284,7 +2385,8 @@ export type FactureAImprimer = Pick<
   | "entrepriseFormeJuridique" | "entrepriseCapitalSocial" | "entrepriseVilleRcs"
   | "entrepriseAssureurDecennale" | "entrepriseAdresseAssureurDecennale" | "entrepriseContratDecennale" | "entrepriseCouvertureDecennale"
   | "entrepriseMediateurNom" | "entrepriseMediateurCoordonnees" | "entrepriseMentionsLegalesPosition"
-  | "entrepriseNumeroTva" | "dateTravaux" | "autoliquidation" | "clientNumeroTva" | "clientSiret"
+  | "entrepriseNumeroTva" | "dateTravaux" | "autoliquidation" | "clientNumeroTva" | "clientSiret" | "clientALEtranger"
+  | "entrepriseCeQueVousFacturez" | "entrepriseTvaSurLesDebits" | "categorieOperations"
   | "clientNumeroEngagement" | "clientCodeService"
   | "clientNom" | "clientCivilite" | "clientAdresse" | "clientTelephone" | "adresseChantier"
   | "conditionsPaiement" | "devise" | "tauxTva" | "reductionPourcent"
@@ -2292,7 +2394,7 @@ export type FactureAImprimer = Pick<
 
 export type LigneAImprimer = Pick<
   typeof lignesFacture.$inferSelect,
-  "libelle" | "quantite" | "prixUnitaire" | "montant" | "tauxTva" | "unite" | "supplement" | "ordre"
+  "libelle" | "quantite" | "prixUnitaire" | "montant" | "tauxTva" | "unite" | "reference" | "supplement" | "ordre"
 > & {
   /** La forme de la description (migration 0220) ; absente, elle s'écrit en texte simple. */
   miseEnForme?: unknown;
@@ -2312,6 +2414,8 @@ export function donneesFacture(
     dateTravaux: f.dateTravaux,
     autoliquidation: f.autoliquidation,
     numeroDevis: complements.numeroDevis,
+    categorieOperations: categorieDeLaFacture(f.entrepriseCeQueVousFacturez, f.categorieOperations),
+    tvaSurLesDebits: f.entrepriseTvaSurLesDebits === true,
     // Le même papier que le devis (migration 0092).
     mainDoeuvreHt: f.mainDoeuvreHt,
     titre: f.titre,
@@ -2349,6 +2453,7 @@ export function donneesFacture(
     clientNom: f.clientNom,
     clientCivilite: f.clientCivilite,
     clientSiret: f.clientSiret,
+    clientALEtranger: f.clientALEtranger,
     clientNumeroEngagement: f.clientNumeroEngagement,
     clientCodeService: f.clientCodeService,
     clientAdresse: f.clientAdresse,
@@ -2381,6 +2486,8 @@ export function donneesFacture(
         // ventilerait tout sur le taux du document (migration 0073).
         tauxTva: l.tauxTva,
         unite: l.unite,
+        // Sa référence, que la facture en cases imprime dans sa colonne (migration 0278).
+        reference: l.reference,
         // **Et son bloc avec lui (migration 0082).** Sans cette ligne, le titre
         // « TRAVAUX SUPPLÉMENTAIRES » du PDF ne s'affichait JAMAIS : les lignes
         // arrivaient sans la colonne, et tout retombait dans le bloc du devis.
@@ -2423,13 +2530,14 @@ export async function genererPdfFacturePourApercu(ctx: Ctx, factureId: string): 
   });
 }
 
-async function cetteFactureAImprimer(tx: DbOrTx, entrepriseId: string, f: typeof factures.$inferSelect) {
+async function cetteFactureAImprimer(tx: DbOrTx, entrepriseId: string, lue: typeof factures.$inferSelect) {
+  const f = await brouillonALaFiche(tx, lue);
   const lignes = await tx.select().from(lignesFacture).where(eq(lignesFacture.factureId, f.id));
   // Un brouillon s'affiche avec l'émetteur qu'il emportera (`emettreFacture`) ;
   // une pièce émise, avec celui qu'elle porte, et rien d'autre.
   const papier =
     f.statut === "brouillon"
-      ? { ...f, ...(await emetteurDuJour(tx, entrepriseId)), ...(await adressesDuJour(tx, f)) }
+      ? { ...f, ...(await emetteurDuJour(tx, entrepriseId)) }
       : f;
   return {
     donnees: donneesFacture(papier, lignes, await complementsDeLaFacture(tx, entrepriseId, f)),
@@ -2438,20 +2546,45 @@ async function cetteFactureAImprimer(tx: DbOrTx, entrepriseId: string, f: typeof
 }
 
 /**
- * La page de « Placer mon logo », pour la facture : la règle du devis
- * (`papierPourPlacerLeLogo`). Sa dernière facture envoyée, sinon son dernier
- * brouillon ; sans aucune, `null` : jamais une facture d'exemple.
+ * La facture sur laquelle il règle son papier, la règle du devis
+ * (`sonDevisDeReglage`) : sa dernière envoyée, sinon son dernier brouillon ;
+ * sans aucune, `null` : jamais une facture d'exemple.
  */
+async function saFactureDeReglage(tx: DbOrTx) {
+  const [f] = await tx
+    .select()
+    .from(factures)
+    .orderBy(desc(sql`${factures.statut} <> 'brouillon'`), sql`${factures.emiseLe} desc nulls last`, desc(factures.createdAt))
+    .limit(1);
+  return f ?? null;
+}
+
+/** La page de « Placer mon logo », pour la facture (`papierPourPlacerLeLogo`). */
 export async function papierDeLaFacturePourPlacerLeLogo(ctx: Ctx): Promise<PapierAPlacer | null> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const [f] = await tx
-      .select()
-      .from(factures)
-      .orderBy(desc(sql`${factures.statut} <> 'brouillon'`), sql`${factures.emiseLe} desc nulls last`, desc(factures.createdAt))
-      .limit(1);
+    const f = await saFactureDeReglage(tx);
     if (!f) return null;
     const { donnees, habillage } = await cetteFactureAImprimer(tx, ctx.entrepriseId, f);
     return composerLePapierAPlacer(tx, ctx.entrepriseId, "facture", habillage, (h) => composerFacturePdf(donnees, h));
+  });
+}
+
+/**
+ * La page de « Votre tableau », pour la facture (sa B du 28 décembre 2026) :
+ * la règle du devis (`papierDuTableau`), sur sa facture de réglage.
+ */
+export async function papierDuTableauDeLaFacture(
+  ctx: Ctx
+): Promise<{ pdf: Uint8Array; parties: NonNullable<TraceDocument["parties"]> } | null> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const f = await saFactureDeReglage(tx);
+    if (!f) return null;
+    const { donnees, habillage } = await cetteFactureAImprimer(tx, ctx.entrepriseId, f);
+    const { pdf, trace } = await composerFacturePdf(donnees, {
+      ...habillage,
+      ...(await habillageDesReglages(await reglagesARegler(tx, ctx.entrepriseId, "facture"))),
+    });
+    return { pdf, parties: (trace.parties ?? []).filter((p) => p.page === 1) };
   });
 }
 
@@ -2473,7 +2606,8 @@ export async function papierDeLaFacturePourPlacerLeLogo(ctx: Ctx): Promise<Papie
  * gardé ; elle prend l'allure du jour, faute de mieux. Le logo, lui, n'a
  * jamais été figé ; **sa place, si** (migration 0222) : celle du jour de
  * l'émission, `null` voulant dire la place d'avant, que toute facture plus
- * ancienne portait.
+ * ancienne portait. **Sa forme de même** (migration 0278) : en cases ou
+ * Cause, celle de l'émission.
  */
 export async function pdfExemplaireAcquitte(
   tx: DbOrTx,
@@ -2488,6 +2622,7 @@ export async function pdfExemplaireAcquitte(
     ...habillage,
     allure: allure ?? habillage.allure,
     places: lirePlaces(f.docPlaces),
+    forme: lireForme(f.docForme, "facture"),
   });
 }
 
@@ -2519,12 +2654,7 @@ export async function genererPdfFactureExemple(ctx: Ctx, maintenant: Date = new 
  * rien écrire, ni numéro pris (`numeroSansLePrendre`).
  */
 async function exempleAImprimer(tx: DbOrTx, entrepriseId: string, maintenant: Date) {
-  const [e] = await tx
-    .select(COLONNES_EMETTEUR)
-    .from(entreprises)
-    .where(eq(entreprises.id, entrepriseId))
-    .limit(1);
-  const identite = identiteDeLEmetteur(e);
+  const identite = await emetteurDuJour(tx, entrepriseId);
   const exemple = factureDExemple(identite.entrepriseRegimeTva);
   const jour = jourIso(maintenant);
   const f: FactureAImprimer = {
@@ -2535,8 +2665,12 @@ async function exempleAImprimer(tx: DbOrTx, entrepriseId: string, maintenant: Da
     dateEcheance: null,
     dateTravaux: jour,
     autoliquidation: false,
+    // L'exemple porte le réglage de l'artisan, comme ses factures : rien de
+    // choisi sur une facture qui n'existe pas.
+    categorieOperations: null,
     clientNumeroTva: null,
     clientSiret: null,
+    clientALEtranger: null,
     clientNumeroEngagement: null,
     clientCodeService: null,
     mainDoeuvreHt: null,
@@ -2650,9 +2784,12 @@ async function emettreDansLaBase(
   { malgreLePlafond, versLUrssaf, enPdf }: { malgreLePlafond: boolean; versLUrssaf: boolean; enPdf: boolean }
 ) {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const [avant] = await tx.select().from(factures).where(eq(factures.id, factureId)).limit(1);
-    if (!avant) throw new Error("Facture introuvable");
-    if (avant.statut === "emise") throw new FactureDejaEmiseError();
+    const [lue] = await tx.select().from(factures).where(eq(factures.id, factureId)).limit(1);
+    if (!lue) throw new Error("Facture introuvable");
+    if (lue.statut === "emise") throw new FactureDejaEmiseError();
+    // Le client du jour, écrit avant tout le reste : la pièce, sa case et sa
+    // Factur-X lisent la même ligne.
+    const avant = await brouillonALaFiche(tx, lue);
 
     // La même règle que le bandeau de l'écran (`repriseDuDevis`), appelée ici
     // pour qu'aucun chemin ne fasse partir une facture sur un devis dépassé.
@@ -2718,7 +2855,6 @@ async function emettreDansLaBase(
       const arret = arretDeLaFacture(compte, totalHt.toFixed(2));
       if (arret) throw new FacturePasseLePlafondError(arret);
     }
-    const adresses = await adressesDuJour(tx, avant);
 
     // La pièce est figée au moment de l'émission, jamais régénérée ensuite :
     // une facture émise est immuable (trigger PostgreSQL), et un PDF reconstruit
@@ -2742,18 +2878,20 @@ async function emettreDansLaBase(
     // **Une entreprise reçoit une Factur-X** (`ARCHITECTURE.md` §555) : le
     // même papier, polices embarquées, sans verrou, son XML dedans. C'est
     // cette pièce-là qui s'archive et que son lien sert.
-    const donnees = donneesFacture({ ...avant, ...emetteur, ...adresses, ...dates }, lignes, complements);
+    const donnees = donneesFacture({ ...avant, ...emetteur, ...dates }, lignes, complements);
     // **Avec une plateforme reliée, rien ne part sans elle** (son choix 3 B) :
     // une Factur-X que la règle refuse, une liaison coupée ou une plateforme
     // muette défont l'émission entière, numéro compris. Sans plateforme, la
     // pièce part comme avant (`pieceDeLaFacture`).
-    const plateforme = estUneEntreprise(donnees.clientNom, donnees.clientCivilite)
+    const plateforme = recoitLaFactureElectronique({ nom: donnees.clientNom, civilite: donnees.clientCivilite, aLEtranger: donnees.clientALEtranger })
       ? await plateformePourDeposer(tx, ctx.entrepriseId)
       : null;
     if (plateforme && !plateforme.ok) throw new FacturePasPriseParLaPlateformeError(plateforme);
     let pdfBytes: Uint8Array;
     if (plateforme) {
-      const fx = await fabriquerFactureX(donnees, habillage2, maintenant);
+      const adresse = await adresseDuClientPourLaPlateforme(plateforme, { nom: donnees.clientNom ?? null, siret: donnees.clientSiret ?? null });
+      if (!adresse.ok) throw new FacturePasPriseParLaPlateformeError(adresse);
+      const fx = await fabriquerFactureX({ ...donnees, clientAdresseElectronique: adresse.adresse }, habillage2, maintenant);
       if (!fx.ok) {
         throw new FacturePasPriseParLaPlateformeError({
           ok: false,
@@ -2790,7 +2928,6 @@ async function emettreDansLaBase(
         emiseLe: maintenant,
         envoyeeEnPdfLe: enPdf ? maintenant : null,
         ...emetteur,
-        ...adresses,
         ...dates,
         docTypographie: allureFigee.typographie,
         docFond: allureFigee.fond,
@@ -2799,6 +2936,9 @@ async function emettreDansLaBase(
         // 0222). `null` : comme aujourd'hui, et c'est aussi ce que toute
         // facture émise avant ce lot portait. Rien à écrire en clair ici.
         docPlaces: habillage2.places,
+        // **Sa forme aussi** (migration 0278) : `null`, la forme Cause, que
+        // toute facture émise avant portait.
+        docForme: habillage2.forme,
         totalHt: totalHt.toFixed(2),
         totalTva: totalTva.toFixed(2),
         totalTtc: totalTtc.toFixed(2),
@@ -3001,6 +3141,12 @@ export type LigneReleveTva = {
    */
   motif?: "emission" | "paiement" | "avoir" | "acompte";
   /**
+   * Le régime sous lequel elle est entrée : le réglage, sauf pour une vente de
+   * biens, entrée à sa facture (`regimeDeCeQuiEstFacture`). Le mot de son
+   * montant en dépend (`motDuMontant`).
+   */
+  regime: Exigibilite;
+  /**
    * Comment la ligne se répartit entre les taux de sa pièce, telle que la
    * règle l'a comptée (`entreesDuReleve`) : la page par taux la lit ici, sans
    * relire les lignes de la facture.
@@ -3019,7 +3165,16 @@ export type ReleveTva = {
   totalHt: string;
   totalTva: string;
   totalTtc: string;
-  /** Sous quel régime ce relevé a été calculé — l'écran doit pouvoir le dire. */
+  /**
+   * Son réglage, tel qu'il l'a écrit : chaque facture du relevé a été lue
+   * dessus (`regimeDeCeQuiEstFacture`), et Mon entreprise le montre coché.
+   */
+  reglage: Exigibilite;
+  /**
+   * Le régime de ce qu'il facture : ce que l'écran annonce quand aucune ligne
+   * ne parle. Aux débits chez qui ne vend que des biens, quel que soit le
+   * réglage.
+   */
   regime: Exigibilite;
   /** Ce qui n'y est pas encore, et qui attend son paiement. Zéro aux débits. */
   enAttente: { nombre: number; ttc: string; tva: string };
@@ -3039,8 +3194,8 @@ export async function releveTvaCollectee(ctx: Ctx, debut: string, fin: string): 
   // encaissements — le défaut légal d'une prestation de services —, une facture
   // n'entre au relevé qu'à hauteur de ce qui a été reçu, à la date où il l'a
   // été. Aux débits, elle y entre entière le jour de son émission.
-  const [regime, lus] = await Promise.all([exigibiliteDe(ctx), ceQueLeReleveLit(ctx)]);
-  return assemblerReleve(lus, debut, fin, regime);
+  const [entreprise, lus] = await Promise.all([exigibiliteDe(ctx), ceQueLeReleveLit(ctx)]);
+  return assemblerReleve(lus, debut, fin, entreprise);
 }
 
 /**
@@ -3064,11 +3219,11 @@ export async function relevesSousLesDeuxRegimes(
   debut: string,
   fin: string
 ): Promise<{ retenu: ReleveTva; autre: ReleveTva }> {
-  const [regime, lus] = await Promise.all([exigibiliteDe(ctx), ceQueLeReleveLit(ctx)]);
-  const oppose: Exigibilite = regime === "encaissements" ? "debits" : "encaissements";
+  const [entreprise, lus] = await Promise.all([exigibiliteDe(ctx), ceQueLeReleveLit(ctx)]);
+  const oppose: Exigibilite = entreprise.reglage === "encaissements" ? "debits" : "encaissements";
   return {
-    retenu: assemblerReleve(lus, debut, fin, regime),
-    autre: assemblerReleve(lus, debut, fin, oppose),
+    retenu: assemblerReleve(lus, debut, fin, entreprise),
+    autre: assemblerReleve(lus, debut, fin, { ...entreprise, reglage: oppose }),
   };
 }
 
@@ -3105,12 +3260,12 @@ export function piecesDuReleve(releve: ReleveTva): PieceDuReleve[] {
   return regrouperParPiece(releve.lignes).map((p) => ({ ...p, ttcDeLaFacture: p.lignes[0].ttcDeLaFacture }));
 }
 
-/** Ce que les factures déjà lues donnent, sous un régime donné. */
+/** Ce que les factures déjà lues donnent, sous un réglage donné. */
 function assemblerReleve(
   lus: Awaited<ReturnType<typeof ceQueLeReleveLit>>,
   debut: string,
   fin: string,
-  regime: Exigibilite
+  { reglage, vousFacturez }: RegimeDeLEntreprise
 ): ReleveTva {
   const avecPaiements = lus.factures;
   const lignes: LigneReleveTva[] = [];
@@ -3118,7 +3273,7 @@ function assemblerReleve(
   // art. 269-2-a et c), sur ce qu'il a figé, sous le numéro de son devis.
   // Avant sa facture, il n'a qu'elle ; repris par une facture émise, il sort
   // d'`entreesDuReleve` comme le reste : la même ligne, au même mois.
-  const ligneDeLAcompte = (e: EntreeReleve, tva: TvaDeLAcompte): LigneReleveTva => ({
+  const ligneDeLAcompte = (e: EntreeReleve, tva: TvaDeLAcompte, regimeDeLaLigne: Exigibilite): LigneReleveTva => ({
     factureId: null,
     numeroCommercial: tva.devis,
     dateEmission: e.date,
@@ -3128,20 +3283,24 @@ function assemblerReleve(
     totalTva: e.tva,
     totalTtc: e.ttc,
     motif: "acompte",
+    regime: regimeDeLaLigne,
     repartition: e.repartition,
     pourquoi: pourquoiDeLAcompte(tva),
     ttcDeLaFacture: null,
   });
   for (const a of lus.acomptes) {
-    if (dansLaPeriode(a, debut, fin)) lignes.push(ligneDeLAcompte(entreeDeLAcompte(a), a.tvaDeLAcompte));
+    if (dansLaPeriode(a, debut, fin)) lignes.push(ligneDeLAcompte(entreeDeLAcompte(a), a.tvaDeLAcompte, reglage));
   }
+  // **Chaque facture sous le régime de ce qu'elle porte** : une vente compte
+  // le mois de sa facture, quel que soit le réglage (`regimeDeCeQuiEstFacture`).
+  const regimeDe = (f: (typeof avecPaiements)[number]) => regimeDeCeQuiEstFacture(f.categorie, reglage);
   for (const f of avecPaiements) {
-    for (const e of entreesDuReleve(f, f.paiements, regime, f.taux)) {
+    for (const e of entreesDuReleve(f, f.paiements, regimeDe(f), f.taux)) {
       if (!dansLaPeriode(e, debut, fin)) continue;
       if (e.motif === "acompte") {
         const tva = e.acompte?.tvaDeLAcompte;
         if (!tva) throw new Error(`L'acompte du ${e.date} sur la facture ${f.numeroCommercial} a des parts figées sans leur devis.`);
-        lignes.push(ligneDeLAcompte(e, tva));
+        lignes.push(ligneDeLAcompte(e, tva, regimeDe(f)));
         continue;
       }
       lignes.push({
@@ -3158,6 +3317,7 @@ function assemblerReleve(
         totalTva: e.tva,
         totalTtc: e.ttc,
         motif: e.motif,
+        regime: regimeDe(f),
         repartition: e.repartition,
         pourquoi: e.pourquoi ?? null,
         ttcDeLaFacture: e.motif === "avoir" ? null : f.totalTtc,
@@ -3203,11 +3363,9 @@ function assemblerReleve(
     totalHt: somme("totalHt"),
     totalTva: somme("totalTva"),
     totalTtc: somme("totalTtc"),
-    regime,
-    enAttente: enAttenteDeReglement(
-      avecPaiements.map((f) => ({ facture: f, paiements: f.paiements, taux: f.taux })),
-      regime
-    ),
+    reglage,
+    regime: regimeDeCeQuiEstFacture(vousFacturez, reglage),
+    enAttente: enAttenteDeReglement(avecPaiements.map((f) => ({ facture: f, paiements: f.paiements, regime: regimeDe(f), taux: f.taux }))),
   };
 }
 

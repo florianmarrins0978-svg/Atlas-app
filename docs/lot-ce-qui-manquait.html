@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Reprendre son devis, lot 3 : ce que le lot 2 laissait ouvert</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="reprendre-son-devis-lot-3--ce-que-le-lot-2-laissait-ouvert">Reprendre son devis, lot 3 : ce que le lot 2 laissait ouvert</h1>
+<p><em>27 décembre 2026, branche <code>claude/pensive-noether-enq6ik</code>, avec les lots 1 et 2. Niveau 3 (la migration 0277 du lot 2) : la batterie (<code>npm run verifier:avant-livraison</code>) et <code>main</code> attendent son « oui ».</em></p>
+<h2 id="le-verdict">Le verdict</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Point ouvert au lot 2</th>
+<th>Verdict</th>
+<th>Ce qui le fonde</th>
+</tr></thead><tbody>
+<tr>
+<td>sa photo, chaque partie lue encadrée et nommée (l'étape « Lu » de la planche)</td>
+<td><strong>fait</strong></td>
+<td>la consigne rend <code>cadres</code> dans <code>tableau</code>, <code>src/server/ai/services/lire-allure-devis.ts</code> ; <code>cadresDeLaLecture</code>, <code>nomDeLaPartieLue</code>, <code>src/lib/tableau-en-cases.ts</code> ; <code>cadresLus</code>, <code>src/lib/logo-de-la-photo.ts</code> ; <code>SaPageLue</code>, <code>src/components/atlas/reglages/SaPageLue.tsx</code> ; <code>scripts/eprouver-photo-du-devis.mts</code> (le banc, au doigt, photo et PDF)</td>
+</tr>
+<tr>
+<td>chaque nom du côté où la page est libre, comme la planche</td>
+<td><strong>fait</strong></td>
+<td>le premier côté libre parmi haut, bas, gauche, droite, sur la photo, sans toucher un autre cadre ni un nom posé, à la vraie forme de sa page (une capture, une page couchée, un PDF qui n'est pas en A4) : <code>cadresLus</code>, <code>placeDuNomLu</code>, <code>pageRecue</code>, <code>joindreLaPage</code> ; <code>scripts/test-logo-de-la-photo.ts</code></td>
+</tr>
+<tr>
+<td>ce qu'il a lu, dit même sans cadre</td>
+<td><strong>fait</strong></td>
+<td>une partie dont la lecture n'a pas rendu le cadre, ou toutes quand son téléphone n'a pas peint sa page, se nomment dans « Repris » (« votre tableau (2 totaux) ») : <code>partiesDites</code>, <code>src/lib/tableau-en-cases.ts</code> ; <code>scripts/test-allure-photo-db.ts</code></td>
+</tr>
+<tr>
+<td>ses coordonnées au bas de chaque page du devis en cases</td>
+<td><strong>fait</strong> jusqu'à 545 caractères d'identité ; <strong>ouvert</strong> au delà</td>
+<td><code>poserLeBasDePage</code>, <code>porteSesCoordonnees</code>, <code>src/server/pdf/document-commun.ts</code> ; <code>scripts/test-tableau-en-cases-pdf.ts</code> ; en base, sur le vrai devis, un artisan et une société : <code>scripts/test-tableau-en-cases-db.ts</code> ; au delà de 545 caractères (une adresse de 370 lettres), une quatrième ligne à 5 points monte dans la place des textes posés : <code>TODO.md</code></td>
+</tr>
+<tr>
+<td>la consigne <code>tableau</code> jouée sur un vrai modèle</td>
+<td><strong>pas vérifiable ICI</strong> : OpenAI répond 429 (crédit épuisé)</td>
+<td><code>scripts/eprouver-tableau-de-la-photo.mts</code> vérifie aussi les cadres ; à jouer sur son espace</td>
+</tr>
+<tr>
+<td>taper une référence à la main sur une ligne</td>
+<td><strong>pas codé</strong> : la planche d'abord (<code>CLAUDE.md</code> §3 bis), faite après ce lot, attend son choix</td>
+<td><code>appli/soignee/sa-reference-sur-la-ligne.html</code>, <code>docs/lot-planches-reference-et-facture.md</code> (sur <code>main</code>)</td>
+</tr>
+<tr>
+<td>la facture en cases</td>
+<td><strong>pas codé</strong> : la planche, faite après ce lot, attend son choix</td>
+<td><code>appli/soignee/la-facture-en-cases.html</code> (sur <code>main</code>)</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
+<ul>
+<li>le bloc des coordonnées au pied de la dernière page : elles sont au bas de chaque page, <code>poserLeBasDePage</code> ;</li>
+<li><code>ceQuiAEteLu</code> : chaque partie se nomme une fois, sur son cadre ou dans la parenthèse de « Repris », <code>partiesDites</code> et <code>nomDeLaPartieLue</code> ;</li>
+<li><code>enMilliemes</code> et <code>unObjet</code>, locaux à <code>lire-allure-devis.ts</code>, et les deux copies de <code>objet</code> dans <code>src/lib</code> (<code>tableau-en-cases.ts</code>, <code>reglages-du-papier.ts</code>) : <code>cadreEnMilliemes</code> et <code>objet</code>, <code>src/lib/logo-de-la-photo.ts</code> ;</li>
+<li>le compte <code>deTrop</code> de <code>avecLesTextesDeLaPhoto</code> : la liste des textes refusés, pour ne pas encadrer une phrase que sa page pleine n'a pas prise ;</li>
+<li>la règle « dessus ou dessous » du nom (<code>nomDessus</code>, <code>HAUTEUR_DU_NOM</code>) : les quatre côtés de la planche ;</li>
+<li><code>lignesMax</code> de <code>dansLaCase</code> : la règle de place se donne (<code>tient</code>), et ses coordonnées rapetissent jusqu'à tenir sous ses textes posés ;</li>
+<li>le plancher relevé sur ses conditions et le formulaire de rétractation, qui ne portent pas ses coordonnées ;</li>
+<li>le second encodage JPEG de sa photo, l'export de <code>pageEnJpeg</code>, puis <code>pageMontree</code> et <code>envoiEstLaPage</code> : la page montrée se prépare une fois avec sa taille (<code>montree</code>, <code>preparerLeDocument</code>, <code>src/components/atlas/photo-du-devis.ts</code>) ;</li>
+<li>la page A4 supposée des noms (<code>PAGE_MONTREE</code>, 346 pixels) : la vraie forme de sa page, jointe par le téléphone (<code>joindreLaPage</code>, <code>pageRecue</code>), dans la colonne du téléphone le plus étroit ;</li>
+<li>les cinq lectures « objet » écrites en ligne dans <code>lire-allure-devis.ts</code> (<code>(brut.logo ?? {}) as Record&lt;…&gt;</code> et leurs sœurs) : <code>objet</code> ;</li>
+<li>le chargement pdf.js de <code>texteDuPdf</code> : <code>pagesDuPdf</code> le porte, avec la place de chaque texte (<code>scripts/_simulation-du-dossier.ts</code>) ;</li>
+<li>dans <code>test-placer-mon-logo-e2e.ts</code>, la création du client et du devis de <code>faireUneFacture</code> : <code>envoyerUnDevisCourt</code>, qui sert aussi au départ de la suite ;</li>
+<li><code>PhotoLue.tsx</code> et son repère <code>photo-lue</code>, déjà pris par l'assistant : <code>SaPageLue</code>, <code>sa-page-lue</code> ;</li>
+<li>le crème sur l'or de la pastille (2,9 de contraste) : <code>surPhoto.cadre</code> et <code>surPhoto.surCadre</code>, <code>src/lib/design-tokens.ts</code>.</li>
+</ul>
+<h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
+<ul>
+<li><strong>L'étape « Lu » se pose sous « Repris », dans « L'allure de mes devis »</strong>, pas sur un écran à part comme la planche. Sa page lue vit dans la mémoire du téléphone (une adresse <code>blob:</code>) : un écran à part la perdrait au rechargement, ou demanderait de garder sa photo sur le serveur. <strong>Le choix de la forme ne la suit pas d'aussi près que sur la planche</strong> : entre sa page encadrée et « Forme Cause » ou « Un tableau en cases » passent le choix Devis ou Facture, l'aperçu collé et « La même chose pour la facture » (<code>AllureClient.tsx</code>, l'ordre du rendu ; l'écran entier du banc). Remonter le choix change la place d'un écran qu'il connaît : c'est à lui, dit plus bas.</li>
+<li><strong>Le nom d'un cadre s'écrit en encre sur l'or</strong>, pas en crème comme la planche : le crème n'y a que 2,9 de contraste, sous le seuil de 4,5 du dépôt ; l'encre en a 5,6. Cadre et nom ne suivent pas la charte, comme tout ce qui se pose sur une photo (<code>surPhoto</code>) : sa page ne change pas de couleur.</li>
+<li><strong>Le numéro de page reste à droite sur ses conditions</strong>, qui n'ont pas de coordonnées au milieu : un même document garde son folio au même endroit.</li>
+<li><strong>Ses coordonnées descendent à 5 points</strong>, un de moins que le plus petit corps du papier (<code>TEXTE_TAILLE_MIN</code>, 6) : à 6 points, l'en-tête chargé d'une société (349 caractères mesurés : forme, capital, RCS, adresse longue, RM, TVA) prend trois lignes, qui montent à 52,2 points, dans la place des textes posés (50). Rien ne se coupe ; au delà de 360 caractères environ, elles passent sur trois lignes à 5 points. Au delà de 545 (deux fois et demie l'en-tête d'une SARL ordinaire, 224 ; une adresse de 370 lettres), une quatrième ligne monte de quelques points dans cette place : le corps du devis reste au-dessus (<code>test-tableau-en-cases-pdf.ts</code>), un texte posé tout en bas la toucherait. Le remède touche « Placer » et le PDF à la fois : ouvert, <code>TODO.md</code>. Le devis de son fournisseur écrit son pied vers 7,5 points.</li>
+<li><strong>L'écran de sa photo n'est joué que par le banc</strong> (<code>scripts/eprouver-photo-du-devis.mts</code>), hors batterie : le fournisseur de développement ne lit pas d'image, et la version bâtie refuse un faux modèle (<code>HANDOVER.md:350</code>). Le banc joue le vrai écran, la vraie action et la vraie base, devant un faux modèle. Dans la batterie : la page montrée d'une photo et d'un PDF (<code>test-logo-pdf-au-navigateur.ts</code>), la page jointe et relue (<code>test-logo-de-la-photo.ts</code>), le service en base (<code>test-allure-photo-db.ts</code>).</li>
+<li><strong>Les autres tests « est un objet » du dépôt restent où ils sont</strong> (32 lignes, quatre <code>estObjet</code> privés) : hors du lot, inscrits dans <code>docs/doublons-et-rustines.md</code>, « Textes et imports ».</li>
+</ul>
+<h2 id="la-demande">La demande</h2>
+<blockquote>Eh bien, fais ce que tu n'as pas fait.</blockquote>
+<p>Sa réponse à « Je lance la batterie complète puis je pousse les lots 1 et 2 sur <code>main</code> ? » : ce que le lot 2 laissait ouvert (<code>docs/lot-tableau-en-cases.md</code>, « Ce qui reste ouvert »), sans la batterie ni <code>main</code>. Et sa consigne toujours valable :</p>
+<blockquote>Vérifie qu'il n'y a pas de doublon pas de rustine tout soit corriger à la racine / Je veux des teste en base réel pour vérifier avec plusieurs situation que tout fonctionne et rien n'ai passer ailleurs / Corrige à chaque problème et revérifie que ça fonctionne</blockquote>
+<h2 id="les-inventaires">Les inventaires</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande qui l'a tirée du code</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>fichiers du lot 3</td>
+<td><code>git diff --name-only HEAD</code> et <code>git ls-files --others --exclude-standard</code> (avant le commit)</td>
+<td>30 et 3 (le document et sa page compris)</td>
+</tr>
+<tr>
+<td>écrans atteints par les trois lots</td>
+<td><code>npm run niveau</code> (112 fichiers contre <code>main</code>)</td>
+<td>96</td>
+</tr>
+<tr>
+<td>scripts qui importent un module touché</td>
+<td><code>git grep -l -E "(design-tokens|logo-de-la-photo|reglages-du-papier|tableau-en-cases|lire-allure-devis|document-commun|photo-du-devis|reglages/documents/actions|allure/AllureClient|documents/pieces|SaPageLue|_simulation-du-dossier)\"" -- 'scripts/*.ts' 'scripts/*.mts' 'scripts/*.mjs'</code></td>
+<td>64</td>
+</tr>
+<tr>
+<td>suites Node et base jouées</td>
+<td>les 60 du premier jet, plus celles qu'il oubliait (<code>design-tokens</code>, <code>reglages-du-papier</code>, les importeurs de <code>_allures</code> par <code>git grep -l '_allures"' -- scripts</code>, les appelants de <code>texteDuPdf</code>) : leur liste ci-dessous</td>
+<td>77</td>
+</tr>
+<tr>
+<td>appelants de <code>texteDuPdf</code></td>
+<td><code>git grep -l "texteDuPdf" -- scripts</code>, ceux qui importent <code>_simulation-du-dossier</code></td>
+<td>12</td>
+</tr>
+<tr>
+<td>suites navigateur des écrans touchés</td>
+<td><code>npm run test:e2e -- --seulement "&lt;motifs&gt;"</code>, les 26 motifs ci-dessous</td>
+<td>36 suites</td>
+</tr>
+<tr>
+<td>appels du composeur commun</td>
+<td><code>git grep -n 'composerDocument(' -- src</code></td>
+<td>7 appels dans 6 fichiers, et sa définition</td>
+</tr>
+<tr>
+<td>appels de <code>dansLaCase</code></td>
+<td><code>grep -c 'dansLaCase(' src/server/pdf/document-commun.ts</code></td>
+<td>10 (sa définition et 9 appels)</td>
+</tr>
+<tr>
+<td>emplois du plancher</td>
+<td><code>grep -c 'plancher()' src/server/pdf/document-commun.ts</code></td>
+<td>7</td>
+</tr>
+<tr>
+<td>lecteurs <code>objet</code></td>
+<td><code>git grep -n 'export const objet' -- src</code> ; ses emplois dans le service, <code>git grep -n 'objet(' -- src/server/ai/services/lire-allure-devis.ts</code></td>
+<td>1 ; 5</td>
+</tr>
+<tr>
+<td>tests « est un objet » écrits en ligne</td>
+<td><code>git grep -n -E 'typeof [a-zA-Z_.]+ === "object"' -- src</code></td>
+<td>32 (inventaire, hors du lot)</td>
+</tr>
+</tbody></table></div>
+<p>Les 77 suites Node et base : <code>test-abonnement-et-photo-soignes.ts</code>, <code>test-acomptes-pdf.ts</code>, <code>test-allure-de-la-facture-db.ts</code>, <code>test-allure-documents-db.ts</code>, <code>test-allure-documents.ts</code>, <code>test-allure-pdf.ts</code>, <code>test-allure-photo-db.ts</code>, <code>test-appel-fournisseurs-ia.ts</code>, <code>test-attestation-deposee.ts</code>, <code>test-aucun-tiret.ts</code>, <code>test-chartes-lisibles.ts</code>, <code>test-chartes.ts</code>, <code>test-choix-des-factures.ts</code>, <code>test-colonnes-du-devis-pdf.ts</code>, <code>test-conditions-sur-le-devis.ts</code>, <code>test-contrat-signe-pdf.ts</code>, <code>test-corriger-chez-la-comptable-db.ts</code>, <code>test-devis-lisible.ts</code>, <code>test-devis-non-modifiable.ts</code>, <code>test-devis-pdf-decennale-mediateur.ts</code>, <code>test-devis-pdf-mentions-legales.ts</code>, <code>test-devis-pdf.ts</code>, <code>test-devis-signe-pdf.ts</code>, <code>test-document-a-lire.ts</code>, <code>test-dossier-deux-mois-db.ts</code>, <code>test-dossier-du-client.ts</code>, <code>test-dossier-sans-banque-db.ts</code>, <code>test-dossier-simule-db.ts</code>, <code>test-dossiers-comptables-db.ts</code>, <code>test-facture-a-payer-db.ts</code>, <code>test-facture-atlas.ts</code>, <code>test-facture-d-acompte-db.ts</code>, <code>test-facture-pdf.ts</code>, <code>test-facture-reprend-le-devis-db.ts</code>, <code>test-facture-x.ts</code>, <code>test-fiche-chantier-pdf.ts</code>, <code>test-fiche-signee-pdf.ts</code>, <code>test-fichiers-autorisation-db.ts</code>, <code>test-fond-sur-quelles-pages-pdf.ts</code>, <code>test-grand-ticket-db.ts</code>, <code>test-identite-entreprise.ts</code>, <code>test-image-du-pdf.ts</code>, <code>test-lecture-allure-devis.ts</code>, <code>test-libelle-sans-limite-pdf.ts</code>, <code>test-logo-a-sa-place-pdf.ts</code>, <code>test-logo-de-la-photo-db.ts</code>, <code>test-logo-de-la-photo.ts</code>, <code>test-logo-depuis-un-pdf.ts</code>, <code>test-logo-pdf-au-navigateur.ts</code>, <code>test-mentions-legales.ts</code>, <code>test-mise-en-forme-pdf.ts</code>, <code>test-mise-en-page-devis.ts</code>, <code>test-papier-devis-facture.ts</code>, <code>test-papier-franchise.ts</code>, <code>test-patron-sur-les-chantiers-db.ts</code>, <code>test-pdf-un-seul-trait-avant-le-pied.ts</code>, <code>test-photo-entrante.ts</code>, <code>test-photos-debout-pdf.ts</code>, <code>test-placer-sur-le-vrai-devis-db.ts</code>, <code>test-places-du-papier-db.ts</code>, <code>test-places-du-papier.ts</code>, <code>test-planche-b-devis.ts</code>, <code>test-polices-documents.ts</code>, <code>test-polices-embarquees.ts</code>, <code>test-rangement-sauvegarde.ts</code>, <code>test-rapport-civilite-pdf.ts</code>, <code>test-rectifications-db.ts</code>, <code>test-reduction-pdf.ts</code>, <code>test-reglages-du-papier.ts</code>, <code>test-repartir-main-oeuvre.ts</code>, <code>test-services-a-la-personne-pdf.ts</code>, <code>test-supprimer-un-texte-db.ts</code>, <code>test-surligner-le-papier.ts</code>, <code>test-tableau-en-cases-db.ts</code>, <code>test-tableau-en-cases-pdf.ts</code>, <code>test-tableau-en-cases.ts</code>, <code>test-texte-pdf.ts</code>.</p>
+<p>Les 26 motifs navigateur : <code>acompte-coche, acomptes-notes, anneau-vers-devis, avoir-et-non-payee, corriger-la-facture, devis-client, devis-facture-a-l-encre, devis-refus-a-chiffrer, facture-d-acompte, facture-sans-devis, fiche-client, glisser-ligne-facture, montants-tapes, placer-mon-logo, plafond-des-especes, prix-negatif-partout, tout-telecharger-client, tva-collectee-par-facture, allure-de-mes-devis, apercu-colle, votre-tableau, visionneuse-pdf, marche-arriere, papier-facture, fiche-chantier, planning</code>.</p>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué (la suite, ou « pas vérifié »)</th>
+</tr></thead><tbody>
+<tr>
+<td>les coordonnées au bas de chaque page, leur corps et le plancher par page (<code>document-commun.ts</code>)</td>
+<td><code>grep -c 'porteSesCoordonnees(' src/server/pdf/document-commun.ts</code> : 2, la pose et le plancher, une seule condition</td>
+<td><code>git grep -n 'composerDocument(' -- src</code> : 7 appels</td>
+<td>les 77 suites, dont <code>test-tableau-en-cases-pdf</code>, <code>test-tableau-en-cases-db</code> (deux situations sur le vrai devis), <code>test-fiche-chantier-pdf</code>, <code>test-contrat-signe-pdf</code>, <code>test-facture-pdf</code>, <code>test-colonnes-du-devis-pdf</code>, <code>test-mise-en-forme-pdf</code> ; au navigateur <code>fiche-chantier</code>, <code>planning</code>, <code>papier-facture</code>, <code>devis-client</code></td>
+</tr>
+<tr>
+<td><code>dansLaCase</code> prend sa règle de place (<code>tient</code>)</td>
+<td><code>grep -c 'dansLaCase(' src/server/pdf/document-commun.ts</code> : 10 ; les 8 autres appels gardent « une ligne »</td>
+<td><code>grep -n 'dansLaCase(' src/server/pdf/document-commun.ts</code> : les cases, les colonnes, la TVA, les totaux du devis en cases</td>
+<td><code>test-tableau-en-cases-pdf</code>, <code>test-colonnes-du-devis-pdf</code> ; <code>npx tsc --noEmit -p .</code></td>
+</tr>
+<tr>
+<td>chaque partie dite une fois (<code>partiesDites</code>) et la page jointe (<code>joindreLaPage</code>, <code>pageRecue</code>)</td>
+<td><code>git grep -n 'votre tableau' -- src</code> : le seul mot de « Repris » pour le tableau</td>
+<td><code>git grep -ln 'partiesDites|pageRecue|joindreLaPage' -- src</code> : l'action, l'écran, le service, deux règles</td>
+<td><code>test-allure-photo-db</code> (une partie sans cadre, une page non peinte), <code>test-logo-de-la-photo</code> (l'aller et retour du formulaire) ; le banc au doigt</td>
+</tr>
+<tr>
+<td>la page montrée se prépare une fois avec sa taille (<code>montree</code>)</td>
+<td><code>git grep -n 'pageEnJpeg' -- src</code> : 3, tous dans <code>photo-du-devis.ts</code></td>
+<td><code>git grep -ln 'preparerLeDocument' -- src scripts</code> : « L'allure de mes devis », <code>test-logo-pdf-au-navigateur.ts</code></td>
+<td><code>test-logo-pdf-au-navigateur</code> (un PDF, une photo) ; le banc : une photo s'encode une fois, un PDF une fois. <code>allure-de-mes-devis</code> ne photographie pas : ce n'est pas lui qui le joue</td>
+</tr>
+<tr>
+<td>les côtés du nom à la vraie forme de la page (<code>cadresLus</code>)</td>
+<td><code>grep -rn 'data-cote' src</code> : 2, l'écran seul</td>
+<td><code>git grep -ln 'cadresLus' -- src</code> : la lecture de la photo</td>
+<td><code>test-logo-de-la-photo</code> (une page couchée), <code>test-allure-photo-db</code>, le banc</td>
+</tr>
+<tr>
+<td>la lecture des cadres et les lectures « objet » du service</td>
+<td><code>git grep -n -E 'typeof [a-zA-Z_.]+ === "object"' -- src/server/ai/services/lire-allure-devis.ts</code> : 0</td>
+<td><code>git grep -ln 'lireReponseAllure|lireAllureDevis' -- src scripts</code></td>
+<td><code>test-lecture-allure-devis</code>, <code>test-allure-photo-db</code> ; le vrai modèle : pas vérifié (OpenAI répond 429)</td>
+</tr>
+<tr>
+<td><code>SaPageLue</code> et <code>surPhoto</code></td>
+<td><code>grep -rn '"photo-lue"' src</code> : 1, l'assistant</td>
+<td><code>grep -rn 'surPhoto.cadre|surPhoto.surCadre' src</code> : 3, <code>SaPageLue</code> seul ; la visionneuse et le viseur gardent leurs jetons</td>
+<td><code>test-chartes-lisibles</code>, <code>test-chartes</code>, <code>test-aucune-couleur-en-clair</code> ; le banc</td>
+</tr>
+<tr>
+<td><code>texteDuPdf</code> porté par <code>pagesDuPdf</code> (<code>scripts/_simulation-du-dossier.ts</code>)</td>
+<td><code>git grep -ln "getTextContent" -- scripts</code> : chaque suite qui mesure une place garde sa lecture, hors du lot</td>
+<td><code>git grep -l "texteDuPdf" -- scripts</code>, celles qui l'importent de <code>_simulation-du-dossier</code> : 12</td>
+<td><code>npx tsx scripts/test-corriger-chez-la-comptable-db.ts</code>, <code>npx tsx scripts/test-dossier-deux-mois-db.ts</code>, <code>npx tsx scripts/test-dossier-sans-banque-db.ts</code>, <code>npx tsx scripts/test-dossier-simule-db.ts</code>, <code>npx tsx scripts/test-dossiers-comptables-db.ts</code>, <code>npx tsx scripts/test-facture-a-payer-db.ts</code>, <code>npx tsx scripts/test-facture-d-acompte-db.ts</code>, <code>npx tsx scripts/test-grand-ticket-db.ts</code>, <code>npx tsx scripts/test-rectifications-db.ts</code>, <code>npx tsx scripts/test-supprimer-un-texte-db.ts</code>, <code>npx tsx scripts/test-tableau-en-cases-db.ts</code>, et au navigateur <code>test-votre-tableau-e2e.ts</code>, dans les 36</td>
+</tr>
+<tr>
+<td><code>placer-mon-logo</code> envoie son devis (<code>envoyerUnDevisCourt</code>)</td>
+<td><code>git grep -ln 'papierPourPlacerLeLogo|papier-a-placer' -- scripts</code> : les suites qui se règlent sur le dernier devis envoyé</td>
+<td><code>test-placer-mon-logo-e2e.ts</code> seul</td>
+<td>rouge derrière <code>papier-facture</code> avec l'ancienne suite, vert deux fois avec la nouvelle (la paire, puis les 36)</td>
+</tr>
+<tr>
+<td>la mémoire (<code>ARCHITECTURE.md</code> §788, <code>HANDOVER.md</code>, <code>TODO.md</code>, <code>docs/lot-tableau-en-cases.md</code>, <code>docs/doublons-et-rustines.md</code>)</td>
+<td><code>git grep -n 'ceQuiAEteLu|pageMontree' -- src scripts</code> : 0</td>
+<td><code>node scripts/verifier-memoire.mjs</code> : les renvois de la mémoire du dépôt</td>
+<td><code>node scripts/verifier-memoire.mjs</code> : « cohérente, 8 fichiers vérifiés, 3 rappels »</td>
+</tr>
+</tbody></table></div>
+<p><strong>Les écrans regardés</strong> (serveur de l'atelier, compte de démonstration) : « Votre tableau » et « Placer », la page en cases ouverte au doigt, ses coordonnées centrées au bas et « Page 1 / 2 » à droite ; « L'allure de mes devis » après la photo, sa page encadrée et l'écran entier (captures du banc, photo et PDF).</p>
+<p><strong>Les 93 autres écrans atteints ne sont pas regardés</strong>, et pourquoi : <code>npm run niveau</code> les atteint par <code>design-tokens.ts</code> (deux jetons ajoutés à <code>surPhoto</code>, que seul <code>SaPageLue</code> lit : <code>grep -rn 'surPhoto.cadre\|surPhoto.surCadre' src</code>) et par <code>document-commun.ts</code>, qui ne dessine que des PDF : ceux-là sont joués par les suites PDF et par les 36 suites navigateur, la visionneuse et l'aperçu collé compris.</p>
+<h2 id="les-chiffres-des-contrôles-sur-le-code-livré">Les chiffres des contrôles, sur le code livré</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Contrôle</th>
+<th>Résultat</th>
+</tr></thead><tbody>
+<tr>
+<td>les 77 suites Node et base, une à une, base montée</td>
+<td>77 vertes, 0 rouge</td>
+</tr>
+<tr>
+<td>les 36 suites navigateur des 26 motifs</td>
+<td>« 36/36 suites réussies »</td>
+</tr>
+<tr>
+<td><code>papier-facture</code> puis <code>placer-mon-logo</code>, la paire qui rougissait</td>
+<td>rouge avec l'ancienne suite, vert deux fois avec la nouvelle</td>
+</tr>
+<tr>
+<td><code>npx tsc --noEmit -p .</code></td>
+<td>0 erreur</td>
+</tr>
+<tr>
+<td><code>scripts/garde-tirets.mjs</code>, <code>scripts/garde-doublons.mjs</code>, sur les 33 fichiers</td>
+<td>rien de relevé</td>
+</tr>
+<tr>
+<td><code>test-pas-de-doublon</code>, <code>test-pas-de-code-mort</code>, <code>test-pas-de-pansement</code>, <code>test-couches</code></td>
+<td>« aucun doublon neuf », « aucun fichier mort », « aucun des 6 marqueurs », « aucune remontée nouvelle »</td>
+</tr>
+<tr>
+<td><code>test-chartes-lisibles</code>, <code>test-aucune-couleur-en-clair</code>, <code>test-aucune-fleche</code>, <code>test-nom-cause</code>, <code>test-toujours-un-retour</code>, <code>test-une-seule-recherche</code>, <code>test-chiffre-dans-la-case</code>, <code>test-todo-sans-titre-menteur</code></td>
+<td>tous verts (17 chartes, 21 écrans sans couleur en clair, 558 écrans avec leur retour)</td>
+</tr>
+<tr>
+<td><code>node scripts/verifier-memoire.mjs</code></td>
+<td>« cohérente, 8 fichiers vérifiés, 3 rappels »</td>
+</tr>
+<tr>
+<td>le banc au doigt, <code>scripts/eprouver-photo-du-devis.mts</code></td>
+<td>56 ✓, « 0 échec » ; l'écran entier regardé (<code>banc-lu-en-cases-entier.png</code>)</td>
+</tr>
+</tbody></table></div>
+<h2 id="chaque-contrôle-vu-rouge">Chaque contrôle vu rouge</h2>
+<p>Chaque contrôle neuf, vu rouge sur son défaut remis, puis le fichier rendu (<code>cmp</code>) :</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Le défaut remis</th>
+<th>La suite qui l'a vu</th>
+</tr></thead><tbody>
+<tr>
+<td>un nom toujours au-dessus</td>
+<td><code>test-logo-de-la-photo</code></td>
+</tr>
+<tr>
+<td>un nom posé hors de la photo</td>
+<td><code>test-logo-de-la-photo</code></td>
+</tr>
+<tr>
+<td>les autres cadres oubliés</td>
+<td><code>test-logo-de-la-photo</code></td>
+</tr>
+<tr>
+<td>les noms déjà posés oubliés</td>
+<td><code>test-logo-de-la-photo</code>, cas de la TVA étroite</td>
+</tr>
+<tr>
+<td>un cadre pour une partie non lue</td>
+<td><code>test-lecture-allure-devis</code></td>
+</tr>
+<tr>
+<td>la facture encadre son tableau</td>
+<td><code>test-allure-photo-db</code></td>
+</tr>
+<tr>
+<td>le compte pris sur la forme de l'appli</td>
+<td><code>test-allure-photo-db</code></td>
+</tr>
+<tr>
+<td>les cadres d'une photo précédente gardés</td>
+<td>le banc</td>
+</tr>
+<tr>
+<td>le cadre sans sa marge</td>
+<td>le banc</td>
+</tr>
+<tr>
+<td>la page encodée deux fois</td>
+<td>le banc (« 2 »)</td>
+</tr>
+<tr>
+<td>le plancher relevé sur toutes les pages</td>
+<td><code>test-tableau-en-cases-pdf</code>, cas des annexes</td>
+</tr>
+<tr>
+<td>ses coordonnées pas sous 6 points</td>
+<td><code>test-tableau-en-cases-pdf</code>, cas de l'en-tête chargé</td>
+</tr>
+<tr>
+<td>le crème de la planche sur l'or</td>
+<td><code>test-chartes-lisibles</code> (8 échecs)</td>
+</tr>
+<tr>
+<td>une partie encadrée sur une page que son téléphone ne montre pas</td>
+<td><code>test-allure-photo-db</code></td>
+</tr>
+<tr>
+<td>une partie sans cadre tue dans « Repris »</td>
+<td><code>test-allure-photo-db</code></td>
+</tr>
+<tr>
+<td>les noms posés sur une page A4 supposée</td>
+<td><code>test-logo-de-la-photo</code>, la page couchée</td>
+</tr>
+<tr>
+<td>une page de largeur nulle acceptée</td>
+<td><code>test-logo-de-la-photo</code></td>
+</tr>
+<tr>
+<td>l'écran et l'action qui nomment le champ autrement</td>
+<td><code>test-logo-de-la-photo</code>, l'aller et retour (vert avant que le nom ne s'écrive une fois)</td>
+</tr>
+<tr>
+<td>ses coordonnées pas sous 6 points, sur le vrai devis</td>
+<td><code>test-tableau-en-cases-db</code> (« montent à 52.2 points »)</td>
+</tr>
+<tr>
+<td>le PDF montré à la place de sa page peinte</td>
+<td><code>test-logo-pdf-au-navigateur</code></td>
+</tr>
+<tr>
+<td><code>placer-mon-logo</code> sans son devis, derrière <code>papier-facture</code></td>
+<td>la suite navigateur (« t 779.13, voulu 851.6 »)</td>
+</tr>
+</tbody></table></div>
+<p>Une mutation reste verte, et c'est attendu : « deux lignes au plus » à la place de la hauteur rend le même corps pour tout en-tête qui tient (trois lignes à 5,5 points montent déjà à 50,45, au-dessus des 50 permis).</p>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<p>Skill <code>revue-des-oublis</code>, sur le premier jet du lot, 14 trouvailles :</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>la demande, <code>git status --porcelain -- appli</code> et <code>TODO.md:68-69</code></td>
+<td>les planches de la référence et de la facture en cases ne sont pas faites</td>
+<td>en lots à part, planche d'abord (<code>CLAUDE.md</code> §3 bis) : <code>TODO.md</code></td>
+</tr>
+<tr>
+<td>le document de retour, <code>git status --porcelain -- docs</code></td>
+<td>absent ; les 6 appelants de <code>composerDocument</code> sans suites dites</td>
+<td>ce fichier ; les 60 suites des modules touchés, <code>git grep -n 'composerDocument(' -- src</code></td>
+</tr>
+<tr>
+<td>la mémoire, <code>git diff HEAD --stat -- CHANGELOG.md PROJECT_STATE.md</code></td>
+<td>ni CHANGELOG ni état du projet</td>
+<td><code>CHANGELOG.md</code> (27 décembre), <code>PROJECT_STATE.md</code></td>
+</tr>
+<tr>
+<td>les phrases encadrées, <code>lire-allure-devis.ts:629</code></td>
+<td>une phrase refusée par sa page pleine s'encadrait</td>
+<td><code>deTrop</code> rend la liste ; <code>test-allure-photo-db.ts</code>, cas « une phrase que sa page pleine refuse ne s'encadre pas »</td>
+</tr>
+<tr>
+<td>ses coordonnées, <code>sed -n 1300,1316p src/server/pdf/document-commun.ts</code></td>
+<td>trois lignes à 6 points montaient au-dessus des textes posés</td>
+<td>le corps se règle sur la hauteur (<code>tient</code>), 5 points au moins ; <code>test-tableau-en-cases-pdf.ts</code>, cas de l'en-tête chargé, rouge à 6 points</td>
+</tr>
+<tr>
+<td>les repères, <code>git grep -n 'photo-lue' -- src scripts</code></td>
+<td><code>photo-lue</code> déjà pris par l'assistant, <code>PhotoLue</code> déjà un type</td>
+<td><code>SaPageLue</code>, <code>sa-page-lue</code></td>
+</tr>
+<tr>
+<td>les doublons, <code>git grep -n 'typeof v === "object"' -- src</code></td>
+<td><code>unObjet</code> copie <code>objet</code></td>
+<td><code>cadresDeLaLecture</code> lit avec <code>objet</code> ; les deux copies de <code>src/lib</code> n'en font plus qu'une, <code>logo-de-la-photo.ts</code></td>
+</tr>
+<tr>
+<td>la planche, <code>grep -n 'data-cote' appli/soignee/reprendre-son-devis.html</code></td>
+<td>quatre côtés dans la planche, deux dans le code ; l'étape « Lu » sur un écran à part</td>
+<td>les quatre côtés, <code>cadresLus</code> ; l'écran à part : fait autrement, dit plus haut</td>
+</tr>
+<tr>
+<td>la consigne, <code>git diff HEAD -- src/server/ai/services/lire-allure-devis.ts</code></td>
+<td>retouchée avant d'être rejouée sur un vrai modèle</td>
+<td>pas vérifiable ICI (429) ; <code>scripts/eprouver-tableau-de-la-photo.mts</code> vérifie les cadres, à jouer sur son espace</td>
+</tr>
+<tr>
+<td>la batterie, <code>git grep -ln 'photo-lue' -- scripts</code></td>
+<td>l'écran n'est joué que par le banc</td>
+<td>gardé, dit plus haut : <code>HANDOVER.md:350</code> met déjà le banc de la photo hors batterie ; le banc joue aussi un PDF et compte les encodages</td>
+</tr>
+<tr>
+<td>le plancher, <code>sed -n 2886,2920p src/server/pdf/document-commun.ts</code></td>
+<td>relevé sur ses annexes ; numéro à droite d'un milieu vide</td>
+<td>le plancher suit la page (<code>porteSesCoordonnees</code>), cas « ses annexes gardent le plancher de toujours », rouge sous mutation ; le numéro : gardé, dit plus haut</td>
+</tr>
+<tr>
+<td>les renvois, <code>git grep -n 'ceQuiAEteLu'</code></td>
+<td><code>docs/lot-tableau-en-cases.md</code> renvoyait à une fonction retirée</td>
+<td>renvoyé à <code>nomDeLaPartieLue</code>, sa page refaite</td>
+</tr>
+<tr>
+<td>les écrans, <code>npm run niveau</code></td>
+<td>aucun écran dit regardé</td>
+<td>regardés : <code>npm run voir -- /reglages/documents/allure/tableau</code>, puis la page en cases ouverte au doigt sur « Votre tableau » et « Placer » ; la page encadrée sur les captures du banc</td>
+</tr>
+<tr>
+<td>l'encodage, <code>sed -n 85,108p src/components/atlas/photo-du-devis.ts</code></td>
+<td>une photo s'encodait deux fois</td>
+<td><code>pageMontree</code> ; le banc compte un encodage</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier : la forme Cause au point près, les vraies coordonnées sur trois lignes, le vrai modèle, les écrans, les pastilles dans les sept chartes</td>
+<td>rien, faute de pouvoir les jouer</td>
+<td>les suites de la forme Cause vertes (<code>test-mise-en-forme-pdf</code>, <code>test-colonnes-du-devis-pdf</code>, <code>test-fiche-chantier-pdf</code>) ; trois en-têtes mesurés, une SARL chargée tient en deux lignes à 5 points ; le vrai modèle : pas vérifiable ICI ; les écrans regardés ; les pastilles : crème sur or à 2,9, corrigé, <code>test-chartes-lisibles</code></td>
+</tr>
+</tbody></table></div>
+<p>Ce que la session a trouvé en corrigeant, hors revue : deux noms qui se tombaient dessus (« Phrase » et « 2 totaux » sur le banc), le crème illisible sur l'or, le chemin d'un PDF joué nulle part, les deux <code>objet</code> de <code>src/lib</code>.</p>
+<h2 id="la-seconde-revue-indépendante">La seconde revue indépendante</h2>
+<p>Skill <code>revue-des-oublis</code>, sur les corrections de la première, 12 trouvailles :</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td><code>lire-allure-devis.ts:614</code>, <code>AllureClient.tsx:220</code></td>
+<td>sans cadre rendu, ou sans page peinte, le compte de ce qu'il a lu disparaissait</td>
+<td>chaque partie se nomme une fois, sur son cadre ou dans « Repris » : <code>partiesDites</code> ; <code>test-allure-photo-db.ts</code>, une partie sans cadre et une page non peinte</td>
+</tr>
+<tr>
+<td><code>git status --porcelain appli/</code></td>
+<td>les deux planches pas faites</td>
+<td>faites après ce lot, en planches à part (<code>CLAUDE.md</code> §3 bis) : <code>appli/soignee/</code></td>
+</tr>
+<tr>
+<td><code>grep -n -i 'coordonnées' docs/lot-tableau-en-cases.md</code></td>
+<td>le lot 2 disait encore ouverts deux points faits</td>
+<td>barrés, renvoyés à ce document : <code>docs/lot-tableau-en-cases.md</code></td>
+</tr>
+<tr>
+<td><code>git grep -n -E 'typeof … === "object"' -- src</code></td>
+<td>le calcul d'<code>objet</code> écrit en ligne dans le service, et ailleurs</td>
+<td>le service lit par <code>objet</code> (5 emplois) ; le reste du dépôt, hors du lot : <code>docs/doublons-et-rustines.md</code></td>
+</tr>
+<tr>
+<td><code>npm run niveau</code> et les inventaires</td>
+<td>96 écrans et non 89, 36 suites navigateur et non 31, deux modules oubliés de la liste des scripts</td>
+<td>les inventaires refaits par leurs commandes ; les 17 suites oubliées jouées : <code>scripts/suites</code> du document, 77</td>
+</tr>
+<tr>
+<td><code>npm run niveau</code></td>
+<td>93 écrans atteints sans un mot</td>
+<td>dit plus haut, avec la raison : <code>grep -rn 'surPhoto.cadre' src</code></td>
+</tr>
+<tr>
+<td><code>scripts/test-allure-de-mes-devis-e2e.ts</code></td>
+<td>elle ne photographie pas : la ligne qui la disait jouer la page montrée était fausse ; un appelant de <code>preparerLeDocument</code> dans <code>scripts</code> oublié</td>
+<td>la ligne corrigée ; <code>test-logo-pdf-au-navigateur.ts</code> éprouve la page montrée d'un PDF et d'une photo</td>
+</tr>
+<tr>
+<td><code>logo-de-la-photo.ts:468</code></td>
+<td>les côtés se choisissaient sur une page A4 de 346 pixels</td>
+<td>la vraie forme, jointe par le téléphone, dans la colonne du téléphone le plus étroit : <code>pageRecue</code>, <code>joindreLaPage</code> ; la page couchée de <code>test-logo-de-la-photo.ts</code></td>
+</tr>
+<tr>
+<td><code>document-commun.ts:1331</code></td>
+<td>au delà de trois lignes à 5 points, une quatrième monte dans la place des textes posés</td>
+<td>mesuré à 545 caractères ; le corps reste au-dessus, cas de <code>test-tableau-en-cases-pdf.ts</code> ; le remède touche « Placer » et le PDF : <code>TODO.md</code></td>
+</tr>
+<tr>
+<td><code>scripts/test-tableau-en-cases-db.ts</code></td>
+<td>ses coordonnées jamais éprouvées en base</td>
+<td>le vrai devis de deux pages, un artisan et une société : <code>test-tableau-en-cases-db.ts</code>, rouge à 6 points</td>
+</tr>
+<tr>
+<td><code>SaPageLue.tsx:25</code></td>
+<td>« Votre devis » écrit aussi sur la photo d'une facture</td>
+<td>le texte suit le document : <code>SaPageLue.tsx</code> ; le fichier de la page n'est vu de personne : <code>page-lue</code></td>
+</tr>
+<tr>
+<td><code>appli/scripts/reprendre-son-devis/composer.mjs:378</code></td>
+<td>sur la planche, le choix de la forme suit sa page ; dans l'appli, il vient plus bas</td>
+<td>dit dans « fait autrement » ; la place est à lui : <code>AllureClient.tsx</code></td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier : la réserve du numéro de page dans chaque police, le compte du lanceur, le vrai modèle, la largeur de la colonne</td>
+<td>quatre points</td>
+<td>le compte du lanceur : 36, lu dans <code>e2e-lot3c</code> ; la colonne : <code>--atlas-largeur</code> 28rem, <code>src/app/globals.css:286</code> ; la police du numéro : pas vérifié ; le vrai modèle : pas vérifiable ICI</td>
+</tr>
+</tbody></table></div>
+<p>Ce que la session a trouvé en jouant ce lot, hors revue : <code>placer-mon-logo</code> se réglait sur le dernier devis d'une autre suite (<code>test-placer-mon-logo-e2e.ts</code>), et l'écran et l'action nommaient chacun le champ de la page (<code>joindreLaPage</code>).</p>
+<h2 id="la-mesure">La mesure</h2>
+<ul>
+<li>trouvé par la revue : 26 (14 à la première, 12 à la seconde)</li>
+<li>trouvé par le patron après livraison : 0</li>
+</ul>
+<h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>
+<ul>
+<li><strong>La batterie et <code>main</code></strong> : niveau 3, <code>npm run verifier:avant-livraison</code> sur son « oui », avec les lots 1 et 2.</li>
+<li><strong>Sur son espace</strong> : <code>npx tsx scripts/eprouver-tableau-de-la-photo.mts</code>, la consigne <code>tableau</code> et ses cadres par un vrai modèle (ici, OpenAI répond 429).</li>
+<li><strong>À lui, les deux planches</strong> : la référence tapée sur une ligne (A, une case Réf. ; B, sous la ligne) et la facture en cases (A, le tableau du devis ; B, le sien). Avec la seconde, le mot « pareils » de « L'allure de mes devis » (<code>TODO.md</code>).</li>
+<li><strong>À lui</strong> : remonter le choix de la forme juste sous sa page lue, comme la planche, ou le laisser à sa place d'aujourd'hui (une place d'écran : son choix).</li>
+<li><strong>Ses coordonnées au delà de 545 caractères</strong> : une quatrième ligne monte dans la place des textes posés ; le remède touche « Placer » et le PDF (<code>TODO.md</code>).</li>
+<li><strong>La réserve du numéro de page dans chacune des polices</strong> : pas vérifié.</li>
+</ul>
+</main>
+</body>
+</html>

@@ -9,6 +9,9 @@ import {
   lireTelephone,
   lireMorceauDeMessage,
   achatRetenuEnMots,
+  ceQueLAchatLaisse,
+  REFERENCE_AU_PLUS,
+  referenceDuPrix,
   margeEnPourcent,
   prixDAchatEnMots,
   phraseDeLaMargePropre,
@@ -71,6 +74,7 @@ const enAchat = (c: Omit<PrixAchatCandidat, "cout">, regime: "assujettie" | "fra
 const ciment = enAchat({
   id: "1",
   nom: "Sac de ciment",
+  reference: null,
   unite: "sac",
   prixHt: "8.00",
   tauxTva: "20.00",
@@ -167,6 +171,29 @@ test("sur un devis tapé à la main, tous les prix qui répondent, le moins cher
   assert.equal(prixAchatCorrespondant("3 sacs de ciment", tous)?.id, "1");
   assert.deepEqual(prixAchatsProposes("Tonte de pelouse", tous), []);
   assert.deepEqual(prixAchatsProposes("", tous), []);
+});
+
+test("la ligne doit dire ce qu'on achète : un mot du nom qui n'est pas l'article ne suffit pas", () => {
+  // Sa capture du 28 décembre 2026 : sous l'élagage de son chêne, « Bois coupé
+  // en 50 cm » recevait ses sapins « NORDMAN COUPE » par le seul « coupé ».
+  const sapin = { ...ciment, id: "n1", nom: "NORDMAN COUPE 150/175", prixHt: "21.00", societeNom: "GAEC de la FONTAINE" };
+  const grand = { ...sapin, id: "n2", nom: "NORDMAN COUPE 200/250", prixHt: "27.30" };
+  const chene = "Chêne face à la maison :\nRéduction de la hauteur\nBois coupé en 50 cm, broyage des branches sur place.";
+  assert.deepEqual(prixAchatsProposes(chene, [sapin, grand]), []);
+  assert.deepEqual(prixAchatsProposes("Plantation de Nordman\nPlants en conteneur 250.", [sapin, grand]).map((c) => c.id), ["n1", "n2"]);
+  // Le fournisseur seul ne dit pas l'article non plus.
+  assert.deepEqual(prixAchatsProposes("Nettoyage de la fontaine", [sapin]), []);
+});
+
+test("un article au pluriel en x se trouve au singulier, et l'inverse", () => {
+  // Sa question du 28 décembre 2026 : un article neuf chez le fournisseur.
+  // « copeau » ne trouvait pas « Copeaux de bois » : seul le s tombait.
+  const copeaux = { ...ciment, id: "c1", nom: "Copeaux de bois", prixHt: "40.00" };
+  const tuyau = { ...ciment, id: "u1", nom: "Tuyau goutte à goutte", prixHt: "1.20" };
+  assert.deepEqual(prixAchatsProposes("Pose de copeau au pied", [copeaux]).map((c) => c.id), ["c1"]);
+  assert.deepEqual(prixAchatsProposes("Pose de tuyaux", [tuyau]).map((c) => c.id), ["u1"]);
+  // « cheveux », « bijoux » : la règle ne touche que -aux et -eux.
+  assert.deepEqual(prixAchatsProposes("Paillage", [copeaux]), []);
 });
 
 test("un prix d'achat se dit comme il le paie, et le fournisseur reste écrit sous la ligne", () => {
@@ -344,6 +371,28 @@ test("la TVA se dit sur la source, la pastille et ce qu'il paiera", () => {
   assert.equal(norm(ceQuIlPaieraEnMots("24.00", "0.00")), "Sans TVA : vous payez 24,00 €.");
   assert.equal(ceQuIlPaieraEnMots("24.00", null), "Sa TVA, imprimée sur la facture : un toucher.");
   assert.equal(ceQuIlPaieraEnMots(null, "10.00"), "", "une case vide a annoncé un montant");
+});
+
+test("un prix d'achat laisse sur sa ligne le fournisseur en mots et la référence de l'article, nettoyée (migration 0277)", () => {
+  const c = { societeNom: "Matériaux Garnier", cout: { montant: "8.90", taxe: "HT" as const }, unite: "sac" };
+  assert.deepEqual(ceQueLAchatLaisse({ ...c, reference: " TER50 " }), { achatRetenu: achatRetenuEnMots(c), reference: "TER50" });
+  assert.equal(ceQueLAchatLaisse({ ...c, reference: null }).reference, null);
+  assert.equal(ceQueLAchatLaisse({ ...c, reference: "   " }).reference, null, "une référence vide ne s'imprime pas");
+  assert.equal(ceQueLAchatLaisse({ ...c, reference: "R".repeat(REFERENCE_AU_PLUS) }).reference, "R".repeat(REFERENCE_AU_PLUS));
+  assert.equal(ceQueLAchatLaisse({ ...c, reference: "R".repeat(REFERENCE_AU_PLUS + 1) }).reference, "R".repeat(REFERENCE_AU_PLUS), "plus longue que la case de la base, elle ne tiendrait pas en base");
+  // La même règle que la référence d'un prix fournisseur, lu ou tapé : une seule borne.
+  assert.equal(ceQueLAchatLaisse({ ...c, reference: "  CL  25R " }).reference, referenceDuPrix("  CL  25R "));
+});
+
+test("une ligne dictée chiffrée par un prix d'achat porte sa référence ; par un tarif, aucune", () => {
+  const achats = [{ ...ciment, reference: "CIM35" }];
+  const marges = { materiel: "1.30", mainOeuvre: null };
+  const p = prixDUneLigneDictee("3 sacs de ciment", 3, { tarifs: [], achats, marges });
+  assert.equal(p.origine, "achat");
+  assert.equal(p.reference, "CIM35");
+  const vente = prixDUneLigneDictee("3 sacs de ciment", 3, { tarifs: [{ tarifId: "t", intitule: "Sac de ciment", prix: "12.00", unite: "sac" }], achats, marges });
+  assert.equal(vente.origine, "vente");
+  assert.equal(vente.reference, undefined);
 });
 
 test("un devis retiré rend le prix qu'il avait remplacé, en passant ceux des devis retirés", () => {

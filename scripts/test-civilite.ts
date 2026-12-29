@@ -4,7 +4,9 @@ import path from "node:path";
 import { Pool } from "pg";
 import {
   avecCivilite,
+  categorieDuClient,
   detacherCivilite,
+  ficheAOuvrir,
   porteDejaSonAppellation,
   CIVILITE_PAR_DEFAUT,
   CIVILITES,
@@ -181,6 +183,20 @@ cas("un choix prime sur la DÉTECTION DE SOCIÉTÉ, jamais l'inverse", () => {
   assert.equal(avecCivilite("Ville Dubois", null), "Ville Dubois");
 });
 
+cas("une collectivité sans civilité ne reçoit pas de « Mr. » ; son choix, lui, prime", () => {
+  // Sa réponse du 27 décembre 2026 : *« ok, de toute façon il écrira MR si
+  // besoin »*. Les mots d'une collectivité (`estUnClientPublic`) retirent le
+  // « Mr. » sans toucher à la liste que la migration 0036 partage.
+  for (const nom of ["Collège Jules Verne", "Département de Loire-Atlantique", "Lycée Livet", "Hôpital de Nantes", "Conseil départemental de Loire-Atlantique"]) {
+    assert.equal(avecCivilite(nom, null), nom, `« ${nom} » reçoit un « Mr. »`);
+    assert.equal(avecCivilite(nom, undefined), nom);
+    assert.equal(avecCivilite(avecCivilite(nom, null), null), nom, `« ${nom} » n'est pas stable`);
+  }
+  assert.equal(avecCivilite("Hôpital", "mr"), `${CIVILITES.mr} Hôpital`, "son « Mr » touché ne compte plus");
+  assert.equal(avecCivilite("Collège Jules Verne", "public"), "Collège Jules Verne");
+  assert.equal(avecCivilite("Martins", null), `${CIVILITE_PAR_DEFAUT} Martins`, "un patronyme a perdu son « Mr. »");
+});
+
 cas("un choix ne DOUBLE JAMAIS une civilité déjà écrite", () => {
   // Le piège du jour : les deux questions — « a-t-il déjà sa civilité ? » et
   // « est-ce une société ? » — étaient mêlées dans une seule fonction. Le choix
@@ -320,6 +336,41 @@ cas("le contrôle sait échouer : une pastille inventée ne se détache pas", ()
   // n'est dans aucune des deux listes : s'il se détachait, c'est que la
   // reconnaissance devine au lieu de lire.
   assert.deepEqual(detacherCivilite("Sieur Ludovic"), { nom: "Sieur Ludovic", civilite: null });
+});
+
+// ─── La fiche s'ouvre sur la pastille que le nom dit ─────────────────────────
+//
+// Sa réponse du 27 décembre 2026, « Ok pour la A »
+// (`appli/soignee/societe-sans-pastille.html`) : « SARL Les Tilleuls » ou
+// « Collège Jules Verne » sans pastille s'ouvrent sur « Entreprise » ou
+// « Public », leurs cases ouvertes.
+
+cas("une société ou une collectivité sans pastille s'ouvre sur la sienne", () => {
+  assert.deepEqual(ficheAOuvrir({ nom: "SARL Les Tilleuls", civilite: null }), { nom: "SARL Les Tilleuls", civilite: "entreprise" });
+  assert.deepEqual(ficheAOuvrir({ nom: "Collège Jules Verne", civilite: null }), { nom: "Collège Jules Verne", civilite: "public" });
+  assert.deepEqual(ficheAOuvrir({ nom: "Mairie de Rezé", civilite: null }), { nom: "Mairie de Rezé", civilite: "public" });
+});
+
+cas("son choix d'abord, puis le titre resté dans le nom ; un particulier reste sans pastille", () => {
+  assert.deepEqual(ficheAOuvrir({ nom: "SARL Les Tilleuls", civilite: "mme" }), { nom: "SARL Les Tilleuls", civilite: "mme" });
+  assert.deepEqual(ficheAOuvrir({ nom: "M. Bernard", civilite: null }), { nom: "Bernard", civilite: "mr" });
+  assert.deepEqual(ficheAOuvrir({ nom: "Madame Roux", civilite: "entreprise" }), { nom: "Roux", civilite: "entreprise" });
+  assert.deepEqual(ficheAOuvrir({ nom: "Jean Morel", civilite: null }), { nom: "Jean Morel", civilite: null });
+  assert.deepEqual(ficheAOuvrir({ nom: null, civilite: null }), { nom: "", civilite: null });
+});
+
+cas("écrire la pastille allumée ne change ni sa catégorie, ni son nom sur les pièces", () => {
+  // « Enregistrer » l'écrit : ses pièces doivent rester ce qu'elles étaient.
+  const noms = ["SARL Les Tilleuls", "Collège Jules Verne", "Mairie de Rezé", "SAS Démo Bardage", "Communauté de communes du Pays", "EURL Martin", "Jean Morel", "3F Habitat"];
+  let allumees = 0;
+  for (const nom of noms) {
+    const { civilite } = ficheAOuvrir({ nom, civilite: null });
+    if (civilite !== null) allumees++;
+    assert.equal(categorieDuClient(nom, civilite), categorieDuClient(nom, null), nom);
+    assert.equal(avecCivilite(nom, civilite), avecCivilite(nom, null), nom);
+  }
+  // Une mesure de zéro ne conclut rien : six de ces noms allument leur pastille.
+  assert.equal(allumees, 6);
 });
 
 // ─── La migration et la fonction disent la même chose ────────────────────────

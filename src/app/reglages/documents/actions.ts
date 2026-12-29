@@ -17,6 +17,8 @@ import {
   avecLeLogoDeLaPhoto,
   avecSonLogo,
   avecUnAutreLogo,
+  avecLaForme,
+  avecLaFormeDuDevis,
   avecUneAutreImage,
   avecUneImageDeFond,
   estUnDocumentHabille,
@@ -50,7 +52,8 @@ import {
   type TailleImage,
 } from "@/lib/places-du-papier";
 import { FORMAT_PAR_DEFAUT } from "@/lib/numero-documents";
-import { cadreDeLaPage, type CadreDeLaPage } from "@/lib/logo-de-la-photo";
+import { lireForme } from "@/lib/tableau-en-cases";
+import { cadreDeLaPage, pageRecue, type CadreDeLaPage, type CadreLu } from "@/lib/logo-de-la-photo";
 import { lireAllureDevis, reprendreAllureLue } from "@/server/ai/services/lire-allure-devis";
 import { enregistrerObjet, lireObjet, supprimerObjet } from "@/server/storage";
 import { verifierLimite, LIMITES } from "@/server/rate-limit";
@@ -540,6 +543,50 @@ export async function basculerFondAction(document: DocumentHabille, visible: boo
 }
 
 /**
+ * LE DEVIS ET LA FACTURE EN CASES : la forme qu'il règle sur « Votre
+ * tableau », ou `null` pour « Garder la forme Cause » (sa planche du
+ * 27 décembre 2026, et sa B du 28 pour la facture). Elle attend « Valider »,
+ * comme le reste. L'écran calcule chaque geste avec les règles de
+ * `tableau-en-cases.ts` ; ici rien n'est cru sur parole : `lireForme` relit ce
+ * qui arrive pour CE document, et ce qu'elle ne relit pas n'est pas venu de
+ * l'écran. Ce qu'une pièce doit porter, la page l'ajoute toujours
+ * (`tableauImprime`).
+ */
+export async function reglerLaFormeAction(forme: unknown, document: DocumentHabille): Promise<EtatDesAllures> {
+  const ctx = await getCurrentCtx();
+  try {
+    await exigerProprietaire(ctx, "régler le tableau des documents");
+    const quoi = exigerUnDocument(document);
+    const lue = forme === null ? null : lireForme(forme, quoi);
+    if (forme !== null && !lue) return { ok: false, raison: NON_ENREGISTREE };
+    return repondre(await reglerUnDocument(ctx, quoi, (r) => avecLaForme(r, lue)));
+  } catch (err) {
+    logger.error("Réglage du tableau des devis impossible", {
+      erreur: err instanceof Error ? err.message : String(err),
+    });
+    return { ok: false, raison: "Le tableau n'a pas pu changer. Réessayez dans un instant." };
+  }
+}
+
+/**
+ * « Comme le devis » (sa A du 28 décembre 2026) : la facture imprime le
+ * tableau du devis, un seul à régler. Le sien, s'il en avait un, reste sous la
+ * main jusqu'à « Valider » (`avecLaFormeDuDevis`).
+ */
+export async function formeDuDevisPourLaFactureAction(): Promise<EtatDesAllures> {
+  const ctx = await getCurrentCtx();
+  try {
+    await exigerProprietaire(ctx, "régler le tableau des factures");
+    return repondre(await reglerUnDocument(ctx, "facture", avecLaFormeDuDevis));
+  } catch (err) {
+    logger.error("Tableau de la facture comme le devis impossible", {
+      erreur: err instanceof Error ? err.message : String(err),
+    });
+    return { ok: false, raison: "Le tableau n'a pas pu changer. Réessayez dans un instant." };
+  }
+}
+
+/**
  * Reprendre l'allure d'un devis PHOTOGRAPHIÉ — sa demande du 25 août 2026.
  *
  * **Ce qui est repris, et ce qui ne l'est pas** (tranché sur la maquette
@@ -574,8 +621,10 @@ export async function reprendreAllurePhotoAction(
       reserve: string | null;
       /** Où la page montre le logo, à découper sur le téléphone ; `null` : aucun. */
       logo: CadreDeLaPage | null;
-      /** Où la page le reprend en fond, ou `null`. */
+      /** Où la page reprend le logo en fond, à prendre avec lui, ou `null`. */
       fondDeLaPage: CadreDeLaPage | null;
+      /** Ce que la lecture a trouvé, à encadrer sur la photo (l'étape « Lu »). */
+      cadres: CadreLu[];
     } & AlluresMontrees)
   | { ok: false; raison: string }
 > {
@@ -599,10 +648,15 @@ export async function reprendreAllurePhotoAction(
     const lu = await lireAllureDevis(pret.document.octets.toString("base64"), pret.document.mimeType);
     if (!lu.ok) return { ok: false, raison: lu.raison };
 
-    const { repris, reserve, changement } = await reprendreAllureLue(ctx, document, lu.allure);
+    // Les cadres se posent sur la page que son téléphone montre, à sa proportion.
+    const page = pageRecue(formData);
+    const { repris, reserve, changement, cadres } = await reprendreAllureLue(ctx, document, lu.allure, page);
     const etat = await repondre(changement);
     if (!etat.ok) return etat;
-    return { ...etat, repris, reserve, logo: lu.allure.logo, fondDeLaPage: lu.allure.fondDeLaPage };
+    // Une page sans fond s'est déjà dite dans le brouillon : seul un cadre se
+    // prend avec le logo.
+    const fond = lu.allure.fondDeLaPage;
+    return { ...etat, repris, reserve, logo: lu.allure.logo, fondDeLaPage: fond === "aucun" ? null : fond, cadres };
   } catch (err) {
     logger.error("Reprise de l'allure depuis une photo impossible", {
       erreur: err instanceof Error ? err.message : String(err),

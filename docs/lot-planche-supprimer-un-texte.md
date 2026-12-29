@@ -48,5 +48,5 @@ Figée par `appli/scripts/supprimer-un-texte/figer.mjs` sur la base de démonstr
 
 | | Qui |
 |---|---|
-| choisir la planche, ou la corriger | lui |
-| le code, une fois choisie : sur la branche du lot 1, qui n'est pas sur `main` (sa consigne : pas de batterie) | la session, après son choix |
+| ~~choisir la planche, ou la corriger~~ choisie le 27 décembre 2026 (« oui ça me va ») | lui |
+| ~~le code~~ codé le 27 décembre 2026 sur la branche du lot 1 (`docs/lot-supprimer-un-texte.md`) ; `main` attend sa batterie | la session |

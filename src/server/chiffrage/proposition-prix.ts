@@ -112,6 +112,8 @@ export type LigneProposee = {
    * ligne du devis, pour lui seul, jamais sur le papier.
    */
   achatRetenu?: string;
+  /** La référence de l'article, du même prix d'achat (migration 0277). */
+  reference?: string | null;
   /**
    * La ligne EST la main d'œuvre dictée (« sur une ligne Main d'œuvre ») :
    * « dont main d'œuvre HT » la compte entière, comme une ligne posée par
@@ -1714,7 +1716,7 @@ async function completerParSesAchats(ctx: Ctx, chantierId: string, vente: Propos
     const p = prixDUneLigneDictee(membresDuLibelle(l.libelle)[0] ?? l.libelle, q, { ...sources, tarifs: deVente }, l.unite, hommesDictes);
     if (p.montant === null) return l;
     calcul.push({ libelle: p.origine === "vente" ? "Tarif appliqué" : "Prix d'achat", detail: p.detail });
-    return { ...l, montant: p.montant, quantite: p.quantite, unite: p.unite, prixUnitaire: p.prixUnitaire, achatRetenu: p.achatRetenu };
+    return { ...l, montant: p.montant, quantite: p.quantite, unite: p.unite, prixUnitaire: p.prixUnitaire, achatRetenu: p.achatRetenu, reference: p.reference };
   });
 
   const dejaLa = new Set(lignes.map((l) => l.libelle.trim().toLowerCase()));
@@ -1744,6 +1746,7 @@ async function completerParSesAchats(ctx: Ctx, chantierId: string, vente: Propos
       prixUnitaire: p.prixUnitaire,
       prestationIds: [],
       achatRetenu: p.achatRetenu,
+      reference: p.reference,
     });
   }
 

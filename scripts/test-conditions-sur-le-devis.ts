@@ -1,5 +1,7 @@
 import assert from "node:assert";
 import { composerDevisPdf, type DevisPdfData } from "../src/server/pdf/devis-pdf";
+import { phraseDuRetard } from "../src/lib/mention-de-la-facture";
+import { categorieDuClient } from "../src/lib/civilite";
 
 /**
  * LES CINQ CONDITIONS RÉGLÉES ARRIVENT SUR LE DEVIS — et s'en vont quand on les
@@ -71,6 +73,9 @@ const TOUT_ALLUME = {
   textePied: "Sous réserve d'accès au chantier.",
 };
 
+/** Le rappel des pénalités : la phrase de la facture, celle de la catégorie de ce client (sa décision du 27 décembre 2026). */
+const RAPPEL = phraseDuRetard(categorieDuClient(BASE.clientNom, BASE.clientCivilite));
+
 /** Le papier, à plat : ce qu'un client lit, sans se soucier des retours à la ligne. */
 async function papier(data: DevisPdfData, options = {}): Promise<string> {
   const { trace } = await composerDevisPdf(data, options);
@@ -99,7 +104,7 @@ async function main() {
     "Mode de règlement : 30 %",
     "Paiement à 30 jours",
     "Moyens de paiement acceptés : virement, chèque",
-    "pénalités au taux de trois fois le taux d'intérêt légal",
+    RAPPEL,
     "Sous réserve d'accès au chantier",
   ]) {
     assert.ok(
@@ -116,7 +121,7 @@ async function main() {
 // pire que de ne pas les avoir : il croirait pouvoir les retirer.
   await essai("éteints, ils disparaissent — sa question du 25 août", async () => {
   const lu = await papier({ ...BASE, conditionsReglees: {} });
-  for (const interdit of ["Acompte", "Moyens de paiement acceptés", "pénalités au taux"]) {
+  for (const interdit of ["Acompte", "Moyens de paiement acceptés", RAPPEL]) {
     assert.ok(!lu.includes(interdit), `« ${interdit} » s'imprime alors que le réglage est éteint`);
   }
 });
@@ -125,7 +130,7 @@ async function main() {
 // rétroactivement ajouterait des conditions à des documents déjà partis.
   await essai("un devis d'avant sort identique à lui-même", async () => {
   const lu = await papier(BASE);
-  for (const interdit of ["Acompte", "Moyens de paiement acceptés", "pénalités au taux"]) {
+  for (const interdit of ["Acompte", "Moyens de paiement acceptés", RAPPEL]) {
     assert.ok(!lu.includes(interdit), `« ${interdit} » est apparu sur un devis qui ne le portait pas`);
   }
 });

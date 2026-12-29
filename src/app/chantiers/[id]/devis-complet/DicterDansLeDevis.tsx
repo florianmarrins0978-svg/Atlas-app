@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useEcranAllume } from "@/components/atlas/useEcranAllume";
 import { colors, font, libelleCaps, surPlein } from "@/lib/design-tokens";
 import BottomSheet from "@/components/atlas/BottomSheet";
 import PointsQuiSoufflent from "@/components/atlas/PointsQuiSoufflent";
@@ -51,6 +52,8 @@ export default function DicterDansLeDevis({
   onApplique: (changements: Changement[]) => Promise<void>;
 }) {
   const [etat, setEtat] = useState<"repos" | "enregistre" | "traite">("repos");
+  // Il dicte sans toucher le téléphone : la veille ne doit pas couper le micro.
+  useEcranAllume(etat === "enregistre");
   const [message, setMessage] = useState<string | null>(null);
   const [attente, setAttente] = useState<EtapeAttente>("normale");
   const [propositions, setPropositions] = useState<RetoucheResolue[] | null>(null);

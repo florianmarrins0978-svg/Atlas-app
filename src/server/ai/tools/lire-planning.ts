@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { Outil } from "./types";
+import { getPlanificationEtat } from "../../../lib/chantier-etat";
 import { listerChantiersPourPlanning } from "../../repositories/chantiers";
 
 /**
@@ -19,7 +20,10 @@ export const lirePlanning: Outil = {
   async executer({ ctx }) {
     const chantiers = await listerChantiersPourPlanning(ctx);
     const poses = chantiers.filter((c) => c.datePlanifiee);
-    const sansDate = chantiers.filter((c) => !c.datePlanifiee);
+    // Ce qui attend un jour se lit de la règle du planning, et d'elle seule :
+    // ni un chantier fini, ni celui dont le client choisit sa date, ni un devis
+    // expiré (batterie commune du 28 décembre 2026).
+    const sansDate = chantiers.filter((c) => getPlanificationEtat(c) === "a_planifier");
     return {
       poses: poses.map((c) => ({
         chantierId: c.id,

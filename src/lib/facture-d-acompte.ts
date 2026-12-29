@@ -12,6 +12,8 @@ import type { PartFigee, TvaDeLAcompte } from "./exigibilite-tva";
 import { LIBELLES_MOYEN, type MoyenDePaiement } from "./acomptes-facture";
 import { jourNumerique } from "./jour";
 import { tauxLisible } from "./reduction-devis";
+import type { CeQueLOnFacture } from "./cadre-de-facturation";
+import { manquesDeMonEntreprisePourUneFacture, phraseDesManques, siretDuClientManque, type EmetteurAVerifier } from "./mentions-manquantes";
 
 /**
  * La loi la veut pour un client qui n'est pas un particulier : une entreprise,
@@ -29,11 +31,17 @@ export function veutSaFactureDAcompte(client: { nom: string | null; civilite: Ci
  * envoyé, aucun taux n'est connu, et rien ne se devine (`docs/AGENT.md` §3).
  */
 export function refusDeLaFactureDAcompte(a: {
-  client: { nom: string | null; civilite: CiviliteChoisie; adresse: string | null };
+  client: { nom: string | null; civilite: CiviliteChoisie; adresse: string | null; aLEtranger: boolean | null; siret: string | null };
   tva: TvaDeLAcompte | null;
   deja: string | null;
   /** Le numéro de la facture des travaux qui le reprend, quand elle est partie. */
   travauxPartis: string | null;
+  /** Mon entreprise du jour, celle que la pièce portera (`emetteurAVerifierDuJour`). */
+  emetteur: EmetteurAVerifier;
+  /** Son réglage « Vous facturez » (`cadre-de-facturation.ts`) ; nul : pas encore dit. */
+  ceQueVousFacturez: CeQueLOnFacture | null;
+  /** Le jour où elle se fait (AAAA-MM-JJ, heure de Paris) : le SIRET du client en dépend. */
+  jour: string;
 }): string | null {
   if (a.deja) return `Cet acompte a déjà sa facture d'acompte, n° ${a.deja}.`;
   // La facture d'acompte précède la facture des travaux qui la déduit : faite
@@ -44,14 +52,32 @@ export function refusDeLaFactureDAcompte(a: {
   // L'adresse du client est une mention obligatoire (CGI ann. II, art. 242
   // nonies A, I-2°), comme sur la facture des travaux.
   if (!a.client.adresse?.trim()) return "Ajoutez l'adresse du client sur sa fiche : elle doit figurer sur la facture.";
-  return null;
+  // Son SIRET au 1er septembre 2027 (même article, I-1°), comme la facture des travaux.
+  if (siretDuClientManque(a.client, a.jour)) return "Ajoutez le SIRET du client sur sa fiche : il doit figurer sur la facture.";
+  // Mon entreprise, comme la facture des travaux : son SIRET que le registre
+  // confirme, son adresse, ce qu'il facture (même article, I-8° bis)…
+  const deMonEntreprise = manquesDeMonEntreprisePourUneFacture(a.emetteur, a.ceQueVousFacturez);
+  return deMonEntreprise.length > 0 ? phraseDesManques(deMonEntreprise) : null;
+}
+
+/**
+ * LE CLIENT QUE SA FACTURE D'ACOMPTE NOMME : le nom que l'acompte a figé avec
+ * sa TVA (0255), sur le papier et sur sa ligne, sinon celui de sa fiche ; sa
+ * civilité, de la fiche. La pièce se juge sur lui, son bouton et son refus
+ * aussi (un particulier n'en a pas, son SIRET). Jugée sur la fiche du jour,
+ * renommée depuis en société, elle imprimait « Mr. Jean Morel » sous un SIRET
+ * (la trouvaille 5 de la troisième revue, `scripts/test-siret-du-client-db.ts`).
+ */
+export function clientDeLaFactureDAcompte<C extends { nom: string | null }>(tva: Pick<TvaDeLAcompte, "client"> | null, fiche: C): C {
+  return { ...fiche, nom: tva?.client ?? fiche.nom };
 }
 
 /**
  * « La faire » s'offre sous l'acompte : son client en veut une, sa TVA est
  * figée, elle n'est pas faite, et la facture des travaux n'est pas partie. Le
- * planning et la facture des travaux lisent la même règle ; l'adresse manquante
- * se dit au toucher (`refusDeLaFactureDAcompte`), comme au planning.
+ * planning et la facture des travaux lisent la même règle ; l'adresse ou le
+ * SIRET qui manque se dit au toucher (`refusDeLaFactureDAcompte`), comme au
+ * planning.
  */
 export function offreLaFactureDAcompte(a: {
   client: { nom: string | null; civilite: CiviliteChoisie };

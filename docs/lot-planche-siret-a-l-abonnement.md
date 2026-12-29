@@ -4,12 +4,12 @@
 
 | Point | Verdict | Ce qui le fonde |
 |---|---|---|
-| La facture que Cause adresse à l'artisan lit son SIRET dans Mon entreprise | **vrai** | `src/server/repositories/factures-atlas.ts:60` lit `entreprises.siret` au paiement ; `src/lib/facture-atlas.ts:124` l'imprime (`clientSiret: acheteur.siret`), rien s'il est vide |
+| La facture que Cause adresse à l'artisan lit son SIRET dans Mon entreprise | **vrai** | `src/server/repositories/factures-atlas.ts:194` lit `entreprises.siret` au paiement ; `src/lib/facture-atlas.ts:165` l'imprime (`clientSiret: acheteur.siret`), rien s'il est vide |
 | Au 1er septembre 2027, elle doit le porter | **vrai** (même règle que les factures des artisans, CGI ann. II art. 242 nonies A, I-1°) | `docs/lot-ce-que-vous-facturez.md`, la date posée à sa comptable (question 16) |
 | Un artisan peut s'abonner sans SIRET | **vrai** | la question « Votre SIRET ? » de la création du compte n'est pas requise (`src/lib/creation-compte.ts:239`, sans `requis`) : « Passer » la laisse vide |
-| Aucun geste ne vient le redemander avant le paiement | **vrai** | la carte se pose juste après la création (`src/app/essai`), le prestataire tient l'essai et prélève seul à sa fin (`src/server/repositories/creation-compte.ts:270`, le modèle A) ; la facture naît au crochet `invoice.paid` (`src/app/api/paiement/route.ts:110`), sans écran |
-| Ceux qui facturent l'ont déjà | **vrai** | leur propre facture ne part pas sans « Votre SIRET » (`src/lib/mentions-manquantes.ts:148`) : reste l'artisan qui, en quinze jours d'essai, n'a envoyé aucune facture |
-| La planche : deux moments pour le demander, sur les vrais écrans figés | **faite** | `appli/soignee/siret-a-l-abonnement.html` ; A, une ligne « Votre SIRET » dans le relevé de « Votre essai. », avec la carte ; B, une ligne sous le ruban de l'essai, à l'accueil, tant qu'il manque, « Compléter » vers Mon entreprise |
+| Aucun geste ne vient le redemander avant le paiement | **vrai** | la carte se pose juste après la création (`src/app/essai`), le prestataire tient l'essai et prélève seul à sa fin (`src/server/repositories/creation-compte.ts:270`, le modèle A) ; la facture naît au crochet `invoice.paid` (`src/app/api/paiement/route.ts:113`), sans écran |
+| Ceux qui facturent l'ont déjà | **vrai** | leur propre facture ne part pas sans « Votre SIRET » (`src/lib/mentions-manquantes.ts:245`) : reste l'artisan qui, en quinze jours d'essai, n'a envoyé aucune facture |
+| La planche : deux moments pour le demander, sur les vrais écrans figés | **faite** | `appli/soignee/siret-a-l-abonnement.html` ; A, une ligne « Votre SIRET » dans le relevé de « Votre essai. », avec la carte ; B, une ligne sous le ruban de l'essai, à l'accueil, tant qu'il manque, « Compléter » vers Mon entreprise. Il a choisi B (*« La B »*, le 27 décembre 2026), codée au sixième temps de `docs/lot-ce-que-vous-facturez.md` |
 
 ## La demande
 
@@ -53,10 +53,10 @@ Rien : une planche ajoute une page à regarder, elle ne compense rien dans le co
 
 | Point | Qui |
 |---|---|
-| A ou B | lui |
+| ~~A ou B~~ | tranché : *« La B »*, le 27 décembre 2026 |
 | Le SIRET encore vide au prélèvement : la facture part sans (elle ne peut pas attendre, l'abonnement est payé), ou elle attend le SIRET | lui, avec sa comptable |
 | En septembre 2027, la facture de Cause part aussi par une plateforme agréée, qui trouve l'artisan par son SIREN (`TODO.md`, « septembre 2027 : Atlas, petite entreprise ») : sans lui, elle ne trouve pas son destinataire | la session qui branchera la plateforme de Cause |
-| Puis le code de la variante choisie | la session, une fois son choix fait |
+| ~~Puis le code de la variante choisie~~ | codé : `phraseDeLaFactureCause` (`src/lib/mentions-manquantes.ts:188`), `RubanFactureCause` (`src/components/atlas/RubanEssai.tsx:43`), `docs/lot-ce-que-vous-facturez.md`, sixième temps ; la ligne demande aussi l'adresse, que la même facture lit ; sur la branche, pas encore sur `main` |
 
 ## La mesure
 

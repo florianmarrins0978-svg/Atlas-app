@@ -127,6 +127,50 @@ async function principal() {
     assert.equal(enregistre, "FR54938483838", "la ligne rouge a retenu l'enregistrement");
   });
 
+  // Sa réponse A du 27 décembre 2026 (`appli/soignee/entreprise-a-l-etranger.html`) :
+  // une case sous les numéros, pour une entreprise seulement.
+  await cas("« À l'étranger » : cochée, le SIRET part et la fiche le retient ; décochée, il revient", async () => {
+    const lue = async () =>
+      (await pool.query<{ a_l_etranger: boolean | null }>("SELECT a_l_etranger FROM clients WHERE id = $1", [entreprise.id])).rows[0]
+        ?.a_l_etranger ?? null;
+    const attendre = async (voulu: boolean) => {
+      let v: boolean | null = null;
+      for (let i = 0; i < 40 && v !== voulu; i++) {
+        await page.waitForTimeout(250);
+        v = await lue();
+      }
+      return v;
+    };
+    await page.goto(`${BASE}/clients/${entreprise.id}/coordonnees`, { waitUntil: "networkidle" });
+    const caseEtranger = page.locator('[data-atlas="case-etranger"]');
+    await caseEtranger.waitFor({ timeout: DELAI_PAR_DEFAUT_MS });
+    assert.equal(await caseEtranger.getAttribute("aria-checked"), "false");
+    // La trouvaille 4 de la revue : un SIRET entamé, puis caché, ne doit ni
+    // refuser l'enregistrement, ni remplacer celui de la fiche.
+    await page.locator('[data-atlas="siret-client"]').fill("8123");
+    await caseEtranger.click();
+    await page.locator('[data-atlas="siret-client"]').waitFor({ state: "detached", timeout: DELAI_PAR_DEFAUT_MS });
+    assert.equal(await page.locator('[data-atlas="tva-client-fiche"]').count(), 1, "le n° TVA est parti avec le SIRET");
+    await page.click('[data-atlas="enregistrer-coordonnees"]');
+    assert.equal(await attendre(true), true, "la fiche n'a pas retenu « À l'étranger »");
+    // Le SIRET caché ne s'efface pas : décochée, la case le rend.
+    await page.goto(`${BASE}/clients/${entreprise.id}/coordonnees`, { waitUntil: "networkidle" });
+    await caseEtranger.waitFor({ timeout: DELAI_PAR_DEFAUT_MS });
+    assert.equal(await caseEtranger.getAttribute("aria-checked"), "true");
+    assert.equal(await page.locator('[data-atlas="siret-client"]').count(), 0, "la case SIRET est revenue sur une entreprise à l'étranger");
+    await caseEtranger.click();
+    await page.locator('[data-atlas="siret-client"]').waitFor({ timeout: DELAI_PAR_DEFAUT_MS });
+    // Relu de la fiche, il revient groupé par la règle d'écriture (`siretLu`) : ce sont ses chiffres qui comptent.
+    const rendu = (await page.locator('[data-atlas="siret-client"]').inputValue()).replace(/\s/g, "");
+    assert.equal(rendu, "93848383883833", "le SIRET caché a été effacé");
+    await page.click('[data-atlas="enregistrer-coordonnees"]');
+    assert.equal(await attendre(false), false, "la fiche n'a pas retenu la case décochée");
+    // Pas pour un particulier.
+    await page.goto(`${BASE}/clients/${particulier.id}/coordonnees`, { waitUntil: "networkidle" });
+    await page.locator('[data-atlas="enregistrer-coordonnees"]').waitFor({ timeout: DELAI_PAR_DEFAUT_MS });
+    assert.equal(await page.locator('[data-atlas="case-etranger"]').count(), 0, "« À l'étranger » s'offre à un particulier");
+  });
+
   await cas("à la création, Entreprise fait apparaître le SIRET et le n° TVA", async () => {
     await page.goto(`${BASE}/chantiers/nouveau`, { waitUntil: "domcontentloaded" });
     const pastille = page.locator('[data-atlas="civilite-entreprise"]');

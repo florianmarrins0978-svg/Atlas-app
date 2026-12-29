@@ -495,6 +495,7 @@ export async function prixAchatCandidats(ctx: Ctx): Promise<PrixAchatCandidat[]>
     return lignes.map(({ p, s }) => ({
       id: p.id,
       nom: p.nom,
+      reference: p.reference,
       unite: p.unite,
       prixHt: p.prixHt,
       tauxTva: p.tauxTva,

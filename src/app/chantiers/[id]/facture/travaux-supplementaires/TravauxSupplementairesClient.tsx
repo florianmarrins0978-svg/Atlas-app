@@ -39,9 +39,11 @@ import {
 import { lignesDeLaPiece } from "@/lib/franchise-tva";
 import {
   Cellule,
+  ChampNu,
   ChiffreSaisi,
   Colonne,
 } from "../../devis-complet/ChampsDuDevis";
+import { REFERENCE_AU_PLUS } from "@/lib/prix-achat";
 import { DescriptionMiseEnForme } from "../../devis-complet/DescriptionMiseEnForme";
 import ChampUnite from "../../devis-complet/ChampUnite";
 import {
@@ -117,6 +119,8 @@ type LigneEcran = {
   quantite: string;
   /** Après Qté, comme sur le devis et sur le papier (0092) — « ml », « m³ »… */
   unite: string | null;
+  /** La référence de l'article (migration 0278), descendue du devis ou tapée dans sa case. */
+  reference?: string | null;
   prixUnitaire: string;
   montant: string;
   tauxTva: string | null;
@@ -162,6 +166,7 @@ export default function TravauxSupplementairesClient({
   mainOeuvre,
   promesseDuDevis,
   reglements,
+  avecReference,
   lignes: lignesInitiales,
 }: {
   chantierId: string;
@@ -178,6 +183,11 @@ export default function TravauxSupplementairesClient({
    * une pièce que le client a déjà reçue.
    */
   statutFacture: string;
+  /**
+   * La case « Réf. » de chaque ligne : seulement quand sa facture part en
+   * cases avec une colonne qui montre la référence (`montreLaReference`).
+   */
+  avecReference: boolean;
   clientNom: string | null;
   clientCivilite: CiviliteClient | null;
   numeroDevis: string | null;
@@ -541,7 +551,7 @@ export default function TravauxSupplementairesClient({
   }
 
   /** La saisie vit à l'écran, la base se met à jour quand le doigt quitte. */
-  function majLocale(id: string, champ: "quantite" | "unite" | "prixUnitaire", valeur: string) {
+  function majLocale(id: string, champ: "quantite" | "unite" | "reference" | "prixUnitaire", valeur: string) {
     setLignes((liste) =>
       liste.map((l) => {
         if (l.id !== id) return l;
@@ -829,6 +839,7 @@ export default function TravauxSupplementairesClient({
         miseEnForme: l.miseEnForme,
         quantite: l.quantite,
         unite: l.unite,
+        reference: l.reference,
         prixUnitaire: l.prixUnitaire,
         montant: l.montant,
         tauxTva: l.tauxTva,
@@ -897,12 +908,15 @@ export default function TravauxSupplementairesClient({
    * rangées : le bloc « Le devis » porte des cases depuis le 17 décembre 2026,
    * et un tableau sans titres ne dit pas laquelle est le prix.
    */
+  // La case « Réf. » prend sa colonne avant Qté, comme sur le devis.
+  const colonnesDeLaRangee = avecReference ? "sm:grid-cols-[1fr_104px_70px_84px_130px_130px]" : "sm:grid-cols-[1fr_70px_84px_130px_130px]";
   const enTeteDesColonnes = (
     <div
-      className="hidden pb-2 sm:grid sm:grid-cols-[1fr_70px_84px_130px_130px] sm:gap-3"
+      className={`hidden pb-2 sm:grid sm:gap-3 ${colonnesDeLaRangee}`}
       style={{ borderBottom: `1px solid ${colors.line}` }}
     >
       <Colonne>Description</Colonne>
+      {avecReference && <Colonne droite>Réf.</Colonne>}
       <Colonne droite>Qté</Colonne>
       {/* **Après Qté, comme sur le devis** — sa capture du 15 septembre
           2026 : *« unité n'apparaît pas lorsque je crée une facture »*.
@@ -940,7 +954,7 @@ export default function TravauxSupplementairesClient({
       <div className="relative" data-glisser-carte style={dessin.carte}>
       <div
         data-atlas={repere}
-        className="relative grid w-full gap-2 py-3 sm:grid-cols-[1fr_70px_84px_130px_130px] sm:items-start sm:gap-3"
+        className={`relative grid w-full gap-2 py-3 sm:items-start sm:gap-3 ${colonnesDeLaRangee}`}
         style={{ borderBottom: `1px solid ${colors.lineSoft}`, ...dessin.ligne }}
         {...arrivee(`ligne:${l.id}`)}
       >
@@ -1006,6 +1020,19 @@ export default function TravauxSupplementairesClient({
             hors du choix d'un forfait, où le doigt coche. */}
         {choixDuForfait === null && <CroixDeLaLigne nom={nom} onRetirer={() => retraits.retirer(l.id, nom)} />}
         </div>
+        {avecReference && (
+          <Cellule libelle="Réf.">
+            <ChampNu
+              dansLaLigne={{ repere: "reference-ligne", auPlus: REFERENCE_AU_PLUS }}
+              valeur={l.reference ?? ""}
+              fige={false}
+              placeholder="Aucune"
+              aria={`Référence ${nature} ${i + 1}`}
+              onChange={(v) => majLocale(l.id, "reference", v)}
+              onFini={(fraiche) => persisterLigne(l, { reference: fraiche })}
+            />
+          </Cellule>
+        )}
         <Cellule libelle="Qté">
           <ChiffreSaisi
             valeur={l.quantite}

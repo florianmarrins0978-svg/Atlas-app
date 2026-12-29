@@ -1,5 +1,6 @@
 import EnTeteEcran from "@/components/atlas/EnTeteEcran";
 import { colors, font } from "@/lib/design-tokens";
+import { documentDemande } from "@/lib/reglages-du-papier";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { estProprietaire } from "@/server/autorisation";
 import { getEntreprise } from "@/server/repositories/entreprises";
@@ -34,11 +35,14 @@ export default async function AllurePage({ searchParams }: { searchParams: Promi
       />
       <AllureClient
         alluresInitiales={allures}
-        documentInitial={document === "facture" ? "facture" : "devis"}
+        documentInitial={documentDemande(document)}
         entrepriseNom={entreprise?.nom ?? ""}
         // L'aperçu porte le numéro à droite du titre, comme le PDF, et au
         // format qu'il a choisi.
         formatNumero={entreprise?.formatNumero ?? null}
+        // Son régime de TVA : le tableau de l'appli et l'aperçu en cases ne
+        // montrent que ce que ses pièces imprimeront.
+        regimeTva={entreprise?.regimeTva}
       />
     </div>
   );

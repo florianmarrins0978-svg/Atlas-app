@@ -1,5 +1,58 @@
 # Reprendre le travail
 
+## LA BATTERIE COMMUNE DES SESSIONS 5, 7 ET 8 (28 décembre 2026)
+
+Document de retour `docs/lot-batterie-commune-28-decembre.md`. Avant d'y toucher :
+
+- **les migrations de la session 7 sont 0279 et 0280** (0275 et 0276 sur sa branche, prises après la `0275_une_date_dite_une_fois` d'une branche active) ; ses 0262 et 0263 gardent leur numéro, sous les 0264 à 0273 de `main` : de simples `ADD COLUMN IF NOT EXISTS`, l'ordre n'y change rien ;
+- **« Opérations » est une case de la facture**, obligatoire dès qu'elle dit ce qu'elle facture (`obligatoires`, `src/lib/tableau-en-cases.ts`) : une référence de la forme Cause sans donnée de case disparaît de la facture en cases ;
+- **une référence d'article se borne par `referenceDuPrix`** (60 signes, `REFERENCE_AU_PLUS`), la règle de `main` : celle du lot 4, à 80, est fondue dedans ;
+- **`identiteDeLEmetteur` est ce que chaque pièce fige de son émetteur, le contrat d'entretien compris** (la 0264 l'a figé en SQL, `test-migration-0264` le compare) : ce que seule la facture porte s'ajoute dans `emetteurDeLaFacture`, et le contrat lit `identiteDuJour` ;
+- **un chantier fini n'attend aucun jour** (`estFini`, `getPlanificationEtat`) : « En attente d'un jour » proposait un chantier terminé sans date, que le calendrier ne peignait plus une fois posé. La même règle tient l'assistant (`lire-planning.ts`), les demi-journées à poser (`demiJourneesAPoser`) et la reprise (`lienDeReprise` : fini, sa facture) ; qui demande « est-il fini ? » lit `estFini`, et ses jalons s'écrivent `JalonsDeFin` ;
+- **les numéros d'un client passent par une seule porte, `completerSaFicheDeLaSaisie`** (la création, sa reprise, « Facturer » sur le devis qui attend) : elle lit « À l'étranger » sur la fiche, et l'écran de création le lit sur le client d'où il part ou qu'il reconnaît (`ClientReconnu.aLEtranger`) ; ce que la saisie porte pour la fiche se lit par `ceQuiVaSurSaFiche` (`src/lib/saisie-fiche-client.ts`), jamais recopié dans une action ;
+- **les paragraphes d'`ARCHITECTURE.md` §783 et §784 sont à `main`** (le registre, les services nommés) : les nôtres sont §785 à §789 depuis la seconde fusion ;
+- **un rouge qui ne vient qu'en batterie se rejoue derrière les suites qui le précèdent**, dans l'ordre du journal : `awk` sur les lignes `=== test-… ===` du journal de la batterie jusqu'à la suite rouge, puis `npm run test:e2e -- --seulement "<ces noms>"`. Pour le creuser sans tout rejouer, `--sans-seed` reprend la base telle qu'elles l'ont laissée, à condition de n'y jouer AUCUNE suite en base entre-temps (une suite en base vide la base, même une qui semble pure comme `test-etat-envoi`).
+
+## LA CASE RÉF. ET LA FACTURE EN CASES (28 décembre 2026), CODÉ, PAS SUR `main`
+
+`ARCHITECTURE.md` §789, migration 0278 (étendre seul), document de retour `docs/lot-la-facture-en-cases.md`. Avant d'y toucher :
+
+- **ce qu'une facture imprime se décide par `formeImprimee`** (« Comme le devis » : le tableau du devis, suivi) ; une facture émise par sa forme figée (`factures.doc_forme`) ;
+- **la case Réf. se montre par `montreLaReference` sur la forme qui s'imprime** (`formeQuiSImprime`), jamais sur le réglage en cours ;
+- **une action dont l'écran se recale sur ses lignes les rend entières** (`lignesALEcran`, `src/app/chantiers/[id]/devis-complet/actions.ts`) : rendre un champ à la main oubliait le suivant, la référence après « à chiffrer » et la mise en forme ;
+- **la photo d'une facture sur un vrai modèle n'a pas été jouée** (OpenAI répondait 429) : `npx tsx scripts/eprouver-tableau-de-la-photo.mts`, sur son espace.
+
+## LE TABLEAU EN CASES (27 décembre 2026), CODÉ, PAS SUR `main`
+
+`ARCHITECTURE.md` §788, migration 0277 (étendre seul), document de retour `docs/lot-tableau-en-cases.md`. Avant d'y toucher :
+
+- **une colonne ne s'imprime que par `tableauImprime(forme, situation)`** : le PDF, la miniature de « L'allure » et la bande de « Votre tableau » ; une règle ajoutée ailleurs ferait régler autre chose que ce que son client reçoit ;
+- **un régime de TVA se passe, il ne se suppose pas** : `situationOrdinaire(regimeTva, document)` pour les écrans de réglage et la photo, la situation du devis pour son papier ; `formeDeLAppli` n'a pas de défaut ;
+- **la forme se pose par `avecLaForme`, et nulle part ailleurs** : « Garder la forme Cause » range le tableau dans `formeQuittee`, une forme posée l'oublie, « Valider » aussi (`aImprimer`) ; « Comme le devis » passe par elle (`avecLaFormeDuDevis`) ;
+- **l'exemple sous un intitulé vient de la trace du PDF** (`exemple`, `cadreEnCases`) : ne pas recomposer un montant à l'écran ;
+- **seul un fichier que pdf.js refuse lève `PdfQuiNeSOuvrePas`** (`premiere-page.ts`) : un `catch` plus large redirait « Ce PDF ne s'ouvre pas » pour une peinture ratée (`test-logo-pdf-au-navigateur`) ;
+- **la normalisation des intitulés garde « ° »** : « N° TVA » se lit « n° tva » (`D_UN_AUTRE`) ;
+- **la consigne `tableau` n'a pas été jouée sur un vrai modèle** : `npx tsx scripts/eprouver-tableau-de-la-photo.mts`, sur son espace ; elle rend aussi le cadre de chaque partie (`cadres`), que l'épreuve compare à la partie dessinée ;
+- **le pied du devis se place sous ce qui est écrit AU-DESSUS du plancher** (`ecritSurLaPage`) : ses coordonnées, au bas de chaque page en cases (`poserLeBasDePage`), sont sous le plancher ; compter tout le texte de la page poussait le pied d'une page, et un devis court en prenait trois ;
+- **le banc au doigt (`eprouver-photo-du-devis.mts`) se lance après `source scripts/monter-base-locale.sh`** : sans `AUTH_SECRET`, la connexion échoue en silence et le bouton de la photo ne répond jamais (180 s, `filechooser`).
+- **« Placer mon logo » se règle sur le dernier devis ENVOYÉ** (`papierPourPlacerLeLogo`) : une suite navigateur qui mesure où tombe le total envoie le sien d'abord (`envoyerUnDevisCourt`, `test-placer-mon-logo-e2e.ts`), sans quoi elle hérite du devis de la suite d'avant (celui de `papier-facture` met le total au bas de la page) ;
+- **la page lue se montre à sa vraie forme** : le téléphone la joint à sa photo (`joindreLaPage`), le serveur la relit (`pageRecue`) et pose les noms dessus ; sans elle, rien ne s'encadre et chaque partie se nomme dans « Repris » (`partiesDites`).
+
+## SES PHRASES, CHACUNE À SA PLACE (27 décembre 2026), CODÉ, PAS SUR `main`
+
+`ARCHITECTURE.md` §787, aucune migration, document de retour `docs/lot-forme-cause-toutes-les-phrases.md`. Avant d'y toucher :
+
+- **la photo pose ses phrases sur la page (`PlacesDuPapier.textes`), jamais dans son bas de page** : `conditions.textePied` ne s'écrit plus depuis une photo ;
+- **une phrase lue se compare à ses textes et à son bas de page par `normaliserEnMots`** (`avecLesTextesDeLaPhoto`) : une comparaison à soi laissait revenir une phrase qu'il avait retirée, dès que la lecture rendait un point de plus ;
+- **une phrase que les bornes déplacent se dit** (`deplacee`, `texteDeLaPhoto`) ;
+- **la consigne `phrases` n'a pas été jouée sur un vrai modèle** : `npx tsx scripts/eprouver-phrases-de-la-photo.mts`, sur son espace ;
+- **un glisser de suite navigateur part d'un point dans la fenêtre** : `test-placer-mon-logo-e2e` vise 85 % de la page, et l'écran descendu par les interrupteurs le mettait dehors (le texte ne bougeait pas, `t` 147).
+- **un texte du bas se pose sous le total, sur sa page** (`sousLeTotal`, sa réponse du 27 décembre 2026), c'est-à-dire sous le pied qui le suit : aucune page ne s'arrête au-dessus de lui ; l'écran de placement prend le pied de son aperçu (`PapierAPlacer.basDuPied`) décalé de l'en-tête poussé (`dCorps`), le papier celui du document ;
+- **un glisser qui attend « rien n'a bougé » ne prouve rien** : le cas « plus haut que le total » part d'abord tout en bas, sans quoi il passait sur un écran qui ne range pas le texte (le cas d'avant le laissait déjà sous le total) ;
+- **une photo sans fond éteint le sien, à sa place, dans le brouillon de la lecture** (`avecLeFondDeLaPhoto`), qu'il prenne le logo ou garde le sien ; une réponse muette ne vaut pas « aucun ».
+- **un texte supprimé vit dans `PlacesDuPapier.supprimes`, du brouillon seulement** (`docs/lot-supprimer-un-texte.md`) : tout chemin qui écrit le papier validé passe par `valides` (`sansLesSupprimes`) ; un calcul qui reconstruit des places ôte ce qu'il change plutôt que nommer ce qui reste (`apresLeRetrait` perdait les supprimés) ; à rang égal, l'ordre de la liste est l'ordre des lignes (`supprimerUnTexte`, `remettreUnTexte`) ;
+- **une page PDF se lit par pdf.js dès qu'elle porte ses textes** (`texteDuPdf` de `_simulation-du-dossier.ts`, puis `serre`) : leurs polices embarquées échappent au lecteur des flux bruts, et leurs lettres sortent une à une.
+
 ## UN GESTE QUI ÉCRIT DES PRIX D'ACHAT : LE VERROU DE LA SOCIÉTÉ, ET LES TIROIRS D'ABORD (27 décembre 2026), CODÉ, PAS SUR `main`
 
 - **Le verrou de la société se prend en `no key update`, jamais en `update`** (`verrouillerLaSociete`, `src/server/repositories/fournisseurs-partenaires.ts`). Chaque prix écrit relit sa société pour sa clé étrangère (`key share`), que `update` bloque : un prix touché pendant une hausse tenait sa ligne et attendait la société, la hausse tenait la société et attendait la ligne, et Postgres tuait la hausse (`40P01`), 9 fois sur 10. `scripts/test-gestes-des-prix-db.ts` est rouge (2 cas) sous `update`, vert sous `no key update`. Entre eux, les deux gestes de chaîne (retirer un devis, augmenter) s'attendent toujours.
@@ -84,7 +137,7 @@ Une seule règle : `mainDoeuvreAdditionnee` (`src/lib/feuille-main-oeuvre.ts`), 
 `ARCHITECTURE.md` §745. Avant d'y toucher :
 
 - **Whisper ne garde que les 223 DERNIERS jetons de l'indice** (`whisper/decoding.py`, ligne 609). `construireIndiceDictee` écrit donc le plus important en dernier ; un mot ajouté en tête est le premier à tomber ;
-- **ses mots viennent de quatre sources** (`indicePourDictee`) : les essences de sa grille, ses cartes du catalogue et leurs « mes mots », les termes du métier, puis le fond de langue (`MOTS_DU_METIER`) ;
+- **ses mots viennent de cinq sources** (`indicePourDictee`) : les essences de sa grille, ses cartes du catalogue et leurs « mes mots », le mot de chacun de ses articles fournisseurs (`articleDuPrix`), les termes du métier, puis le fond de langue (`MOTS_DU_METIER`) ;
 - **tout chemin qui transcrit passe `indicePourDictee(ctx)`** ; sans indice, le fournisseur souffle le seul fond de langue ;
 - **le nom du fichier envoyé sort des octets** (`reconnaitreAudio`) : aucun fournisseur de transcription ne reçoit le type annoncé par le téléphone, et `transcrire` n'a plus que `(octets, indice?)` ;
 - **un outil de mesure prend ses clés par `import "./_cles-de-l-espace-posees";`, en PREMIÈRE ligne d'import** : posé plus bas, il arrive après que les réglages ont été lus et gardés (`test-cles-de-l-espace.ts`) ;
@@ -203,7 +256,7 @@ Les lots de la comptable (recherche, zip, « Nouveau depuis votre passage », va
 
 - **Les moyens de paiement sont trois valeurs, en base comme à l'écran.** `normaliserConditions` n'écrit pas un texte que `moyenAccepteLu` ne range pas : un geste qui écrit autre chose ne fait RIEN, sans erreur. Une porte nouvelle qui écrit les moyens le dit à l'écran, comme l'assistant (`regler_documents`).
 - **Une valeur libre d'avant reste en base** et s'affiche en pastille de plus (`ConditionsClient.tsx`) ; la toucher la range dans l'un des trois choix.
-- **Ce que la photo retire du bas de page vit dans `lire-allure-devis.ts`** ; les listes viennent d'ailleurs (`VOIES`, `FORMES_DE_SOCIETE`, `TELEPHONE`, `EMAIL`, `citeLaFranchise`). Ne pas y recopier une liste.
+- **Ce que la photo retire de ses phrases vit dans `lire-allure-devis.ts`** (le bas de page ne s'écrit plus depuis une photo, 27 décembre 2026) ; les listes viennent d'ailleurs (`VOIES`, `FORMES_DE_SOCIETE`, `TELEPHONE`, `EMAIL`, `citeLaFranchise`). Ne pas y recopier une liste.
 - **« Clair » n'a qu'une mesure, le contraste des chartes** (`fondClair`) : l'encre des documents, le sens où l'accent se corrige et le papier que la photo ne reprend pas en dépendent. Ne pas réécrire une luminosité pesée à part : c'est elle qui posait l'encre claire sur un vert vif.
 - **La photo ne reprend pas un fond clair** (le papier), et **l'accent se mesure à l'écriture** (`reprendreAllureLue`), contre le fond qui s'imprimera. La lecture rend donc ses réserves en LISTE (`reserves`) ; la phrase de l'écran se compose à l'écriture. Une réserve neuve s'ajoute à la liste, jamais à une phrase.
 - **Le seuil de l'accent se calcule sur les teintes de l'écran** (`CONTRASTE_ACCENT_MINIMAL`). Une teinte proposée plus pâle que le doré le ferait baisser : c'est voulu, l'écran ne peut pas offrir moins lisible que ce que la photo accepte.
@@ -230,7 +283,7 @@ Les lots de la comptable (recherche, zip, « Nouveau depuis votre passage », va
 
 ## UNE IMAGE ENTRE DANS UN PDF PAR `embarquerImage`, ET RIEN D'AUTRE (17 décembre 2026)
 
-`ARCHITECTURE.md` §721 et §722, `docs/lot-page-du-logo.md`. **Une image posée dans un PDF passe par `embarquerImage`** (`src/server/pdf/image-du-pdf.ts`), jamais par `embedJpg` ou `embedPng` appelés à la main : une seule porte, qui choisit le lecteur du format. pdf-lib 1.17.1 lisait un JPEG depuis le début de son bloc de mémoire ; sa reprise le lit à sa place (§725). `scripts/test-image-du-pdf.ts` refuse toute autre porte, et pose chacune au milieu d'un bloc. **Ce qui se mesure dans le navigateur ne se compose pas au rendu du serveur** : `useSurLeClient` (`src/lib/use-sur-le-client.ts`) dit quand le navigateur a la main, et `useTexteALEcran` attend ce moment pour composer le texte de la page. **Les refus d'une image du logo se journalisent** (`imageRecue`, « Image du logo refusée » et sa cause) : c'est ce qui a donné la cause du rouge du logo.
+`ARCHITECTURE.md` §721 et §722, `docs/lot-page-du-logo.md`. **Une image posée dans un PDF passe par `embarquerImage`** (`src/server/pdf/image-du-pdf.ts`), jamais par `embedJpg` ou `embedPng` appelés à la main : une seule porte, qui choisit le lecteur du format. pdf-lib 1.17.1 lisait un JPEG depuis le début de son bloc de mémoire ; sa reprise le lit à sa place (§725). `scripts/test-image-du-pdf.ts` refuse toute autre porte, et pose chacune au milieu d'un bloc. **Ce qui se mesure dans le navigateur ne se compose pas au rendu du serveur** : `useSurLeClient` (`src/lib/use-sur-le-client.ts`) dit quand le navigateur a la main, et `useTextesALEcran` attend ce moment pour composer le texte de la page. **Les refus d'une image du logo se journalisent** (`imageRecue`, « Image du logo refusée » et sa cause) : c'est ce qui a donné la cause du rouge du logo.
 
 ## UN ÉTAT SEMÉ PAR LE SERVEUR LE SUIT : `useSuitLeServeur` (17 décembre 2026)
 
@@ -286,7 +339,7 @@ Les lots de la comptable (recherche, zip, « Nouveau depuis votre passage », va
 - **la découpe ne touche jamais le fichier gardé** : `bandesDeLaCapture` ne sert qu'à l'affichage. Ses seuils (uniforme, plus sombre que le papier, 2 % minimum, un quart maximum) sont tenus par `test-bandes-d-une-capture.ts` ;
 - **un prix passe par `montantLu`, et par rien d'autre** : lu par l'IA, lu sur un tableur, revalidé au serveur (`prendreLesLignes`), tapé sur la fiche (`ajouterPrixAction`), total d'une facture lue. `lirePrixHt`, la seconde règle qui prenait 0,00 €, est supprimée : n'en recréer aucune ;
 - **un devis ou une facture REMPLACE le prix qu'il change** (`prendreLesLignes`, `rapprocherDuPrix`), l'ancien barré à l'écran avant son appui : sur la fiche, et dans le dépôt depuis la liste chez un fournisseur qu'il a déjà (`prixDe`). Sa réponse du 16 décembre ;
-- **un montant ne se change jamais sur place** : le nouveau s'écrit par `quiRemplace` (un devis, une facture, une étiquette par `remplacerPrixAchat`, un prix touché par `changerPrixAchat`, une hausse par `augmenterLesPrix`), qui pose `remplace_id`. Retirer un devis retire ses prix et rend ceux qu'ils remplaçaient (`retirerDevisRecu`, un retrait à la fois par société) ; un montant changé sur place garderait le `devis_recu_id` de son devis et partirait avec lui (27 décembre 2026). **Seule la TVA s'écrit sur place** (`changerPrixAchat`, même montant, autre taux) : le montant reste celui du devis, et le prix part avec lui, sa TVA comprise (`ARCHITECTURE.md` §784, 28 décembre 2026) ;
+- **un montant ne se change jamais sur place** : le nouveau s'écrit par `quiRemplace` (un devis, une facture, une étiquette par `remplacerPrixAchat`, un prix touché par `changerPrixAchat`, une hausse par `augmenterLesPrix`), qui pose `remplace_id`. Retirer un devis retire ses prix et rend ceux qu'ils remplaçaient (`retirerDevisRecu`, un retrait à la fois par société) ; un montant changé sur place garderait le `devis_recu_id` de son devis et partirait avec lui (27 décembre 2026). **Seule la TVA s'écrit sur place** (`changerPrixAchat`, même montant, autre taux) : le montant reste celui du devis, et le prix part avec lui, sa TVA comprise (`ARCHITECTURE.md` §791, 28 décembre 2026) ;
 - **un geste qui écrit des prix attend d'abord les retraits du tiroir** (`await retraits.fermer()`) : l'écran rapproche sans les prix masqués, le serveur avec la base (27 décembre 2026) ;
 - **`refusDuPdfDepose` n'a plus de plafond d'office** : un dépôt neuf dit le sien (`null` pour un document qui ne se mesure pas en pages). Le plafond de l'attestation, valeur d'office, faisait refuser un devis de cinq pages ;
 - **la fiche ouverte s'écrit dans l'adresse par `retoucherLAdresse`**, jamais par `replaceState(null)` : la marque de provenance doit survivre, sinon la flèche ne recule plus ;
@@ -320,9 +373,9 @@ Les lots de la comptable (recherche, zip, « Nouveau depuis votre passage », va
 - **le cadre du logo se lit sur la page que le téléphone a envoyée** (`preparerLeDocument`) : changer ce qui part au serveur sans changer ce qui se découpe décale le cadre, en silence ;
 - **la découpe est la règle de `appli/scripts/photo-reprend-le-logo/decouper.py`, à un écart près** (l'allongement en pixels) : une retouche se mesure d'abord sur le banc, puis se recopie ; le harnais de comparaison n'est pas commité, il se refait en lisant les pages en `.rgba` ;
 - **une famille de police ne se propose que si ses fichiers ont tous les signes d'un devis** : `manque` dans `FAMILLES_MISE_EN_FORME`, relu dans les fichiers par `test-polices-documents.ts` ;
-- **un bas de page ou un moyen de paiement lus sur une photo passent par les règles de `main`** (`COORDONNEES`, `SANS_CONTENU` et `DEJA_IMPRIME` dans `lire-allure-devis.ts`, `moyenAccepteLu` dans `modalites-paiement.ts`) : la consigne seule ne suffit pas, les modèles la débordent. Les règles propres à ce lot sont parties à la fusion du 21 décembre (§746) ;
+- **une phrase ou un moyen de paiement lus sur une photo passent par les règles de `main`** (`COORDONNEES`, `SANS_CONTENU` et `DEJA_IMPRIME` dans `lire-allure-devis.ts`, `moyenAccepteLu` dans `modalites-paiement.ts`) : la consigne seule ne suffit pas, les modèles la débordent. Les règles propres à ce lot sont parties à la fusion du 21 décembre (§746) ;
 - **une image se lit entre quatre coins par `lireEntreLesCoins`, ses taches s'étiquettent par `etiqueter`** (`redresser-ticket.ts`), la toile du téléphone se prend par `toile` (`nettoyer-photo.ts`), un fichier se fait par `toileEnFichier` (`logo-pret.ts`) : le ticket et la page photographiée partagent ces pièces depuis le 20 décembre ; une retouche se rejoue sur les deux (`test-redresser-ticket.ts`, `test-logo-de-la-photo.ts`) ;
-- **un bas de page qui ne redit que le numéro de page, la signature ou le cachet tombe sans bruit ; mêlé à d'autres mots, il tombe et se dit** (`DEJA_IMPRIME`, une seule liste pour les deux usages) : une règle qui efface un bas de page sans le dire perd ce qu'il disait d'autre ;
+- **une phrase qui ne redit que le numéro de page, la signature ou le cachet tombe sans bruit ; mêlée à d'autres mots, elle tombe et se dit** (`DEJA_IMPRIME`, une seule liste pour les deux usages) : une règle qui efface une phrase sans le dire perd ce qu'elle disait d'autre ;
 - **une image contenue se centre dans une boîte souple, jamais dans une grille `place-items-center`** : la hauteur à 100 % de l'image ne s'y résout pas, et un logo plus haut que sa case y est rogné ; `imagesRognees` (`scripts/_images-entieres.ts`) le mesure dans les suites qui ouvrent ces cases ;
 - **éprouvé à la fusion** : « Prendre ce logo » en base (`test-logo-de-la-photo-db.ts`) et au doigt (`eprouver-photo-du-devis.mts`, hors batterie), l'écran regardé ; la batterie et la livraison : `docs/lot-fusion-sessions-2-3-8.md`.
 
@@ -758,7 +811,7 @@ Sa demande : elle ne s'allume que dans Réglages, Double vérification ; plus au
 
 `ARCHITECTURE.md` §640. Avant d'y toucher :
 
-- **la carte est `AuRegistre`, commune à l'inscription et à Réglages** : ne pas la redessiner dans un écran ;
+- **la carte est `AuRegistre`, commune à l'inscription, à Réglages et à la fiche d'un client** (depuis le 28 décembre 2026, `ARCHITECTURE.md` §783) : ne pas la redessiner dans un écran ; Réglages et la fiche d'un client demandent par la même mécanique (`useFicheDuRegistre`) ;
 - **rien ne s'écrit sans « Reprendre ces informations »**, sauf le numéro de TVA calculé quand la case est vide et l'entreprise assujettie ;
 - **non joués ici** : l'écran lui-même (aucun serveur lancé, sur sa consigne) et la batterie. Aucune suite navigateur ne l'ouvre : le serveur de la batterie interrogerait le vrai registre. Joués : `test-registre-entreprises.ts` et les contrôles de forme.
 
@@ -1023,7 +1076,7 @@ claude/app-sur-ordinateur »), pas le téléphone. `TODO.md` le porte.
 ---
 ## LA FACTUR-X (5 novembre 2026), sur `main` le 6 novembre
 
-**Les pièges :** une Factur-X est un PDF/A-3, donc **jamais chiffrée** : l'option `archivable` de `composerDocument` saute `protegerContreModification`, embarque toutes les polices (jamais `StandardFonts`) et ne recopie pas l'attestation en pages (elle part en fichier joint). Ajouter à `composerDocument` un dessin qui emploie une police du format ou une transparence sans y penser fait échouer veraPDF, pas l'écran. Le XML et le PDF calculent leurs totaux par la même fonction ; si un jour ils divergent, `xmlFactureX` refuse et la facture part en PDF ordinaire, avec un `logger.warn`. Les contrôleurs (Saxon, veraPDF, règles EN 16931) se récupèrent dans `~/.cache/atlas-facture-x` au premier passage de `test-facture-x.ts` : il faut Java, Maven et git. **Le branchement** : avec une plateforme reliée, le dépôt se fait DANS la transaction d'émission, en dernier ; ne jamais le sortir de la transaction (une facture émise ici et absente là-bas, ou l'inverse, est exactement ce que son choix 3 B interdit). La rubrique n'apparaît que si `ATLAS_PENNYLANE_FLUX_URL` est posée. Pour regarder l'écran ici : `scripts/_fausse-plateforme.ts`, puis `npm run dev` avec ces deux variables pointées dessus. `ARCHITECTURE.md` §555.
+**Les pièges :** une Factur-X est un PDF/A-3, donc **jamais chiffrée** : l'option `archivable` de `composerDocument` saute `protegerContreModification`, embarque toutes les polices (jamais `StandardFonts`) et ne recopie pas l'attestation en pages (elle part en fichier joint). Ajouter à `composerDocument` un dessin qui emploie une police du format ou une transparence sans y penser fait échouer veraPDF, pas l'écran. Le XML et le PDF calculent leurs totaux par la même fonction ; si un jour ils divergent, `xmlFactureX` refuse et la facture part en PDF ordinaire, avec un `logger.warn`. Les contrôleurs (Saxon, veraPDF, règles EN 16931) se récupèrent dans `~/.cache/atlas-facture-x` au premier passage de `test-facture-x.ts` : il faut Java, Maven et git. **Le branchement** : avec une plateforme reliée, le dépôt se fait DANS la transaction d'émission, en dernier ; ne jamais le sortir de la transaction (une facture émise ici et absente là-bas, ou l'inverse, est exactement ce que son choix 3 B interdit). La rubrique n'apparaît que si `ATLAS_PENNYLANE_FLUX_URL` et `ATLAS_PENNYLANE_ANNUAIRE_URL` sont posées : sans annuaire, la facture n'aurait pas d'adresse où arriver (BT-49, lue à l'émission). Pour regarder l'écran ici : `scripts/_fausse-plateforme.ts`, puis `npm run dev` avec les trois variables (flux, jeton, annuaire) pointées dessus. `ARCHITECTURE.md` §555.
 
 ---
 ## UNE IDÉE POUR L'APPLI (5 novembre 2026), sur `main` le 6 novembre
@@ -8023,7 +8076,7 @@ numérotation continue, conservation légale).
    L'acompte, le délai, les moyens de paiement, le rappel des pénalités et le
    texte de pied sont enregistrés et montrés en aperçu, mais ne s'impriment pas
    encore (`TODO.md` §0 quinvicies bis). Les mentions légales de la FACTURE
-   restent scellées en dur dans `facture-pdf.ts`, et c'est délibéré.
+   restent scellées en dur dans `src/lib/mention-de-la-facture.ts`, et c'est délibéré.
 
 **⚠ LE PREMIER JOUR D'UN ARTISAN N'A JAMAIS ÉTÉ VU.** Sa remarque du 13 août :
 *« quand l'application sera commercialisée, le devis sera vierge, et c'est avec
@@ -9601,7 +9654,7 @@ faute d'écran de fiche client.
    tous ses clients existants changent d'apparence du jour au lendemain**.
 2. **L'ordre des questions dans `avecCivilite` n'est pas indifférent** : une
    civilité déjà écrite prime sur tout, puis son choix, puis la détection de
-   société. Inverser les deux premiers redonne « Mme Mme Roux ».
+   société et de collectivité. Inverser les deux premiers redonne « Mme Mme Roux ».
 3. **Le document garde une COPIE.** Corriger une fiche client ne doit pas
    réécrire un devis déjà parti.
 4. **Le placeholder du nom vaut « Bernard », plus « M. Bernard »** — 54 fichiers

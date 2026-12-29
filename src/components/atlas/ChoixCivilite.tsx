@@ -39,11 +39,12 @@ import { PASTILLES_CIVILITE, type CiviliteClient, type CiviliteChoisie } from "@
  *
  * ── Trois décisions de dessin, et leur pourquoi ─────────────────────────────
  *
- * - **Rien n'est présélectionné.** Cocher « Mr » d'avance rendrait son silence
+ * - **Rien n'est supposé.** Cocher « Mr » d'avance rendrait son silence
  *   indiscernable d'un choix, et remettrait en base la supposition qu'on vient
- *   justement de retirer. Tant qu'il n'a rien touché, l'affichage garde la
- *   règle d'avant — c'est ce qui fait que ses clients existants ne changent pas
- *   d'apparence du jour au lendemain.
+ *   justement de retirer. Le composant allume ce que l'écran lui passe, et
+ *   l'écran ne passe que ce que le nom dit déjà : « M. Lefort » sur « Mr »,
+ *   « SARL Les Tilleuls » sur « Entreprise » (`ficheAOuvrir`, sa réponse A du
+ *   27 décembre 2026). Un nom de particulier nu n'allume rien.
  * - **Un second appui DÉSÉLECTIONNE.** Sans cela, une pastille touchée par
  *   erreur ne se reprend plus : il n'existe aucun troisième bouton « ni l'un ni
  *   l'autre » — ce serait trois pastilles là où il en a demandé deux — et la

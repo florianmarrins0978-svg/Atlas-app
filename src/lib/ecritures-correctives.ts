@@ -1,5 +1,6 @@
 import { cleDuMoyen, type CleDuMoyen, type MouvementDeCaisse } from "./dossier-du-comptable";
 import type { MoyenDePaiement } from "./acomptes-facture";
+import type { CeQueLOnFacture } from "./cadre-de-facturation";
 import { avantLeDossier, dansLeDossier, type Arret, type FenetreDuDossier } from "./pour-mon-comptable";
 
 /**
@@ -176,6 +177,12 @@ export type Correction = {
   montant: number;
   /** La TVA qu'il rendait due aux encaissements ; celle qu'il avait figée, pour un acompte. */
   tva: number;
+  /**
+   * Ce que porte la facture qu'il payait (`FactureDuDossier`) : celle d'une
+   * vente n'a jamais attendu le paiement, rien n'y repasse. `null` : une
+   * facture d'avant la migration 0262, ou un acompte sur son devis.
+   */
+  categorie: CeQueLOnFacture | null;
   /**
    * Un acompte que sa facture n'a pas repris dans un dossier arrêté : la base
    * qu'il avait mise au 4191, d'où il sort. `null` : un règlement, par le 411.

@@ -1,12 +1,13 @@
 import { manquesDuDevis, type Manque } from "@/lib/mentions-manquantes";
 import { TAUX_SANS_TVA, tauxRendus, tauxSousAutoliquidation } from "@/lib/autoliquidation";
 import { lignesDeLaPiece, sansTva } from "@/lib/franchise-tva";
-import { avecCivilite, estUneEntreprise } from "@/lib/civilite";
+import { avecCivilite, estUneEntreprise, siretDuClient } from "@/lib/civilite";
 import { caseParDefaut, laCaseExiste } from "@/lib/services-a-la-personne";
 import { and, asc, desc, eq, isNull, sql, type SQL } from "drizzle-orm";
 import { jourIso, moisDuPatron } from "@/lib/jour";
 import { withEntreprise } from "../db/with-entreprise";
-import { allureDesDocuments, attestationLue, formatNumeroDe, reconfirmerLeSiret, regimeDuCompte } from "./entreprises";
+import { allureDesDocuments, attestationLue, formatNumeroDe, habillageDesReglages, reconfirmerLeSiret, regimeDuCompte } from "./entreprises";
+import { reglagesARegler } from "./allures-documents";
 import { conditionsDepuisEntreprise } from "@/lib/conditions-documents";
 import { totauxAvecReduction, pourcentValide, tauxTvaValide } from "@/lib/reduction-devis";
 import { mainDoeuvreDesLignes } from "@/lib/main-doeuvre-devis";
@@ -28,7 +29,7 @@ import { AUCUNE_PROMESSE, type PromesseDuDevis } from "@/lib/acomptes-facture";
 import type { Ctx } from "./context";
 import { composerDevisPdf, genererPdfDevis, type DevisPdfData, type OptionsDevisPdf } from "../pdf/devis-pdf";
 import { basculerSaut, cleDeSaut, sansEspacesDevant, unEspaceDePlus } from "@/lib/sauts-de-page";
-import { PIED_DOCUMENT } from "../pdf/document-commun";
+import { PIED_DOCUMENT, type TraceDocument } from "../pdf/document-commun";
 import { composerLePapierAPlacer, type PapierAPlacer } from "./papier-a-placer";
 import { enregistrerObjet } from "../storage";
 import { ecrireNumero, numeroDuDevisSurLePapier, repartChaqueAnnee } from "@/lib/numero-documents";
@@ -362,7 +363,7 @@ export async function getOuCreerDevisBrouillon(ctx: Ctx, chantierId: string) {
       // Recopiée comme le nom : le document dit comment on s'adressait à son
       // destinataire CE JOUR-LÀ (migration 0038).
       clientCivilite: client?.civilite ?? null,
-      clientSiret: client?.siret ?? null,
+      clientSiret: client ? siretDuClient(client) : null,
       // La sous-traitance du CHANTIER, figée sur le devis (migration 0119) :
       // un devis parti garde ce qu'il disait, même si le chantier bascule.
       autoliquidation: chantier.autoliquidation,
@@ -437,6 +438,8 @@ export async function getOuCreerDevisBrouillon(ctx: Ctx, chantierId: string) {
             // de quoi ; sans l'état, le contrôle avant envoi devrait relire les
             // lignes de prix, qui ont pu bouger depuis.
             unite: l.unite,
+            // La référence de l'article, que le devis en cases imprime (migration 0277).
+            reference: l.reference,
             aChiffrer: l.aChiffrer,
             // **Le taux de sa catégorie descend au document** (migration 0073).
             // Recopié, jamais relu : un devis garde ce qu'il portait, et changer
@@ -509,6 +512,7 @@ export async function getOuCreerDevisBrouillon(ctx: Ctx, chantierId: string) {
           prixUnitaire: l.prixUnitaire,
           montant: l.montant,
           unite: l.unite,
+          reference: l.reference,
           aChiffrer: l.aChiffrer,
           tauxTva: l.tauxTva,
           mainDoeuvre: l.mainDoeuvre,
@@ -838,6 +842,8 @@ function donneesPdfDuDevis(
       prixUnitaire: l.prixUnitaire,
       montant: l.montant,
       unite: l.unite,
+      // La référence de l'article, que le devis et la facture en cases impriment (migrations 0277 et 0278).
+      reference: l.reference,
       aChiffrer: l.aChiffrer,
       // Le taux de sa catégorie voyage jusqu'au papier : sans lui, le PDF
       // ventilerait tout sur le taux du document (migration 0073).
@@ -981,15 +987,43 @@ async function composerCeDevis(
  */
 export async function papierPourPlacerLeLogo(ctx: Ctx): Promise<PapierAPlacer | null> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const [d] = await tx
-      .select()
-      .from(devis)
-      .orderBy(desc(sql`${devis.statut} = 'envoye'`), sql`${devis.envoyeLe} desc nulls last`, desc(devis.createdAt))
-      .limit(1);
+    const d = await sonDevisDeReglage(tx);
     if (!d) return null;
     return composerLePapierAPlacer(tx, ctx.entrepriseId, "devis", await habillageDuDevis(tx, ctx.entrepriseId, d), (h) =>
       composerCeDevis(tx, ctx.entrepriseId, d, h)
     );
+  });
+}
+
+/** Le devis sur lequel il règle son papier : son dernier envoyé, sinon son dernier brouillon. */
+async function sonDevisDeReglage(tx: DbOrTx) {
+  const [d] = await tx
+    .select()
+    .from(devis)
+    .orderBy(desc(sql`${devis.statut} = 'envoye'`), sql`${devis.envoyeLe} desc nulls last`, desc(devis.createdAt))
+    .limit(1);
+  return d ?? null;
+}
+
+/**
+ * LA PAGE DE « VOTRE TABLEAU » (sa planche du 27 décembre 2026) : son vrai
+ * devis, le même que « Placer mon logo », habillé de TOUT ce qu'il règle,
+ * brouillon compris : ses logos, ses phrases, sa forme. Et la place de chaque
+ * partie du tableau sur la première page, pour que l'écran entoure celle
+ * qu'il règle. **Rien ne s'écrit.**
+ */
+export async function papierDuTableau(
+  ctx: Ctx
+): Promise<{ pdf: Uint8Array; parties: NonNullable<TraceDocument["parties"]> } | null> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const d = await sonDevisDeReglage(tx);
+    if (!d) return null;
+    const habillage = {
+      ...(await habillageDuDevis(tx, ctx.entrepriseId, d)),
+      ...(await habillageDesReglages(await reglagesARegler(tx, ctx.entrepriseId, "devis"))),
+    };
+    const { pdf, trace } = await composerCeDevis(tx, ctx.entrepriseId, d, habillage);
+    return { pdf, parties: (trace.parties ?? []).filter((p) => p.page === 1) };
   });
 }
 
@@ -1005,9 +1039,9 @@ export async function papierPourPlacerLeLogo(ctx: Ctx): Promise<PapierAPlacer | 
  * change jamais : il reste la pièce de référence.
  *
  * **Ce que la recomposition ne garantit pas, et qui s'écrit :** l'allure, le
- * logo ou les conditions générales réglés ENTRE l'envoi et la signature
- * apparaissent sur l'exemplaire signé. Les lignes, les prix, le client et les
- * conditions du devis, eux, sont figés à l'envoi.
+ * logo, la forme (Cause ou en cases) ou les conditions générales réglés ENTRE
+ * l'envoi et la signature apparaissent sur l'exemplaire signé. Les lignes, les
+ * prix, le client et les conditions du devis, eux, sont figés à l'envoi.
  */
 export async function composerLeDevisSigne(
   tx: DbOrTx,

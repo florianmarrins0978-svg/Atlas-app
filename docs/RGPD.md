@@ -77,7 +77,7 @@ Voir §8 pour les conditions à respecter pour qu'il fasse foi.
   de le refuser, et de retenir une date d'intervention.
 - **Données** : le devis et son montant, la ou les dates proposées, la réponse
   et son horodatage, ainsi que la **preuve d'acceptation** — empreinte du PDF
-  accepté, adresse IP, canal utilisé, et validation du code SMS le cas échéant.
+  accepté, adresse IP et canal utilisé (aucun code par SMS : `schema.ts:356`).
 - **Base légale** : exécution du contrat, pour la réponse elle-même ; obligation
   légale et intérêt légitime (preuve) pour la trace d'acceptation.
 - **Notre rôle** : sous-traitant.
@@ -163,17 +163,30 @@ contrat doit refléter ce choix.
 
 | Rôle | Fournisseurs possibles | Données transmises | À vérifier |
 |---|---|---|---|
-| **Vision (diagnostic végétal)** | Anthropic, OpenAI, Google Gemini — réglable séparément par `VISION_PROVIDER` | **Photographies de végétaux prises chez le client**, métadonnées EXIF retirées au préalable (`src/lib/exif.ts`) | Ajouté le 20 août 2026. Mêmes questions que ci-dessous, plus une propre à l'image : que garde le fournisseur de la photo, et combien de temps. **Réglable indépendamment du raisonnement** — on peut couper le diagnostic sans couper la dictée |
-| Raisonnement (LLM) | Anthropic, OpenAI, Google Gemini | Texte dicté, informations du chantier | Localisation, durée de rétention côté fournisseur, **non-réutilisation pour l'entraînement**, clauses contractuelles types si hors UE |
-| Transcription | Deepgram, OpenAI, Google | **Audio brut** de la note vocale | Idem |
-| Stockage de fichiers | Compatible S3 — hébergeur à choisir | Photos, audio | Choisir une région **UE** (`STORAGE_S3_REGION`, `STORAGE_S3_ENDPOINT`) |
-| Base de données | Hébergeur à choisir | L'ensemble des données | Région UE, chiffrement au repos |
-| Limitation de débit | Redis | Identifiants de session, IP | Région UE |
+| **Vision (diagnostic végétal)** | Anthropic, OpenAI (Gemini : écrit mais vide, `providers/llm/gemini.ts`), réglable séparément par `VISION_PROVIDER` | **Photographies de végétaux prises chez le client**, métadonnées EXIF retirées au préalable (`src/lib/exif.ts`) ; tickets, croquis, et les PDF donnés à lire (`application/pdf`, `providers/llm/anthropic.ts`) | Ajouté le 20 août 2026. Mêmes questions que ci-dessous, plus une propre à l'image : que garde le fournisseur de la photo, et combien de temps. **Réglable indépendamment du raisonnement** — on peut couper le diagnostic sans couper la dictée |
+| Raisonnement (LLM) | Anthropic, OpenAI (Gemini : écrit mais vide) | Texte dicté, informations du chantier ; par l'assistant, **le nom, le téléphone, l'e-mail et l'adresse d'un client** (`src/server/ai/tools/lire-clients.ts`) | Localisation, durée de rétention côté fournisseur, **non-réutilisation pour l'entraînement**, clauses contractuelles types si hors UE |
+| Transcription | OpenAI (Deepgram et Google : écrits mais vides, `providers/transcription/`) | **Audio brut** de la note vocale | Idem |
+| Stockage de fichiers | Scaleway, compatible S3 (l'hébergeur des conditions générales, `versions.ts:1977`) | Photos, audio, documents | Choisir une région **UE** (`STORAGE_S3_REGION`, `STORAGE_S3_ENDPOINT`) |
+| Base de données | Scaleway (`versions.ts:1977`) | L'ensemble des données | Région UE, chiffrement au repos |
+| Limitation de débit | La base elle-même en production (`MagasinLimitePostgres`, `src/server/rate-limit/index.ts:30`) ; Redis hors production s'il est posé | Identifiants de session, IP | Région UE |
 | Supervision des erreurs | Sentry (optionnel) | Contextes d'erreur — **peuvent contenir des données personnelles** | Filtrer les contextes, ou renoncer à Sentry |
-| Envoi de SMS | à choisir | Numéro de téléphone du client, lien vers son devis | Région UE, durée de rétention des messages chez le fournisseur |
-| Envoi d'e-mails | à choisir | Adresse du client, devis et facture en pièce jointe | Idem |
-| Aide à la saisie d'adresse | Base Adresse Nationale (État français) | **Uniquement la rue en cours de frappe** — jamais le nom du client, jamais le chantier. **Et, à l'inscription d'un client à l'avance immédiate (§2.7), son adresse entière, sans son nom**, pour en tirer le code de sa commune | Service public français, hébergé en France, sans compte ni clé. Éprouvé : `scripts/test-recherche-adresse.ts` vérifie que rien d'autre ne part ; `scripts/test-avance-immediate-faux-serveur.ts` pour l'inscription |
+| Le lien envoyé au client | **aucun** : il part du téléphone de l'artisan, par sa messagerie (`lienTransmission`, `src/lib/message-client.ts`) | Le lien de son devis ou de sa facture | Rien : aucun prestataire ne le reçoit |
+| Les e-mails de Cause | Brevo (`src/server/courriel/brevo.ts`) | À l'artisan, à son comptable et à l'éditeur : l'adresse, l'objet, le texte, et l'attestation signée du comptable. Jamais une donnée client | Région UE, durée de rétention des messages chez le fournisseur |
+| Paiement de l'abonnement | Stripe (`src/server/paiement/stripe.ts`) | L'e-mail de l'artisan, son entreprise (son identifiant) et la formule ; la carte se tape sur la page de Stripe | Localisation, encadrement contractuel |
+| Agenda Google, si l'artisan le raccorde | Google Agenda (`src/server/agenda/google.ts`) | Rien des clients : Cause lit ses rendez-vous, intitulés compris (`calendar.events.readonly`), et n'y écrit rien | Localisation, encadrement contractuel |
+| Agenda iCloud, si l'artisan le raccorde | Apple, iCloud (`src/server/agenda/apple.ts`) | Cause y pose ses chantiers planifiés : **leur nom, celui du client et leur adresse** (`intituleChantier`, `src/server/repositories/agenda-apple.ts`) | Localisation, encadrement contractuel |
+| Virements reçus, si l'artisan relie sa banque | Enable Banking, prestataire agréé (`src/server/banque/enable-banking.ts`) | Les opérations de son compte, de sa banque à Cause ; aucun paiement | Statut au regard du contrat |
+| Temps de route et carte du point GPS | Géoplateforme de l'IGN (`src/server/itineraire/geoplateforme.ts`, `src/server/carte/geoplateforme-tuiles.ts`) | Deux paires de coordonnées ; les numéros des tuiles autour d'un chantier. Jamais une adresse ni un nom | Service public français, sans compte ni clé |
+| Avance immédiate du crédit d'impôt | Urssaf (`src/server/urssaf/tiers-de-prestation.ts`) | Ce que dit le §2.7 | Organisme public, pas un sous-traitant |
+| Facture électronique, si l'installation la branche | Pennylane, plateforme agréée (`ATLAS_PENNYLANE_FLUX_URL`, `src/server/plateformes/catalogue.ts`) | La facture Factur-X : le client, ses lignes, ses montants | Contrat de la plateforme |
+| L'itinéraire vers un chantier | **aucun prestataire de Cause** : le téléphone ouvre Plans d'Apple, Google Maps ou Waze (`liensItineraire`, `src/lib/itineraire.ts:54`) | L'adresse du chantier | L'artisan choisit l'application |
+| Les notifications sur le téléphone | Le service de notification du navigateur : Apple, Google, Mozilla, Microsoft (`HOTES_RECONNUS`, `src/lib/notifications-telephone.ts:67`) | Le message **chiffré** pour l'appareil (`chiffrerPourLeNavigateur`) : le service ne lit que l'adresse de l'appareil et l'heure | Branché par `VAPID_PUBLIC_KEY` |
+| La connexion, si l'artisan la choisit | Connexion avec Google, connexion avec Apple (`next-auth`, `src/auth.ts:194`) | Rien des clients : le service rend l'identité du compte | Branchée par `AUTH_GOOGLE_ID`, `AUTH_APPLE_ID` |
+| Le comptable, si l'artisan lui ouvre un accès | Celui qu'il choisit (`src/server/repositories/acces-comptables.ts`) | Le dossier comptable : factures et pièces, avec les noms des clients | Un destinataire choisi par l'artisan |
+| Aide à la saisie d'adresse | Base Adresse Nationale (État français) | **Une adresse, jamais un nom** : la rue en cours de frappe (`src/app/api/adresses/route.ts`) ; l'adresse d'un chantier, pour compter la route (`src/server/planning/appariement.ts:215`) ; celle de l'artisan, pour ses zones de déplacement (`src/server/zones-deplacement.ts:44`) ; le point GPS d'une fiche de sécurité, pour lire son adresse (`src/app/api/carte/adresse/route.ts:23`) ; l'adresse d'une entreprise lue au registre ; **et, à l'inscription d'un client à l'avance immédiate (§2.7), son adresse entière, sans son nom**, pour en tirer le code de sa commune | Service public français, hébergé en France, sans compte ni clé. Éprouvé : `scripts/test-recherche-adresse.ts` vérifie que rien d'autre ne part ; `scripts/test-avance-immediate-faux-serveur.ts` pour l'inscription |
 | Commune de naissance (avance immédiate) | Découpage administratif de l'État (geo.api.gouv.fr) | **Un nom de commune et un numéro de département**, jamais le nom du client | Service public français, sans compte ni clé (`src/server/adresses/communes.ts`) |
+| Fiche d'une entreprise au registre | Recherche d'entreprises de l'État (recherche-entreprises.api.gouv.fr) | **Le SIRET tapé**, jamais le nom du client : le sien à l'inscription, dans Réglages et à l'envoi d'un devis ou d'une facture (`reconfirmerLeSiret`), celui d'un client sur sa fiche (28 décembre 2026). Puis l'adresse que le registre rend, à la Base Adresse Nationale, pour l'écrire comme elle | Service public français, sans compte ni clé. Rien ne part sans un SIRET tapé et bien formé (`siretBienForme`). Éprouvé contre un faux registre : `scripts/test-registre-entreprises.ts`, `scripts/test-reprise-du-registre.ts`. Ajouté le 28 décembre 2026 : l'inscription et Réglages l'interrogeaient déjà sans figurer ici |
+| Vérification d'un n° TVA | VIES, Commission européenne (ec.europa.eu) | **Le n° TVA d'une entreprise cliente**, calculé à partir de son SIREN, jamais son nom ; jamais pour une administration (28 décembre 2026) | Service de la Commission, sans compte ni clé (`src/server/tva-europeenne.ts`). Éprouvé contre un faux VIES : `scripts/test-reprise-du-registre.ts` |
 
 **L'aide à la saisie d'adresse mérite une note à part**, parce qu'elle a été
 choisie *contre* la solution évidente. Le patron voulait la commodité qu'il
@@ -181,16 +194,18 @@ connaît sur les sites de commande — celle de Google. Retenir Google aurait fa
 de lui un sous-traitant de plus à nommer, à faire relire, à inscrire au contrat
 qui bloque déjà tout (`docs/A-FAIRE.md` point 2), et aurait envoyé les adresses
 des clients chez un acteur hors UE. La Base Adresse Nationale est un service
-public français, sans compte ni clé, et ne reçoit que la rue tapée : ni le nom
-du client, ni le chantier, ni rien qui permette de le rattacher à quelqu'un.
+public français, sans compte ni clé, et ne reçoit qu'une adresse : ni le nom
+du client, ni rien qui permette de la rattacher à quelqu'un.
 
 C'est aussi pourquoi la requête part **du serveur d'Atlas et jamais du
 navigateur** : un seul endroit à lire, à limiter et à couper, plutôt qu'autant
 de téléphones qu'il y a d'utilisateurs.
 
-Les deux lignes sur les envois découlent du parcours décidé dans `AGENT.md` §2.1 :
-le devis part par **SMS ou e-mail**, selon ce que le client a choisi. Chaque
-canal ajoute un sous-traitant à autoriser et à lister.
+Le devis part par **SMS ou e-mail**, selon ce que le client a choisi
+(`AGENT.md` §2.1), et il part **du téléphone de l'artisan** : aucun prestataire
+n'en reçoit le lien. Ce tableau se tient au code par
+`scripts/test-destinataires-declares.ts`, qui rougit quand un service appelé par
+le serveur n'y est pas nommé, ni à l'article 5 de `confidentialite.html`.
 
 **Le mode `dev` ne transmet rien.** Les fournisseurs `dev` sont déterministes
 et n'effectuent aucun appel réseau. C'est la configuration à privilégier en
@@ -285,7 +300,7 @@ sécurité la moins coûteuse et la plus efficace.
 | Historique des prix | illimitée | ❌ **rien** | Peut être **anonymisé** : l'intérêt est le prix, pas le client |
 | Photos de chantier | illimitée | ❌ **rien** | Durée de la relation |
 | Journaux techniques | 180 j *visés* | ❌ **rien dans Atlas**, et c'est normal | Les journaux partent sur la sortie standard : c'est **l'hébergeur** qui les garde et les expire. À poser chez Scaleway |
-| Compte fermé | 30 j | ⏳ **codé le 5 novembre 2026, pas encore livré** (batterie en attente de son accord) | Réglages, Mes données, « Fermer mon compte ». Lecture seule à la fin de ce qui est payé ; trente jours après, chaque client passe par l'effacement d'un client (`effacerLeResteDesComptesFermes`, purge planifiée). Factures, avoirs, devis et contrats acceptés restent. `src/lib/fermeture-compte.ts` |
+| Compte fermé | 30 j | ⏳ **la fermeture est livrée, l'effacement attend son planificateur** : il tourne dans `/api/cron/purge-fichiers`, qu'aucun planificateur du dépôt n'appelle (28 décembre 2026) | Réglages, Mes données, « Fermer mon compte ». Lecture seule à la fin de ce qui est payé ; trente jours après, chaque client passe par l'effacement d'un client (`effacerLeResteDesComptesFermes`, purge planifiée). Factures, avoirs, devis et contrats acceptés restent. `src/lib/fermeture-compte.ts` |
 
 ### Conservation IMPOSÉE — à ne jamais purger
 

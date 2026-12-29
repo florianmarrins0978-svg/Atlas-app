@@ -4,13 +4,17 @@ import type { DbOrTx } from "../db/client";
 import { alluresDocuments, entreprises, logosDocuments } from "../db/schema";
 import type { Ctx } from "./context";
 import { allureDepuisColonnes } from "@/lib/allure-documents";
+import type { FormeEnCases } from "@/lib/tableau-en-cases";
 import {
+  aLImpression,
   alluresMontrees,
   avecLeBrouillon,
   clesDesEtats,
   clesDesReglages,
   commeLeDevis,
   DOCUMENTS_HABILLES,
+  factureDuDevis,
+  lesDeuxCourants,
   lireReglages,
   reglagesCourants,
   reglagesPareils,
@@ -28,7 +32,7 @@ import {
  * | ce qu'on lit | où |
  * |---|---|
  * | le devis, validé | `entreprises` et `logos_documents`, comme avant ce lot |
- * | la facture, validée | `allures_documents` ; sans ligne, celle du devis |
+ * | la facture, validée | `allures_documents` ; sans ligne, le devis (`factureDuDevis`) |
  * | ce qu'il règle, pas encore validé | `allures_documents`, `brouillon` |
  *
  * **Tout s'écrit par `changer`, et rien qu'elle** : elle relit les deux
@@ -58,6 +62,7 @@ async function devisValide(tx: Tx, entrepriseId: string): Promise<ReglagesDuPapi
       fond: entreprises.docFond,
       accent: entreprises.docAccent,
       places: entreprises.docPlaces,
+      forme: entreprises.docForme,
       logoCle: entreprises.logoStorageKey,
       logoMime: entreprises.logoMime,
       fondCle: entreprises.fondStorageKey,
@@ -79,26 +84,38 @@ async function devisValide(tx: Tx, entrepriseId: string): Promise<ReglagesDuPapi
     logos: [...(e?.logoCle && e.logoMime ? [{ id: null, cle: e.logoCle, mime: e.logoMime }] : []), ...enPlus],
     places: e?.places,
     fond: { cle: e?.fondCle, mime: e?.fondMime },
-  });
+    forme: e?.forme,
+  }, "devis");
 }
 
-/** Ce que ce document porte quand il part : jamais un brouillon. */
+/**
+ * Ce que ce document porte quand il part : jamais un brouillon. Sa forme est
+ * celle qu'il imprime : la facture « comme le devis » porte celle du devis
+ * validé (`aLImpression`).
+ */
 export async function reglagesValides(tx: Tx, entrepriseId: string, document: DocumentHabille): Promise<ReglagesDuPapier> {
-  if (document === "facture") {
-    const [sienne] = await tx
-      .select({ reglages: alluresDocuments.reglages })
-      .from(alluresDocuments)
-      .where(
-        and(
-          eq(alluresDocuments.entrepriseId, entrepriseId),
-          eq(alluresDocuments.document, "facture"),
-          eq(alluresDocuments.etat, "valide")
-        )
+  const devis = await devisValide(tx, entrepriseId);
+  if (document === "devis") return devis;
+  const [sienne] = await tx
+    .select({ reglages: alluresDocuments.reglages })
+    .from(alluresDocuments)
+    .where(
+      and(
+        eq(alluresDocuments.entrepriseId, entrepriseId),
+        eq(alluresDocuments.document, "facture"),
+        eq(alluresDocuments.etat, "valide")
       )
-      .limit(1);
-    if (sienne) return lireReglages(sienne.reglages);
-  }
-  return devisValide(tx, entrepriseId);
+    )
+    .limit(1);
+  return aLImpression({ devis, facture: sienne ? lireReglages(sienne.reglages, "facture") : factureDuDevis(devis) }, "facture");
+}
+
+/**
+ * La forme que ce document imprime aujourd'hui (`reglagesValides`) : ce que
+ * l'écran de ses lignes en tire (la case « Réf. », `montreLaReference`).
+ */
+export async function formeQuiSImprime(ctx: Ctx, document: DocumentHabille): Promise<FormeEnCases | null> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => (await reglagesValides(tx, ctx.entrepriseId, document)).forme);
 }
 
 const lesLignes = (tx: Tx, entrepriseId: string) =>
@@ -109,7 +126,7 @@ async function lireLesEtats(tx: Tx, entrepriseId: string): Promise<EtatsDuPapier
   const lignes = await lesLignes(tx, entrepriseId);
   const lue = (document: DocumentHabille, etat: "brouillon" | "valide") => {
     const l = lignes.find((x) => x.document === document && x.etat === etat);
-    return l ? lireReglages(l.reglages) : null;
+    return l ? lireReglages(l.reglages, document) : null;
   };
   const facture = lue("facture", "valide");
   const brouillon: EtatsDuPapier["brouillon"] = {};
@@ -117,7 +134,7 @@ async function lireLesEtats(tx: Tx, entrepriseId: string): Promise<EtatsDuPapier
     const b = lue(d, "brouillon");
     if (b) brouillon[d] = b;
   }
-  return { valide: { devis, facture: facture ?? devis }, brouillon };
+  return { valide: { devis, facture: facture ?? factureDuDevis(devis) }, brouillon };
 }
 
 /** Les deux documents tels qu'il les règle : ce que ses écrans montrent. */
@@ -125,9 +142,12 @@ export async function sesAllures(ctx: Ctx): Promise<AlluresMontrees> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => alluresMontrees(await lireLesEtats(tx, ctx.entrepriseId)));
 }
 
-/** Un document tel qu'il le règle, brouillon compris, images comprises. */
+/**
+ * Un document tel qu'il le règle, brouillon compris, images comprises, et la
+ * forme qu'il imprimera (`aLImpression`) : ce que ses aperçus dessinent.
+ */
 export const reglagesARegler = async (tx: Tx, entrepriseId: string, document: DocumentHabille): Promise<ReglagesDuPapier> =>
-  reglagesCourants(await lireLesEtats(tx, entrepriseId), document);
+  aLImpression(lesDeuxCourants(await lireLesEtats(tx, entrepriseId)), document);
 
 /** Le même, pour une action qui doit mesurer les images avant d'écrire. */
 export async function sesReglages(ctx: Ctx, document: DocumentHabille): Promise<ReglagesDuPapier> {
@@ -137,7 +157,7 @@ export async function sesReglages(ctx: Ctx, document: DocumentHabille): Promise<
 /** Toutes les images que ces lignes portent : la route des fichiers, l'export et la fermeture du compte. */
 export async function imagesDesAllures(tx: Tx, entrepriseId: string): Promise<string[]> {
   const lignes = await lesLignes(tx, entrepriseId);
-  return [...new Set(lignes.flatMap((l) => clesDesReglages(lireReglages(l.reglages))))];
+  return [...new Set(lignes.flatMap((l) => clesDesReglages(lireReglages(l.reglages, l.document))))];
 }
 
 /** Ce qu'un changement a donné, et les images que plus rien ne porte, à effacer APRÈS. */
@@ -198,6 +218,7 @@ async function ecrireLeDevis(tx: Ecriture, entrepriseId: string, r: ReglagesDuPa
       docFond: r.allure?.fond ?? null,
       docAccent: r.allure?.accent ?? null,
       docPlaces: r.places,
+      docForme: r.forme,
       logoStorageKey: sien?.cle ?? null,
       logoMime: sien?.mime ?? null,
       fondStorageKey: r.fond?.cle ?? null,

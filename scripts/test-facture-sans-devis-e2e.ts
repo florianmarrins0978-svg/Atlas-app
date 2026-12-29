@@ -580,8 +580,18 @@ async function main() {
     await page.waitForLoadState("networkidle");
     await page.fill('input[placeholder="Bernard"]', nom);
     await page.waitForSelector('[data-atlas="client-reconnu"]', { timeout: 15000 });
+    // **Ce qu'il tape avant de facturer va sur sa fiche** (sa remarque du
+    // 28 décembre 2026, « il faut le garder en mémoire ») : ce chemin ne crée
+    // aucun chantier, et il partait vers la facture sans rien écrire.
+    await page.click('[data-atlas="civilite-entreprise"]');
+    await page.fill('input[aria-label="SIRET"]', "812 345 678 00021");
+    await page.fill('input[placeholder="bernard@exemple.fr"]', `${Date.now()}@lala.fr`);
     await page.click('[data-atlas="action-facture-directe"]');
     await page.waitForURL(new RegExp(`/chantiers/${chantier.id}/facture$`), { timeout: 20000 });
+    const saFiche = await pool.query("SELECT siret, email, civilite FROM clients WHERE id = $1", [client.id]);
+    assert.strictEqual(saFiche.rows[0].siret, "812 345 678 00021", "le SIRET tapé avant « Facturer » n'est pas sur sa fiche");
+    assert.ok(saFiche.rows[0].email?.endsWith("@lala.fr"), "l'e-mail tapé avant « Facturer » n'est pas sur sa fiche");
+    assert.strictEqual(saFiche.rows[0].civilite, "entreprise", "la pastille choisie avant « Facturer » n'est pas sur sa fiche");
     await page.waitForSelector('[data-atlas="envoyer-la-facture"]', { timeout: 20000 });
 
     const { rows } = await pool.query(

@@ -1,11 +1,12 @@
 import type { MoyenDePaiement } from "./acomptes-facture";
+import type { CeQueLOnFacture } from "./cadre-de-facturation";
 import type { CompteDuPaiement } from "./achats-par-la-piece";
 import { tvaDeLaFacture } from "./achat-tva";
 import { CLES_COMPTA, estPaiementDeClient, FAMILLES, familleDe, tvaDe, type CleCompta } from "./categories-comptables";
 import { nombreAccorde } from "./accord";
 import { enEuros } from "./euros";
 import type { Correction } from "./ecritures-correctives";
-import { ecartDesAcomptes, estFige, partsDesReglements, type PartFigee, type TvaDeLAcompte } from "./exigibilite-tva";
+import { ecartDesAcomptes, estFige, partsDesReglements, regimeDeCeQuiEstFacture, type PartFigee, type TvaDeLAcompte } from "./exigibilite-tva";
 import { methodeDeLAcompte, type MethodeDesTaux } from "./methode-des-taux";
 import { jourNumerique } from "./jour";
 import { connuALaFin, dansLeDossier, type FenetreDuDossier, type LigneDuDossier } from "./pour-mon-comptable";
@@ -171,6 +172,12 @@ export type FactureDuDossier = {
   tva: number;
   ttc: number;
   /**
+   * Ce qu'elle porte, figé à son émission (`categorieDeLaFacture`) : la TVA
+   * d'une vente est due à sa facture, quel que soit le réglage
+   * (`regimeDeCeQuiEstFacture`). `null` : une facture d'avant la migration 0262.
+   */
+  categorie: CeQueLOnFacture | null;
+  /**
    * Quand elle a été émise, avoirs et règlements quand ils ont été saisis :
    * c'est ce qui range une saisie faite après un arrêt dans le dossier suivant
    * (`dansLeDossier`). `null` : une facture d'avant les horodatages, que sa
@@ -222,6 +229,8 @@ export type ReglementDeFacture = {
   tvaDue: number;
   dAbordLePlusHaut: boolean;
   paiement: { moyen: MoyenDePaiement | null; montant: number; cle: CleDuMoyen } | null;
+  /** Ce que porte la facture (`FactureDuDossier`) ; `null` pour un acompte qu'aucune facture n'a repris, dont la TVA est due le jour reçu sous les deux régimes. */
+  categorie: CeQueLOnFacture | null;
 };
 
 export const centimesEnTexte = (centimes: number) => (centimes / 100).toFixed(2);
@@ -293,7 +302,7 @@ export function reglementDe(f: FactureDuDossier, paiementId: string | null, reti
   const p = note ?? retire;
   // Retiré, ou sur une facture qu'un avoir a ramenée à zéro, la règle ne lui partage rien.
   const partage = (note ? partageParReglement(f).get(note.id) : undefined) ?? { tvaDue: 0, dAbordLePlusHaut: false };
-  return { numero: f.numero, client: f.client, ...partage, paiement: p ? { moyen: p.moyen, montant: p.montant, cle: cleDuMoyen(p.moyen) } : null };
+  return { numero: f.numero, client: f.client, ...partage, paiement: p ? { moyen: p.moyen, montant: p.montant, cle: cleDuMoyen(p.moyen) } : null, categorie: f.categorie };
 }
 
 // ─── Les paiements notés ─────────────────────────────────────────────────────
@@ -434,18 +443,28 @@ export const D_ABORD_LE_PLUS_HAUT = "d'abord la part au taux le plus haut";
  * Aux débits, la TVA d'une facture est due à son émission : son règlement ne
  * partage rien, et la phrase ne parle que des acomptes. À proportion, à un
  * seul taux, le dossier se tait.
+ *
+ * **Chaque facture sous le régime de ce qu'elle porte** (`regimeDeCeQuiEstFacture`,
+ * sa réponse A du 27 décembre 2026) : la TVA d'une vente de biens est due à sa
+ * facture, même chez qui reverse aux encaissements, et son règlement ne
+ * partage rien non plus. Chez qui ne vend que des biens, la phrase ne promet
+ * donc pas un règlement qui partage.
  */
 export function phraseDeLaMethode(o: {
+  /** Son réglage, tel qu'écrit. */
   exigibilite: "encaissements" | "debits";
+  /** Ce qu'il facture (« Vous facturez ») ; `null` : pas encore dit. */
+  vousFacturez: CeQueLOnFacture | null;
   franchise: boolean;
   reglements: readonly Pick<ReglementDuDossier, "acompte" | "facture">[];
   facturesDAcompte: readonly Pick<FactureDAcompteDuDossier, "dAbordLePlusHaut">[];
 }): string | null {
   if (o.franchise) return null;
   const unAcompte = o.reglements.some((r) => r.acompte !== null && r.facture.dAbordLePlusHaut) || o.facturesDAcompte.some((f) => f.dAbordLePlusHaut);
-  const unReglement = o.reglements.some((r) => r.acompte === null && r.facture.dAbordLePlusHaut);
-  if (o.exigibilite === "encaissements" && (unAcompte || unReglement)) return `Un acompte ou un règlement paie ${D_ABORD_LE_PLUS_HAUT}, puis la suivante.`;
-  if (o.exigibilite === "debits" && unAcompte) return `Un acompte paie ${D_ABORD_LE_PLUS_HAUT}, puis la suivante.`;
+  const auPaiement = (c: CeQueLOnFacture | null) => regimeDeCeQuiEstFacture(c, o.exigibilite) === "encaissements";
+  const unReglement = o.reglements.some((r) => r.acompte === null && r.facture.dAbordLePlusHaut && auPaiement(r.facture.categorie));
+  if (unReglement || (unAcompte && auPaiement(o.vousFacturez))) return `Un acompte ou un règlement paie ${D_ABORD_LE_PLUS_HAUT}, puis la suivante.`;
+  if (unAcompte) return `Un acompte paie ${D_ABORD_LE_PLUS_HAUT}, puis la suivante.`;
   return null;
 }
 
@@ -458,7 +477,7 @@ export function reglementDeLAcompte(
   a: { devis: string; client: string | null; montant: number; moyen: MoyenDePaiement | null },
   partage: Pick<ReglementDeFacture, "tvaDue" | "dAbordLePlusHaut">
 ): ReglementDeFacture {
-  return { numero: a.devis, client: clientDuDossier(a.client), ...partage, paiement: { moyen: a.moyen, montant: a.montant, cle: cleDuMoyen(a.moyen) } };
+  return { numero: a.devis, client: clientDuDossier(a.client), ...partage, paiement: { moyen: a.moyen, montant: a.montant, cle: cleDuMoyen(a.moyen) }, categorie: null };
 }
 
 /** Un règlement compté parmi les entrées d'un relevé, comme une ligne : il est sa propre pièce. */
@@ -636,6 +655,8 @@ export type RangDuRegistre = {
   date: string;
   client: string;
   chantier: string | null;
+  /** Ce que porte la facture ; pour un avoir, celle qu'il corrige (`FactureDuDossier`). */
+  categorie: CeQueLOnFacture | null;
   parTaux: PartDeTaux[];
   ht: number;
   tva: number;
@@ -685,7 +706,7 @@ export function registreDesVentes(factures: readonly FactureDuDossier[], fenetre
   const dedans = (jour: string, saisiLe: Date | null) => dansLeDossier(fenetre, jour, saisiLe);
   for (const f of factures) {
     const etat = etatAu(f, fenetre);
-    const commun = { facture: f.numero, client: f.client, chantier: f.chantier };
+    const commun = { facture: f.numero, client: f.client, chantier: f.chantier, categorie: f.categorie };
     const acomptes = f.paiements.flatMap((p) => {
       const a = acompteFige(p.figees);
       return a ? [{ ...a, ttc: p.montant, paiementId: p.id }] : [];

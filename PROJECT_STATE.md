@@ -1,5 +1,25 @@
 # État du projet
 
+## LA BATTERIE COMMUNE DES SESSIONS 5, 7 ET 8 (28 décembre 2026) : DEUX BATTERIES, DÉFAUTS CORRIGÉS, SUR `main` LE 29 DÉCEMBRE
+
+Sur la branche `claude/pensive-noether-enq6ik` : « Reprendre son devis » (lots 1 à 4), « Ce que vous facturez » (session 7) et la dictée coupée (session 8), réunis avec `main`. La batterie a trouvé trois défauts, corrigés à leur racine : l'en-tête du contrat d'entretien, la capitale de l'article d'un prix, et un chantier terminé sans date qui attendait encore un jour ; la seconde revue a trouvé ce dernier défaut dans l'assistant, les demi-journées à poser et la reprise, corrigés par la même règle (`estFini`). `main` refusionné deux fois ensuite (le registre sous le SIRET, les conditions générales) ; la troisième revue, sur la fusion, a fait lire « À l'étranger » au client reconnu à la création, et une seule lecture de la saisie de la fiche (`ceQuiVaSurSaFiche`). Le garde-fou a demandé une seconde batterie (le diff depuis la première atteignait le niveau 3) : jouée sur son « oui », verte (815 suites en base, 288 navigateur). Détail : `docs/lot-batterie-commune-28-decembre.md`.
+
+## REPRENDRE SON DEVIS, LOT 4 : LA CASE RÉF. ET LA FACTURE EN CASES (28 décembre 2026) : CODÉ, PAS SUR `main`
+
+Sur la branche `claude/pensive-noether-enq6ik`, avec les lots 1 à 3. La case Réf. sur la ligne, seulement en cases avec une colonne Réf. ; la facture en « Forme Cause », « Comme le devis » ou son tableau à elle (migration 0278). Détail : `docs/lot-la-facture-en-cases.md`. Niveau 3 : batterie sur son « oui », puis `main`.
+
+## REPRENDRE SON DEVIS, LOT 3 : CE QUE LE LOT 2 LAISSAIT OUVERT (27 décembre 2026) : CODÉ, PAS SUR `main`
+
+Sur la branche `claude/pensive-noether-enq6ik`, avec les lots 1 et 2. Sa page lue, chaque partie encadrée et nommée (`SaPageLue`) ; ses coordonnées au bas de chaque page du devis en cases. Détail : `docs/lot-ce-qui-manquait.md`. Niveau 3 : batterie sur son « oui », puis `main`. Les planches de la référence tapée et de la facture en cases suivent, en lots à part.
+
+## REPRENDRE SON DEVIS, LOT 2 : LE TABLEAU EN CASES (27 décembre 2026) : CODÉ, PAS SUR `main`
+
+Sur la branche `claude/pensive-noether-enq6ik`, avec le lot 1. « Un tableau en cases » dans « L'allure de mes devis » ; « Votre tableau » règle intitulés, colonnes, largeurs, hauteur et case TVA sur sa vraie page ; le papier du devis est dessiné en cases ; la photo lit son tableau. Migration 0277. Détail : `docs/lot-tableau-en-cases.md`. Niveau 3 : batterie sur son « oui », puis `main`.
+
+## REPRENDRE SON DEVIS, LOT 1 : TOUTES SES PHRASES, CHACUNE À SA PLACE (27 décembre 2026) : CODÉ, PAS SUR `main`
+
+Sur la branche `claude/pensive-noether-enq6ik`. La photo d'un devis rend chaque phrase que le sien écrit en plus, posée à sa place ; « Placer mon logo » tient six textes, chacun gardé, retiré ou supprimé (« Remettre » jusqu'à « Valider ») ; ceux du bas s'impriment sous le total, sur sa page ; une photo sans fond éteint le sien, à sa place. Niveau 3 : batterie non jouée (sa réponse : « Pas de batterie »). Le tableau en cases suit (lot 2). `ARCHITECTURE.md` §787, `docs/lot-forme-cause-toutes-les-phrases.md`, `docs/lot-supprimer-un-texte.md`.
+
 ## TOUTE SA MAIN D'ŒUVRE S'ADDITIONNE, SUR UNE SEULE LIGNE (25 décembre 2026) : CODÉ, PAS SUR `main`
 
 Sur la branche `claude/sleepy-clarke-jaj23k`. Rajoutée, la main d'œuvre s'additionne à sa ligne ; son équipe et ses partenaires se combinent dans la feuille avant « Ajouter » ; une seule ligne Main d'œuvre par TVA. Niveau 3 : batterie non jouée (elle attend son oui). `ARCHITECTURE.md` §769, `docs/lot-main-oeuvre-s-additionne.md`.

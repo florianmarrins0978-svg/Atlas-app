@@ -86,17 +86,71 @@ export function estUnePersonne(civilite: CiviliteChoisie): civilite is Civilite 
  * Les cases de plus qu'une pastille ouvre, sous le nom du client — la fiche,
  * la création du chantier et l'enregistrement posent la même question.
  *
- * | | SIRET | N° TVA | Code service |
- * |---|---|---|---|
- * | Entreprise | oui | oui | non |
- * | Public | oui | non : la sous-traitance ne vaut pas pour lui | oui, pour Chorus Pro |
+ * | | SIRET | N° TVA | Code service | À l'étranger |
+ * |---|---|---|---|---|
+ * | Entreprise | oui, sauf à l'étranger | oui | non | oui |
+ * | Public | oui | non : la sous-traitance ne vaut pas pour lui | oui, pour Chorus Pro | non |
+ *
+ * **« À l'étranger », sa réponse A du 27 décembre 2026**
+ * (`appli/soignee/entreprise-a-l-etranger.html`) : une entreprise établie hors
+ * de France n'a pas de SIRET ; cochée, sa case part, sans rien effacer, comme
+ * repassé sur Mr ou Mme. La case n'est dessinée que sur sa fiche ; la création
+ * du chantier lit celle de la fiche d'où elle part ou qu'elle reconnaît, et la
+ * porte qui complète la fiche la relit (`completerSaFicheDeLaSaisie`). Un client
+ * inconnu n'en a pas : la case SIRET reste, jamais exigée.
  */
-export function casesDuClient(civilite: CiviliteChoisie): { siret: boolean; numeroTva: boolean; codeService: boolean } {
+export function casesDuClient(
+  civilite: CiviliteChoisie,
+  aLEtranger?: boolean | null
+): { siret: boolean; numeroTva: boolean; codeService: boolean; aLEtranger: boolean } {
   return {
-    siret: civilite === "entreprise" || civilite === "public",
+    siret: civilite === "public" || (civilite === "entreprise" && aLEtranger !== true),
     numeroTva: civilite === "entreprise",
     codeService: civilite === "public",
+    aLEtranger: civilite === "entreprise",
   };
+}
+
+/**
+ * Le SIRET que ses pièces portent : celui de sa fiche, pour un client qui en a
+ * un (`casesDuClient`), une entreprise établie en France ou un client public.
+ * Sa règle du 27 décembre 2026 : *« Un client particulier n'a pas de siret
+ * seulement une entreprise »*. Repassé sur Mr ou Mme, ou coché « À
+ * l'étranger », il reste sur la fiche sans partir sur un devis ni une facture
+ * (la trouvaille 5 de la revue du 27 décembre 2026).
+ *
+ * **Sans civilité, c'est le nom qui dit ce qu'il est** (`categorieDuClient`),
+ * comme pour sa liste de clients, la sous-traitance et Chorus Pro. Une
+ * civilité retirée laissait partir le SIRET resté sur la fiche sous « Mr. Jean
+ * Morel » (`scripts/test-siret-du-client-db.ts`). « Collège Jules Verne » sans
+ * civilité est un client public : son SIRET part, sans « Mr. » devant
+ * (`avecCivilite`).
+ */
+export function siretDuClient(client: {
+  nom: string | null | undefined;
+  civilite: CiviliteChoisie;
+  aLEtranger?: boolean | null;
+  siret: string | null;
+}): string | null {
+  return attendUnSiret(client) ? client.siret : null;
+}
+
+/**
+ * Ce client a-t-il un SIRET : ce que ses pièces portent (`siretDuClient`), et
+ * ce que sa facture réclame au 1er septembre 2027 (`siretDuClientManque`). Une
+ * seule règle pour les deux, sans quoi l'une exigerait ce que l'autre efface.
+ */
+export function attendUnSiret(client: {
+  nom: string | null | undefined;
+  civilite: CiviliteChoisie;
+  aLEtranger?: boolean | null;
+}): boolean {
+  return casesDuClient(pastilleDeLaCategorie(categorieDuClient(client.nom, client.civilite)), client.aLEtranger).siret;
+}
+
+/** La pastille d'une catégorie : un particulier n'en a aucune d'office (Mr ou Mme se choisissent). */
+function pastilleDeLaCategorie(categorie: CategorieClient): "entreprise" | "public" | null {
+  return categorie === "particulier" ? null : categorie;
 }
 
 /**
@@ -299,12 +353,36 @@ export function estUneEntreprise(nom: string | null | undefined, civilite?: Civi
 }
 
 /**
+ * SA FACTURE PASSE-T-ELLE PAR LA FACTURE ÉLECTRONIQUE ? Une entreprise établie
+ * en France, et elle seule : la pièce qui part est alors une Factur-X, déposée
+ * sur la plateforme quand il en a relié une.
+ *
+ * **Une entreprise à l'étranger, sa réponse A du 27 décembre 2026**
+ * (`appli/soignee/entreprise-a-l-etranger.html`) : sa facture relève de
+ * l'e-reporting, pas de la facture électronique (CGI, art. 290, I-1°-d ;
+ * BOI-TVA-DECLA-20-30-50-10, § 50). Elle part en PDF : l'annuaire de la
+ * plateforme la refuserait faute de SIRET, et la Factur-X écrirait la France
+ * pour son pays. Une mairie passe par Chorus Pro : `estUneEntreprise` la laisse
+ * déjà dehors.
+ */
+export function recoitLaFactureElectronique(client: {
+  nom: string | null | undefined;
+  civilite?: CiviliteChoisie;
+  aLEtranger?: boolean | null;
+}): boolean {
+  return estUneEntreprise(client.nom, client.civilite) && client.aLEtranger !== true;
+}
+
+/**
  * Les mots d'une collectivité, quand il n'a rien choisi.
  *
  * **Séparée de `MARQUEURS_SOCIETE`, et c'est voulu.** Celle-là décide aussi du
  * « Mr. », et elle est confrontée mot pour mot à la migration 0036
- * (`scripts/test-civilite.ts`) : y ajouter « département » changerait le nom
- * imprimé de clients déjà facturés. Celle-ci ne décide que de la catégorie.
+ * (`scripts/test-civilite.ts`) : y ajouter « département » ferait diverger le
+ * code des noms de chantiers que la migration a écrits. Celle-ci décide de la
+ * catégorie, et retire le « Mr. » d'une collectivité nommée sans pastille
+ * (`avecCivilite`, sa réponse du 27 décembre 2026) ; un chantier déjà créé
+ * garde le nom écrit à sa création.
  */
 const MARQUEURS_PUBLICS = [
   "mairie",
@@ -388,17 +466,6 @@ export const MOTS_DE_LA_CATEGORIE: Record<
   },
 };
 
-/**
- * ACHÈTE-T-IL POUR SON ACTIVITÉ ? — une entreprise, ou un client public.
- *
- * C'est la question des 40 € de frais de recouvrement, que l'on ne réclame
- * pas à un particulier. Elle était posée par `estUneEntreprise` tant que les
- * mairies y étaient rangées : sans celle-ci, les sortir des entreprises le
- * 22 octobre 2026 aurait retiré les 40 € de leurs devis.
- */
-export function estUnClientProfessionnel(nom: string | null | undefined, civilite?: CiviliteChoisie): boolean {
-  return estUneEntreprise(nom, civilite) || estUnClientPublic(nom, civilite);
-}
 
 /**
  * CE CLIENT EST-IL PUBLIC ? — mairie, département, communauté de communes :
@@ -446,6 +513,10 @@ export function avecCivilite(nom: string | null | undefined, civilite?: Civilite
   // Une entreprise ou une mairie ne reçoit ni Mr ni Mme : c'est tout le sens du choix.
   if (civilite) return propre;
   if (porteDejaSonAppellation(propre)) return propre;
+  // Une collectivité non plus, nommée sans pastille (sa réponse du 27 décembre
+  // 2026 : *« ok, de toute façon il écrira MR si besoin »*). Ses mots restent
+  // hors de `porteDejaSonAppellation`, que la migration 0036 partage.
+  if (estUnClientPublic(propre, null)) return propre;
   return `${CIVILITE_PAR_DEFAUT} ${propre}`;
 }
 
@@ -506,4 +577,30 @@ export function detacherCivilite(nom: string | null | undefined): {
   const civilite = CIVILITES_A_RETIRER[mot];
 
   return { nom: propre.slice(tete[0].length).trim(), civilite };
+}
+
+/**
+ * Le nom et la pastille que sa fiche montre en s'ouvrant (« Ses coordonnées »).
+ *
+ * **Son choix d'abord**, puis le titre resté dans le nom des fiches d'avant la
+ * colonne (« M. Bernard » s'ouvre sur « Mr », nom « Bernard » :
+ * `detacherCivilite`), puis **ce que le nom dit d'une société ou d'une
+ * collectivité**. Sa réponse A du 27 décembre 2026, *« Ok pour la A »*
+ * (`appli/soignee/societe-sans-pastille.html`) : « SARL Les Tilleuls » s'ouvre
+ * sur « Entreprise », « Collège Jules Verne » sur « Public », leurs cases
+ * ouvertes. Sans elle, la case SIRET que sa facture réclame au 1er septembre
+ * 2027 restait cachée sur la fiche où « Compléter » le mène.
+ *
+ * « Enregistrer » l'écrit, « Mr » ou « Mme » la remplace. Elle ne change rien
+ * à ses pièces : sa catégorie et son nom imprimé lisaient déjà le nom
+ * (`categorieDuClient`, `avecCivilite`).
+ */
+export function ficheAOuvrir(client: { nom: string | null | undefined; civilite: CiviliteChoisie }): {
+  nom: string;
+  civilite: CiviliteClient | null;
+} {
+  const lu = detacherCivilite(client.nom);
+  if (client.civilite) return { nom: lu.nom, civilite: client.civilite };
+  if (lu.civilite) return lu;
+  return { nom: lu.nom, civilite: pastilleDeLaCategorie(categorieDuClient(lu.nom, null)) };
 }
