@@ -22,6 +22,7 @@
 // tranche donc pas : l'alcool d'un repas, le repas pris seul, le gazole non
 // routier des machines. Son comptable (`TODO.md`).
 
+import Decimal from "decimal.js";
 import { MONTANT_MAXIMAL, lireUnMontantAuCentime } from "./montant-ecrivable";
 import { htAuTaux, TAUX_TVA_MAXIMAL } from "./reduction-devis";
 import { estUnMoyenPropose, type MoyenPropose } from "./acomptes-facture";
@@ -170,10 +171,14 @@ export function tvaDepuisTtc(totalTtc: number | null, tauxPourCent: number | nul
   if (totalTtc === null || tauxPourCent === null) return null;
   if (!Number.isFinite(totalTtc) || !Number.isFinite(tauxPourCent)) return null;
   if (tauxPourCent <= 0 || totalTtc < 0) return null;
-  const tva = totalTtc - totalTtc / (1 + tauxPourCent / 100);
-  // Deux décimales : c'est la monnaie, et une TVA à quatorze chiffres après la
-  // virgule ne se recopie pas sur une déclaration.
-  return Math.round(tva * 100) / 100;
+  // Au centime le plus proche, la moitié vers le haut, comme la caisse qui
+  // imprime le ticket : TVA = total × taux / (100 + taux). En décimal exact,
+  // pas en flottant : une TVA qui tombe sur un demi centime s'arrondissait au
+  // hasard de son écriture binaire. 0,09 € à 20 % (0,015 €) donnait bien
+  // 0,02 €, mais 0,15 € (0,025 €) donnait 0,02 € au lieu de 0,03 € : un
+  // centime perdu sur près d'un total sur dix à 20 % (sa réponse du
+  // 29 décembre 2026 : « Faut faire ce qu'il y a de mieux »).
+  return new Decimal(totalTtc).times(tauxPourCent).dividedBy(new Decimal(tauxPourCent).plus(100)).toDecimalPlaces(2).toNumber();
 }
 
 /**

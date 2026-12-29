@@ -114,6 +114,10 @@
 <li><strong>« € HT » seulement dans la case de l'étiquette.</strong> La feuille d'une ligne dit déjà « Son prix hors taxes, par pièce » au-dessus de sa case : y remettre « HT » répéterait.</li>
 <li><strong>Ta phrase « mais faut aussi que la case le dise »</strong> : la planche A montrait déjà « € HT » dans la case. Le code fait exactement ça. Si tu voulais plus (« hors taxes » en toutes lettres, plus gros), dis-le : c'est ton choix d'apparence.</li>
 </ul>
+<h2 id="la-tva-dun-ticket-au-centime-exact-ta-réponse---faut-faire-ce-quil-y-a-de-mieux-">La TVA d'un ticket, au centime exact (ta réponse : « Faut faire ce qu'il y a de mieux »)</h2>
+<p>Quand un ticket ne montre que son total et son taux, Cause calcule la TVA. Ce calcul se faisait en nombres « à virgule flottante », qui ne savent pas écrire exactement 0,15 ou 0,025. Résultat : une TVA qui tombait pile sur un demi centime s'arrondissait tantôt vers le haut, tantôt vers le bas. À 20 %, 0,09 € donnait bien 0,02 € de TVA, mais 0,15 € donnait 0,02 € au lieu de 0,03 €. Mesuré : 42 357 totaux sur 400 000 (de 0,01 à 4 000 €) perdaient un centime à 20 % ; aucun à 2,1, 5,5, 8,5, 10 et 13 %.</p>
+<p>Le mieux, et ce qui est fait : la règle de la caisse qui imprime le ticket, la TVA au centime le plus proche, la moitié vers le haut, calculée en décimal exact (<code>tvaDepuisTtc</code>, <code>src/lib/achat-tva.ts</code>). Écarté : la tirer du hors taxes arrondi (<code>htAuTaux</code>), qui aurait arrondi ces mêmes demi centimes vers le bas, à l'inverse de la caisse. Les tickets déjà notés gardent leur TVA : rien ne dit, en base, si elle a été lue sur le papier ou calculée, et une TVA lue ne se réécrit pas. La part récupérable d'un carburant (80 %) ne tombe jamais sur un demi centime : mesuré, 0 écart sur 400 001 TVA.</p>
+<p>Éprouvé par <code>npx tsx scripts/test-achat-tva.ts</code> : rouge avant (0,03 € à 20 % donnait 0), vert après, à chaque centime de 0,01 à 4 000 € à six taux, contre le calcul en centimes entiers.</p>
 <h2 id="les-inventaires">Les inventaires</h2>
 <div class="tablewrap"><table><thead><tr>
 <th>Liste</th>
@@ -138,7 +142,7 @@
 <tr>
 <td>Le hors taxes tiré d'un TTC, écrit à la main</td>
 <td><code>git grep -n -E 'times\(100\)\.dividedBy\(|/ \(1 \+ [a-zA-Z.]+ ?/ ?100\)' -- src</code></td>
-<td>2 : <code>htAuTaux</code>, et <code>tvaDepuisTtc</code> (écarté, plus bas) ; sur <code>origin/main</code>, 3 (<code>ventilerTtc</code>, <code>factureRepasExigee</code>, <code>tvaDepuisTtc</code>)</td>
+<td>1 : <code>htAuTaux</code> ; sur <code>origin/main</code>, 3 (<code>ventilerTtc</code>, <code>factureRepasExigee</code>, et <code>tvaDepuisTtc</code>, qui tire maintenant la TVA d'un ticket en décimal exact, plus bas)</td>
 </tr>
 <tr>
 <td>Les fichiers qui emploient une règle touchée</td>
@@ -159,8 +163,14 @@
 <th>Ce qui y a été joué</th>
 </tr></thead><tbody>
 <tr>
+<td><code>tvaDepuisTtc</code> en décimal exact (<code>src/lib/achat-tva.ts</code>)</td>
+<td><code>git grep -n -E 'Math.round\(.*\* 100\) / 100' -- src/lib/achat-tva.ts</code> : <code>recuperation</code> et <code>tvaDuTotal</code> (la part de 80 %), mesurés sans écart</td>
+<td><code>git grep -n "tvaDepuisTtc" -- src</code> : la lecture d'un ticket (<code>lire-ticket.ts</code>), la feuille d'un achat (<code>FeuilleAchat.tsx</code>), <code>saisieDepuisLaLecture</code>, <code>tvaDuTotal</code></td>
+<td><code>npx tsx scripts/test-achat-tva.ts</code>, <code>npx tsx scripts/test-lecture-ticket.ts</code>, <code>npx tsx scripts/test-observation-diagnostic.ts</code>, <code>npx tsx scripts/test-metier-atlas.ts</code>, <code>npx tsx scripts/test-sans-banque-la-suite-db.ts</code> (49), <code>npx tsx scripts/test-prix-negatif-partout-db.ts</code> verts ; <code>npm run test:e2e -- --seulement "&lt;les 8 suites de Ma TVA&gt;"</code> : 8 sur 8</td>
+</tr>
+<tr>
 <td><code>htAuTaux</code>, la seule écriture du hors taxes d'un TTC (<code>src/lib/reduction-devis.ts</code>) ; <code>ventilerTtc</code> et <code>factureRepasExigee</code> y passent</td>
-<td><code>git grep -n -E 'times\(100\)\.dividedBy\(|/ \(1 \+ [a-zA-Z.]+ ?/ ?100\)' -- src</code> : reste <code>tvaDepuisTtc</code>, écarté</td>
+<td><code>git grep -n -E 'times\(100\)\.dividedBy\(|/ \(1 \+ [a-zA-Z.]+ ?/ ?100\)' -- src</code> : <code>htAuTaux</code> seul</td>
 <td><code>git grep -n "ventilerTtc|factureRepasExigee|htAuTaux" -- src</code> : l'avoir, la note de restaurant (<code>PreuvesRepas.tsx</code>, <code>FeuilleAchat.tsx</code>), l'étiquette</td>
 <td><code>npx tsx scripts/test-avoir.ts</code>, <code>npx tsx scripts/test-motif-avoir-lisible.ts</code>, <code>npx tsx scripts/test-achat-tva.ts</code> verts ; l'ancien et le nouveau <code>factureRepasExigee</code> comparés sur 2 400 000 tickets (0,01 à 4 000 €, six taux) : 0 verdict différent ; <code>npm run test:e2e -- --seulement "test-tva-non-recuperable-e2e"</code></td>
 </tr>
@@ -234,7 +244,7 @@
 <tr>
 <td><code>git grep -n -E 'totalTtc / \(1 \+ tauxPourCent / 100\)' -- src</code></td>
 <td><code>factureRepasExigee</code> et <code>tvaDepuisTtc</code> refont le hors taxes en flottant</td>
-<td><code>factureRepasExigee</code> passe par <code>htAuTaux</code> : 0 verdict différent sur 2 400 000 tickets. <code>tvaDepuisTtc</code> écarté : mesuré, il déplacerait d'un centime la TVA de 12 153 tickets sur 200 000 à 20 % (0,09 € TTC : 0,02 € de TVA aujourd'hui, 0,01 € après). Un montant fiscal ne bouge pas en passant ; noté dans <code>TODO.md</code></td>
+<td><code>factureRepasExigee</code> passe par <code>htAuTaux</code> : 0 verdict différent sur 2 400 000 tickets. <code>tvaDepuisTtc</code> d'abord écarté, puis corrigé sur ta réponse (« Faut faire ce qu'il y a de mieux », plus bas)</td>
 </tr>
 <tr>
 <td><code>sed -n 1938,1943p appli/soignee/prix-de-l-etiquette.html</code></td>
@@ -284,10 +294,6 @@
 <tr>
 <td>La contrainte en base, une fois ce lot servi chez toi (le second temps, avec son plancher)</td>
 <td>une session (<code>TODO.md</code>)</td>
-</tr>
-<tr>
-<td><code>tvaDepuisTtc</code> : un centime sur 6 % des tickets à 20 %</td>
-<td>toi, avec la convention de tes tickets (<code>TODO.md</code>)</td>
 </tr>
 <tr>
 <td>Ce que le vrai modèle lit comme prix public sur une vraie étiquette</td>
