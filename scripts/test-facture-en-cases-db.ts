@@ -22,24 +22,14 @@ import {
 import { poserReglementRecu } from "../src/server/repositories/paiements-facture";
 import { formeQuiSImprime, reglerUnDocument, reprendreLeDevis, sesAllures, validerLesAllures } from "../src/server/repositories/allures-documents";
 import { lireObjet } from "../src/server/storage";
-import { prixDepuisAchat, REFERENCE_AU_PLUS, type PrixAchatCandidat } from "../src/lib/prix-achat";
+import { REFERENCE_AU_PLUS } from "../src/lib/prix-achat";
+import { prixChoisi } from "./_prix-choisi";
 import { avecLaForme, avecLaFormeDuDevis } from "../src/lib/reglages-du-papier";
 import { formeDeLAppli, formeDeLaFacture, formeLue, lireForme, situationOrdinaire, type FormeEnCases } from "../src/lib/tableau-en-cases";
 import { fermerLimiteur } from "../src/server/rate-limit";
 import { nettoyerBase, prouverIdentite } from "./_test-db";
 import { appliquerRetouchesAction } from "../src/app/chantiers/[id]/devis-complet/actions";
 import { serre, texteDuPdf } from "./_simulation-du-dossier";
-
-/**
- * Ce qu'un prix choisi laisse sur sa ligne, par le chemin de
- * `choisirUnPrixDAchatAction` : `prixDepuisAchat`, seul à le dire (son coût
- * selon le régime, la référence nettoyée).
- */
-function prixChoisi(c: PrixAchatCandidat) {
-  const p = prixDepuisAchat(c, 1, { materiel: "1.00", mainOeuvre: null });
-  assert.equal(p.manque, null, `${c.nom} ne se chiffre pas`);
-  return { achatRetenu: p.achatRetenu, reference: p.reference };
-}
 
 /**
  * LA FACTURE EN CASES ET LA RÉFÉRENCE TAPÉE, EN BASE, sous `atlas_app` (ses
@@ -164,7 +154,7 @@ async function main() {
     const societe = await creerSociete(ctx, "fournisseur", "Négoce du Valois");
     await ajouterPrixAchat(ctx, societe.id, { nom: "Goutteur", reference: "CL-25R", unite: "u", prixHt: "1.10", tauxTva: null, source: "Tapé" });
     const goutteur = (await prixAchatCandidats(ctx)).find((c) => c.nom === "Goutteur")!;
-    l = await modifierLignePrix(ctx, ligne.id, { prixUnitaire: "1.50" }, prixChoisi(goutteur));
+    l = await modifierLignePrix(ctx, ligne.id, { prixUnitaire: "1.50" }, prixChoisi(goutteur, "1.00"));
     assert.equal(l?.reference, "CL-25R");
     // Il la retouche sous le fournisseur, puis retape le prix : la mention tombe, sa référence reste.
     l = await modifierLignePrix(ctx, ligne.id, { reference: "CL-25R-B" });
@@ -174,7 +164,7 @@ async function main() {
     // Un autre article choisi pose la sienne, ou aucune.
     await ajouterPrixAchat(ctx, societe.id, { nom: "Bouchon", reference: null, unite: "u", prixHt: "0.20", tauxTva: null, source: "Tapé" });
     const bouchon = (await prixAchatCandidats(ctx)).find((c) => c.nom === "Bouchon")!;
-    l = await modifierLignePrix(ctx, ligne.id, { prixUnitaire: "0.30" }, prixChoisi(bouchon));
+    l = await modifierLignePrix(ctx, ligne.id, { prixUnitaire: "0.30" }, prixChoisi(bouchon, "1.00"));
     assert.equal(l?.reference, null, "un article sans référence a gardé celle du précédent");
   });
 
@@ -211,7 +201,7 @@ async function main() {
     const societe = await creerSociete(ctx, "fournisseur", "Négoce du Valois");
     await ajouterPrixAchat(ctx, societe.id, { nom: "Goutteur", reference: "CL-25R", unite: "u", prixHt: "1.10", tauxTva: null, source: "Tapé" });
     const achetee = await ajouterLignePrix(ctx, depuis.id, "Goutteur", "0.00");
-    await modifierLignePrix(ctx, achetee.id, { prixUnitaire: "1.50" }, prixChoisi((await prixAchatCandidats(ctx)).find((c) => c.nom === "Goutteur")!));
+    await modifierLignePrix(ctx, achetee.id, { prixUnitaire: "1.50" }, prixChoisi((await prixAchatCandidats(ctx)).find((c) => c.nom === "Goutteur")!, "1.00"));
     await reprendreLesLignesPrix(ctx, depuis.id, vers.id);
     const reprises = await listerLignesPrix(ctx, vers.id);
     assert.deepEqual(
