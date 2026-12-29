@@ -867,7 +867,12 @@ export default function FormulaireNouveauChantier({
       }
       if (aFacturer.type === "un") {
         // Sur sa fiche AVANT la facture : elle recopie son SIRET en naissant.
-        await garderSurSaFicheAction(clientConnu, saisieDeLaFiche);
+        const fiche = await garderSurSaFicheAction(clientConnu, saisieDeLaFiche);
+        if (!fiche.ok) {
+          setErreur(fiche.raison);
+          setEnCoursVers(null);
+          return;
+        }
         // Il ouvre sa facture, il ne dit rien du chantier : ses jours le terminent.
         const r = await terminerChantierAction(aFacturer.chantierId, false);
         if (!r.succes) {

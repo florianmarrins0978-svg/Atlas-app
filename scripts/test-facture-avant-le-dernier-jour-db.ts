@@ -11,6 +11,7 @@ import { ecrireReglagesRappels, rappelsEnCours } from "../src/server/repositorie
 import { chargerFicheClient } from "../src/server/repositories/fiche-client";
 import { estAuCalendrier } from "../src/lib/onglet-chantier";
 import { jourIso } from "../src/lib/jour";
+import { ajouterJours, versJourIso } from "../src/lib/disponibilites";
 import type { Ctx } from "../src/server/repositories/context";
 
 /**
@@ -51,12 +52,8 @@ async function lire<T extends Record<string, unknown>>(ctx: Ctx, requete: string
   }
 }
 
-/** Un jour civil plus `n` jours, lu comme un jour. */
-function plus(jour: string, n: number): string {
-  const d = new Date(`${jour}T12:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + n);
-  return d.toISOString().slice(0, 10);
-}
+/** Un jour civil plus `n` jours, par la règle du planning : midi, puis le jour du patron. */
+const plus = (jour: string, n: number): string => versJourIso(ajouterJours(new Date(`${jour}T12:00:00Z`), n));
 
 /** Midi à Paris ce jour-là, à l'heure près : ce que `jourIso` relit comme ce jour. */
 const aMidi = (jour: string) => new Date(`${jour}T11:00:00Z`);

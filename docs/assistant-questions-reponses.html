@@ -59,7 +59,7 @@
 <main>
 <h1 id="ce-que-lassistant-sait-répondre">Ce que l'assistant sait répondre</h1>
 <p><em>Engendré le 2026-12-29 par <code>npx tsx scripts/engendrer-questions-reponses.ts</code>. Ne pas corriger à la main : corriger la fiche, puis relancer.</em></p>
-<p><strong>597 questions</strong>, posées comme un artisan les pose. Pour chacune, la réponse est la fiche que l'assistant trouve et récite. Chaque fiche est confrontée au code de l'application : le jour où un bouton change de nom, le contrôle rougit au lieu de laisser l'assistant enseigner un geste mort.</p>
+<p><strong>599 questions</strong>, posées comme un artisan les pose. Pour chacune, la réponse est la fiche que l'assistant trouve et récite. Chaque fiche est confrontée au code de l'application : le jour où un bouton change de nom, le contrôle rougit au lieu de laisser l'assistant enseigner un geste mort.</p>
 <p>Ce qui n'est pas dans cette liste, il le cherche dans le sommaire de ses fiches. S'il ne trouve rien, il le dit, et donne l'adresse à qui écrire. Il répond aussi sur vos données (qui vous doit, ce que vous avez encaissé, votre planning), qu'il lit dans l'application : ces réponses-là changent chaque jour, elles ne sont donc pas ici.</p>
 <h2 id="comment-fonctionne-un-écran">Comment fonctionne un écran</h2>
 <h3 id="-comment-fonctionne-le-planning--">« Comment fonctionne le planning ? »</h3>
@@ -193,6 +193,7 @@
 <li>Écrire les lignes d'une facture faite sans devis</li>
 <li>Facturer en sous-traitance, en autoliquidation</li>
 <li>Cocher l'acompte du devis que le client a payé</li>
+<li>Faire la facture d'acompte d'un acompte reçu, pour tout client, avec ou sans devis</li>
 <li>Marquer la facture acquittée, tout est déjà payé</li>
 <li>Télécharger la facture, la garder sur le téléphone</li>
 <li>Envoyer la facture en PDF, par WhatsApp ou Mail</li>
@@ -1135,7 +1136,7 @@
 </tr>
 <tr>
 <td>J'ai reçu un règlement en plus de l'acompte, je le déduis où sur la facture</td>
-<td><em>« Terminés » dans la barre du bas, la ligne du chantier, puis « Remplir la facture » ou « Modifier la facture ».</em> Sous le Total TTC, appuyez sur la pastille « Règlement reçu », puis touchez comment il a payé : une ligne se pose avec le montant proposé. Touchez la date ou le montant pour les corriger. Le net à payer se recalcule. Les acomptes du devis ne s'y proposent pas : ils se cochent. Grisé quand il ne reste rien d'autre à recevoir. Sur l'écran de la facture, les autres règlements se lisent seulement.</td>
+<td><em>« Terminés » dans la barre du bas, la ligne du chantier, puis « Remplir la facture » ou « Modifier la facture ».</em> Sous le Total TTC, appuyez sur la pastille « Règlement reçu », puis touchez comment il a payé : une ligne se pose avec le montant proposé. Touchez la date ou le montant pour les corriger. Le net à payer se recalcule. Les acomptes du devis ne s'y proposent pas : ils se cochent. Grisé quand il ne reste rien d'autre à recevoir. Sur l'écran de la facture, les autres règlements se lisent seulement, sauf l'acompte noté avec sa facture d'acompte.</td>
 </tr>
 <tr>
 <td>Comment je mets qu'il a payé par chèque et le numéro du chèque</td>
@@ -1144,6 +1145,14 @@
 <tr>
 <td>Je veux écrire arrhes au lieu d'acompte</td>
 <td><em>« Terminés » dans la barre du bas, la ligne du chantier, puis « Remplir la facture » ou « Modifier la facture ».</em> Touchez le nom à gauche de la ligne, par exemple « Acompte 30 % », et écrivez ce que c'est. Vidé, il reprend le nom proposé.</td>
+</tr>
+<tr>
+<td>Ma cliente veut une facture d'acompte pour les 700 euros qu'elle m'a versés</td>
+<td><em>« Terminés », la ligne du chantier, écran Facture ; chantier en cours : « Créer une facture », en or à droite, et son nom.</em> Sur la facture en brouillon, appuyez sur « Facture d’acompte », tapez ce que le client vous verse, puis touchez comment il a payé : l'acompte se note et sa facture d'acompte se fait, avec son numéro. Touchez ce numéro pour l'ouvrir et l'envoyer. Faite, elle ne se reprend pas et l'acompte ne se corrige plus. Sans devis, elle nomme les travaux, et sa TVA suit les lignes de la facture ce jour-là. Rien à faire une fois la facture des travaux partie : elle reprend déjà l'acompte.</td>
+</tr>
+<tr>
+<td>Faire une facture d'acompte pour un particulier</td>
+<td><em>« Terminés », la ligne du chantier, écran Facture ; chantier en cours : « Créer une facture », en or à droite, et son nom.</em> Sur la facture en brouillon, appuyez sur « Facture d’acompte », tapez ce que le client vous verse, puis touchez comment il a payé : l'acompte se note et sa facture d'acompte se fait, avec son numéro. Touchez ce numéro pour l'ouvrir et l'envoyer. Faite, elle ne se reprend pas et l'acompte ne se corrige plus. Sans devis, elle nomme les travaux, et sa TVA suit les lignes de la facture ce jour-là. Rien à faire une fois la facture des travaux partie : elle reprend déjà l'acompte.</td>
 </tr>
 <tr>
 <td>Comment enlever un règlement que j'ai mis par erreur sur la facture</td>
@@ -1195,7 +1204,7 @@
 </tr>
 <tr>
 <td>Pourquoi mon chantier n'apparaît pas dans terminés</td>
-<td>Un chantier apparaît dans « Terminés » une fois sa date d'intervention passée.</td>
+<td>Un chantier apparaît dans « Terminés » le lendemain de son dernier jour. Il y entre plus tôt si vous le dites réalisé, si vous ouvrez sa facture son dernier jour, ou quand sa facture part.</td>
 </tr>
 <tr>
 <td>Combien j'ai facturé sur ce chantier</td>
@@ -2277,7 +2286,7 @@
 </tr>
 <tr>
 <td>Noter le prix d'achat d'une pièce chez mon fournisseur</td>
-<td><em>« Réglages » dans la barre du bas, puis « Fournisseurs et partenaires », puis la société.</em> Touchez la société, puis « Prix » : tapez la fourniture, choisissez l'unité et le « Prix HT », puis « Ajouter ce prix ». Plus vite : « Importer un fichier » (une photo, la photothèque ou un PDF, qui ouvre aussi un tableau Excel), ou dans « Devis » et « Factures », « Prendre un devis en photo », puis cochez les prix lus et ajoutez-les. En pépinière, « Scanner une étiquette » : Cause lit le nom, le pot, la taille et la référence, vous tapez votre prix ; un devis photographié par là se lit comme un devis. Une étiquette déposée depuis la liste demande « Chez quel fournisseur ? » : l'un des vôtres, ou « Un nouveau fournisseur ». Touchez une ligne pour changer son prix ; « Choisir » pour en retirer plusieurs ; « Augmenter les prix » de 5, 10, 15 % ou du taux que vous tapez. Réservé au patron. Un prix qui a monté se voit, l'ancien barré dessous. Le devis dicté prend ces prix après vos tarifs, avec votre marge. Une hausse ne touche que les prix montrés : une recherche posée la limite. Un retrait et une hausse ont leur « Annuler » quelques secondes. Un prix que vous changez ou augmentez devient le vôtre : retirer plus tard le devis d'où il venait ne l'emporte pas. Un devis gardé par erreur se retire, « Retirer » : ses prix partent avec lui, ceux qu'il remplaçait reviennent, et « Annuler » le rend. Une facture ne se retire pas. Une étiquette, scannée ou importée en photo, ne garde ni photo ni document.</td>
+<td><em>« Réglages » dans la barre du bas, puis « Fournisseurs et partenaires », puis la société.</em> Touchez la société, puis « Prix » : tapez la fourniture, choisissez l'unité et le « Prix HT », puis « Ajouter ce prix ». Plus vite : « Importer un fichier » (une photo, la photothèque ou un PDF, qui ouvre aussi un tableau Excel), ou dans « Devis » et « Factures », « Prendre un devis en photo », puis cochez les prix lus et ajoutez-les. En pépinière, « Scanner une étiquette » : Cause lit le nom, le pot, la taille et la référence, vous tapez votre prix hors taxes ; un devis photographié par là se lit comme un devis. Le prix imprimé sur l'étiquette se touche, « Prendre ce prix » : à la TVA touchée, la case prend son hors taxes, et ce que vous payez reste celui de l'étiquette. Une étiquette déposée depuis la liste demande « Chez quel fournisseur ? » : l'un des vôtres, ou « Un nouveau fournisseur ». Touchez une ligne pour changer son prix ; « Choisir » pour en retirer plusieurs ; « Augmenter les prix » de 5, 10, 15 % ou du taux que vous tapez. Réservé au patron. Un prix qui a monté se voit, l'ancien barré dessous. Le devis dicté prend ces prix après vos tarifs, avec votre marge. Une hausse ne touche que les prix montrés : une recherche posée la limite. Un retrait et une hausse ont leur « Annuler » quelques secondes. Un prix que vous changez ou augmentez devient le vôtre : retirer plus tard le devis d'où il venait ne l'emporte pas. Un devis gardé par erreur se retire, « Retirer » : ses prix partent avec lui, ceux qu'il remplaçait reviennent, et « Annuler » le rend. Une facture ne se retire pas. Une étiquette, scannée ou importée en photo, ne garde ni photo ni document.</td>
 </tr>
 <tr>
 <td>Noter la tva que je vais payer sur un prix d'achat</td>

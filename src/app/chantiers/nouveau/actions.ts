@@ -298,12 +298,18 @@ export async function reconnaitreLeClientAction(saisie: {
  * l'e-mail tapés là ne revenaient pas la fois suivante (« il faut le garder en
  * mémoire »). La même écriture que la création, le vide seul.
  */
-export async function garderSurSaFicheAction(clientId: string, data: CreerChantierInput): Promise<void> {
+export async function garderSurSaFicheAction(
+  clientId: string,
+  data: CreerChantierInput
+): Promise<{ ok: true } | { ok: false; raison: string }> {
   const ctx = await getCurrentCtx();
   await exigerEcran(ctx, "/chantiers", "compléter la fiche du client");
-  await completerSaFicheDeLaSaisie(ctx, clientId, ceQuiVaSurSaFiche(data));
+  if (!(await completerSaFicheDeLaSaisie(ctx, clientId, ceQuiVaSurSaFiche(data)))) {
+    return { ok: false, raison: "Ce client n'existe plus. Retapez son nom." };
+  }
   // Sa fiche et la liste de ses clients portent ce qui vient d'y entrer.
   declarerLEcriture();
+  return { ok: true };
 }
 
 /**

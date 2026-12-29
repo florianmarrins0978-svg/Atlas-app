@@ -423,7 +423,7 @@
 </tr>
 <tr>
 <td>la conversion ne tourne plus que lancée seule, lit les deux pages, renommée</td>
-<td><code>git grep -n "process.argv\[1\] &amp;&amp; path.resolve" -- scripts</code> : la même garde dans deux scripts ; <code>git grep -n generer-version-cgu -- ':!docs/*.html'</code> : plus rien</td>
+<td><code>git grep -n "process.argv\[1\] &amp;&amp; path.resolve" -- scripts</code> : la même garde dans deux scripts ; <code>git grep -n generer-version-cgu -- scripts src</code> : plus rien (les documents de lot gardent l'ancien nom, chacun suivi du nouveau)</td>
 <td><code>git grep -n 'generer-version-legale"' -- scripts src</code> : 1</td>
 <td><code>npx tsx scripts/generer-version-legale.ts conditions-utilisation</code> : 19 articles, 24 847 caractères, comme avant ; <code>confidentialite</code> : 12 articles sur 12</td>
 </tr>

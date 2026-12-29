@@ -24,7 +24,7 @@
 
 import Decimal from "decimal.js";
 import { MONTANT_MAXIMAL, lireUnMontantAuCentime } from "./montant-ecrivable";
-import { htAuTaux, TAUX_TVA_MAXIMAL } from "./reduction-devis";
+import { TAUX_TVA_MAXIMAL } from "./reduction-devis";
 import { estUnMoyenPropose, type MoyenPropose } from "./acomptes-facture";
 import { enCentimes } from "./rapprochement-bancaire";
 import type { RubriqueAchat } from "./prix-achat";
@@ -166,6 +166,11 @@ export function seRetire(piece: { genre: "devis" | "facture" }): boolean {
  *
  * Rend `null` sur tout ce qui n'est pas calculable — un total absent, un taux
  * nul ou négatif. On n'invente pas un montant à partir de rien.
+ *
+ * **Un ticket se ventile par sa TVA d'abord**, comme la caisse l'imprime, et
+ * son hors taxes en est le reste (`factureRepasExigee`). Une pièce qui part
+ * d'un hors taxes, l'avoir ou le prix d'une étiquette, se ventile par lui
+ * (`htAuTaux`).
  */
 export function tvaDepuisTtc(totalTtc: number | null, tauxPourCent: number | null): number | null {
   if (totalTtc === null || tauxPourCent === null) return null;
@@ -414,9 +419,12 @@ export const SEUIL_NOTE_REPAS_HT = 150;
  */
 export function factureRepasExigee(totalTtc: number | null, tauxPourCent: number | null): boolean {
   if (totalTtc === null || tauxPourCent === null || !(tauxPourCent > 0)) return true;
-  // Au centime : 165,00 € à 10 % font 150,00 € HT, qui est AU seuil, pas
-  // au delà ; un flottant de 150,0000001 exigerait une facture à tort.
-  return htAuTaux(totalTtc, tauxPourCent).greaterThan(SEUIL_NOTE_REPAS_HT);
+  // Son hors taxes est ce que le ticket ne doit pas à la TVA qu'il imprime
+  // (`tvaDepuisTtc`) : un ticket se ventile une seule fois. Au centime : 165,00 €
+  // à 10 % font 150,00 € HT, qui est AU seuil, pas au delà.
+  const tva = tvaDepuisTtc(totalTtc, tauxPourCent);
+  if (tva === null) return true;
+  return new Decimal(totalTtc).minus(tva).greaterThan(SEUIL_NOTE_REPAS_HT);
 }
 
 export type AchatARecuperer = {

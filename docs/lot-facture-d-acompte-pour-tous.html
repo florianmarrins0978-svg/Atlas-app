@@ -88,7 +88,7 @@
 <td>« Créer une facture », chantier pas fini</td>
 <td><strong>Fait</strong> : il retombe sur la facture qui attend en brouillon, et range ce que tu as tapé (l'e-mail, la civilité) dans la fiche du client</td>
 <td>le second chantier et la seconde facture vide</td>
-<td><code>src/server/repositories/factures.ts</code> (<code>chantierDuClientAFacturer</code>), <code>src/app/chantiers/nouveau/actions.ts</code> (<code>completerLaFicheDuClientAction</code>)</td>
+<td><code>src/server/repositories/factures.ts</code> (<code>chantierDuClientAFacturer</code>), <code>src/app/chantiers/nouveau/actions.ts</code> (<code>completerLaFicheDuClientAction</code> sur la branche du lot ; <code>garderSurSaFicheAction</code>, la porte de <code>main</code>, depuis la batterie commune du 29 décembre 2026)</td>
 </tr>
 <tr>
 <td>Le chantier de 4 jours</td>
@@ -227,7 +227,7 @@
 <tr>
 <td>lecteurs du dernier jour</td>
 <td><code>git grep -n 'dernierJourDuChantier(' -- src | grep -v 'export function'</code></td>
-<td>7 (le rangement, la date des travaux, la naissance de la facture, le rappel, la fiche du client ; et, de la troisième revue, l'écrivain des jours posés et la fiche chantier)</td>
+<td>6 (le rangement, la date des travaux, la naissance de la facture, le rappel, la fiche du client ; et, de la troisième revue, la fiche chantier). L'écrivain des jours posés lit les demi-journées par <code>dateDesTravauxQuiSuit</code>, pas par cette fonction : le 7 écrit avant la batterie commune du 29 décembre 2026 le comptait à tort (trouvé par sa revue)</td>
 </tr>
 <tr>
 <td>où se monte la feuille des règlements</td>
@@ -237,7 +237,7 @@
 <tr>
 <td>appelants de la fiche complétée</td>
 <td><code>git grep -n 'completerLaFiche(' -- src | grep -v 'export async function'</code></td>
-<td>3</td>
+<td>3 sur la branche du lot ; 2 depuis la batterie commune du 29 décembre 2026 (la porte unique de <code>main</code>, <code>completerSaFicheDeLaSaisie</code>)</td>
 </tr>
 <tr>
 <td>où la pièce sans devis se dit</td>
@@ -328,8 +328,8 @@
 </tr>
 <tr>
 <td>la fiche complétée au retour sur le chantier</td>
-<td><code>git grep -n 'completerLaFiche(' -- src</code> : 3, la règle une seule fois</td>
-<td><code>git grep -n 'completerLaFicheDuClientAction' -- src</code> : l'écran de la fiche</td>
+<td><code>git grep -n 'completerLaFiche(' -- src</code> : 3 sur la branche du lot, 2 après la batterie commune du 29 décembre 2026, la règle une seule fois</td>
+<td><code>git grep -n 'garderSurSaFicheAction' -- src</code> : l'écran de la fiche (l'action de la branche, <code>completerLaFicheDuClientAction</code>, a laissé place à celle de <code>main</code>)</td>
 <td><code>npx tsx scripts/test-nouveau-chantier-action.ts</code>, <code>test-ecritures-declarees.ts</code> (vu rouge : l'action ne déclarait pas son écriture) ; <code>test-facture-sans-devis-e2e</code></td>
 </tr>
 <tr>
