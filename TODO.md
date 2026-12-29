@@ -2,6 +2,14 @@
 
 Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont sorties, 363 réglées et 47 vieux essais sans trace retirés sur son « Oui » (ses phrases qui n'étaient écrites nulle part ailleurs sont recopiées dans ce document) ; 208 autres, que le tri croit réglées mais qui portent un reste possible, sont restées, marquées « [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ». Elles se relisent telles qu'elles étaient par `git show 553f026:TODO.md`, et un renvoi « `TODO.md` §… » d'un document plus ancien y trouve sa cible.
 
+## ⏳ LA BATTERIE COMMUNE DES LOTS 9, 10 ET 11 (29 décembre 2026) : SUR `main` LE 29 DÉCEMBRE 2026 ; RESTE UN REGARD À LUI
+
+Sa demande : *« Lance la batterie et / Vérifie qu'il n'y a pas de doublon pas de rustine tout soit corriger à la racine […] »* ; le détail : `docs/lot-batterie-commune-29-decembre.md`.
+
+| Qui | Quoi |
+|---|---|
+| à lui | le haut des deux pages légales dans l'appli installée sur son iPhone (Réglages, puis « Conditions d'utilisation » et « Politique de confidentialité ») : la marge sous l'encoche (`env(safe-area-inset-top)`) n'est pas vérifiable ici, Safari n'est pas dans ce conteneur |
+
 ## ⏳ LA VISITE GUIDÉE REJOUÉE SUR L'APPLI D'AUJOURD'HUI, ET CE QU'ELLE A FAIT TROUVER (28 décembre 2026) : SUR `main` LE 29 DÉCEMBRE 2026, AVEC LA TVA D'UN PRIX D'ACHAT (`docs/lot-batterie-tva-et-visite.md`)
 
 Sa réponse : *« 1 Oui et regarde si il y a d'autre chose à corriger / 2 ok »*. Le détail : `docs/lot-visite-sur-main.md`.
@@ -19,12 +27,12 @@ Ce qui reste, mesuré et non corrigé (`docs/lot-visite-sur-main.md`, « Ce qui 
 - **pas vérifiés** : une trace rejouée par un second compte sur le même téléphone (la clé ne porte que l'adresse et le tiroir, `useRetraits.ts:219` ; la RLS devrait tout refuser) ; un tiroir resté monté quand l'adresse change (`useRetraits.ts:368`).
 - **la réponse de l'assistant n'est pas toujours la même** : l'histoire de la visite s'arrête si elle ne donne pas la ligne de claustra et son prix (`histoire.mjs`), et se rejoue.
 
-## ⏳ LE PRIX DE L'ÉTIQUETTE, TOUCHÉ POUR DEVENIR SON PRIX (29 décembre 2026) : CODÉ (A), SUR LA BRANCHE ; ATTEND SA BATTERIE ET `main`
+## ⏳ LE PRIX DE L'ÉTIQUETTE, TOUCHÉ POUR DEVENIR SON PRIX (29 décembre 2026) : SUR `main` LE 29 DÉCEMBRE 2026, APRÈS LA BATTERIE COMMUNE (`docs/lot-batterie-commune-29-decembre.md`) ; RESTE LE SECOND TEMPS
 
 - Sa demande, sur sa capture de la feuille du photinia : *« Ça serait bien de pouvoir cliquer sur le prix, là, 35,90, prix sur l'étiquette […] il se met en tant que prix »*. Sa planche : `appli/soignee/prix-de-l-etiquette.html` ; le détail : `docs/lot-planche-prix-de-l-etiquette.md`.
 - ~~À lui : A ou B.~~ Sa réponse : *« Il faut la A mais faut aussi que la case le dise explicitement que c'est HT »*.
 - ~~Puis à coder : le prix touché, « € HT » dans la case, et 35,90 gardé exact au centime.~~ Codé le 29 décembre 2026 (`docs/lot-prix-de-l-etiquette.md`, `ARCHITECTURE.md` §792, migration 0281).
-- À lui : son « oui » pour la batterie (`npm run verifier:avant-livraison`, niveau 3 : une migration), puis `main`.
+- ~~À lui : son « oui » pour la batterie (`npm run verifier:avant-livraison`, niveau 3 : une migration), puis `main`.~~ Jouée et livrée le 29 décembre 2026 avec les lots 9 et 11 (`docs/lot-batterie-commune-29-decembre.md`) ; elle a trouvé « Prendre ce prix » au rayon de sa planche sans son exception, écrite depuis dans `scripts/test-boutons-arrondis.ts`.
 - À une session, une fois ce lot servi chez lui et le retour avant lui écarté : le second temps, la contrainte `prix_achat_prix_ttc_ck` (un TTC gardé a un taux, et son hors taxes est `round(prix_ttc * 100 / (100 + taux_tva), 2)`), avec la ligne `-- Plancher du code : 0281_le_ttc_d_une_etiquette.sql`. Une contraction : le code d'avant 0281 change seulement un taux sur place, ce qu'elle refuserait. Une ligne dont le TTC ne redonne plus son hors taxes (écrite par un code revenu en arrière) perd son TTC, jamais son hors taxes ; épreuve sur base habitée. Jusque-là, `test-gestes-des-prix-db.ts` relit en base chaque prix gardé TTC que ses gestes écrivent.
 - ~~`tvaDepuisTtc` calculait la TVA d'un ticket en flottant~~ : corrigé le 29 décembre 2026 sur sa réponse (« Faut faire ce qu'il y a de mieux ») : en décimal exact, la moitié vers le haut comme la caisse ; 42 357 totaux sur 400 000 perdaient un centime à 20 % (`docs/lot-prix-de-l-etiquette.md`).
 
@@ -61,7 +69,7 @@ Ce qui reste, mesuré et non corrigé (`docs/lot-visite-sur-main.md`, « Ce qui 
 - À jouer chez lui : redicter sa liste du chêne (le détail ne doit plus redire la liste) ; dicter une minute sans toucher l'écran (l'écran reste allumé).
 - Dette vue en chemin : trois micros (`DicterDansLeDevis.tsx`, `DicterCoordonnees.tsx`, `AssistantSidebar.tsx`) écrivent leur propre `MediaRecorder` au lieu de `magnetophone.ts` ; coupés par la veille, ils envoient ce qui a été capté sans le dire. Les ramener sur le magnétophone, dans leur propre lot.
 
-## ⏳ LA FACTURE D'ACOMPTE, POUR TOUS SES CLIENTS (27 et 28 décembre 2026) : SA A ET SA 2, CODÉES SUR SA BRANCHE ; À LUI SON GO POUR LA BATTERIE ET `main`
+## ⏳ LA FACTURE D'ACOMPTE, POUR TOUS SES CLIENTS (27 et 28 décembre 2026) : SA A ET SA 2, SUR `main` LE 29 DÉCEMBRE 2026, APRÈS LA BATTERIE COMMUNE (`docs/lot-batterie-commune-29-decembre.md`) ; RESTENT SES RESTES
 
 | Qui | Quoi |
 |---|---|
@@ -69,7 +77,7 @@ Ce qui reste, mesuré et non corrigé (`docs/lot-visite-sur-main.md`, « Ce qui 
 | ~~à coder~~ codé sur `claude/festive-fermi-ihaz9x` le 28 décembre 2026 (`docs/lot-facture-d-acompte-pour-tous.md`, `ARCHITECTURE.md` §793) | la pièce pour tout client, avec ou sans devis (sans devis, elle nomme les travaux et sa TVA suit les lignes ; migration 0274) ; « Créer une facture » retombe sur la facture qui attend en brouillon et range ce qu'il a tapé dans la fiche ; le chantier de plusieurs jours rangé par son dernier jour |
 | ~~à lui~~ sa 2, le 28 décembre 2026 (« Je confirme la 2 ») | ~~la 2 sur `appli/soignee/facture-avant-le-dernier-jour.html` (`docs/lot-planche-facture-avant-le-dernier-jour.md`)~~ : la facture ouverte avant le dernier jour du chantier ne le termine plus ; son dernier jour passé, ou l'envoi de sa facture, le termine |
 | ~~à coder~~ codé sur `claude/festive-fermi-ihaz9x` le 28 décembre 2026 (`docs/lot-facture-d-acompte-pour-tous.md`, `ARCHITECTURE.md` §793) | la naissance de la facture ne pose `termineAt` que si son dernier jour posé est aujourd'hui ou passé, ou s'il vient de répondre « Le chantier est réalisé ? » (`laFactureOuverteLeTermine`, `realise`) ; l'envoi le pose ; `dateDesTravauxProposee` propose ce dernier jour même à venir, et à l'envoi une date encore à venir prend le jour de l'envoi (`datesDeLaFactureQuiPart`) ; le rappel « chantier fini, pas facturé » et la dernière prestation de la fiche du client comptent depuis la fin du dernier jour d'un chantier dont la facture attend (`finiDepuis`) ; le statut « terminé » n'avait rien à suivre (il ne s'affiche que pour un chantier jamais posé, `src/app/page.tsx:162`) ; ses jours déplacés, la date des travaux du brouillon les suit (`dateDesTravauxQuiSuit`) ; dit réalisé ou envoyé plus tôt, la date ne reste pas dans l'avenir, et la fiche chantier ne date pas après le dernier jour (`lePlusTot`) ; la fin s'écrit d'un seul endroit (`direLeChantierFini`) ; fusionné avec la méthode des taux de `main` |
-| à lui | son go pour la batterie (`npm run verifier:avant-livraison`, niveau 3 : la migration 0274) et pour `main` (sa règle du 21 décembre 2026) |
+| ~~à lui~~ son go, le 29 décembre 2026 (« Lance la batterie ») | ~~son go pour la batterie (`npm run verifier:avant-livraison`, niveau 3 : la migration 0274) et pour `main`~~ : jouée avec les lots 10 et 11, livrée (`docs/lot-batterie-commune-29-decembre.md`) ; à la fusion, la porte unique de la fiche du client (`completerSaFicheDeLaSaisie`) a remplacé ses quatre aides, et son refus « Ce client n'existe plus » y est rendu |
 | restes, dits dans le document du lot | l'acompte déjà noté d'un particulier n'a pas de « La faire » : le retirer et le refaire par « Facture d'acompte » ; la feuille ne demande pas le numéro du chèque (il se tape ensuite sur sa ligne, dans « Remplir la facture ») ; une facture d'acompte ne se défait pas, comme celle d'un professionnel ; un chantier passé dont la facture n'a jamais été ouverte n'est pas rappelé par « chantier fini, pas facturé » (déjà le cas avant sa 2 ; l'étendre ferait sonner tous ses chantiers passés jamais facturés dans Cause : à lui, s'il le veut) ; sa facture ouverte par son nom avant le dernier jour, la page ne demande plus « Le chantier est réalisé ? » : fini plus tôt, l'envoi le termine (sa planche) ; une porte pour le dire fini sans envoyer serait un écran neuf, à lui s'il le veut |
 
 ## ⏳ LE SITE DE VENTE, POUR VOTRE COMPTABLE (27 décembre 2026) : PLANCHE SUR SA BRANCHE ; À LUI DE LA VALIDER

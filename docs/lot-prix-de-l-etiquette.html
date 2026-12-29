@@ -152,7 +152,7 @@
 <tr>
 <td>Les écrans que le lot atteint</td>
 <td><code>npm run niveau</code></td>
-<td>90 : <code>/reglages/fournisseurs</code> regardé (captures de la section 9) ; les 89 autres ne le sont qu'à travers <code>htAuTaux</code> et <code>factureRepasExigee</code>, dont le résultat est prouvé identique (plus bas) : pas regardés</td>
+<td>90 : <code>/reglages/fournisseurs</code> regardé (captures de la section 9) ; les 89 autres ne le sont qu'à travers <code>htAuTaux</code>, <code>factureRepasExigee</code> et <code>tvaDepuisTtc</code>. Les deux premiers rendent le même résultat (plus bas) ; le troisième change, d'un centime sur 42 357 totaux sur 400 000, et <code>FeuilleAchat</code> le monte (<code>/termines/tva</code>, <code>/termines/comptable</code>, <code>git grep -n 'tvaDepuisTtc(' -- src</code>) : pas regardé par <code>npm run voir</code>, ouvert dans Chromium à la batterie commune du 29 décembre 2026 par <code>test-montants-tapes-e2e</code>, <code>test-tva-calculette-e2e</code>, <code>test-achat-hors-periode-e2e</code>, verts (<code>docs/lot-batterie-commune-29-decembre.md</code>)</td>
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>

@@ -106,7 +106,7 @@ Et sa question, juste avant, dans le même message :
 | Liste | Commande qui l'a tirée du code | Nombre |
 |---|---|---|
 | fichiers du lot | `git add -A -N . && git diff --name-only 1be19d2` | 21 |
-| liens vers les deux pages, hors elles-mêmes | `git grep -n 'conditions-utilisation\.html\|confidentialite\.html' -- src appli public` | 14 lignes, dont 6 liens vivants : la porte ×2, Réglages ×2, `essais.html` ×2 |
+| liens vers les deux pages, hors elles-mêmes | `git grep -n 'conditions-utilisation\.html\|confidentialite\.html' -- src appli public` | 14 lignes, dont 10 liens vivants : la porte ×2, Réglages ×2, `essais.html` ×2, et les 4 de la planche `appli/la-porte-en-plein-air.html` (lignes 354 ×2, 516, 517), oubliés ici et trouvés par la revue de la batterie commune : leurs deux « Retour » joués dans Chromium, 8 sur 8 revenus à la planche, 8 rouges sans `retour.js` (`docs/lot-batterie-commune-29-decembre.md`) |
 | « Retour » à lien vers une autre page | `git grep -nE '<a class="retour" href="[^#"][^"]*"' -- appli public` | 12 : les 4 des pages légales et leurs 4 copies, 2 du site de vente, `arrosage-tarifs.html`, `fiche-client.html:319` |
 | les autres `class="retour"` | `git grep -n 'class="retour"' -- appli public` | 156 au total, donc 144 hors ceux-là : des boutons et des chevrons de planches |
 | appels à `history.back()` | `git grep -nE '^\s*history\.back\(\);' -- src public appli` | 3 : `retour.js` (deux copies) et `appli/glisser-pour-revenir.html:276` (une planche) ; 14 lignes en comptant les commentaires |
