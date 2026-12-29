@@ -1157,8 +1157,8 @@ export default function FormulaireNouveauChantier({
               étiquette, pas une donnée sur le chantier. */}
           {/* **La civilité se choisit AU-DESSUS du nom**, comme il l'a demandé
               le 13 août 2026. Seul ce que le nom dit s'allume d'office, à la
-              fiche, à « Nouveau devis » et aux coordonnées d'un chantier
-              (`ficheAOuvrir`) : son silence ne devient jamais « Mr »
+              fiche, à « Nouveau devis », au client reconnu et aux coordonnées
+              d'un chantier (`ficheAOuvrir`) : son silence ne devient jamais « Mr »
               (`src/components/atlas/ChoixCivilite.tsx`).
 
               **Son intitulé part le 21 août 2026** : *« enlève civilité »*,

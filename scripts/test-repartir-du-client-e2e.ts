@@ -371,6 +371,58 @@ async function main() {
   // « Entreprise », donc sans la case de son SIRET, quand « Ses coordonnées »
   // l'allume (`ficheAOuvrir`). Créer le chantier l'écrit sur sa fiche, par la
   // porte du vide (`completerLaFiche`), comme « Enregistrer » sur la fiche.
+  // **Reconnue en tapant, la même fiche** (sa capture du 29 décembre 2026,
+  // « SARL leroy » reconnue sans « Entreprise ») : le client reconnu s'ouvre
+  // comme « Nouveau devis » l'ouvre (`ficheAOuvrir`), et la création écrit la
+  // pastille sur sa fiche.
+  const civiliteEnBase = async (id: string, attendue: string) => {
+    let lue: string | null = null;
+    for (let i = 0; i < 40 && lue !== attendue; i++) {
+      lue = (await pool.query<{ civilite: string | null }>("SELECT civilite FROM clients WHERE id = $1", [id])).rows[0]?.civilite ?? null;
+      if (lue !== attendue) await page.waitForTimeout(250);
+    }
+    return lue;
+  };
+  const pastilleAllumee = async (cle: string) => {
+    const pastille = page.locator(`[data-atlas="civilite-${cle}"]`);
+    for (let i = 0; i < 20 && (await pastille.getAttribute("aria-pressed")) !== "true"; i++) await page.waitForTimeout(250);
+    return (await pastille.getAttribute("aria-pressed")) === "true";
+  };
+
+  await cas("tapée, une société sans pastille reconnue allume « Entreprise », ouvre son SIRET, et créer l'écrit sur sa fiche", async () => {
+    const nom = `SARL Leroy ${Date.now()}`;
+    const id = await ficheEnBase(nom, null, { siret: "73282932000074" });
+    await page.goto(`${BASE}/chantiers/nouveau`, { waitUntil: "networkidle" });
+    await page.fill('input[placeholder="Bernard"]', nom);
+    await page.locator('[data-atlas="client-reconnu"]').waitFor({ state: "visible", timeout: 15_000 });
+    assert.ok(await pastilleAllumee("entreprise"), "« Entreprise » n'est pas allumée sur une SARL reconnue");
+    assert.equal(await page.getByLabel("SIRET", { exact: true }).inputValue(), "73282932000074", "le SIRET de sa fiche n'est pas repris");
+    await page.locator('[data-atlas="action-ecrire"]').click();
+    await page.waitForURL((u) => !u.pathname.startsWith("/chantiers/nouveau"), { timeout: 30_000 });
+    assert.equal(await civiliteEnBase(id, "entreprise"), "entreprise", "la création n'a pas écrit la pastille sur sa fiche");
+  });
+
+  await cas("tapée, une mairie sans pastille reconnue allume « Public »", async () => {
+    const nom = `Mairie de Rezé ${Date.now()}`;
+    await ficheEnBase(nom, null, { siret: null });
+    await page.goto(`${BASE}/chantiers/nouveau`, { waitUntil: "networkidle" });
+    await page.fill('input[placeholder="Bernard"]', nom);
+    await page.locator('[data-atlas="client-reconnu"]').waitFor({ state: "visible", timeout: 15_000 });
+    assert.ok(await pastilleAllumee("public"), "« Public » n'est pas allumée sur une mairie reconnue");
+  });
+
+  await cas("proposé, un « M. » écrit dans le nom allume « Mr », et la case garde le nom seul", async () => {
+    const suffixe = String(Date.now()).slice(-6);
+    await ficheEnBase(`M. Lefort ${suffixe}`, null, { siret: null });
+    await page.goto(`${BASE}/chantiers/nouveau`, { waitUntil: "networkidle" });
+    await page.fill('input[placeholder="Bernard"]', `Lefort ${suffixe.slice(0, -1)}`);
+    const propose = page.locator('[data-atlas="client-propose"]', { hasText: suffixe });
+    await propose.waitFor({ state: "visible", timeout: 15_000 });
+    await propose.click();
+    assert.ok(await pastilleAllumee("mr"), "« Mr » n'est pas allumée");
+    assert.equal(await page.inputValue('input[placeholder="Bernard"]'), `Lefort ${suffixe}`, "la case du nom garde la civilité");
+  });
+
   await cas("« Nouveau devis » d'une société sans pastille allume « Entreprise », et créer l'écrit sur sa fiche", async () => {
     const id = await ficheEnBase(`SARL Les Tilleuls ${Date.now()}`, null, { siret: "73282932000074", numeroTva: "FR44732829320" });
     await page.goto(`${BASE}/chantiers/nouveau?client=${id}`, { waitUntil: "networkidle" });

@@ -3,7 +3,7 @@ import { seulement } from "@/lib/champs-permis";
 import { withEntreprise } from "../db/with-entreprise";
 import { chantiers, clients } from "../db/schema";
 import type { Ctx } from "./context";
-import { casesDuClient, type CiviliteClient } from "@/lib/civilite";
+import { casesDuClient, ficheAOuvrir, type CiviliteClient } from "@/lib/civilite";
 import type { CanalClient } from "@/lib/canal-client";
 import { siretLu } from "@/lib/siren";
 import { numeroTvaLu } from "@/lib/autoliquidation";
@@ -70,6 +70,12 @@ export function clientsQuOnPeutReconnaitre(ctx: Ctx) {
 export type ClientReconnu = {
   id: string;
   nom: string;
+  /**
+   * Le nom et la pastille tels que sa fiche s'ouvre (`ficheAOuvrir`), comme
+   * « Nouveau devis » : « SARL Leroy » sans pastille arrive sur « Entreprise »
+   * (sa capture du 29 décembre 2026, la SARL reconnue sans elle), « M. Lefort »
+   * sur « Mr » et « Lefort ».
+   */
   civilite: CiviliteClient | null;
   telephone: string | null;
   email: string | null;
@@ -140,10 +146,11 @@ export async function reconnaitreLeClient(
   const comptes = await compterLesChantiers(ctx, retenus.map((c) => c.id));
   const fiches = retenus.map((c) => {
     const retrouve = existants.find((e) => e.id === c.id)!;
+    const ouverte = ficheAOuvrir({ nom: retrouve.nom, civilite: retrouve.civilite as CiviliteClient | null });
     return {
       id: retrouve.id,
-      nom: retrouve.nom,
-      civilite: retrouve.civilite as CiviliteClient | null,
+      nom: ouverte.nom,
+      civilite: ouverte.civilite,
       telephone: retrouve.telephone,
       email: retrouve.email,
       adresse: retrouve.adresse,

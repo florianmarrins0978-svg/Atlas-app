@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — La SARL reconnue s'ouvre sur « Entreprise »</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="la-sarl-reconnue-souvre-sur--entreprise-">La SARL reconnue s'ouvre sur « Entreprise »</h1>
+<p>Sa capture du 29 décembre 2026 : un nouveau chantier, « SARL leroy » tapée, reconnue (« Repris de sa fiche, 3 chantiers »), avec la pastille « Mr » allumée et pas « Entreprise ».</p>
+<h2 id="le-verdict">Le verdict</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+<th>Ce qui le fonde</th>
+</tr></thead><tbody>
+<tr>
+<td>une fiche de société <strong>sans pastille</strong>, reconnue en tapant</td>
+<td>corrigé : elle s'ouvre sur « Entreprise », son SIRET repris, et la création écrit la pastille sur sa fiche</td>
+<td><code>src/server/repositories/clients.ts</code> (<code>reconnaitreLeClient</code> passe par <code>ficheAOuvrir</code>) ; <code>test-repartir-du-client-e2e</code></td>
+</tr>
+<tr>
+<td>une mairie sans pastille, reconnue</td>
+<td>corrigé de même : « Public »</td>
+<td>même suite</td>
+</tr>
+<tr>
+<td>un « M. » resté dans le nom d'une fiche, proposée puis touchée</td>
+<td>corrigé : « Mr » allumée, la case garde le nom seul, comme « Nouveau devis »</td>
+<td>même suite</td>
+</tr>
+<tr>
+<td>le « Mr » de <strong>sa</strong> capture</td>
+<td><strong>pas expliqué d'ici</strong> : aucune pastille ne s'allume sans choix (<code>ChoixCivilite.tsx:117</code>). Le « Mr » vient donc de sa fiche, qui porte « Mr » en base (un choix enregistré passe avant le nom, <code>civilite.ts:603</code>), ou d'un toucher avant la frappe. Sa base ne se lit pas d'ici</td>
+<td><code>src/lib/civilite.ts:598-606</code> ; <code>src/lib/rapprochement-client.ts</code> (<code>nomRapproche</code> : « SARL leroy » ne reconnaît que « SARL leroy »)</td>
+</tr>
+<tr>
+<td>l'écran</td>
+<td>regardé : « SARL Leroy Démo », fiche sans pastille, s'ouvre sur « Entreprise » avec son SIRET</td>
+<td>capture locale, base d'essai</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
+<p>La lecture brute de la civilité et du nom dans <code>reconnaitreLeClient</code> (<code>civilite: retrouve.civilite</code>, <code>nom: retrouve.nom</code>) : le client reconnu passe désormais par la règle qui ouvre déjà la fiche, « Nouveau devis » et les coordonnées d'un chantier (<code>ficheAOuvrir</code>). Aucune règle neuve.</p>
+<h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
+<ul>
+<li><strong>Un « Mr » enregistré sur une SARL n'est pas remplacé par le nom.</strong> La règle dit qu'un choix explicite passe avant la détection (<code>civilite.ts</code>, <code>avecCivilite</code>) ; le renverser est une décision de métier, la sienne.</li>
+</ul>
+<h2 id="la-demande">La demande</h2>
+<p>Sa capture du 29 décembre 2026, sans texte : « SARL leroy » reconnue, « Repris de sa fiche, 3 chantiers », la pastille « Mr » allumée.</p>
+<h2 id="les-inventaires">Les inventaires</h2>
+<p>Tirés sur le diff, avant le commit, depuis <code>74b1263b2</code>.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande qui l'a tirée du code</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>appelants de <code>reconnaitreLeClient</code></td>
+<td><code>git grep -n "reconnaitreLeClient(" -- src | grep -v "export async" | wc -l</code></td>
+<td>1 (<code>chantiers/nouveau/actions.ts:291</code>)</td>
+</tr>
+<tr>
+<td>lecteurs du nom et de la civilité reconnus</td>
+<td><code>git grep -n "lui\.nom|lui\.civilite" -- src/app/chantiers/nouveau/FormulaireNouveauChantier.tsx | wc -l</code></td>
+<td>4</td>
+</tr>
+<tr>
+<td>montages du formulaire</td>
+<td><code>git grep -n "&lt;FormulaireNouveauChantier" -- src | wc -l</code></td>
+<td>3 : l'accueil, <code>/chantiers/nouveau</code>, les coordonnées d'un chantier (la reconnaissance n'y tourne pas, <code>depart</code>)</td>
+</tr>
+<tr>
+<td>appelants de <code>ficheAOuvrir</code></td>
+<td><code>git grep -n "ficheAOuvrir(" -- src | grep -v "export function" | wc -l</code></td>
+<td>4</td>
+</tr>
+<tr>
+<td>suites qui reconnaissent un client</td>
+<td><code>git grep -ln "reconnaitreLeClient|clientsQuOnPeutReconnaitre|client-reconnu" -- scripts | wc -l</code></td>
+<td>7, toutes jouées</td>
+</tr>
+<tr>
+<td>écrans atteints</td>
+<td><code>npm run niveau</code></td>
+<td>9 ; seul <code>/chantiers/nouveau</code> lance la reconnaissance, regardé</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué (la suite, ou « pas vérifié »)</th>
+</tr></thead><tbody>
+<tr>
+<td>la civilité reconnue passe par <code>ficheAOuvrir</code></td>
+<td><code>git grep -n "civilite as CiviliteClient|civilite: c.civilite|civilite: client.civilite" -- src/app src/server src/components</code> : 4, tous vers un papier ou un nom (<code>avecCivilite</code> lit le nom quand la civilité manque), aucune pastille</td>
+<td><code>FormulaireNouveauChantier.tsx:442</code>, puis la création écrit la pastille sur sa fiche (<code>clients.ts</code>, <code>completerLaFiche</code>)</td>
+<td><code>test-repartir-du-client-e2e</code> (la pastille lue en base après création, rouge sans la correction), <code>client-reconnu</code>, <code>nouveau-chantier</code>, <code>fiche-sans-pastille</code>, <code>choix-civilite</code> : verts</td>
+</tr>
+<tr>
+<td>le nom reconnu passe par <code>ficheAOuvrir</code></td>
+<td><code>git grep -n "ficheAOuvrir(" -- src</code> : les trois autres portes prennent déjà nom et civilité ensemble</td>
+<td><code>FormulaireNouveauChantier.tsx:522</code>, <code>:523</code>, <code>:1981</code> : le nom posé, la liste des propositions</td>
+<td><code>test-repartir-du-client-e2e</code> (cas proposé, rouge sans la correction), <code>client-reconnu</code>, <code>test-siret-du-client-db</code> : verts</td>
+</tr>
+<tr>
+<td>les deux</td>
+<td>les écrans qui importent <code>clients.ts</code> sans lire <code>reconnaitreLeClient</code></td>
+<td><code>npm run niveau</code> : 9 écrans</td>
+<td><code>npx tsc --noEmit</code> : 0 ; 10 suites en base ; 11 suites navigateur</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<p>Jouée une fois par le skill <code>revue-des-oublis</code>, en lecture seule, sur le premier diff. Chaque trouvaille relue dans le code avant d'être corrigée.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>sa demande contre le diff (<code>ChoixCivilite.tsx:117</code>, <code>civilite.ts:603</code>)</td>
+<td>le « Mr » de sa capture n'est pas expliqué : une fiche sans pastille n'allume rien</td>
+<td>vrai : <code>nomRapproche</code> (<code>rapprochement-client.ts</code>) ne reconnaît « SARL leroy » que sous ce nom ; le « Mr » vient de sa fiche ou d'un toucher ; écrit au verdict</td>
+</tr>
+<tr>
+<td>le même défaut ailleurs (<code>git grep -n "ficheAOuvrir(" -- src</code>)</td>
+<td><code>ficheAOuvrir</code> appliqué à moitié : le nom reste brut</td>
+<td>vrai, corrigé (<code>clients.ts</code>, <code>ouverte.nom</code>) ; cas « proposé » ajouté, rouge sans la correction</td>
+</tr>
+<tr>
+<td>les chemins (<code>git grep -l "client-reconnu|reconnaitreLeClient" -- scripts</code>)</td>
+<td>un seul chemin joué : ni mairie, ni proposition, ni l'écriture sur la fiche</td>
+<td>vrai : trois cas ajoutés à <code>test-repartir-du-client-e2e</code>, les 7 suites qui reconnaissent un client jouées</td>
+</tr>
+<tr>
+<td>le document (<code>git status --porcelain</code>)</td>
+<td>pas de document de retour</td>
+<td>vrai : celui-ci (<code>docs/lot-sarl-reconnue.md</code>)</td>
+</tr>
+<tr>
+<td>la mémoire (<code>head -12 CHANGELOG.md</code>)</td>
+<td>pas d'entrée au <code>CHANGELOG.md</code></td>
+<td>vrai : ajoutée sous le 29 décembre (<code>CHANGELOG.md</code>, <code>## 2026-12-29</code>)</td>
+</tr>
+<tr>
+<td>les écrans (<code>npm run niveau</code>)</td>
+<td>l'écran non regardé</td>
+<td>vrai : regardé par un navigateur sur <code>/chantiers/nouveau</code>, base d'essai : « Entreprise » allumée et le SIRET repris (<code>aria-pressed</code> lu sur <code>[data-atlas="civilite-entreprise"]</code>)</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>sa base ; les suites ; <code>tsc</code> ; un SIRET mal formé déjà en base, qui bloquerait la création</td>
+<td>sa base, pas vérifiable ici ; suites et <code>tsc</code> joués ici ; le SIRET mal formé : pas vérifié</td>
+</tr>
+</tbody></table></div>
+<h2 id="les-contrôles">Les contrôles</h2>
+<ul>
+<li><code>npx tsc --noEmit</code> : 0</li>
+<li><code>test-repartir-du-client-e2e</code> : vert ; la civilité brute remise, rouge sur 3 cas ; le nom brut remis, rouge sur le cas proposé</li>
+<li>suites en base : 10 sur 10 ; suites navigateur : 10 sur 10, plus <code>repartir-du-client</code></li>
+<li>niveau 3 (rayon de 22 points d'entrée) : la batterie entière attend son « oui »</li>
+</ul>
+<h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
+<ul>
+<li><strong>Sa fiche « SARL leroy »</strong> : si elle s'ouvre encore sur « Mr », c'est sa fiche qui le porte ; toucher « Entreprise » dans ses coordonnées le corrige. Qu'un nom en SARL l'emporte sur un « Mr » enregistré est à lui de le dire.</li>
+<li><strong>La batterie, puis <code>main</code></strong> : sur son « oui ».</li>
+</ul>
+<h2 id="la-mesure">La mesure</h2>
+<ul>
+<li>trouvé par la revue : 6</li>
+<li>trouvé par le patron après livraison : 0</li>
+</ul>
+</main>
+</body>
+</html>
