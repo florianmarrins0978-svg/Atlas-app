@@ -81,6 +81,7 @@ trouvaille relue dans le code avant d'être corrigée.
 - `npx tsc --noEmit` : 0 ; lint des fichiers touchés : 0 erreur
 - suites en base : 13 sur 13 ; suites navigateur : 14 sur 14, dont les 9 qui lisent les pastilles
 - mutations : le mot en cours compté, rouge (unitaire et lettre à lettre) ; le vide jugé sur l'état brut, rouge ; la reprise sans « Entreprise », rouge (unitaire et écran)
+- la batterie entière (`npm run verifier:avant-livraison`), sur `main` fusionné (52 commits d'autres sessions, aucun sur ces fichiers) : verte, de 13 h 39 à 15 h 15 ; suites en base 819 sur 819, suites navigateur 290 sur 290, connexion derrière un proxy réussie
 
 ## Ce qui reste ouvert
 
