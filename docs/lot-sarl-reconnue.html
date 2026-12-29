@@ -82,7 +82,7 @@
 </tr>
 <tr>
 <td>le « Mr » de <strong>sa</strong> capture</td>
-<td><strong>pas expliqué d'ici</strong> : aucune pastille ne s'allume sans choix (<code>ChoixCivilite.tsx:117</code>). Le « Mr » vient donc de sa fiche, qui porte « Mr » en base (un choix enregistré passe avant le nom, <code>civilite.ts:603</code>), ou d'un toucher avant la frappe. Sa base ne se lit pas d'ici</td>
+<td><strong>sa fiche le portait</strong>, confirmé par lui le 29 décembre (<em>« une fois enregistré en sarl la pastille s'allume quand on écrit sarl »</em>) : un choix enregistré passe avant le nom (<code>civilite.ts:603</code>), et ses papiers imprimaient « Mr. SARL leroy » (<code>avecCivilite("SARL leroy", "mr")</code>, joué)</td>
 <td><code>src/lib/civilite.ts:598-606</code> ; <code>src/lib/rapprochement-client.ts</code> (<code>nomRapproche</code> : « SARL leroy » ne reconnaît que « SARL leroy »)</td>
 </tr>
 <tr>
@@ -215,7 +215,7 @@
 </ul>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
 <ul>
-<li><strong>Sa fiche « SARL leroy »</strong> : si elle s'ouvre encore sur « Mr », c'est sa fiche qui le porte ; toucher « Entreprise » dans ses coordonnées le corrige. Qu'un nom en SARL l'emporte sur un « Mr » enregistré est à lui de le dire.</li>
+<li><strong>Un « Mr » enregistré sur une société</strong> : sa fiche « SARL leroy » est corrigée par lui. Qu'un nom en SARL, SAS ou EURL l'emporte sur un « Mr » enregistré (et n'imprime plus « Mr. SARL leroy ») est à lui de le dire.</li>
 <li><strong>La batterie, puis <code>main</code></strong> : sur son « oui ».</li>
 </ul>
 <h2 id="la-mesure">La mesure</h2>

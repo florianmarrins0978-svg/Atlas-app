@@ -11,7 +11,7 @@ allumée et pas « Entreprise ».
 | une fiche de société **sans pastille**, reconnue en tapant | corrigé : elle s'ouvre sur « Entreprise », son SIRET repris, et la création écrit la pastille sur sa fiche | `src/server/repositories/clients.ts` (`reconnaitreLeClient` passe par `ficheAOuvrir`) ; `test-repartir-du-client-e2e` |
 | une mairie sans pastille, reconnue | corrigé de même : « Public » | même suite |
 | un « M. » resté dans le nom d'une fiche, proposée puis touchée | corrigé : « Mr » allumée, la case garde le nom seul, comme « Nouveau devis » | même suite |
-| le « Mr » de **sa** capture | **pas expliqué d'ici** : aucune pastille ne s'allume sans choix (`ChoixCivilite.tsx:117`). Le « Mr » vient donc de sa fiche, qui porte « Mr » en base (un choix enregistré passe avant le nom, `civilite.ts:603`), ou d'un toucher avant la frappe. Sa base ne se lit pas d'ici | `src/lib/civilite.ts:598-606` ; `src/lib/rapprochement-client.ts` (`nomRapproche` : « SARL leroy » ne reconnaît que « SARL leroy ») |
+| le « Mr » de **sa** capture | **sa fiche le portait**, confirmé par lui le 29 décembre (*« une fois enregistré en sarl la pastille s'allume quand on écrit sarl »*) : un choix enregistré passe avant le nom (`civilite.ts:603`), et ses papiers imprimaient « Mr. SARL leroy » (`avecCivilite("SARL leroy", "mr")`, joué) | `src/lib/civilite.ts:598-606` ; `src/lib/rapprochement-client.ts` (`nomRapproche` : « SARL leroy » ne reconnaît que « SARL leroy ») |
 | l'écran | regardé : « SARL Leroy Démo », fiche sans pastille, s'ouvre sur « Entreprise » avec son SIRET | capture locale, base d'essai |
 
 ## Ce que la correction a supprimé
@@ -77,9 +77,9 @@ diff. Chaque trouvaille relue dans le code avant d'être corrigée.
 
 ## Ce qui reste ouvert
 
-- **Sa fiche « SARL leroy »** : si elle s'ouvre encore sur « Mr », c'est sa
-  fiche qui le porte ; toucher « Entreprise » dans ses coordonnées le corrige.
-  Qu'un nom en SARL l'emporte sur un « Mr » enregistré est à lui de le dire.
+- **Un « Mr » enregistré sur une société** : sa fiche « SARL leroy » est
+  corrigée par lui. Qu'un nom en SARL, SAS ou EURL l'emporte sur un « Mr »
+  enregistré (et n'imprime plus « Mr. SARL leroy ») est à lui de le dire.
 - **La batterie, puis `main`** : sur son « oui ».
 
 ## La mesure
