@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Planche : le prix de l'étiquette</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="planche--le-prix-de-létiquette">Planche : le prix de l'étiquette</h1>
+<p>Le 29 décembre 2026, sur <code>main</code>. La planche : <code>appli/soignee/prix-de-l-etiquette.html</code>, figée et composée par <code>appli/scripts/prix-de-l-etiquette/</code>. Rien n'est codé.</p>
+<h2 id="le-verdict">Le verdict</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+<th>Ce qui le fonde</th>
+</tr></thead><tbody>
+<tr>
+<td>« pouvoir cliquer sur le prix, là, 35,90, prix sur l'étiquette »</td>
+<td><strong>possible</strong> : la feuille connaît déjà le prix public lu, elle ne le montre qu'en note</td>
+<td><code>prixPublicTtc</code> (<code>src/lib/etiquette-lue.ts:35</code>), la note (<code>FournisseursPartenaires.tsx:1832</code>)</td>
+</tr>
+<tr>
+<td>La case de la feuille</td>
+<td>elle attend son prix <strong>hors taxes</strong> (« Votre prix hors taxes, par pièce »), mais l'écran ne l'écrit nulle part : seul un lecteur d'écran l'entend. L'étiquette, elle, imprime un TTC</td>
+<td><code>nomDeLaCase</code>, <code>FournisseursPartenaires.tsx:1828</code> ; <code>aria-label</code>, <code>src/components/atlas/FeuilleDuTaux.tsx:164</code></td>
+</tr>
+<tr>
+<td>35,90 € TTC en hors taxes</td>
+<td>dépend de sa TVA : 32,64 € à 10 %, 29,92 € à 20 %, 34,03 € à 5,5 %, 35,90 € sans TVA ; sans TVA touchée, il ne se ramène à rien</td>
+<td><code>ttcAuTaux</code> (<code>src/lib/reduction-devis.ts:134</code>), joué par <code>parcourir.mjs</code></td>
+</tr>
+<tr>
+<td>Son choix du 27 décembre (« Je choisis la A »)</td>
+<td>le prix public restait une note : « le prendre serait inventer son prix d'achat ». Ici c'est lui qui le touche : son geste, pas une supposition de l'appli</td>
+<td><code>src/lib/etiquette-lue.ts:12-18</code></td>
+</tr>
+<tr>
+<td>La planche</td>
+<td><strong>faite</strong> sur la vraie feuille de l'étiquette, figée : « Aujourd'hui », A et B</td>
+<td><code>appli/soignee/prix-de-l-etiquette.html</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="la-demande">La demande</h2>
+<blockquote>Ça serait bien de pouvoir cliquer sur le prix, là, 35,90, prix sur l'étiquette, si jamais c'est le prix qu'on a envie d'afficher. On clique dessus et il s'affiche. Enfin, il se met en tant que prix.</blockquote>
+<p>Sa capture : la feuille du photinia lu chez un pépiniériste, « Sur l'étiquette : 35,90 € TTC, prix public. », aucune TVA touchée.</p>
+<h2 id="ce-qui-a-été-fait-autrement-que-prévu-et-pourquoi">Ce qui a été fait autrement que prévu, et pourquoi</h2>
+<ul>
+<li><strong>Deux façons de le poser, à ton choix.</strong> La case est hors taxes, l'étiquette est TTC : soit le prix se ramène à sa TVA dans la case (A : 32,64), soit la case passe en TTC et le prend tel quel (B : 35,90). Ta phrase (« il se met en tant que prix ») va vers B ; la session conseille A : la case garde un seul sens, le même que la feuille d'un prix touché sur la fiche, et 35,90 € TTC se lit juste dessous.</li>
+<li><strong>« € HT » écrit dans la case, en A et en B.</strong> Sans lui, 32,64 apparaissant après avoir touché 35,90 aurait l'air faux. C'est un texte, pas une place (<code>CLAUDE.md</code> §3).</li>
+<li><strong>Sans TVA touchée, le prix attend.</strong> En A, il est « Pris » et se pose au premier taux touché ; en B, il est dans la case mais rien ne s'ajoute avant la TVA. Le taux n'est jamais deviné (<code>CLAUDE.md</code> §4) ; pendant une tournée, la TVA de l'étiquette d'avant reste choisie (<code>tvaDesEtiquettes</code>), et le prix se pose alors d'un seul toucher.</li>
+<li><strong>En A, changer de TVA recalcule la case</strong> tant qu'il n'y a rien tapé par dessus ; tapé à la main, le prix de l'étiquette n'est plus « Pris ».</li>
+</ul>
+<h2 id="pour-le-code-pas-à-toi">Pour le code, pas à toi</h2>
+<p>Le hors taxes se garde au centime (<code>prix_achat.prix_ht</code>, <code>numeric(12, 2)</code>, <code>src/server/db/schema.ts:5220</code>), et ce qu'il paie se recalcule depuis lui. Pour un TTC sur onze à 10 %, l'aller et retour donne un centime d'écart : 10,50 € TTC devient 9,55 € HT, puis 10,51 € TTC (de 10 à 50 €, 364 prix sur 4 001). 35,90 € n'en est pas. Le code devra garder 35,90 exact, en A comme en B : la session le règle une fois ton choix fait, et l'éprouve sur ces prix-là.</p>
+<h2 id="ce-qui-est-vrai-ce-qui-est-inventé">Ce qui est vrai, ce qui est inventé</h2>
+<p>La fiche et la feuille de l'étiquette sont les vraies, figées par <code>appli/scripts/prix-de-l-etiquette/figer.mjs</code> sur le compte de démonstration, la lecture par un faux modèle (comme <code>appli/scripts/tva-du-prix-d-achat/figer.mjs</code>). Inventés : le fournisseur (« Pépinière du Val ») et ses deux prix. L'étiquette est celle de ta capture (photinia, pot de 10 L, 100 à 125 cm, 35,90 € TTC), sa référence remplacée par un code d'essai.</p>
+<h2 id="les-contrôles">Les contrôles</h2>
+<ul>
+<li><code>node appli/scripts/prix-de-l-etiquette/parcourir.mjs &lt;planche&gt; &lt;images&gt;</code> : les trois variantes ; 12 boutons touchés (4 par variante) ; puis le prix pris à 10 %, passé à 20 %, 5,5 % et sans TVA, retapé, pris sans TVA puis à 10 %, et les deux boutons dans chaque cas ; 25 montants et phrases comparés à l’attendu. 0 écart, 0 muet, 0 erreur. Les boutons de la fiche, sous la feuille, ne se touchent pas chez toi non plus : comptés à part, jamais touchés de force.</li>
+<li>Trouvé en parcourant, corrigé avant publication : le prix de l'étiquette se lisait « NaN » (la virgule d'après « TTC » prise pour une décimale) ; les deux boutons du bas étaient verts en « Aujourd'hui », quand l'appli les éteint case vide ; la phrase des variantes, trop longue, coupait le titre de la feuille.</li>
+<li>Les images regardées : « Aujourd'hui » est ta capture ; A à 10 % (32,64, « Vous payez 35,90 € TTC ») ; A pris sans TVA ; B pris sans TVA, puis à 10 % (« Soit 32,64 € HT »).</li>
+<li>Le badge « 1 Issue » du serveur de développement, au moment de figer : « eval() is not supported in this environment », la politique de sécurité de la page en développement ; rien chez toi, et le badge n'entre pas dans la planche.</li>
+<li><code>npm run niveau</code> : niveau 1, « rien qui s'exécute », aucun contrôle exigé.</li>
+</ul>
+<h2 id="ce-que-le-lot-a-supprimé">Ce que le lot a supprimé</h2>
+<p>Rien : une planche ajoute une page à regarder, elle ne compense rien dans le code.</p>
+<h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Qui</th>
+</tr></thead><tbody>
+<tr>
+<td>A (la case reste hors taxes, 35,90 ramené à sa TVA) ou B (la case passe en TTC)</td>
+<td>toi</td>
+</tr>
+<tr>
+<td>Puis le code : le prix touché, « € HT » dans la case, 35,90 gardé exact au centime, ses suites</td>
+<td>la session, une fois ton choix fait</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-mesure">La mesure</h2>
+<ul>
+<li>trouvé par la revue : 0 (une planche ne passe pas la revue de code ; ses gestes sont joués par <code>parcourir.mjs</code>)</li>
+<li>trouvé par le patron après livraison : 0</li>
+</ul>
+</main>
+</body>
+</html>

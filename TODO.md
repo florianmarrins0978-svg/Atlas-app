@@ -19,6 +19,12 @@ Ce qui reste, mesuré et non corrigé (`docs/lot-visite-sur-main.md`, « Ce qui 
 - **pas vérifiés** : une trace rejouée par un second compte sur le même téléphone (la clé ne porte que l'adresse et le tiroir, `useRetraits.ts:219` ; la RLS devrait tout refuser) ; un tiroir resté monté quand l'adresse change (`useRetraits.ts:368`).
 - **la réponse de l'assistant n'est pas toujours la même** : l'histoire de la visite s'arrête si elle ne donne pas la ligne de claustra et son prix (`histoire.mjs`), et se rejoue.
 
+## ⏳ LE PRIX DE L'ÉTIQUETTE, TOUCHÉ POUR DEVENIR SON PRIX (29 décembre 2026) : PLANCHE PUBLIÉE, À LUI DE CHOISIR A OU B
+
+- Sa demande, sur sa capture de la feuille du photinia : *« Ça serait bien de pouvoir cliquer sur le prix, là, 35,90, prix sur l'étiquette […] il se met en tant que prix »*. Sa planche : `appli/soignee/prix-de-l-etiquette.html` ; le détail : `docs/lot-planche-prix-de-l-etiquette.md`.
+- À lui : A (la case reste hors taxes, 35,90 € TTC s'y pose ramené à sa TVA) ou B (la case passe en TTC et prend 35,90).
+- Puis à coder : le prix touché, « € HT » dans la case, et 35,90 gardé exact au centime (le hors taxes au centime redonne 10,51 € pour 10,50 € TTC à 10 %).
+
 ## ⏳ LE PRIX D'ACHAT ET SA TVA (28 décembre 2026) : SUR `main` LE 29 DÉCEMBRE 2026, APRÈS LA BATTERIE COMMUNE (`docs/lot-batterie-tva-et-visite.md`) ; RESTE SON RÉGLAGE
 
 - Ses demandes : *« je me demande si on peux pas noter aussi la tva que je vais payer qlq part ? »*, *« On peut marquer le prix ht puis le prix avec la tva que je vais payer »*, *« Et quand on la note dans le devis on note le prix ttc direct »*, *« il faut noter prendre le prix ttc lappli prend le prix ht »*. Sa planche : `appli/soignee/tva-du-prix-d-achat.html` ; sa réponse « Parfait code ça », puis « La À ».
