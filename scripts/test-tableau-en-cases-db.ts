@@ -7,7 +7,7 @@ import { allureDesDocuments, creerEntreprise, mettreAJourEntreprise } from "../s
 import { creerChantier } from "../src/server/repositories/chantiers";
 import { creerClient } from "../src/server/repositories/clients";
 import { ajouterMateriel } from "../src/server/repositories/materiel";
-import { ajouterPrixAchat, creerSociete, prixAchatCandidats, reglerMarge } from "../src/server/repositories/fournisseurs-partenaires";
+import { ajouterPrixAchat, creerSociete, reglerMarge } from "../src/server/repositories/fournisseurs-partenaires";
 import { ajouterLignePrix, delierLeForfait, lierEnForfait, listerLignesPrix, modifierLignePrix } from "../src/server/repositories/lignes-prix";
 import {
   envoyerDevis,
@@ -21,7 +21,7 @@ import { emettreFacture, genererPdfFacturePourApercu, terminerChantier } from ".
 import { appliquerPropositionPrix } from "../src/server/chiffrage/appliquer-proposition";
 import { achatQuiChiffreLAjout } from "../src/server/chiffrage/ajouts-dictes";
 import { reglerUnDocument, reprendreLeDevis, sesAllures, sesReglages, validerLesAllures } from "../src/server/repositories/allures-documents";
-import { prixChoisi } from "./_prix-choisi";
+import { choisirUnPrix, essayerUnPrix } from "./_prix-choisi";
 import { avecLaForme } from "../src/lib/reglages-du-papier";
 import { basculerLaTva, formeDeLaFacture, formeLue, situationOrdinaire, type FormeEnCases } from "../src/lib/tableau-en-cases";
 import { fermerLimiteur } from "../src/server/rate-limit";
@@ -333,38 +333,64 @@ async function main() {
     await ajouterPrixAchat(ctx, garnier.id, { nom: "Sac de terreau", reference: "TER50", unite: "sac", prixHt: "8.90", tauxTva: null, source: "Tapé" });
     await ajouterPrixAchat(ctx, garnier.id, { nom: "Faïence murale", reference: " FAI2020 ", unite: "m²", prixHt: "32.00", tauxTva: null, source: "Tapé" });
     await ajouterPrixAchat(ctx, garnier.id, { nom: "Gravier", reference: null, unite: "t", prixHt: "40.00", tauxTva: null, source: "Tapé" });
-    return prixAchatCandidats(ctx);
   }
 
   await essai("un prix fournisseur choisi pose sa référence ; un prix retapé fait tomber la mention, pas la référence", async () => {
     const ctx = await monter("Choix");
-    const candidats = await fournisseur(ctx);
-    const faience = candidats.find((c) => c.nom === "Faïence murale")!;
+    await fournisseur(ctx);
     const chantier = await creerChantier(ctx, { nom: "Salle de bain" });
     const ligne = await ajouterLignePrix(ctx, chantier.id, "Faïence", "0.00", { quantite: "8" });
-    // Le chemin de « choisirUnPrixDAchatAction », sans la session.
-    let l = await modifierLignePrix(ctx, ligne.id, { prixUnitaire: "41.60", unite: "m²" }, prixChoisi(faience, "1.30"));
-    assert.equal(l?.reference, "FAI2020", "la référence n'est pas posée, ou pas nettoyée");
-    l = await modifierLignePrix(ctx, ligne.id, { libelle: "Faïence murale blanche", prixUnitaire: "41.600" });
+    const choisie = await choisirUnPrix(ctx, ligne.id, "Faïence murale");
+    assert.equal(choisie.reference, "FAI2020", "la référence n'est pas posée, ou pas nettoyée");
+    assert.equal(choisie.prixUnitaire, "41.60", "le prix choisi n'est pas l'achat × sa marge");
+    let l = await modifierLignePrix(ctx, ligne.id, { libelle: "Faïence murale blanche", prixUnitaire: "41.600" });
     assert.equal(l?.reference, "FAI2020", "une description retouchée a fait tomber la référence");
     // La référence nomme l'article, la mention dit d'où vient le prix (la revue du 28 décembre 2026).
     l = await modifierLignePrix(ctx, ligne.id, { prixUnitaire: "45" });
     assert.equal(l?.reference, "FAI2020", "un prix retapé a effacé la référence de l'article");
     assert.equal(l?.achatRetenu, null, "un prix retapé garde la mention d'un prix qui n'en vient plus");
-    const gravier = candidats.find((c) => c.nom === "Gravier")!;
-    l = await modifierLignePrix(ctx, ligne.id, { prixUnitaire: "52.00" }, prixChoisi(gravier, "1.30"));
-    assert.equal(l?.reference, null, "un article sans référence en a reçu une");
-    assert.ok(l?.achatRetenu, "la mention n'est pas posée : rien n'a été vérifié");
+    const gravier = await choisirUnPrix(ctx, ligne.id, "Gravier");
+    assert.equal(gravier.reference, null, "un article sans référence en a reçu une");
+    assert.ok(gravier.achatRetenu, "la mention n'est pas posée : rien n'a été vérifié");
+  });
+
+  // La référence (migration 0277) et le coût en franchise (migration 0276) se
+  // rencontrent dans `prixDepuisAchat` ; la revue de la batterie commune du
+  // 29 décembre 2026 n'en trouvait aucune épreuve hors de l'assujetti.
+  await essai("en franchise, l'article choisi pose sa référence et dit ce qu'il paie TTC ; une TVA à donner le refuse, et la Réf. tapée reste", async () => {
+    const ctx = await monter("Franchise");
+    await mettreAJourEntreprise(ctx, { regimeTva: "franchise" });
+    await reglerMarge(ctx, "materiel", "1.30");
+    const garnier = await creerSociete(ctx, "fournisseur", "Matériaux Garnier");
+    await ajouterPrixAchat(ctx, garnier.id, { nom: "Faïence murale", reference: "FAI2020", unite: "m²", prixHt: "32.00", tauxTva: "20.00", source: "Tapé" });
+    await ajouterPrixAchat(ctx, garnier.id, { nom: "Sac de terreau", reference: "TER50", unite: "sac", prixHt: "8.90", tauxTva: null, source: "Tapé" });
+    const chantier = await creerChantier(ctx, { nom: "Salle de bain" });
+    const ligne = await ajouterLignePrix(ctx, chantier.id, "Faïence", "0.00", { quantite: "8" });
+    const choisie = await choisirUnPrix(ctx, ligne.id, "Faïence murale");
+    assert.equal(choisie.reference, "FAI2020", "en franchise, la référence de l'article n'est pas posée");
+    assert.equal(choisie.prixUnitaire, "49.92", "en franchise, le prix part de ce qu'il paie : 38,40 € TTC × 1,30");
+    assert.match(choisie.achatRetenu ?? "", /38,40\s€ TTC/, "la mention dit le hors taxes, pas ce qu'il paie");
+    // Sa Réf. tapée sur une autre ligne : un article dont la TVA est à donner
+    // ne la chiffre pas, et n'y touche à rien.
+    const tapee = await ajouterLignePrix(ctx, chantier.id, "Terreau", "0.00", { quantite: "4" });
+    await modifierLignePrix(ctx, tapee.id, { reference: "MA-REF" });
+    const refus = await essayerUnPrix(ctx, tapee.id, "Sac de terreau");
+    assert.equal(refus.ok, false, "un prix dont la TVA est à donner a chiffré la ligne");
+    assert.match(refus.ok ? "" : refus.raison, /TVA/, "le refus ne dit pas que la TVA est à donner");
+    const enBase = (await listerLignesPrix(ctx, chantier.id)).find((x) => x.id === tapee.id)!;
+    assert.equal(enBase.reference, "MA-REF", "le refus a touché la référence tapée");
+    assert.equal(enBase.achatRetenu, null, "le refus a posé une mention");
+    assert.equal(Number(enBase.prixUnitaire), 0, "le refus a chiffré la ligne");
   });
 
   await essai("la référence descend au devis, à sa création comme à sa régénération", async () => {
     const ctx = await monter("Devis");
-    const candidats = await fournisseur(ctx);
+    await fournisseur(ctx);
     const client = await creerClient(ctx, { nom: "M. Faucher", telephone: "0600000000" });
     const chantier = await creerChantier(ctx, { nom: "Salle de bain", clientId: client.id });
     const ligne = await ajouterLignePrix(ctx, chantier.id, "Faïence", "0.00", { quantite: "8" });
     await ajouterLignePrix(ctx, chantier.id, "Pose", "300.00");
-    await modifierLignePrix(ctx, ligne.id, { prixUnitaire: "41.60" }, prixChoisi(candidats.find((c) => c.nom === "Faïence murale")!, "1.30"));
+    await choisirUnPrix(ctx, ligne.id, "Faïence murale");
     const lignesDuDevis = async () => {
       const d = await getOuCreerDevisBrouillon(ctx, chantier.id);
       return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) =>
@@ -396,11 +422,11 @@ async function main() {
 
   await essai("liée en forfait puis déliée, la ligne garde sa référence", async () => {
     const ctx = await monter("Forfait");
-    const candidats = await fournisseur(ctx);
+    await fournisseur(ctx);
     const c = await creerChantier(ctx, { nom: "Terrasse" });
     const terreau = await ajouterLignePrix(ctx, c.id, "Terreau", "0.00", { quantite: "4" });
     const pose = await ajouterLignePrix(ctx, c.id, "Pose", "200.00");
-    await modifierLignePrix(ctx, terreau.id, { prixUnitaire: "11.57" }, prixChoisi(candidats.find((x) => x.nom === "Sac de terreau")!, "1.30"));
+    await choisirUnPrix(ctx, terreau.id, "Sac de terreau");
     const lie = await lierEnForfait(ctx, c.id, [terreau.id, pose.id], "20.00");
     assert.ok(lie.ok, JSON.stringify(lie));
     const forfait = (await listerLignesPrix(ctx, c.id))[0];

@@ -124,22 +124,27 @@ async function main() {
   if (quoi === "fournisseurs") {
     await reglerMarge(ctx, "materiel", "1.20");
     const releve = new Date().toISOString().slice(0, 10);
-    const societes: [string, [string, string, string][]][] = [
+    // Leur TVA, celle qu'il touche sous chaque prix (migration 0276) : les
+    // plantes vivantes à 10 % (CGI art. 278 bis, BOI-TVA-LIQ-30-10-35), la
+    // quincaillerie au taux normal. Le paillage et le terreau n'en ont aucune
+    // qu'une source sûre donne : ils restent « TVA à donner », comme chez lui
+    // tant qu'il ne l'a pas touchée.
+    const societes: [string, [string, string, string, string | null][]][] = [
       ["Pépinière des Saules", [
-        ["Paillage écorce de pin, sac de 50 L", "sac", "7.80"],
-        ["Photinia Red Robin, pot de 10 L", "pièce", "12.50"],
-        ["Terreau universel, sac de 40 L", "sac", "8.90"],
-        ["Thuya plicata 100/125 cm", "pièce", "18.90"],
+        ["Paillage écorce de pin, sac de 50 L", "sac", "7.80", null],
+        ["Photinia Red Robin, pot de 10 L", "pièce", "12.50", "10.00"],
+        ["Terreau universel, sac de 40 L", "sac", "8.90", null],
+        ["Thuya plicata 100/125 cm", "pièce", "18.90", "10.00"],
       ]],
       ["Quincaillerie du Port", [
-        ["Piquet de châtaignier, 1,50 m", "pièce", "3.20"],
-        ["Fil de fer galvanisé, 100 m", "pièce", "14.50"],
+        ["Piquet de châtaignier, 1,50 m", "pièce", "3.20", "20.00"],
+        ["Fil de fer galvanisé, 100 m", "pièce", "14.50", "20.00"],
       ]],
     ];
     for (const [nom, prix] of societes) {
       const societe = await creerSociete(ctx, "fournisseur", nom);
-      for (const [article, unite, prixHt] of prix) {
-        await ajouterPrixAchat(ctx, societe.id, { nom: article, unite, prixHt, tauxTva: null, source: sourceDuPrixTape(releve), releveLe: releve });
+      for (const [article, unite, prixHt, tauxTva] of prix) {
+        await ajouterPrixAchat(ctx, societe.id, { nom: article, unite, prixHt, tauxTva, source: sourceDuPrixTape(releve), releveLe: releve });
       }
     }
   }

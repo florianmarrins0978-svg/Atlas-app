@@ -33,7 +33,7 @@ Règles :
 - reference : le code article du fournisseur s'il est imprimé, sinon null.
 - prix_unitaire_ht : le prix unitaire HORS TAXES imprimé, avec la virgule ou le point tel quel. Jamais un total de ligne, jamais un prix TTC.
 - remise_pourcent : la remise imprimée sur la ligne, en pourcentage, sinon null.
-- taux_tva : le taux de TVA de la ligne, en pourcentage, tel qu'il est imprimé (sa colonne « TVA », son code renvoyé au tableau des taux en bas du document, ou le seul taux du document quand il n'en porte qu'un) ; "0" quand le document dit que la TVA ne s'applique pas (« TVA non applicable », autoliquidation) ; sinon null.
+- taux_tva : le taux de TVA de la ligne, en pourcentage, tel qu'il est imprimé (sa colonne « TVA », son code renvoyé au tableau des taux en bas du document, ou le seul taux du document quand il n'en porte qu'un) ; "0" quand le document dit que la TVA ne s'applique pas (un fournisseur en franchise en base, une autoliquidation) ; sinon null.
 - Tu ne DEVINES jamais : une valeur illisible ou absente vaut null. Tu ne CALCULES rien.
 - Les lignes de total, de TVA, de frais de port et d'acompte ne sont pas des articles : tu ne les rends pas.
 - total_ht et total_ttc : les totaux du document, recopiés tels qu'ils sont imprimés, sinon null.`;
