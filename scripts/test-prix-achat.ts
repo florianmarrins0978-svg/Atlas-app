@@ -34,6 +34,8 @@ import {
   pastilleDeTva,
   coutDAchat,
   coutEnMots,
+  montantDAchat,
+  montantQuIlDit,
   tauxDAchat,
   TAUX_D_ACHAT,
   tvaDuPrixEnMots,
@@ -41,6 +43,7 @@ import {
   nomDeLaSociete,
 } from "../src/lib/prix-achat";
 import { ttcAuTaux } from "../src/lib/reduction-devis";
+import { enAchat } from "./_en-achat";
 import { montantLu } from "../src/lib/import-tarifs";
 
 // Ses règles du 18 et du 19 octobre 2026 (`src/lib/prix-achat.ts`), avec ses
@@ -60,16 +63,6 @@ function test(nom: string, fn: () => void) {
     failed++;
   }
 }
-
-/**
- * Un prix d'achat tel que le chiffrage le reçoit : son coût se calcule par la
- * règle (`coutDAchat`), selon son réglage de TVA ; jamais écrit à la main, sans
- * quoi un prix changé dans un cas garderait le coût d'un autre.
- */
-const enAchat = (c: Omit<PrixAchatCandidat, "cout">, regime: "assujettie" | "franchise" = "assujettie"): PrixAchatCandidat => ({
-  ...c,
-  cout: coutDAchat(c, regime),
-});
 
 const ciment = enAchat({
   id: "1",
@@ -495,7 +488,11 @@ test("le coût d'un prix en mots, et ce qui manque pour chiffrer", () => {
   assert.equal(sp(coutEnMots({ montant: "18.99", taxe: "TTC" })), "18,99 € TTC");
   assert.equal(sp(coutEnMots({ montant: "8.00", taxe: "HT" })), "8,00 € HT");
   assert.equal(sp(coutEnMots({ montant: "24.00", taxe: "sans TVA" })), "24,00 € sans TVA");
-  assert.equal(coutEnMots(null), "TVA à donner");
+  // Sa TVA à donner, en franchise : le hors taxes, pour ce qu'il est (une seule règle, `montantQuIlDit`).
+  assert.deepEqual(montantQuIlDit({ prixHt: "8.00", cout: null }), { montant: "8.00", taxe: "HT" });
+  assert.deepEqual(montantDAchat({ prixHt: "8.00", cout: null }), { montant: "8.00", apres: " HT" });
+  assert.deepEqual(montantDAchat({ prixHt: "8.00", cout: { montant: "8.00", taxe: "HT" } }), { montant: "8.00", apres: "" });
+  assert.deepEqual(montantDAchat({ prixHt: "8.00", cout: { montant: "9.60", taxe: "TTC" } }), { montant: "9.60", apres: " TTC" });
   assert.equal(ceQuiManqueEnMots("marge", "fournisseur"), "Votre marge sur le matériel est à donner, dans Ce que je paie.");
   assert.equal(ceQuiManqueEnMots("marge", "partenaire"), "Votre marge sur la main d’œuvre est à donner, dans Ce que je paie.");
   assert.equal(ceQuiManqueEnMots("tva", "fournisseur"), "La TVA de ce prix est à donner, dans Ce que je paie.");

@@ -232,20 +232,31 @@ export function coutDAchat(
   return { montant: ttcAuTaux(p.prixHt, p.tauxTva).toFixed(2), taxe: "TTC" };
 }
 
-/** « 18,99 € TTC », « 8,00 € HT », « 24,00 € sans TVA » ; sans coût connu, « TVA à donner ». */
-export function coutEnMots(cout: CoutDAchat | null): string {
-  return cout === null ? TVA_A_DONNER : `${enEuros(cout.montant)} ${cout.taxe}`;
+/**
+ * LE MONTANT QU'UN PRIX D'ACHAT DIT : ce qu'il lui coûte (`coutDAchat`) ; en
+ * franchise, sa TVA à donner, le hors taxes pour ce qu'il est, qui ne chiffre
+ * rien. La seule règle de ce qu'un prix d'achat montre, en mots sous la ligne
+ * comme dans une phrase de chiffrage (la revue de la batterie commune du
+ * 29 décembre 2026 : l'écran du devis l'écrivait aussi, à côté).
+ */
+export function montantQuIlDit(c: { prixHt: string; cout: CoutDAchat | null }): CoutDAchat {
+  return c.cout === null ? { montant: c.prixHt, taxe: "HT" } : c.cout;
+}
+
+/** « 18,99 € TTC », « 8,00 € HT », « 24,00 € sans TVA ». */
+export function coutEnMots(cout: CoutDAchat): string {
+  return `${enEuros(cout.montant)} ${cout.taxe}`;
 }
 
 /**
  * Le montant d'un achat dans une phrase de chiffrage, et le mot qui le suit :
  * rien après le hors taxes de qui récupère la TVA (la phrase d'avant, telle
  * quelle), « TTC » ou « sans TVA » en franchise, et « HT » quand la TVA est à
- * donner : ce montant-là se dit pour ce qu'il est, il ne chiffre rien.
+ * donner.
  */
 export function montantDAchat(c: { prixHt: string; cout: CoutDAchat | null }): { montant: string; apres: string } {
-  if (c.cout === null) return { montant: c.prixHt, apres: " HT" };
-  return { montant: c.cout.montant, apres: c.cout.taxe === "HT" ? "" : ` ${c.cout.taxe}` };
+  const { montant, taxe } = montantQuIlDit(c);
+  return { montant, apres: c.cout !== null && c.cout.taxe === "HT" ? "" : ` ${taxe}` };
 }
 
 /** Ce qu'un prix sans taux connu dit, partout où il se montre. */

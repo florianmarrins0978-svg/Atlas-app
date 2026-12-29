@@ -27,7 +27,8 @@ import {
   seCompteEnHommes,
 } from "../src/lib/feuille-main-oeuvre";
 import { ecrireChoix, lireChoix, questionDeLaMainOeuvre } from "../src/lib/main-oeuvre-dictee";
-import { coutDAchat, type PrixAchatCandidat } from "../src/lib/prix-achat";
+import { type PrixAchatCandidat } from "../src/lib/prix-achat";
+import { enAchat } from "./_en-achat";
 import { uniteAdmise } from "../src/lib/unite-de-ligne";
 import { mainDoeuvreApresUnAjout, mainDoeuvreDesLignes } from "../src/lib/main-doeuvre-devis";
 
@@ -42,24 +43,23 @@ function cas(nom: string, fn: () => void) {
   }
 }
 
-// Son coût se calcule par la règle (`coutDAchat`), jamais écrit à la main :
-// un prix changé dans un cas garderait sinon le coût d'un autre.
-const candidat = (c: Partial<Omit<PrixAchatCandidat, "cout">>, regime: "assujettie" | "franchise" = "assujettie"): PrixAchatCandidat => {
-  const sans = {
-    id: "p1",
-    nom: "Pose de faïence",
-    reference: null,
-    unite: "journée",
-    prixHt: "380",
-    tauxTva: "20.00",
-    releveLe: "12/10/2026",
-    societeNom: "Carrelage Morin",
-    rubrique: "partenaire" as const,
-    margePropre: null,
-    ...c,
-  };
-  return { ...sans, cout: coutDAchat(sans, regime) };
-};
+const candidat = (c: Partial<Omit<PrixAchatCandidat, "cout">>, regime: "assujettie" | "franchise" = "assujettie"): PrixAchatCandidat =>
+  enAchat(
+    {
+      id: "p1",
+      nom: "Pose de faïence",
+      reference: null,
+      unite: "journée",
+      prixHt: "380",
+      tauxTva: "20.00",
+      releveLe: "12/10/2026",
+      societeNom: "Carrelage Morin",
+      rubrique: "partenaire",
+      margePropre: null,
+      ...c,
+    },
+    regime
+  );
 
 console.log("La feuille de la main d'œuvre");
 
