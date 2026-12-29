@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Chantier fini : la planche du bouton (30 décembre 2026)</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="chantier-fini--la-planche-du-bouton-30-décembre-2026">Chantier fini : la planche du bouton (30 décembre 2026)</h1>
+<h2 id="la-demande">La demande</h2>
+<p>Ma dernière ligne, à la fin du lot de la facture d'acompte pour tous (son document de retour est sur la branche <code>claude/festive-fermi-ihaz9x</code>), mot pour mot :</p>
+<blockquote><strong>Ce que tu peux décider :</strong> un bouton « chantier fini » quand la facture a été ouverte avant le dernier jour. Aujourd'hui, c'est l'envoi de la facture qui termine le chantier.</blockquote>
+<p>Ta réponse :</p>
+<blockquote>Fait moi une planche avec le bouton chantier fini</blockquote>
+<h2 id="ce-qui-est-livré">Ce qui est livré</h2>
+<p>Rien dans <code>src/</code>.</p>
+<p><strong>La planche</strong> <code>appli/soignee/chantier-fini.html</code>, en tête de « L'appli soignée » dans <code>appli/essais.html</code>. Tous ses écrans sont les vrais, figés sur un compte d'essai, servis par ta branche (ta A et ta 2 codées) : Mme Sophie Garnier, particulière, son devis parti (3 000 € TTC), « Terrasse Garnier » posée huit demi-journées du lundi 28 au jeudi 31 décembre. Aujourd'hui est mercredi 30, son troisième jour : le chantier est fini, un jour plus tôt. Sa facture a été ouverte à l'écran comme tu le ferais (« Créer une facture », son nom, « Facture d'acompte », 700, Virement).</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Étape</th>
+<th>Variante</th>
+<th>Ce qu'elle montre</th>
+<th>Ce qui la fonde</th>
+</tr></thead><tbody>
+<tr>
+<td>Mercredi</td>
+<td>Aujourd'hui</td>
+<td>le planning, le chantier sur ses quatre jours ; sa feuille (« Le devis », « La fiche client ») ; Terminés vide ; sa facture : « Travaux réalisés le jeudi 31 décembre », l'acompte de 700 € déduit</td>
+<td>les écrans figés, avant tout geste : la facture ouverte avant le dernier jour ne termine plus le chantier (ta 2, <code>laFactureOuverteLeTermine</code>, <code>factures.ts:866</code> sur la branche) ; sa feuille n'offre pas de facture tant que le chantier n'a pas eu lieu (<code>src/lib/portes-du-planning.ts:62</code> et <code>:83</code>)</td>
+</tr>
+<tr>
+<td>Le bouton</td>
+<td>Sur sa facture (A)</td>
+<td>« Chantier fini », un interrupteur sous la date des travaux, et dessous « Jeudi 31 se libère au planning ». Touché : sa facture dit « mercredi 30 décembre » ; le planning, jeudi libre et le chantier sur trois jours ; Terminés, « Terrasse Garnier, à facturer ». Touché encore, l'état d'avant</td>
+<td>l'interrupteur est celui de « Facture acquittée », le même dessin (<code>ReglementsRecus.tsx:606</code> sur la branche), posé à la main ; les écrans d'après sont les vrais, figés après ce que le bouton écrirait (<code>commeLeBouton</code>, <code>figer.mts</code>)</td>
+</tr>
+<tr>
+<td></td>
+<td>Au planning (B)</td>
+<td>la même ligne sur sa feuille, sous « La fiche client » : elle sert aussi un chantier dont la facture n'est pas ouverte. Touché : la feuille se ferme, jeudi se libère ; rouverte, la feuille porte « Créer la facture » et l'interrupteur allumé, qui défait le geste</td>
+<td>les mêmes écrans d'après ; la ligne posée à la main au pas des portes</td>
+</tr>
+</tbody></table></div>
+<p>Les scripts qui la refont : <code>appli/scripts/chantier-fini/figer.mts</code> (contre une base locale montée et <code>next dev</code> sur la branche du lot, un mercredi ou un jeudi), puis <code>composer.mjs</code> ; ses gestes, un par ligne : <code>gestes.txt</code>.</p>
+<h2 id="ce-que-la-planche-a-trouvé">Ce que la planche a trouvé</h2>
+<ul>
+<li><strong>Dire le chantier fini ne libère pas ses jours à venir.</strong> Un chantier commencé se peint sur tous ses jours, fini ou non : le calendrier garde la mémoire de ce qui a commencé avant aujourd'hui (<code>estAuCalendrier</code>, <code>src/lib/onglet-chantier.ts:216-217</code>). Écrire la fin seule laisserait donc jeudi pris. La planche montre jeudi libre : le bouton doit rendre les demi-journées qui suivent aujourd'hui. Pour que « touché encore » les rende à leur tour (ta règle du 24 décembre : <em>« Il faut pouvoir faire marche arrière à chaque fois »</em>), le lot de code les garde posées et ne compte plus celles d'après la fin d'un chantier fini, plutôt que de les effacer. Ceux qui lisent les demi-journées posées : <code>git grep -n 'from(creneauxChantier)' -- src</code> (branche), 5 (la lecture d'un chantier, l'occupation du planning, les jours travaillés, les rappels, l'export) ; le lot les reprend un par un.</li>
+<li><strong>Sa durée.</strong> La ligne du planning dit « 3 jours » après le geste : la planche a réduit la durée demandée à ce qui a été occupé (<code>dureeDemiJournees</code>, 6). Le lot de code la tire des jours jusqu'à la fin, sans changer ce que le chantier demandait.</li>
+<li><strong>Rouverte après le geste, sa feuille dit « Créer la facture » alors que la facture est ouverte.</strong> La feuille ne connaît que la facture envoyée (<code>c.factureEnvoyeeAt</code>, <code>src/lib/portes-du-planning.ts:69</code>) ; une facture en brouillon y reçoit le libellé d'une facture à faire (<code>:83</code>). Toucher la porte ouvre bien sa facture. Le même mot attend déjà, sans le bouton, un chantier passé dont la facture a été ouverte plus tôt (ta 2) : le lot de code dira « La facture ».</li>
+<li><strong>« Retirer », au planning, ne convient pas</strong> : il retire le chantier de tous ses jours (<code>deplanifierChantierAction</code>, <code>src/app/planning/PlanningClient.tsx:1459</code>), qui revient dans « Sans date ». Aucun geste d'aujourd'hui ne rend seulement jeudi.</li>
+<li><strong>Terminés vide, enfin regardé.</strong> Le document du lot de la facture d'acompte le disait « pas regardé » : la planche le montre, « Vos chantiers apparaîtront ici une fois leur dernier jour passé. » (<code>src/app/termines/ListeTermines.tsx:335</code> sur la branche). Le document de la branche le dit désormais.</li>
+</ul>
+<h2 id="fait-autrement-ou-écarté">Fait autrement, ou écarté</h2>
+<ul>
+<li><strong>Deux places, pas une.</strong> A ne sert que si sa facture est ouverte (le bouton vit sur sa page) ; B sert aussi un chantier sans facture. Les deux ensemble restent possibles : à toi.</li>
+<li><strong>Le cadre doré</strong> de « Facture acquittée » n'est pas repris : il repère les interrupteurs du bas de la pièce (<code>ReglementsRecus.tsx</code>, sa demande du 3 octobre 2026) ; celui-ci vit dans le cadre de la date qu'il change.</li>
+<li><strong>Une phrase sous l'interrupteur allumé</strong> : aucune. La date juste au dessus dit déjà mercredi 30.</li>
+<li><strong>Le moteur commun des planches entre sur un compte neuf.</strong> Vingt scripts de planche recopiaient cette entrée, ses conditions acceptées et ses attentes d'une durée fixe (<code>git grep -l "documents-legaux|bienvenue" -- appli/scripts</code>). Celui-ci appelle <code>entrer</code>, <code>aller</code> et <code>auRepos</code> (<code>scripts/planche-figee/figer.mjs</code>), qui attendent la réponse du serveur et la fin des animations au lieu d'une durée. Les vingt restent, relevés dans <code>docs/doublons-et-rustines.md</code> : chacun fige son écran un jour donné, sur un serveur donné, et sa conversion ne se rejouerait pas.</li>
+<li><strong>Les mentions obligatoires de l'entreprise d'essai</strong> : <code>main</code> arrête désormais la facture d'acompte d'une entreprise sans SIRET ni adresse ; le script la met en règle par <code>mettreEnRegle</code> (<code>scripts/_entreprise-en-regle.ts</code>), la pièce commune des suites.</li>
+</ul>
+<h2 id="les-inventaires">Les inventaires</h2>
+<p>Chaque commande rejouée dans le dossier du lot (parti de <code>origin/main</code>), sauf celles marquées « branche », jouées dans le dossier de la branche du lot de la facture d'acompte.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>fichiers du lot</td>
+<td><code>git diff --name-only origin/main...HEAD</code></td>
+<td>11 : la planche, ses trois scripts, <code>appli/essais.html</code>, <code>TODO.md</code>, <code>CHANGELOG.md</code>, ce document et sa page, le moteur commun (<code>scripts/planche-figee/figer.mjs</code>), l'inventaire des doublons</td>
+</tr>
+<tr>
+<td>états de la planche</td>
+<td><code>grep -o 'data-planche="[^"]*"' appli/soignee/chantier-fini.html | sort -u | wc -l</code></td>
+<td>15</td>
+</tr>
+<tr>
+<td>gestes joués</td>
+<td><code>xargs -d '\n' -a appli/scripts/chantier-fini/gestes.txt node scripts/planche-figee/parcourir.mjs "$PWD/appli/soignee/chantier-fini.html" &lt;dossier&gt;</code></td>
+<td>45 (<code>wc -l &lt; appli/scripts/chantier-fini/gestes.txt</code>) : chacun sur l'état attendu, « gestes sans mot ni réponse : 0 », « erreurs : aucune »</td>
+</tr>
+<tr>
+<td>boutons grisés dans la planche</td>
+<td><code>grep -oE '&lt;button[^&gt;]* disabled=""[^&gt;]*&gt;' appli/soignee/chantier-fini.html</code>, lignes comptées ; <code>grep -c 'aria-disabled="true"' appli/soignee/chantier-fini.html</code> : 0</td>
+<td>2 : « Mois suivant » de Terminés, dans ses deux états d'après ; grisé dans l'appli aussi, décembre étant le mois en cours</td>
+</tr>
+<tr>
+<td>modules de <code>main</code> que le script de figeage importe</td>
+<td><code>grep -c 'from "../../../src' appli/scripts/chantier-fini/figer.mts</code></td>
+<td>10, tous sur <code>main</code></td>
+</tr>
+<tr>
+<td>scripts de planche qui recopient l'entrée sur un compte neuf</td>
+<td><code>git grep -l "documents-legaux|bienvenue" -- appli/scripts | wc -l</code></td>
+<td>20</td>
+</tr>
+<tr>
+<td>scripts de planche qui importent le moteur touché</td>
+<td><code>git grep -ln "planche-figee/figer.mjs" -- appli/scripts | wc -l</code></td>
+<td>96</td>
+</tr>
+<tr>
+<td>ce que le lot de code touchera : qui écrit la fin du chantier (branche)</td>
+<td><code>git grep -n 'direLeChantierFini(' -- src | grep -v 'async function'</code></td>
+<td>3 : la question restée ouverte (<code>factures.ts:583</code>), la naissance (<code>:866</code>), l'envoi (<code>:3004</code>)</td>
+</tr>
+<tr>
+<td>ce que le lot de code touchera : qui décide qu'un chantier est peint (branche)</td>
+<td><code>git grep -n "estAuCalendrier(" -- src | grep -v "export function"</code></td>
+<td>1 : <code>src/app/planning/PlanningClient.tsx:437</code></td>
+</tr>
+<tr>
+<td>ce que le lot de code touchera : qui lit les demi-journées posées (branche)</td>
+<td><code>git grep -n 'from(creneauxChantier)' -- src</code></td>
+<td>5 : <code>creneaux-poses.ts:47</code>, <code>export-entreprise.ts:528</code>, <code>jours-travailles.ts:139</code>, <code>occupation-chantiers.ts:171</code>, <code>rappels.ts:407</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué</th>
+</tr></thead><tbody>
+<tr>
+<td>la planche neuve et ses scripts</td>
+<td><code>ls appli/scripts/chantier-fini/</code> : ses trois fichiers seulement</td>
+<td><code>grep -c "soignee/chantier-fini.html" appli/essais.html</code> : 1 lien</td>
+<td><code>xargs -d '\n' -a appli/scripts/chantier-fini/gestes.txt node scripts/planche-figee/parcourir.mjs …</code> : 45 gestes sur l'état attendu, 0 muet, 0 erreur</td>
+</tr>
+<tr>
+<td><code>figer.mts</code>, compilé (<code>**/*.mts</code> de <code>tsconfig.json</code>) : il n'importe que ce que <code>main</code> porte ; les gestes de ta A passent par l'écran, et son usage dit que le serveur sert la branche</td>
+<td><code>grep -c 'from "../../../src' appli/scripts/chantier-fini/figer.mts</code> : 10 modules, tous sur <code>main</code></td>
+<td><code>npx tsc --noEmit</code></td>
+<td><code>npx tsc --noEmit</code> : 0 erreur</td>
+</tr>
+<tr>
+<td>trois fonctions ajoutées au moteur commun (<code>entrer</code>, <code>aller</code>, <code>auRepos</code>), rien de changé dans ce qu'il portait</td>
+<td><code>git grep -l "documents-legaux|bienvenue" -- appli/scripts | wc -l</code> : 20 copies, relevées</td>
+<td><code>git grep -ln "planche-figee/figer.mjs" -- appli/scripts | wc -l</code> : 96 scripts, aucun n'emploie les trois noms neufs (<code>git grep -ln "import.*\(entrer|aller|auRepos\).*planche-figee/figer.mjs" -- appli/scripts</code> : ce script seul)</td>
+<td>le figeage de cette planche, de bout en bout (huit écrans) ; <code>npx tsx scripts/test-planche-figee-barre.ts</code></td>
+</tr>
+<tr>
+<td>la ligne de la planche de ta 2 dans <code>appli/essais.html</code> : « Votre 2 est codée, pas encore livrée »</td>
+<td><code>grep -c "Rien n’est codé" appli/essais.html</code> relu sur les deux planches du lot de la facture d'acompte</td>
+<td><code>grep -c 'soignee/facture-avant-le-dernier-jour.html' appli/essais.html</code> : 1, la page d'index</td>
+<td>pas vérifié à l'écran ; texte seul</td>
+</tr>
+<tr>
+<td><code>TODO.md</code>, une ligne dans la section de la facture d'acompte ; <code>CHANGELOG.md</code>, l'en-tête du 30 décembre ; <code>docs/doublons-et-rustines.md</code>, une ligne</td>
+<td><code>grep -c "^## 2026-12-30" CHANGELOG.md</code> : 1</td>
+<td><code>node scripts/verifier-memoire.mjs</code> ; <code>npx tsx scripts/test-todo-sans-titre-menteur.ts</code></td>
+<td><code>node scripts/verifier-memoire.mjs</code> ; <code>npx tsx scripts/test-todo-sans-titre-menteur.ts</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Qui</th>
+</tr></thead><tbody>
+<tr>
+<td>A, B, les deux, ou rien</td>
+<td>toi</td>
+</tr>
+<tr>
+<td>Son code, une fois choisi : dans le lot de la facture d'acompte (branche <code>claude/festive-fermi-ihaz9x</code>), avant sa batterie, pour n'en jouer qu'une ; la fin écrite par <code>direLeChantierFini</code>, les demi-journées d'après la fin ni peintes ni comptées, la durée lue jusqu'à la fin, « La facture » sur la feuille quand elle est ouverte</td>
+<td>la session, sur ton choix</td>
+</tr>
+<tr>
+<td>Ton go pour la batterie et <code>main</code>, ensuite</td>
+<td>toi</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-mesure">La mesure</h2>
+<ul>
+<li>trouvé par la revue : 0</li>
+<li>trouvé par le patron après livraison : 0</li>
+</ul>
+</main>
+</body>
+</html>

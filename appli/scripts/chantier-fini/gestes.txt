@@ -1,0 +1,45 @@
+button[aria-label^="Ouvrir le chantier"]=>aujourdhui-portes
+[data-atlas="porte-devis"]=>aujourdhui-portes
+button[aria-label="Refermer"]=>aujourdhui
+nav[aria-label="Navigation principale"] a[href="/termines"]=>aujourdhui-termines
+[data-atlas="creer-une-facture"]=>aujourdhui-facture
+[data-atlas="faire-une-facture-d-acompte"]=>aujourdhui-facture
+a[aria-label="Retour"]=>aujourdhui-termines
+[data-atlas="creer-une-facture"]=>aujourdhui-facture
+nav[aria-label="Navigation principale"] a[href="/planning"]=>aujourdhui
+[data-va="a"]=>a
+[data-atlas="chantier-fini"]=>a-fait
+[data-atlas="facture-d-acompte-du-reglement"]=>a-fait
+nav[aria-label="Navigation principale"] a[href="/planning"]=>a-planning
+button[aria-label^="Ouvrir le chantier"]=>a-portes
+button[aria-label="Refermer"]=>a-planning
+button[aria-label^="Ouvrir le chantier"]=>a-portes
+[data-atlas="porte-facture"]=>a-fait
+nav[aria-label="Navigation principale"] a[href="/termines"]=>a-termines
+[data-atlas="ligne-terminee"]=>a-fait
+a[aria-label="Retour"]=>a-termines
+[data-atlas="creer-une-facture"]=>a-fait
+[data-atlas="chantier-fini"]=>a
+nav[aria-label="Navigation principale"] a[href="/planning"]=>aujourdhui
+[data-va="a"]=>a
+a[aria-label="Retour"]=>aujourdhui-termines
+[data-va="a"]=>a
+[data-variante][data-va="b"]=>b
+button[aria-label="Refermer"]=>b-avant
+button[aria-label^="Ouvrir le chantier"]=>b
+[data-atlas="chantier-fini"]=>b-fait
+nav[aria-label="Navigation principale"] a[href="/termines"]=>b-termines
+nav[aria-label="Navigation principale"] a[href="/planning"]=>b-fait
+button[aria-label^="Ouvrir le chantier"]=>b-portes
+button[aria-label="Refermer"]=>b-fait
+button[aria-label^="Ouvrir le chantier"]=>b-portes
+[data-atlas="porte-facture"]=>b-facture
+a[aria-label="Retour"]=>b-termines
+[data-atlas="ligne-terminee"]=>b-facture
+nav[aria-label="Navigation principale"] a[href="/termines"]=>b-termines
+[data-atlas="creer-une-facture"]=>b-facture
+nav[aria-label="Navigation principale"] a[href="/planning"]=>b-fait
+button[aria-label^="Ouvrir le chantier"]=>b-portes
+[data-atlas="chantier-fini"]=>b-avant
+nav[aria-label="Navigation principale"] a[href="/termines"]=>aujourdhui-termines
+[data-va="aujourdhui"]=>aujourdhui

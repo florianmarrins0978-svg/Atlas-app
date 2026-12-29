@@ -47,6 +47,55 @@ export async function ouvrir({ largeur = 390, hauteur = 844, densite = 1, args, 
   return { nav, contexte, page };
 }
 
+/** L'écran ne bouge plus : ses animations finies, ses polices posées. */
+export async function auRepos(page) {
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running"));
+}
+
+/**
+ * Connecté au compte neuf d'une planche, celui que son script vient de créer
+ * (`ouvrir` entre sur le compte de démonstration).
+ */
+export async function entrer(page, email, motDePasse) {
+  await page.goto(`${BASE}/login`, { waitUntil: "networkidle" });
+  await page.fill('input[name="email"]', email);
+  await page.fill('input[name="password"]', motDePasse);
+  await page.click('button[type="submit"]');
+  await page.waitForURL((u) => !u.pathname.startsWith("/login"), { timeout: 90000 });
+  await page.waitForLoadState("networkidle");
+}
+
+const CONDITIONS = /documents-legaux|bienvenue/;
+
+/**
+ * Un écran d'un compte neuf : ses conditions acceptées au passage, puis le
+ * repère `attendre` peint et l'écran au repos. Absent, l'écran se garde dans
+ * `dossier` : il dit ce qui manquait. Vingt scripts de planche recopiaient
+ * cette boucle (`git grep -l "documents-legaux|bienvenue" -- appli/scripts`) ;
+ * une planche neuve l'appelle.
+ */
+export async function aller(page, adresse, attendre, dossier) {
+  await page.goto(adresse, { waitUntil: "networkidle", timeout: 180000 });
+  for (let essai = 0; essai < 3 && CONDITIONS.test(page.url()); essai++) {
+    const cases = page.locator('input[type="checkbox"]');
+    for (let i = 0; i < (await cases.count()); i++) await cases.nth(i).check();
+    await Promise.all([
+      page.waitForResponse((r) => r.request().method() === "POST"),
+      page.getByRole("button", { name: /^accepter$|continuer|j'accepte|commencer/i }).click(),
+    ]);
+    await page.waitForLoadState("networkidle");
+    await page.goto(adresse, { waitUntil: "networkidle", timeout: 180000 });
+  }
+  try {
+    await page.locator(attendre).first().waitFor({ timeout: 60000 });
+  } catch (e) {
+    await page.screenshot({ path: `${dossier}/attendu-absent.png`, fullPage: true });
+    throw e;
+  }
+  await auRepos(page);
+}
+
 const enDonnees = async (contexte, url) => {
   const r = await contexte.request.get(new URL(url, BASE).toString());
   if (!r.ok()) return null;

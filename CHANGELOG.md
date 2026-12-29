@@ -6,6 +6,10 @@ ajustements de test ne figurent pas ici : `git log` les porte déjà.
 Format : le plus récent en tête.
 
 ---
+## 2026-12-30
+
+- **Planche : « Chantier fini »** (`appli/soignee/chantier-fini.html`, `docs/lot-planche-chantier-fini.md`). Sa demande : le bouton pour un chantier fini avant son dernier jour, depuis que sa facture ouverte plus tôt ne le termine plus (sa 2). Sur les vrais écrans de sa branche : A sur sa facture, sous la date des travaux ; B sur sa feuille au planning. Ce que ça évite : un chantier fini mercredi qui garde jeudi au planning et reste hors de Terminés jusqu'à l'envoi de sa facture. La planche a trouvé que dire le chantier fini ne libère pas ses jours à venir (un chantier commencé se peint sur tous ses jours) : le bouton doit les rendre, sans les effacer, pour que le geste se défasse. Le moteur des planches entre sur un compte neuf (`entrer`, `aller`, `auRepos`) au lieu d'une vingt et unième copie.
+
 ## 2026-12-29
 
 - **Planche : le prix de l'étiquette** (`appli/soignee/prix-de-l-etiquette.html`, `docs/lot-planche-prix-de-l-etiquette.md`). Sa demande : toucher « 35,90 € TTC, prix public » sur l'étiquette lue pour en faire son prix. Sur la vraie feuille, A (la case reste hors taxes, le TTC s'y pose ramené à sa TVA) et B (la case passe en TTC). Ce que ça évite : coder un prix public posé tel quel dans une case hors taxes, qui aurait gardé 35,90 € HT pour une plante payée 35,90 € TTC. Rien n'est codé.
