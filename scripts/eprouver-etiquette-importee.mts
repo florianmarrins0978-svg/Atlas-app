@@ -44,6 +44,8 @@ const PHOTINIA = "Photinia x fraseri 'Red Robin'";
 const ligneDuPhotinia = { designation: `${PHOTINIA} C10L 080/100`, reference: "3760187452319", prix_unitaire_ht: null };
 /** Ce que la lecture du devis rend : une étiquette, ou un vrai devis. */
 let devisLu: Record<string, unknown> = { etiquette: true, lignes: [ligneDuPhotinia] };
+/** Le prix public que l'étiquette imprime. */
+let prixPublic = "29,90";
 const consignes: string[] = [];
 const faux = http.createServer((req, res) => {
   let corps = "";
@@ -52,7 +54,7 @@ const faux = http.createServer((req, res) => {
     const systeme = String(JSON.parse(corps).messages?.[0]?.content ?? "");
     consignes.push(systeme.startsWith("Tu lis l'étiquette") ? "étiquette" : systeme.startsWith("Tu lis un devis") ? "devis" : "autre");
     const contenu = systeme.startsWith("Tu lis l'étiquette")
-      ? { designation: PHOTINIA, contenant: "C10L", taille: "080/100", reference: "3760187452319", prix_public_ttc: "29,90" }
+      ? { designation: PHOTINIA, contenant: "C10L", taille: "080/100", reference: "3760187452319", prix_public_ttc: prixPublic }
       : devisLu;
     res.writeHead(200, { "Content-Type": "application/json" });
     res.end(JSON.stringify({ choices: [{ message: { content: JSON.stringify(contenu) }, finish_reason: "stop" }] }));
@@ -113,6 +115,17 @@ try {
   const navigateur = await lancerNavigateur();
   const page = await (await navigateur.newContext({ viewport: { width: 390, height: 844 } })).newPage();
   page.setDefaultTimeout(180_000);
+  /**
+   * La ligne de prix une fois l'écran rafraîchi : la base est écrite avant que
+   * la fiche reçoive sa nouvelle page, et la lire aussitôt montre l'ancienne
+   * ligne. Relue jusqu'à quinze secondes ; ce qu'elle dit alors est jugé.
+   */
+  const ecranApres = async (attendu: string) => {
+    const lire = async () => (await page.locator('[data-atlas="tva-du-prix"]').first().innerText()).replace(/\s+/g, " ").trim();
+    let vu = await lire();
+    for (const fin = Date.now() + 15_000; vu !== attendu && Date.now() < fin; vu = await lire()) await attendre(250);
+    return vu;
+  };
   // Ce que la page dit en rouge : la pastille « Issue » du serveur de développement le compte.
   const erreurs: string[] = [];
   page.on("pageerror", (e) => erreurs.push(`pageerror : ${e.message}`));
@@ -254,8 +267,7 @@ try {
   let posee = await tvaEnBase(SOCIETE);
   for (const finListe = Date.now() + 15_000; posee[0]?.prix !== "27.00" && Date.now() < finListe; posee = await tvaEnBase(SOCIETE)) await attendre(250);
   verifier(JSON.stringify(posee.map((p) => [p.prix, p.tva])) === JSON.stringify([["27.00", "10.00"]]), "le photinia entre chez lui à 27 € HT, TVA 10 %", JSON.stringify(posee));
-  const ligneTva = page.locator('[data-atlas="tva-du-prix"]').first();
-  const ttcVu = (await ligneTva.innerText()).replace(/\s+/g, " ");
+  const ttcVu = await ecranApres("29,70 € TTC");
   verifier(ttcVu === "29,70 € TTC", "sur sa fiche, la ligne dit son TTC sous le hors taxes", ttcVu);
 
   // ── 7. Sa TVA se change en touchant la ligne : sur place, rien de barré ──
@@ -288,6 +300,91 @@ try {
   const aDonner = (await page.locator('[data-atlas="tva-du-prix"]').first().innerText()).replace(/\s+/g, " ");
   verifier(aDonner === "TVA à donner", "sa ligne dit que sa TVA est à donner", aDonner);
   await page.screenshot({ path: `${sortie}-nouveau.png` });
+
+  // ── 9. Le prix de l'étiquette, touché ────────────────────────────────────
+  // Sa demande du 29 décembre 2026 : *« pouvoir cliquer sur le prix, là,
+  // 35,90, prix sur l'étiquette »*, puis « Il faut la A » et *« faut aussi que
+  // la case le dise explicitement que c'est HT »*.
+  const ttcEnBase = async () =>
+    (
+      await pool.query(
+        `SELECT p.prix_ht::text AS prix, p.prix_ttc::text AS ttc, p.taux_tva::text AS tva, p.prix_avant::text AS avant FROM prix_achat p
+           JOIN societes_achat s ON s.id = p.societe_id WHERE s.nom = $1 AND p.deleted_at IS NULL`,
+        [NOUVEAU]
+      )
+    ).rows as { prix: string; ttc: string | null; tva: string | null; avant: string | null }[];
+  const attendreEnBase = async (attendu: string) => {
+    let lu = JSON.stringify(await ttcEnBase());
+    for (const finBase = Date.now() + 15_000; lu !== attendu && Date.now() < finBase; lu = JSON.stringify(await ttcEnBase())) await attendre(250);
+    return lu;
+  };
+  const dit = async (repere: string) => (await page.locator(`[data-atlas="${repere}"]`).innerText()).replace(/\s+/g, " ").trim();
+  const laCase = page.locator('[data-atlas="feuille-etiquette-case"]');
+  const prendre = page.locator('[data-atlas="feuille-etiquette-prendre"]');
+  const scanner = async (nom: string) => {
+    const [vise] = await Promise.all([page.waitForEvent("filechooser"), page.locator('[data-atlas="scanner-une-etiquette"]').click()]);
+    await vise.setFiles({ name: nom, mimeType: "image/jpeg", buffer: photo });
+    await feuille.waitFor({ timeout: 120_000 });
+  };
+
+  prixPublic = "35,90";
+  await scanner("photinia-35-90.jpg");
+  const signe = (await page.locator('[data-atlas="feuille-etiquette-case"] + span').innerText()).trim();
+  verifier(signe === "€ HT", "la case dit qu'elle est hors taxes", signe);
+  verifier((await dit("feuille-etiquette-prendre")) === "Sur l’étiquette : 35,90 € TTC, prix public. Prendre ce prix", "le prix de l'étiquette se propose d'un toucher", await dit("feuille-etiquette-prendre"));
+  await prendre.click();
+  verifier((await laCase.inputValue()) === "" && (await dit("feuille-etiquette-ttc")) === "Sa TVA, et le prix de l’étiquette se pose hors taxes : un toucher.", "touché sans TVA, il attend sa TVA", `${await laCase.inputValue()} | ${await dit("feuille-etiquette-ttc")}`);
+  verifier(await page.locator('[data-atlas="etiquette-terminer"]').isDisabled(), "sans TVA, rien ne s'ajoute");
+  await page.screenshot({ path: `${sortie}-pris-sans-tva.png` });
+  await feuille.locator('[data-atlas="pastille-tva"]', { hasText: "10 %" }).click();
+  verifier((await laCase.inputValue()) === "32,64", "à 10 %, la case prend 32,64 € hors taxes", await laCase.inputValue());
+  verifier((await dit("feuille-etiquette-ttc")) === "Vous payez 35,90 € TTC, TVA 10 % comprise.", "dessous, les 35,90 € de l'étiquette", await dit("feuille-etiquette-ttc"));
+  verifier((await prendre.getAttribute("aria-pressed")) === "true" && (await dit("feuille-etiquette-prendre")).endsWith("Pris"), "le prix de l'étiquette se dit pris");
+  await page.screenshot({ path: `${sortie}-pris-a-10.png` });
+  await feuille.locator('[data-atlas="pastille-tva"]', { hasText: "20 %" }).click();
+  verifier((await laCase.inputValue()) === "29,92" && (await dit("feuille-etiquette-ttc")) === "Vous payez 35,90 € TTC, TVA 20 % comprise.", "à 20 %, la case se repose : 29,92 €, toujours 35,90 € TTC", await laCase.inputValue());
+  await feuille.locator('[data-atlas="pastille-tva"]', { hasText: "10 %" }).click();
+  await page.locator('[data-atlas="etiquette-terminer"]').click();
+  await feuille.waitFor({ state: "detached" });
+  const pris = await attendreEnBase(JSON.stringify([{ prix: "32.64", ttc: "35.90", tva: "10.00", avant: "22.00" }]));
+  verifier(pris === JSON.stringify([{ prix: "32.64", ttc: "35.90", tva: "10.00", avant: "22.00" }]), "le photinia entre à 32,64 € HT, 35,90 € TTC gardés, l'ancien prix barré", pris);
+  const trenteCinq = await ecranApres("35,90 € TTC");
+  verifier(trenteCinq === "35,90 € TTC", "sa ligne dit 35,90 € TTC", trenteCinq);
+
+  // 10,50 € TTC : aucun hors taxes au centime ne le redonne (9,55 € ferait 10,51 €).
+  prixPublic = "10,50";
+  await scanner("photinia-10-50.jpg");
+  verifier((await feuille.locator('[data-atlas="pastille-tva"][aria-pressed="true"]').innerText()).trim() === "10 %", "la TVA de l'étiquette d'avant reste choisie");
+  await prendre.click();
+  verifier((await laCase.inputValue()) === "9,55" && (await dit("feuille-etiquette-ttc")) === "Vous payez 10,50 € TTC, TVA 10 % comprise.", "d'un seul toucher : 9,55 € HT, et 10,50 € TTC, pas 10,51 €", `${await laCase.inputValue()} | ${await dit("feuille-etiquette-ttc")}`);
+  await laCase.fill("9,6");
+  verifier((await dit("feuille-etiquette-ttc")) === "Vous payez 10,56 € TTC, TVA 10 % comprise." && (await dit("feuille-etiquette-prendre")).endsWith("Prendre ce prix"), "tapé, son hors taxes reprend la main", await dit("feuille-etiquette-ttc"));
+  await prendre.click();
+  verifier((await laCase.inputValue()) === "9,55", "retouché, le prix de l'étiquette revient", await laCase.inputValue());
+  await page.locator('[data-atlas="etiquette-terminer"]').click();
+  await feuille.waitFor({ state: "detached" });
+  const dixCinquante = JSON.stringify([{ prix: "9.55", ttc: "10.50", tva: "10.00", avant: "32.64" }]);
+  verifier((await attendreEnBase(dixCinquante)) === dixCinquante, "il entre à 9,55 € HT, 10,50 € TTC gardés", JSON.stringify(await ttcEnBase()));
+  const dix = await ecranApres("10,50 € TTC");
+  verifier(dix === "10,50 € TTC", "sa ligne dit 10,50 € TTC, pas 10,51 €", dix);
+
+  // La feuille du prix rouverte tient le TTC de l'étiquette : une autre TVA en retire le hors taxes.
+  await page.locator('[data-atlas="changer-le-prix"]').first().click();
+  await feuilleDuPrix.waitFor();
+  verifier((await dit("feuille-du-prix-ttc")) === "Vous payez 10,50 € TTC, TVA 10 % comprise.", "la feuille du prix rouverte dit 10,50 € TTC", await dit("feuille-du-prix-ttc"));
+  await feuilleDuPrix.locator('[data-atlas="pastille-tva"]', { hasText: "20 %" }).click();
+  const caseDuPrix = page.locator('[data-atlas="feuille-du-prix-case"]');
+  verifier((await caseDuPrix.inputValue()) === "8,75" && (await dit("feuille-du-prix-ttc")) === "Vous payez 10,50 € TTC, TVA 20 % comprise.", "à 20 %, 8,75 € HT pour les mêmes 10,50 €", await caseDuPrix.inputValue());
+  await page.screenshot({ path: `${sortie}-feuille-du-prix-ttc.png` });
+  await page.locator('[data-atlas="feuille-du-prix-valider"]').click();
+  // « Changer seulement la TVA ne barre pas le prix » : le même prix, sur place, sa source gardée.
+  const vingt = JSON.stringify([{ prix: "8.75", ttc: "10.50", tva: "20.00", avant: "32.64" }]);
+  verifier((await attendreEnBase(vingt)) === vingt, "8,75 € HT à 20 %, 10,50 € TTC gardés, rien de plus barré", JSON.stringify(await ttcEnBase()));
+  const laLigne = async () => (await page.locator('[data-atlas="prix-achat"]').first().innerText()).replace(/\s+/g, " ");
+  let sourceVue = await laLigne();
+  for (const finLigne = Date.now() + 15_000; !sourceVue.includes("TVA 20 %") && Date.now() < finLigne; sourceVue = await laLigne()) await attendre(250);
+  verifier(sourceVue.includes("Étiquette scannée") && sourceVue.includes("TVA 20 %") && !sourceVue.includes("9,55"), "sa ligne reste « Étiquette scannée », TVA 20 %, sans 9,55 € barré", sourceVue);
+  await page.screenshot({ path: `${sortie}-ligne-ttc.png` });
 
   console.log("  ce que la page a dit en rouge :", erreurs.length === 0 ? "rien" : `\n    ${erreurs.join("\n    ")}`);
   await navigateur.close();

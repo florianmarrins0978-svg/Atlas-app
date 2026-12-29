@@ -23,7 +23,7 @@
 // routier des machines. Son comptable (`TODO.md`).
 
 import { MONTANT_MAXIMAL, lireUnMontantAuCentime } from "./montant-ecrivable";
-import { TAUX_TVA_MAXIMAL } from "./reduction-devis";
+import { htAuTaux, TAUX_TVA_MAXIMAL } from "./reduction-devis";
 import { estUnMoyenPropose, type MoyenPropose } from "./acomptes-facture";
 import { enCentimes } from "./rapprochement-bancaire";
 import type { RubriqueAchat } from "./prix-achat";
@@ -411,8 +411,7 @@ export function factureRepasExigee(totalTtc: number | null, tauxPourCent: number
   if (totalTtc === null || tauxPourCent === null || !(tauxPourCent > 0)) return true;
   // Au centime : 165,00 € à 10 % font 150,00 € HT, qui est AU seuil, pas
   // au delà ; un flottant de 150,0000001 exigerait une facture à tort.
-  const ht = Math.round((totalTtc / (1 + tauxPourCent / 100)) * 100) / 100;
-  return ht > SEUIL_NOTE_REPAS_HT;
+  return htAuTaux(totalTtc, tauxPourCent).greaterThan(SEUIL_NOTE_REPAS_HT);
 }
 
 export type AchatARecuperer = {

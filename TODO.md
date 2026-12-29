@@ -19,11 +19,14 @@ Ce qui reste, mesuré et non corrigé (`docs/lot-visite-sur-main.md`, « Ce qui 
 - **pas vérifiés** : une trace rejouée par un second compte sur le même téléphone (la clé ne porte que l'adresse et le tiroir, `useRetraits.ts:219` ; la RLS devrait tout refuser) ; un tiroir resté monté quand l'adresse change (`useRetraits.ts:368`).
 - **la réponse de l'assistant n'est pas toujours la même** : l'histoire de la visite s'arrête si elle ne donne pas la ligne de claustra et son prix (`histoire.mjs`), et se rejoue.
 
-## ⏳ LE PRIX DE L'ÉTIQUETTE, TOUCHÉ POUR DEVENIR SON PRIX (29 décembre 2026) : PLANCHE PUBLIÉE, À LUI DE CHOISIR A OU B
+## ⏳ LE PRIX DE L'ÉTIQUETTE, TOUCHÉ POUR DEVENIR SON PRIX (29 décembre 2026) : CODÉ (A), SUR LA BRANCHE ; ATTEND SA BATTERIE ET `main`
 
 - Sa demande, sur sa capture de la feuille du photinia : *« Ça serait bien de pouvoir cliquer sur le prix, là, 35,90, prix sur l'étiquette […] il se met en tant que prix »*. Sa planche : `appli/soignee/prix-de-l-etiquette.html` ; le détail : `docs/lot-planche-prix-de-l-etiquette.md`.
-- À lui : A (la case reste hors taxes, 35,90 € TTC s'y pose ramené à sa TVA) ou B (la case passe en TTC et prend 35,90).
-- Puis à coder : le prix touché, « € HT » dans la case, et 35,90 gardé exact au centime (le hors taxes au centime redonne 10,51 € pour 10,50 € TTC à 10 %).
+- ~~À lui : A ou B.~~ Sa réponse : *« Il faut la A mais faut aussi que la case le dise explicitement que c'est HT »*.
+- ~~Puis à coder : le prix touché, « € HT » dans la case, et 35,90 gardé exact au centime.~~ Codé le 29 décembre 2026 (`docs/lot-prix-de-l-etiquette.md`, `ARCHITECTURE.md` §792, migration 0281).
+- À lui : son « oui » pour la batterie (`npm run verifier:avant-livraison`, niveau 3 : une migration), puis `main`.
+- À une session, une fois ce lot servi chez lui et le retour avant lui écarté : le second temps, la contrainte `prix_achat_prix_ttc_ck` (un TTC gardé a un taux, et son hors taxes est `round(prix_ttc * 100 / (100 + taux_tva), 2)`), avec la ligne `-- Plancher du code : 0281_le_ttc_d_une_etiquette.sql`. Une contraction : le code d'avant 0281 change seulement un taux sur place, ce qu'elle refuserait. Une ligne dont le TTC ne redonne plus son hors taxes (écrite par un code revenu en arrière) perd son TTC, jamais son hors taxes ; épreuve sur base habitée. Jusque-là, `test-gestes-des-prix-db.ts` relit en base chaque prix gardé TTC que ses gestes écrivent.
+- À une session, vu par la revue du lot : `tvaDepuisTtc` (`src/lib/achat-tva.ts`) refait en flottant le hors taxes d'un TTC pour en tirer la TVA d'un ticket. La ramener à `htAuTaux` déplace d'un centime la TVA de 12 153 tickets sur 200 000 à 20 % (de 0,01 € à 2 000 €), aucun à 5,5 et 10 % : 0,09 € TTC donne 0,02 € de TVA aujourd'hui, 0,01 € après. Un montant fiscal ne bouge pas en passant : à trancher, avec la convention de ses tickets (la TVA imprimée).
 
 ## ⏳ LE PRIX D'ACHAT ET SA TVA (28 décembre 2026) : SUR `main` LE 29 DÉCEMBRE 2026, APRÈS LA BATTERIE COMMUNE (`docs/lot-batterie-tva-et-visite.md`) ; RESTE SON RÉGLAGE
 

@@ -17,10 +17,13 @@ import {
   apresLaHausse,
   lireUneHausse,
   lireUnPrix,
+  lirePrixEtTva,
+  TTC_SANS_TVA,
   lireUneRemise,
   lireUneTva,
 } from "../src/lib/feuilles-du-taux";
 import { lireUnMontantTape } from "../src/lib/import-tarifs";
+import { TVA_A_CHOISIR } from "../src/lib/prix-achat";
 
 let echecs = 0;
 function cas(nom: string, fn: () => void) {
@@ -118,14 +121,17 @@ cas("l'aperçu de la hausse montre le premier prix et dit combien suivent", () =
 });
 
 cas("le prix montré pendant « Annuler » est celui que le serveur écrira : au centime, l'ancien barré, la source", () => {
-  const p = { id: "x", nom: "Étiquette", prixHt: "0.33", prixAvant: "0.30", source: "Tapé le 01/12/2026" };
+  const p = { id: "x", nom: "Étiquette", prixHt: "0.33", prixAvant: "0.30", prixTtc: null, source: "Tapé le 01/12/2026" };
   assert.deepEqual(apresLaHausse(p, "5", "2026-12-27"), {
     id: "x",
     nom: "Étiquette",
     prixHt: "0.35",
     prixAvant: "0.33",
+    prixTtc: null,
     source: "Augmenté de 5 % le 27/12/2026",
   });
+  // Le TTC d'une étiquette (migration 0281) ne tient plus après la hausse, ni à l'écran ni en base.
+  assert.equal(apresLaHausse({ ...p, prixHt: "32.64", prixTtc: "35.90" }, "5", "2026-12-27").prixTtc, null);
   assert.equal(apresLaHausse(p, "7.5", "2026-12-27").source, "Augmenté de 7,5 % le 27/12/2026");
   // 0,1 % d'un prix de 1 € ne bouge pas au centime : rien à barrer.
   assert.equal(apresLaHausse({ ...p, prixHt: "1.00" }, "0.1", "2026-12-27").prixAvant, null);
@@ -140,6 +146,18 @@ cas("le prix d'une ligne ou d'une étiquette se lit par la règle de l'ajout, et
     assert.ok(!regle.ok || regle.montant === null, `« ${t} » accepté par la règle de l'ajout`);
     assert.deepEqual(lireUnPrix(t), { refus: !regle.ok ? regle.raison : "Tapez son prix hors taxes." }, `« ${t} »`);
   }
+});
+
+cas("ce qu'une feuille de prix envoie : un hors taxes tapé, ou le TTC d'une étiquette ramené à sa TVA, jamais sans elle", () => {
+  assert.deepEqual(lirePrixEtTva({ ht: "32,64" }, "10"), { prixHt: "32.64", prixTtc: null, tauxTva: "10.00" });
+  assert.deepEqual(lirePrixEtTva({ ht: "24" }, null), { prixHt: "24.00", prixTtc: null, tauxTva: null });
+  assert.deepEqual(lirePrixEtTva({ ttc: "35.90" }, "10.00"), { prixHt: "32.64", prixTtc: "35.90", tauxTva: "10.00" });
+  assert.deepEqual(lirePrixEtTva({ ttc: "10,50" }, "10"), { prixHt: "9.55", prixTtc: "10.50", tauxTva: "10.00" });
+  assert.deepEqual(lirePrixEtTva({ ttc: "35.90" }, "0"), { prixHt: "35.90", prixTtc: "35.90", tauxTva: "0.00" });
+  assert.deepEqual(lirePrixEtTva({ ttc: "35.90" }, null), { refus: TTC_SANS_TVA });
+  assert.deepEqual(lirePrixEtTva({ ttc: "35.90" }, "7"), { refus: TVA_A_CHOISIR });
+  assert.deepEqual(lirePrixEtTva({ ttc: "" }, "10"), { refus: "Tapez son prix hors taxes." });
+  assert.deepEqual(lirePrixEtTva({ ht: "-5" }, "10"), lireUnPrix("-5"));
 });
 
 console.log(`\n${echecs === 0 ? "✅" : "❌"} Les feuilles de la TVA et de la remise — ${echecs} échec(s).`);

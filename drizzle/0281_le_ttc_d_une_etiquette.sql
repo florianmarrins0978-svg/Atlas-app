@@ -1,0 +1,33 @@
+-- LE TTC QU'IL A DONNÉ, À CÔTÉ DU HORS TAXES QU'ON EN TIRE.
+-- Sa demande du 29 décembre 2026, devant la feuille d'une étiquette : *« Ça
+-- serait bien de pouvoir cliquer sur le prix, là, 35,90, prix sur
+-- l'étiquette […] il se met en tant que prix »*, puis *« Il faut la A »*
+-- (planche `appli/soignee/prix-de-l-etiquette.html`) : la case reste hors
+-- taxes, et le TTC de l'étiquette s'y pose ramené à sa TVA.
+--
+-- **Pourquoi une colonne.** Un prix d'achat ne gardait que son hors taxes au
+-- centime, et son TTC s'en recalculait (`ttcAuTaux`). Ramené à 10 %, un TTC
+-- sur onze n'a aucun hors taxes au centime qui le redonne : 10,50 € TTC donne
+-- 9,55 € HT, qui redonne 10,51 €. L'étiquette dit 10,50, la caisse encaisse
+-- 10,50 ; l'appli aurait dit 10,51, et en franchise l'aurait chiffré. Le TTC
+-- donné se garde donc, et la TVA est la différence, comme sur un avoir
+-- (`ventilerTtc`, `src/lib/avoir.ts`).
+--
+-- **NULL : le prix a été donné hors taxes** (un devis, un prix tapé, une
+-- hausse), et son TTC se calcule. Rempli, c'est le TTC qu'il a touché, et
+-- son hors taxes en est tiré (`htAuTaux`, `src/lib/reduction-devis.ts`).
+--
+-- **La cohérence, et pourquoi la table ne la garde pas encore.** Le hors
+-- taxes d'un TTC gardé est `round(ttc × 100 / (100 + taux), 2)`, la moitié
+-- vers le haut (`htAuTaux`) ; le code l'écrit toujours avec son TTC et son
+-- taux (`prixDonneTtc`, `changerPrixAchat`). Une contrainte qui le refuserait
+-- à tout autre refuserait aussi au code d'avant ce lot, la cible d'un retour
+-- arrière, de changer seulement le taux d'un prix gardé TTC : c'est une
+-- contraction (`.claude/rules/deployment-safety.md`), et elle viendra dans
+-- une migration à part, avec son plancher sur celle-ci (`TODO.md`).
+--
+-- **EXPAND SEUL** : une colonne vide, aucune ligne réécrite ; le code d'avant
+-- l'ignore et tourne encore (`scripts/test-migration-0281-base-habitee.ts`).
+-- Rejouer le fichier ne change rien. Les droits de `atlas_app` sont posés sur
+-- la table entière (0132) : la colonne en hérite.
+ALTER TABLE "prix_achat" ADD COLUMN IF NOT EXISTS "prix_ttc" numeric(12, 2);

@@ -251,7 +251,8 @@ export const FICHES_ENTREPRISE: FicheModeEmploi[] = [
       "Touchez la société, puis « Prix » : tapez la fourniture, choisissez l'unité et le « Prix HT », puis « Ajouter ce prix ». " +
       "Plus vite : « Importer un fichier » (une photo, la photothèque ou un PDF, qui ouvre aussi un tableau Excel), " +
       "ou dans « Devis » et « Factures », « Prendre un devis en photo », puis cochez les prix lus et ajoutez-les. " +
-      "En pépinière, « Scanner une étiquette » : Cause lit le nom, le pot, la taille et la référence, vous tapez votre prix ; un devis photographié par là se lit comme un devis. " +
+      "En pépinière, « Scanner une étiquette » : Cause lit le nom, le pot, la taille et la référence, vous tapez votre prix hors taxes ; un devis photographié par là se lit comme un devis. " +
+      "Le prix imprimé sur l'étiquette se touche, « Prendre ce prix » : à la TVA touchée, la case prend son hors taxes, et ce que vous payez reste celui de l'étiquette. " +
       "Une étiquette déposée depuis la liste demande « Chez quel fournisseur ? » : l'un des vôtres, ou « Un nouveau fournisseur ». " +
       "Touchez une ligne pour changer son prix ; « Choisir » pour en retirer plusieurs ; « Augmenter les prix » de 5, 10, 15 % ou du taux que vous tapez.",
     reserve:
@@ -273,6 +274,8 @@ export const FICHES_ENTREPRISE: FicheModeEmploi[] = [
       "Importer un fichier",
       '{ mot: "Photothèque"',
       "Scanner une étiquette",
+      'signe="€ HT"',
+      "prixAPrendre={lue.prixPublicTtc",
       "aria-label={`Changer le prix « ${p.nom} »`}",
       "Augmenter les prix",
       "raccourcis={HAUSSES_PROPOSEES}",
@@ -280,6 +283,7 @@ export const FICHES_ENTREPRISE: FicheModeEmploi[] = [
     ],
     ailleurs: [
       { source: "src/lib/feuilles-du-taux.ts", preuves: ['HAUSSES_PROPOSEES = ["5", "10", "15"]'] },
+      { source: "src/components/atlas/FeuilleDuTaux.tsx", preuves: ['"Prendre ce prix"'] },
       { source: FOURNISSEURS, preuves: ["Chez quel fournisseur ?", "Un nouveau fournisseur"] },
     ],
   },

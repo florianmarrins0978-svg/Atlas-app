@@ -7,7 +7,7 @@ import { tarifAvecSonHomme } from "./main-oeuvre-dictee";
 import { enEuros, memeValeur } from "./euros";
 import { nombreDicte } from "./prestation-structuree";
 import { jourNumerique } from "./jour";
-import { tauxLisible, tauxTvaValide, ttcAuTaux, TAUX_USUELS } from "./reduction-devis";
+import { htAuTaux, tauxLisible, tauxTvaValide, ttcAuTaux, TAUX_USUELS } from "./reduction-devis";
 import { TAUX_SANS_TVA } from "./autoliquidation";
 import { champDuModele } from "./json-du-modele";
 import { enCapitale } from "./capitale";
@@ -210,6 +210,33 @@ export const TVA_A_CHOISIR = "Choisissez sa TVA : 5,5, 10 ou 20 %, ou sans TVA."
 export type CoutDAchat = { montant: string; taxe: "HT" | "TTC" | "sans TVA" };
 
 /**
+ * Un prix tel que la base le garde : son hors taxes, son taux, et le TTC
+ * qu'il a donné quand il l'a donné TTC (migration 0281), `null` sinon.
+ */
+export type PrixEtSaTva = { prixHt: string; tauxTva: string | null; prixTtc: string | null };
+
+/**
+ * LE PRIX D'UN TTC QU'IL DONNE : le prix public d'une étiquette touché (sa
+ * réponse « Il faut la A » du 29 décembre 2026, planche
+ * `appli/soignee/prix-de-l-etiquette.html`). La case reste hors taxes, et le
+ * TTC s'y ramène à sa TVA ; **le TTC se garde**, parce que son hors taxes au
+ * centime ne le redonne pas toujours (`htAuTaux`). Sans TVA, le hors taxes est
+ * le TTC.
+ */
+export function prixDonneTtc(ttc: string, tauxTva: string): { prixHt: string; prixTtc: string } {
+  return { prixHt: htAuTaux(ttc, tauxTva).toFixed(2), prixTtc: new Decimal(ttc).toFixed(2) };
+}
+
+/**
+ * Ce qu'il paie TVA comprise, à un taux connu : le TTC qu'il a donné, sinon
+ * celui que son hors taxes donne à ce taux. Donné TTC, c'est lui qu'il paie :
+ * son hors taxes ne le redonne pas toujours.
+ */
+function ttcAuTauxConnu(prixHt: string, tauxTva: string, prixTtc: string | null): string {
+  return prixTtc !== null ? new Decimal(prixTtc).toFixed(2) : ttcAuTaux(prixHt, tauxTva).toFixed(2);
+}
+
+/**
  * CE QUE L'ACHAT LUI COÛTE, À L'UNITÉ : ce qui se multiplie par sa marge.
  *
  * **Selon son réglage « Votre TVA »** (Mon entreprise), jamais selon son cas
@@ -222,14 +249,11 @@ export type CoutDAchat = { montant: string; taxe: "HT" | "TTC" | "sans TVA" };
  * devis reste à chiffrer jusqu'à ce qu'il la donne. Le hors taxes la
  * chiffrerait trop bas, sans le dire.
  */
-export function coutDAchat(
-  p: { prixHt: string; tauxTva: string | null },
-  regimeTva: "assujettie" | "franchise"
-): CoutDAchat | null {
+export function coutDAchat(p: PrixEtSaTva, regimeTva: "assujettie" | "franchise"): CoutDAchat | null {
   if (regimeTva !== "franchise") return { montant: new Decimal(p.prixHt).toFixed(2), taxe: "HT" };
   if (p.tauxTva === null) return null;
   if (new Decimal(p.tauxTva).isZero()) return { montant: new Decimal(p.prixHt).toFixed(2), taxe: "sans TVA" };
-  return { montant: ttcAuTaux(p.prixHt, p.tauxTva).toFixed(2), taxe: "TTC" };
+  return { montant: ttcAuTauxConnu(p.prixHt, p.tauxTva, p.prixTtc), taxe: "TTC" };
 }
 
 /**
@@ -267,10 +291,10 @@ export const TVA_A_DONNER = "TVA à donner";
  * soit son réglage (sa planche : *« le prix ht puis le prix avec la tva que je
  * vais payer »*).
  */
-export function tvaDuPrixEnMots(p: { prixHt: string; tauxTva: string | null }): string {
+export function tvaDuPrixEnMots(p: PrixEtSaTva): string {
   if (p.tauxTva === null) return TVA_A_DONNER;
   if (new Decimal(p.tauxTva).isZero()) return "sans TVA";
-  return `${enEuros(ttcAuTaux(p.prixHt, p.tauxTva).toFixed(2))} TTC`;
+  return `${enEuros(ttcAuTauxConnu(p.prixHt, p.tauxTva, p.prixTtc))} TTC`;
 }
 
 /**
@@ -293,12 +317,14 @@ export function tvaDeLaSource(tauxTva: string | null): string {
  * Sous la case d'une feuille de prix, ce qu'il paiera : *« Vous payez
  * 25,32 € TTC, TVA 5,5 % comprise. »* ; sans taux choisi, ce qu'il reste à
  * faire. `prixHt` : ce que la case lit, `null` quand elle ne lit rien.
+ * `prixTtc` : le TTC que la feuille tient (le prix d'une étiquette touché, le
+ * TTC gardé d'un prix), qui se dit tel quel.
  */
-export function ceQuIlPaieraEnMots(prixHt: string | null, tauxTva: string | null): string {
-  if (tauxTva === null) return "Sa TVA, imprimée sur la facture : un toucher.";
+export function ceQuIlPaieraEnMots(prixHt: string | null, tauxTva: string | null, prixTtc: string | null): string {
+  if (tauxTva === null) return prixTtc === null ? "Sa TVA, imprimée sur la facture : un toucher." : "Sa TVA, et le prix de l’étiquette se pose hors taxes : un toucher.";
   if (prixHt === null) return "";
   if (new Decimal(tauxTva).isZero()) return `Sans TVA : vous payez ${enEuros(prixHt)}.`;
-  return `Vous payez ${enEuros(ttcAuTaux(prixHt, tauxTva).toFixed(2))} TTC, TVA ${tauxLisible(tauxTva)} % comprise.`;
+  return `Vous payez ${enEuros(ttcAuTauxConnu(prixHt, tauxTva, prixTtc))} TTC, TVA ${tauxLisible(tauxTva)} % comprise.`;
 }
 
 /** Ce qui empêche un prix d'achat de chiffrer une ligne : sa marge, ou en franchise sa TVA. */

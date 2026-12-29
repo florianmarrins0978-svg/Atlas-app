@@ -31,6 +31,7 @@ import {
   type MaillonDePrix,
   tvaDeLaSource,
   ceQuIlPaieraEnMots,
+  prixDonneTtc,
   pastilleDeTva,
   coutDAchat,
   coutEnMots,
@@ -360,10 +361,39 @@ test("la TVA se dit sur la source, la pastille et ce qu'il paiera", () => {
   assert.equal(tvaDeLaSource("0.00"), "", "« sans TVA » se dit déjà sous le prix");
   assert.equal(tvaDeLaSource(null), "");
   assert.deepEqual(TAUX_D_ACHAT.map(pastilleDeTva), ["5,5 %", "10 %", "20 %", "Sans TVA"]);
-  assert.equal(norm(ceQuIlPaieraEnMots("18.00", "5.50")), "Vous payez 18,99 € TTC, TVA 5,5 % comprise.");
-  assert.equal(norm(ceQuIlPaieraEnMots("24.00", "0.00")), "Sans TVA : vous payez 24,00 €.");
-  assert.equal(ceQuIlPaieraEnMots("24.00", null), "Sa TVA, imprimée sur la facture : un toucher.");
-  assert.equal(ceQuIlPaieraEnMots(null, "10.00"), "", "une case vide a annoncé un montant");
+  assert.equal(norm(ceQuIlPaieraEnMots("18.00", "5.50", null)), "Vous payez 18,99 € TTC, TVA 5,5 % comprise.");
+  assert.equal(norm(ceQuIlPaieraEnMots("24.00", "0.00", null)), "Sans TVA : vous payez 24,00 €.");
+  assert.equal(ceQuIlPaieraEnMots("24.00", null, null), "Sa TVA, imprimée sur la facture : un toucher.");
+  assert.equal(ceQuIlPaieraEnMots(null, "10.00", null), "", "une case vide a annoncé un montant");
+});
+
+test("le prix d'une étiquette touché : la case hors taxes, et le TTC de l'étiquette dit tel quel (« Il faut la A »)", () => {
+  const norm = (t: string) => t.replace(/[\u00a0\u202f]/g, " ");
+  // Sa capture : 35,90 € TTC, à 10 %.
+  assert.deepEqual(prixDonneTtc("35.90", "10.00"), { prixHt: "32.64", prixTtc: "35.90" });
+  assert.equal(norm(ceQuIlPaieraEnMots("32.64", "10.00", "35.90")), "Vous payez 35,90 € TTC, TVA 10 % comprise.");
+  // Le TTC qu'aucun hors taxes au centime ne redonne : 9,55 € HT ferait 10,51 €.
+  assert.deepEqual(prixDonneTtc("10.50", "10.00"), { prixHt: "9.55", prixTtc: "10.50" });
+  assert.equal(norm(ceQuIlPaieraEnMots("9.55", "10.00", null)), "Vous payez 10,51 € TTC, TVA 10 % comprise.", "le chemin d'avant, qui manque d'un centime");
+  assert.equal(norm(ceQuIlPaieraEnMots("9.55", "10.00", "10.50")), "Vous payez 10,50 € TTC, TVA 10 % comprise.");
+  // Sans TVA, le hors taxes est le TTC.
+  assert.deepEqual(prixDonneTtc("35.90", "0.00"), { prixHt: "35.90", prixTtc: "35.90" });
+  // Pris sans TVA touchée : il attend sa TVA.
+  assert.equal(ceQuIlPaieraEnMots(null, null, "35.90"), "Sa TVA, et le prix de l’étiquette se pose hors taxes : un toucher.");
+});
+
+test("le hors taxes tiré d'un TTC tombe au centime, la moitié vers le haut, à chaque centime de 0,01 à 200 €", () => {
+  // TTC × 100 / (100 + taux), au centime, la moitié vers le haut : le calcul
+  // que `round()` de Postgres refait (la relecture de `test-gestes-des-prix-db.ts`,
+  // et la contrainte qui viendra, `TODO.md`). Calculé ici en centimes entiers.
+  for (const taux of TAUX_D_ACHAT) {
+    const t100 = Math.round(Number(taux) * 100);
+    for (let c = 1; c <= 20000; c++) {
+      const attendu = Math.floor((c * 10000 * 2 + (10000 + t100)) / (2 * (10000 + t100)));
+      const ttc = (c / 100).toFixed(2);
+      assert.equal(prixDonneTtc(ttc, taux).prixHt, (attendu / 100).toFixed(2), `${ttc} € à ${taux} %`);
+    }
+  }
 });
 
 test("un prix d'achat laisse sur sa ligne le fournisseur en mots et la référence de l'article, nettoyée (migration 0277)", () => {
@@ -466,22 +496,27 @@ test("ses taux d'achat : 5,5, 10 et 20 %, puis sans TVA ; tout autre ne se garde
 });
 
 test("ce que l'achat coûte : le hors taxes s'il récupère la TVA, le TTC en franchise", () => {
-  const sapin = { prixHt: "18.00", tauxTva: "5.50" };
+  const sapin = { prixHt: "18.00", tauxTva: "5.50", prixTtc: null };
   assert.deepEqual(coutDAchat(sapin, "assujettie"), { montant: "18.00", taxe: "HT" });
   assert.deepEqual(coutDAchat(sapin, "franchise"), { montant: "18.99", taxe: "TTC" });
-  assert.deepEqual(coutDAchat({ prixHt: "24.00", tauxTva: "0.00" }, "franchise"), { montant: "24.00", taxe: "sans TVA" });
+  assert.deepEqual(coutDAchat({ prixHt: "24.00", tauxTva: "0.00", prixTtc: null }, "franchise"), { montant: "24.00", taxe: "sans TVA" });
+  // Donné TTC (une étiquette) : en franchise il coûte ce TTC, au centime, même quand son hors taxes ne le redonne pas.
+  const photinia = { ...prixDonneTtc("10.50", "10.00"), tauxTva: "10.00" };
+  assert.deepEqual(coutDAchat(photinia, "franchise"), { montant: "10.50", taxe: "TTC" });
+  assert.deepEqual(coutDAchat(photinia, "assujettie"), { montant: "9.55", taxe: "HT" });
 });
 
 test("en franchise, un prix sans TVA connue ne coûte rien de connu (« La À ») ; soumis, son hors taxes suffit", () => {
-  const photinia = { prixHt: "24.00", tauxTva: null };
+  const photinia = { prixHt: "24.00", tauxTva: null, prixTtc: null };
   assert.equal(coutDAchat(photinia, "franchise"), null);
   assert.deepEqual(coutDAchat(photinia, "assujettie"), { montant: "24.00", taxe: "HT" });
 });
 
 test("sous un prix de sa fiche : son TTC, sans TVA, ou la TVA à donner", () => {
-  assert.equal(sp(tvaDuPrixEnMots({ prixHt: "18.00", tauxTva: "5.50" })), "18,99 € TTC");
-  assert.equal(sp(tvaDuPrixEnMots({ prixHt: "24.00", tauxTva: "0.00" })), "sans TVA");
-  assert.equal(tvaDuPrixEnMots({ prixHt: "24.00", tauxTva: null }), "TVA à donner");
+  assert.equal(sp(tvaDuPrixEnMots({ prixHt: "18.00", tauxTva: "5.50", prixTtc: null })), "18,99 € TTC");
+  assert.equal(sp(tvaDuPrixEnMots({ prixHt: "24.00", tauxTva: "0.00", prixTtc: null })), "sans TVA");
+  assert.equal(tvaDuPrixEnMots({ prixHt: "24.00", tauxTva: null, prixTtc: null }), "TVA à donner");
+  assert.equal(sp(tvaDuPrixEnMots({ prixHt: "9.55", tauxTva: "10.00", prixTtc: "10.50" })), "10,50 € TTC", "le TTC de l'étiquette, pas 10,51");
 });
 
 test("le coût d'un prix en mots, et ce qui manque pour chiffrer", () => {
