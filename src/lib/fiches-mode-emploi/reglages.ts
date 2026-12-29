@@ -346,7 +346,9 @@ export const FICHES_REGLAGES: FicheModeEmploi[] = [
     geste:
       "Sous « Je reverse ma TVA aux impôts », touchez « Le mois où mon client me paie » " +
       "ou « Le mois où j'envoie la facture ».",
-    reserve: "Ce choix doit correspondre à ce que les impôts savent de vous : votre comptable vous le dit.",
+    reserve:
+      "Pour vos prestations : une vente de biens compte le mois de sa facture. " +
+      "Ce choix doit correspondre à ce que les impôts savent de vous : votre comptable vous le dit.",
     source: "src/app/reglages/ExigibiliteTva.tsx",
     preuves: ["Je reverse ma TVA aux impôts", "Le mois où mon client me paie", "Le mois où j'envoie la facture"],
     ailleurs: [{ source: "src/app/reglages/identite/page.tsx", preuves: ["<ExigibiliteTva"] }],
@@ -540,12 +542,48 @@ export const FICHES_REGLAGES: FicheModeEmploi[] = [
     intitule: "Donner à la facture la même allure que le devis, ou la sienne",
     motsCles: ["meme", "chose", "pareil", "identique", "copier", "allure", "valider"],
     geste:
-      "Touchez « La même chose pour la facture » : elle reprend les logos, les places, les couleurs, la police et le fond du devis. " +
+      "Touchez « La même chose pour la facture » : elle reprend les logos, les places, les couleurs, la police, le fond et le tableau du devis. " +
       "Pour la régler à part, touchez « Facture » au-dessus de l'aperçu. « Valider les deux » met le tout sur vos documents.",
     reserve: "Réservé au patron. Les factures déjà envoyées ne changent pas.",
     source: "src/app/reglages/documents/allure/AllureClient.tsx",
     preuves: ['"La même chose pour la facture"', '{ valeur: "facture", repere: "allure-document-facture", contenu: "Facture" }'],
     ailleurs: [{ source: "src/lib/reglages-du-papier.ts", preuves: ['"Valider les deux"'] }],
+  },
+  {
+    id: "reglages-allure-tableau",
+    ecran: "Votre tableau",
+    ou: `${R}, puis Devis & factures, puis L'allure de mes devis, puis « Un tableau en cases »`,
+    intitule: "Mettre son devis ou sa facture en tableau, régler ses colonnes, leurs intitulés, la case TVA et la référence des lignes",
+    motsCles: ["tableau", "cases", "colonne", "colonnes", "intitule", "largeur", "hauteur", "tva", "reference", "forme", "case"],
+    geste:
+      "Dans « L’allure de mes devis », touchez « Un tableau en cases » : votre devis s'ouvre en tableau. Choisissez la partie, " +
+      "touchez un intitulé, sur la page ou dans la bande, pour le réécrire, changer ce qu'il montre ou le retirer. Tirez un trait pour " +
+      "élargir, la barre pour la hauteur. « Ajouter une colonne » aux lignes, « Ajouter une case » en haut et aux totaux, « Retirer la case TVA », " +
+      "puis « Valider ». « Garder la forme Cause » revient au devis de Cause, " +
+      "et « Remettre le tableau » vous rend le vôtre jusqu'à « Valider ». Pour la facture, touchez « Facture » au-dessus de l'aperçu : " +
+      "« Comme le devis » suit le tableau du devis, « Un tableau en cases » lui en donne un à elle. Une colonne « Réf. » montre une case " +
+      "« Réf. » sur les lignes du devis et de la facture : vous y tapez la référence de l'article.",
+    reserve:
+      "Réservé au patron. Il faut un devis déjà fait, une facture pour celui de la facture : le tableau se règle sur le vôtre. " +
+      "Les factures déjà envoyées gardent le tableau qu'elles avaient.",
+    source: "src/app/reglages/documents/allure/tableau/TableauClient.tsx",
+    preuves: [
+      "Touchez un intitulé pour le réécrire. Tirez un trait pour élargir, la barre pour la hauteur.",
+      "Ajouter une {MOT_DE_LA_PARTIE[partie]}",
+      'cases: "case", lignes: "colonne", tva: "colonne", totaux: "case"',
+      '"Remettre la case TVA" : "Retirer la case TVA"',
+      "Garder la forme Cause",
+      '"Remettre le tableau" : "Un tableau en cases"',
+      "Retirer la {MOT_DE_LA_PARTIE[partie]}",
+      "onClick={toucherLaPage}",
+      "Faites d'abord un devis : le tableau se règle sur le vôtre.",
+      "Faites d'abord une facture : le tableau se règle sur la vôtre.",
+    ],
+    ailleurs: [
+      { source: "src/app/reglages/documents/allure/AllureClient.tsx", preuves: ['titre="Un tableau en cases"', 'titre="Forme Cause"', 'titre="Comme le devis"'] },
+      { source: "src/lib/tableau-en-cases.ts", preuves: ["export const montreLaReference"] },
+      { source: "src/app/reglages/documents/allure/tableau/page.tsx", preuves: ['titre="Votre tableau"'] },
+    ],
   },
   // --- Équipe ---------------------------------------------------------------
   {
@@ -1042,12 +1080,17 @@ export const FICHES_REGLAGES: FicheModeEmploi[] = [
     ecran: "L'allure de mes devis",
     ou: "Réglages, puis Devis & factures, puis L'allure de mes devis",
     intitule: "Reprendre l'allure de son ancien devis ou de sa facture en photo",
-    motsCles: ["photo", "photographier", "allure", "couleur", "police", "logo", "devis", "reprendre", "modele"],
+    motsCles: ["photo", "photographier", "allure", "couleur", "police", "logo", "devis", "reprendre", "modele", "phrase", "slogan"],
     geste: "Ouvrez « L’allure de mes devis », appuyez sur « Photographier mon devis » ou « Photographier ma facture », choisissez l'appareil photo ou la photothèque, puis « Valider ».",
     // **Le logo se reprend depuis sa planche du 16 décembre 2026** : la fiche
     // disait « ni le logo », et l'assistant l'aurait répété (`ARCHITECTURE.md` §746).
+    // **Ses phrases depuis le 27 décembre 2026** (`ARCHITECTURE.md` §787) :
+    // l'assistant aurait dit que la photo ne les reprend pas. **Son tableau
+    // aussi** (`ARCHITECTURE.md` §788), **celui de sa facture depuis le
+    // 28 décembre 2026** (§789).
     reserve:
-      "Le logo, les couleurs et la police sont repris ; les mentions, du devis seulement ; ni les lignes, ni les prix. " +
+      "Le logo, les couleurs, la police, vos phrases et votre tableau sont repris ; les mentions, du devis seulement ; ni les lignes, ni les prix. " +
+      "Chaque phrase se pose à sa place sur « Placer mon logo », où vous la gardez, la retirez ou la supprimez. " +
       "Le logo de la photo ne remplace le vôtre que si vous touchez « Prendre ce logo ».",
     source: "src/app/reglages/documents/allure/AllureClient.tsx",
     preuves: ["Photographier mon devis", "Photographier ma facture", "Prendre ce logo", "Garder le mien"],

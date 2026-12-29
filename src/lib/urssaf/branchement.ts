@@ -3,7 +3,7 @@ import { avecCivilite, estUnePersonne, type CiviliteChoisie } from "../civilite"
 import { dureeLisible } from "../heures-d-intervention";
 import { enEuros } from "../euros";
 import { jourDeLettre, jourEtMois } from "../jour";
-import { pourcentValide, tauxDeLaLigne, totauxAvecReduction } from "../reduction-devis";
+import { pourcentValide, tauxDeLaLigne, totauxAvecReduction, ttcAuTaux } from "../reduction-devis";
 import { caseRetenue, creditDImpot, laCaseExiste, type SituationDeLaCase } from "../services-a-la-personne";
 import {
   particulierPourUrssaf,
@@ -553,7 +553,7 @@ export function lignesPourLUrssaf(p: {
         const ttcC = htC + tvas[i];
         const q = new Decimal(l.quantite);
         const enHeures = UNITES_HEURE.has((l.unite ?? "").trim().toLowerCase()) && q.isPositive();
-        const unitaireC = centimes(new Decimal(l.prixUnitaire).times(new Decimal(cat.taux).dividedBy(100).plus(1)));
+        const unitaireC = centimes(ttcAuTaux(l.prixUnitaire, cat.taux));
         if (enHeures && Math.round(q.toNumber() * unitaireC) === ttcC) {
           sortie.push({
             codeNature: p.codeNature,

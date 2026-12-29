@@ -18,6 +18,7 @@
 // relevés dans des résultats de recherche, ce poste ne joint pas msa.fr. C'est
 // pour cela que chaque borne et chaque nom se changent.
 
+import { nombreAccorde } from "./accord";
 import type { JourIso, Moment } from "@/lib/disponibilites";
 import { distanceOiseauKm } from "@/lib/appariement-demi-journees";
 import { momentDuJour, type AbsenceEquipe } from "@/lib/absences-equipe";
@@ -98,7 +99,7 @@ export function resumeDesZones(r: ReglageZones | null): string {
   if (!r) return "À régler";
   if (r.convention === "aucune") return "Pas de zones";
   const n = r.zones.length;
-  return `${MODELES[r.convention].nom}, ${n} ${n > 1 ? "zones" : "zone"}`;
+  return `${MODELES[r.convention].nom}, ${nombreAccorde(n, "zone", "zones")}`;
 }
 
 /**

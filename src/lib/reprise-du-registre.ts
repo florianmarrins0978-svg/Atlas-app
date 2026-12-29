@@ -50,6 +50,11 @@ export function repriseDuRegistre(
   if (fiche.adresse) reprise.adresse = fiche.adresse;
   // Une mairie n'a pas de case TVA : la sienne, c'est le code service.
   if (fiche.administration && actuel.civilite !== "public") reprise.civilite = "public";
+  // **Sinon, « Entreprise » que l'écran montre se fige** (la revue du
+  // 29 décembre 2026) : allumée par le nom (« SARL Leroy »), elle s'éteindrait
+  // sous le nom du registre, qui ne porte pas sa forme (« LEROY ET FILS »), et
+  // la case du SIRET qu'il vient de taper avec elle.
+  else if (!fiche.administration && actuel.civilite === "entreprise") reprise.civilite = "entreprise";
   const civilite = reprise.civilite ?? actuel.civilite;
   if (fiche.numeroTva && casesDuClient(civilite).numeroTva && numeroTvaVide(actuel.numeroTva)) {
     reprise.numeroTva = fiche.numeroTva;

@@ -108,7 +108,7 @@ une en italique sous le logo, une en gras en bas de la page.
   seule quand il chiffre une ligne depuis un prix fournisseur : c'est là que
   le prix choisi est connu (`choisirUnPrixDAchatAction`,
   `src/app/chantiers/[id]/devis-complet/actions.ts:213`), et le prix porte déjà
-  sa référence (`prix_achat.reference`, `src/server/db/schema.ts:5040`).
+  sa référence (`prix_achat.reference`, `src/server/db/schema.ts:5071`).
   Aujourd'hui elle ne suit pas la ligne : aucune ligne ne garde le prix d'où
   elle vient (recherche de `prixAchatId` dans `src/` et `drizzle/` : la seule
   action ci-dessus, qui ne l'écrit pas). Elle se tape aussi à la main sur la
@@ -131,13 +131,12 @@ une en italique sous le logo, une en gras en bas de la page.
 
 ## Ce qui reste ouvert, et qui le tranche
 
-- **Lui** : valider la planche finie ; le code ne commence qu'après (sa
-  consigne du 27 décembre). L'ordre proposé : la forme Cause avec toutes les
-  phrases d'abord, le tableau en cases ensuite.
-- **Lui** : les colonnes que l'appli n'a pas (Remise, Référence, Code) sont
-  gardées vides, comme lues, pour que la page ressemble à la sienne ; un
-  toucher les retire. S'il préfère qu'elles partent d'office, c'est une ligne
-  de la règle.
+- Tranché le 27 décembre, planche validée : *« Faut pouvoir les supprimer
+  les colonne si on veux ensuite oui tu peux coder ça »*. L'ordre : la forme
+  Cause avec toutes les phrases d'abord, le tableau en cases ensuite.
+- Tranché le 27 décembre : les colonnes que l'appli n'a pas (Remise,
+  Référence, Code) sont gardées vides, comme lues, et se retirent d'un
+  toucher, comme dans la planche.
 - Tranché le 27 décembre : la case TVA par taux est gardée, et se retire.
 - Tranché le 27 décembre : « Ref » montre la référence de la ligne (la donnée
   neuve, plus haut).
@@ -241,7 +240,7 @@ met jamais une donnée fausse dans une case.
 
 | Point | Verdict | Ce qui le fonde |
 |---|---|---|
-| une référence par ligne | **une donnée neuve, remplie seule depuis ses prix fournisseurs** | le prix fournisseur a sa référence (`schema.ts:5040`) mais la ligne ne la garde pas ; elle se copie au moment où il chiffre la ligne depuis ce prix (`devis-complet/actions.ts:213`), ou se tape. Dans la planche, la colonne Ref montre FAI2020 sur la faïence, rien sur le travail |
+| une référence par ligne | **une donnée neuve, remplie seule depuis ses prix fournisseurs** | le prix fournisseur a sa référence (`schema.ts:5071`) mais la ligne ne la garde pas ; elle se copie au moment où il chiffre la ligne depuis ce prix (`devis-complet/actions.ts:213`), ou se tape. Dans la planche, la colonne Ref montre FAI2020 sur la faïence, rien sur le travail |
 | agrandir le logo et la phrase | **la poignée du vrai écran, remise** | la planche l'avait retirée avec le cadre figé ; elle revient au coin de la pièce prise, comme dans « Placer mon logo » aujourd'hui (son aide, « Tirez son coin pour l'agrandir », lue sur l'écran figé) |
 | la case TVA par taux, gardée et supprimable | **fait** | une quatrième partie, lue sur son devis (Code, Base, Taux, TVA) ; « Retirer la case TVA » l'ôte de la page, « Remettre la case TVA » la rend |
 

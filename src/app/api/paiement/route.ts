@@ -99,11 +99,14 @@ export async function POST(request: Request) {
     const objet = evenement.data && typeof evenement.data === "object" ? (evenement.data as Record<string, unknown>).object : null;
 
     // **Un paiement reçu fait naître la facture d'Atlas** (5 novembre 2026,
-    // `src/lib/facture-atlas.ts`) : Stripe encaisse, Atlas facture. Un refus
-    // attendu (identité d'Atlas incomplète) répond 200 et se journalise :
-    // Stripe rejouerait sans fin un événement qui ne peut pas réussir. Une
-    // panne imprévue, elle, lève : le 500 fait rejouer, et le compteur, annulé
-    // avec la transaction, n'a pas de trou.
+    // `src/lib/facture-atlas.ts`) : Stripe encaisse, Atlas facture, ou range
+    // le paiement dans la file quand le SIRET ou l'adresse de l'artisan, ou
+    // l'identité de Cause, manquent, ou que le registre n'a pas encore
+    // confirmé ce SIRET (« en-attente », `emettreLaFactureDAbonnement`).
+    // Un refus attendu (des montants qui ne se recoupent pas) répond 200 et se
+    // journalise : Stripe rejouerait sans fin un événement qui ne peut pas
+    // réussir. Une panne imprévue, elle, lève : le 500 fait rejouer, et le
+    // compteur, annulé avec la transaction, n'a pas de trou.
     if (type === "invoice.paid" && objet && typeof objet === "object") {
       const payee = lireUneFacturePayee(objet as Record<string, unknown>);
       if (payee) {

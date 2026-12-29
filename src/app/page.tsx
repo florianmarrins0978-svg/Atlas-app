@@ -40,7 +40,9 @@ import { receptionsASignaler } from "@/server/repositories/envois-factures";
 import { abonnementDeLEntreprise } from "@/server/repositories/abonnements";
 import { etatDeLAcces, phraseLectureSeule } from "@/lib/abonnements";
 import { fermetureDeLEntreprise } from "@/server/repositories/fermeture-compte";
-import RubanEssai from "@/components/atlas/RubanEssai";
+import RubanEssai, { RubanFactureCause } from "@/components/atlas/RubanEssai";
+import { getEntreprise } from "@/server/repositories/entreprises";
+import { phraseDeLaFactureCause } from "@/lib/mentions-manquantes";
 import AnnonceTransmission from "@/components/atlas/AnnonceTransmission";
 import EcranChantiers from "./EcranChantiers";
 import VeilleDesNouvelles from "@/components/atlas/VeilleDesNouvelles";
@@ -95,7 +97,7 @@ export default async function ChantiersPage() {
   const role = await getRole(ctx);
   const recoit = (domaine: DomaineDesRappels) => role !== null && recoitLesRappels(role, domaine);
   const prixRemisAPlusTard = (await cookies()).has(TEMOIN_VOS_PRIX_PLUS_TARD);
-  const [chantiers, contrats, notifications, caducs, accordsDuClient, rappels, receptions, abonnement, fermeture, retoursManques, vehicules, virements, liaison, attestations, retours, carteVisite, carteVosPrix] = await Promise.all([
+  const [chantiers, contrats, notifications, caducs, accordsDuClient, rappels, receptions, abonnement, fermeture, retoursManques, vehicules, virements, liaison, attestations, retours, carteVisite, carteVosPrix, entreprise] = await Promise.all([
     listerChantiersPourAffichage(ctx),
     // Qui ne rédige pas de contrat n'en voit pas : il ne pourrait ni les
     // reprendre, ni les retirer.
@@ -139,6 +141,9 @@ export default async function ChantiersPage() {
     role === "proprietaire" && !prixRemisAPlusTard
       ? aDejaUnPrix(ctx).then((oui) => !oui)
       : false,
+    // Le SIRET et l'adresse que la facture Cause lira au prélèvement (sa B du
+    // 27 décembre 2026, la ligne sous le ruban).
+    getEntreprise(ctx),
   ]);
 
   // **La banque se lit APRÈS l'affichage** : l'accueil ne doit pas attendre
@@ -155,6 +160,7 @@ export default async function ChantiersPage() {
   // Le ruban et le bouton éteint se décident ICI, sur le même instant que les
   // rappels — la règle vit dans `abonnements.ts`, l'écran n'en recalcule rien.
   const acces = etatDeLAcces(abonnement, maintenant, fermeture);
+  const attenteDeLaFactureCause = role === null ? null : phraseDeLaFactureCause({ abonnement, acces, entreprise, role });
 
   // **Cette liste ne montre que ce qui reste à préparer.** Un chantier passé au
   // planning vit au planning ; facturé, terminé, ou dont la date est dépassée,
@@ -265,7 +271,12 @@ export default async function ChantiersPage() {
       // posés en tête repoussaient le chantier du jour sous le pli, et il l'a
       // cru perdu (20 octobre 2026, `dansLOrdreDuFil`).
       chantiers={dansLOrdreDuFil([...brinsDeContrat, ...brinsDeChantier]).map((l) => l.brin)}
-      ruban={acces ? <RubanEssai etat={acces} /> : null}
+      ruban={
+        <>
+          {acces ? <RubanEssai etat={acces} /> : null}
+          {attenteDeLaFactureCause ? <RubanFactureCause texte={attenteDeLaFactureCause} /> : null}
+        </>
+      }
       lectureSeule={phraseLectureSeule(acces)}
       carteVisite={carteVisite}
       carteVosPrix={carteVosPrix}

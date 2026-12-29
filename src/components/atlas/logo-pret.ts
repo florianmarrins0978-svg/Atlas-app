@@ -1,6 +1,7 @@
 import { LOGO_MAX_OCTETS, LOGOS_ACCEPTES, refusDuLogo } from "@/lib/allure-documents";
 import { cadreDuDessin, echelleDuRendu, tailleDuLogo, type Cadre } from "@/lib/logo-depuis-un-pdf";
 import { estUnPdf } from "@/lib/type-de-fichier";
+import { PdfQuiNeSOuvrePas, peindreLaPremierePage } from "./premiere-page";
 
 /**
  * Le logo choisi, prêt à partir : tel quel s'il est en PNG ou en JPEG et
@@ -93,39 +94,20 @@ async function imageReduite(fichier: File, refus: string): Promise<LogoPret> {
 }
 
 async function logoDepuisUnPdf(fichier: File): Promise<LogoPret> {
-  // **Chargé à l'appui, jamais au départ**, comme la visionneuse : la
-  // bibliothèque pèse plus que tout l'écran des réglages.
-  const pdfjs = await import("pdfjs-dist/webpack.mjs");
-  const ouvert = await pdfjs
-    .getDocument({ data: await fichier.arrayBuffer(), isEvalSupported: false })
-    .promise.then((document_) => ({ document_ }))
-    .catch((err: unknown) => ({
-      raison: err instanceof Error && err.name === "PasswordException" ? "Ce PDF est protégé par un mot de passe." : "Ce PDF ne s'ouvre pas.",
-    }));
-  if ("raison" in ouvert) return { ok: false, raison: ouvert.raison };
-  const { document_ } = ouvert;
-  try {
-    const page = await document_.getPage(1);
-    const naturelle = page.getViewport({ scale: 1 });
-    const vue = page.getViewport({ scale: echelleDuRendu(naturelle.width, naturelle.height) });
-    const toile = document.createElement("canvas");
-    toile.width = Math.ceil(vue.width);
-    toile.height = Math.ceil(vue.height);
-    const ctx = toile.getContext("2d", { willReadFrequently: true });
-    if (!ctx) return { ok: false, raison: "Ce téléphone n'a pas pu lire le PDF." };
-    // Un fond transparent : pdf.js peint la page en blanc sans cela. Et le
-    // contexte se donne : sur la toile seule, pdf.js 5 en ouvre un OPAQUE, où
-    // ce fond devient noir (la page de « Placer mon logo », 9 décembre 2026).
-    await page.render({ canvas: toile, canvasContext: ctx, viewport: vue, background: "rgba(0,0,0,0)" }).promise;
+  // Un fond transparent : pdf.js peint la page en blanc sans cela.
+  const peinte = await peindreLaPremierePage(await fichier.arrayBuffer(), echelleDuRendu, "rgba(0,0,0,0)", true).catch((err: unknown) => {
+    if (err instanceof PdfQuiNeSOuvrePas) return { raison: err.protege ? "Ce PDF est protégé par un mot de passe." : "Ce PDF ne s'ouvre pas." };
+    throw err;
+  });
+  if (peinte === null) return { ok: false, raison: "Ce téléphone n'a pas pu lire le PDF." };
+  if ("raison" in peinte) return { ok: false, raison: peinte.raison };
+  const { toile, contexte } = peinte;
 
-    const cadre = cadreDuDessin(ctx.getImageData(0, 0, toile.width, toile.height).data, toile.width, toile.height);
-    if (!cadre) return { ok: false, raison: "La première page de ce PDF est vide." };
+  const cadre = cadreDuDessin(contexte.getImageData(0, 0, toile.width, toile.height).data, toile.width, toile.height);
+  if (!cadre) return { ok: false, raison: "La première page de ce PDF est vide." };
 
-    // Un logo plein de dégradés peut dépasser 1,5 Mo en PNG.
-    const r = await reduireJusquAPasser(toile, cadre, fichier.name, "image/png");
-    if (r === "illisible") return { ok: false, raison: "Ce téléphone n'a pas pu lire le PDF." };
-    return r === "trop chargée" ? { ok: false, raison: "Ce PDF est trop chargé pour un logo. Prenez-en un en PNG." } : { ok: true, logo: r };
-  } finally {
-    await document_.destroy();
-  }
+  // Un logo plein de dégradés peut dépasser 1,5 Mo en PNG.
+  const r = await reduireJusquAPasser(toile, cadre, fichier.name, "image/png");
+  if (r === "illisible") return { ok: false, raison: "Ce téléphone n'a pas pu lire le PDF." };
+  return r === "trop chargée" ? { ok: false, raison: "Ce PDF est trop chargé pour un logo. Prenez-en un en PNG." } : { ok: true, logo: r };
 }

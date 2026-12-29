@@ -233,9 +233,11 @@ essai("le commercial atteint l'application, sauf les adresses nommées", () => {
     // sert à voir — une adresse neuve qui hérite d'un refus en SILENCE serait le
     // jour où l'on en pose une qui ne devait pas l'hériter.
     "/reglages/documents/allure",
-    // Placer son logo sur la page (9 décembre 2026) vit sous L'allure, et en
-    // hérite la fermeture : le commercial ne règle pas les papiers de l'entreprise.
+    // Placer son logo sur la page (9 décembre 2026) et régler son tableau
+    // (27 décembre 2026) vivent sous L'allure, et en héritent la fermeture : le
+    // commercial ne règle pas les papiers de l'entreprise.
     "/reglages/documents/allure/placer",
+    "/reglages/documents/allure/tableau",
     "/reglages/documents/conditions",
     "/reglages/documents/message",
     "/reglages/documents/numero",

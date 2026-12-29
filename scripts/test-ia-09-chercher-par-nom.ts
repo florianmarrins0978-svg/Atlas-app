@@ -128,6 +128,55 @@ async function main() {
     assert.equal(r.trouves[0].chantierId, chantier.id);
   });
 
+  // La visite du 28 décembre 2026 : « Dans le devis de Mme Costa à Vertou… »,
+  // et l'assistant a cherché « Costa Vertou », que ni le nom du client ni celui
+  // du chantier ne portent entier. La ville est dans l'adresse, que l'outil
+  // rendait sans la chercher.
+  const costa = await clientsRepo.creerClient(A, { nom: "Costa", civilite: "mme" });
+  const aVertou = await chantiersRepo.creerChantier(A, { nom: "Massif fleuri" });
+  await chantiersRepo.reprendreChantier(A, aVertou.id, {
+    nom: "Massif fleuri",
+    adresseChantier: "3 impasse des Lavandes, 44120 Vertou",
+    clientId: costa.id,
+  });
+  const aNantes = await chantiersRepo.creerChantier(A, { nom: "Terrasse bois" });
+  await chantiersRepo.reprendreChantier(A, aNantes.id, {
+    nom: "Terrasse bois",
+    adresseChantier: "5 allée des Tilleuls, 44000 Nantes",
+    clientId: costa.id,
+  });
+
+  await cas("« COSTA VERTOU » : le client et sa ville mènent au chantier de cette ville, pas à l'autre", async () => {
+    for (const saisie of ["Costa Vertou", "costa à vertou", "Vertou Costa"]) {
+      const r = (await chercher.executer({ ctx: A, chantierId: null }, { nom: saisie })) as {
+        trouves: { chantierId: string }[];
+      };
+      assert.deepEqual(
+        r.trouves.map((t) => t.chantierId),
+        [aVertou.id],
+        `« ${saisie} » : ${JSON.stringify(r)}`
+      );
+    }
+  });
+
+  await cas("« MME COSTA » : la civilité dite ne cache pas la cliente, rangée sous son seul nom", async () => {
+    const r = (await chercher.executer({ ctx: A, chantierId: null }, { nom: "Mme Costa" })) as {
+      trouves: { chantierId: string }[];
+    };
+    assert.deepEqual(r.trouves.map((t) => t.chantierId).sort(), [aNantes.id, aVertou.id].sort(), JSON.stringify(r));
+  });
+
+  await cas("une ville où elle n'a rien ne rend rien, et une civilité seule non plus", async () => {
+    for (const saisie of ["Costa Rezé", "Mme"]) {
+      const r = (await chercher.executer({ ctx: A, chantierId: null }, { nom: saisie })) as {
+        trouves: unknown[];
+        phrase: string;
+      };
+      assert.equal(r.trouves.length, 0, `« ${saisie} » : ${JSON.stringify(r)}`);
+      assert.match(r.phrase, new RegExp(saisie), "la phrase ne cite pas ce qui a été cherché");
+    }
+  });
+
   await cas("ISOLATION : le Bernard du voisin ne sort jamais", async () => {
     const r = (await chercher.executer({ ctx: A, chantierId: null }, { nom: "Bernard" })) as {
       trouves: { chantierId: string }[];

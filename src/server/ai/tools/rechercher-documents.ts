@@ -4,6 +4,7 @@ import { rechercherFragments } from "../../repositories/documents";
 
 export const rechercherDocuments: Outil = {
   nom: "RechercherDocuments",
+  libelle: "Documents",
   description:
     "Recherche un passage dans les documents de l'entreprise (devis, transcriptions, notes, métadonnées de " +
     "photos) pour le chantier courant. Renvoie toujours la provenance (document, type, passage exact) — " +

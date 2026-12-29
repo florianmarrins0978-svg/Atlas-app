@@ -664,14 +664,14 @@ function propositionCopieDeLigne(resultat: unknown): ResultatLLMAvecOutils {
   const r = resultat as {
     trouve?: boolean;
     raison?: string;
-    lignes?: { ligneId: string; libelle: string; montant: string; client: string | null; numeroDevis: string }[];
+    lignes?: { ligneId: string; libelle: string; montantHt: string; client: string | null; numeroDevis: string }[];
   };
   if (!r.trouve || !r.lignes || r.lignes.length === 0) {
     return { succes: true, type: "texte", texte: r.raison ?? "Aucune ligne de devis ne correspond." };
   }
   if (r.lignes.length > 1) {
     const choix = r.lignes
-      .map((l) => `- ${l.libelle}, ${l.montant} € (${l.client ?? "client non renseigné"}, devis ${l.numeroDevis})`)
+      .map((l) => `- ${l.libelle}, ${l.montantHt} € HT (${l.client ?? "client non renseigné"}, devis ${l.numeroDevis})`)
       .join("\n");
     return { succes: true, type: "texte", texte: `Plusieurs lignes correspondent. Laquelle ?\n${choix}` };
   }

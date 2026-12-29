@@ -29,7 +29,7 @@ existe proposée à sa place, une planche d'abord) :
 
 Le cas de départ, sa première question du jour : un client lui verse 700 € sur
 3 000 € et veut une facture d'acompte. Aujourd'hui l'appli la refuse à un
-particulier (`refusDeLaFactureDAcompte`, `src/lib/facture-d-acompte.ts:42` :
+particulier (`refusDeLaFactureDAcompte`, `src/lib/facture-d-acompte.ts:44` :
 « Un particulier n'en a pas besoin : la facture des travaux suffit. »), et
 demande un devis parti pour en tirer la TVA (`lireTvaDuDevisQuiFaitFoi`,
 `src/server/repositories/devis.ts:623`).
@@ -55,7 +55,7 @@ devient le nom des travaux.
 | | **A**, son bouton | « Facture d'acompte » sous « Règlements reçus », sur la page même de la facture ; sa feuille : le montant (700,00 sur 3 000,00 €), puis le moyen ; l'acompte est noté, « facture F2026-000002 » sous son nom ; le toucher ouvre la page de la facture d'acompte : « Voir la facture » et son envoi | la pastille et la feuille sont des copies de celles de « Règlement reçu » ; l'écran « faite » et la page sont les vrais (`src/app/chantiers/[id]/facture/acompte/[factureDAcompteId]/page.tsx`) |
 | | **B** | rien de neuf sur la facture ; dans « Remplir la facture », la feuille de « Règlement reçu » demande le montant et porte « Faire sa facture d'acompte », allumé ; puis la même page | la vraie feuille, deux éléments ajoutés |
 | Le papier | Sans devis | « FACTURE D'ACOMPTE n° F2026-000002 », « Acompte sur les travaux : Haie de photinias », 583,33 € HT, 116,67 € de TVA, 700,00 € TTC | `composerFactureDAcomptePdf`, sa TVA tirée des lignes de la facture (`categoriesDeLaFacture`, `src/lib/tva-par-taux.ts:39`) et partagée par `partsDeLAcompte` (`src/lib/exigibilite-tva.ts:338`) |
-| | Avec un devis | « Acompte sur le devis n° D-2026-012 », comme aujourd'hui pour un client professionnel | `lignesDeLaFactureDAcompte`, `src/lib/facture-d-acompte.ts:77` |
+| | Avec un devis | « Acompte sur le devis n° D-2026-012 », comme aujourd'hui pour un client professionnel | `lignesDeLaFactureDAcompte`, `src/lib/facture-d-acompte.ts:79` |
 | À la fin | La facture des travaux | toutes ses lignes ; « Acompte, facture F2026-000002 -700,00 € », « Net à payer 2 300,00 € » | `composerFacturePdf`, le règlement portant sa facture d'acompte |
 
 Les scripts qui la refont : `appli/scripts/facture-d-acompte-pour-tous/figer.mts`

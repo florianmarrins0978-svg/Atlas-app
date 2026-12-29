@@ -1,5 +1,6 @@
 "use server";
 
+import { libellesDesSources } from "@/server/ai/tools/registre";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { poserQuestion, type MessageAssistant, type ReponseAssistant } from "@/server/ai/services/assistant-service";
 import { verifierLimite, LIMITES } from "@/server/rate-limit";
@@ -247,5 +248,5 @@ export async function poserQuestionAction(
     }
   }
 
-  return reponse;
+  return reponse.succes ? { ...reponse, sources: libellesDesSources(reponse.sources) } : reponse;
 }

@@ -147,6 +147,7 @@ export default function IdentiteClient({
   aPrevenir,
   declarations,
   compteFranchise,
+  ceQueVousFacturez,
   attestationDeposee: attestationDeposeeInitiale,
   remarquesAttestation,
   servicesALaPersonne: servicesALaPersonneInitiaux,
@@ -184,6 +185,12 @@ export default function IdentiteClient({
    * que sous Franchise en base.
    */
   compteFranchise: React.ReactNode;
+  /**
+   * « Vous facturez » (migration 0262), monté par la page comme les
+   * déclarations, et sous l'un comme sous l'autre régime : la mention de la
+   * facture ne dépend pas de la TVA.
+   */
+  ceQueVousFacturez: React.ReactNode;
 }) {
   const [valeurs, setValeurs] = useState<Identite>(initial);
   /**
@@ -558,6 +565,7 @@ export default function IdentiteClient({
             {compteFranchise}
           </div>
         )}
+        {ceQueVousFacturez}
       </Paquet>
 
       <Paquet titre="Vous joindre">

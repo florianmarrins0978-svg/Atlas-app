@@ -15,6 +15,7 @@ import { regrouperParPiece, type LigneDUnePiece } from "../src/lib/tva-par-taux"
 import { lignesDeLaFactureDAcompte } from "../src/lib/facture-d-acompte";
 import { enEuros } from "../src/lib/euros";
 import { phraseDeLaMethode, reglementDe, type FactureDuDossier } from "../src/lib/dossier-du-comptable";
+import type { CeQueLOnFacture } from "../src/lib/cadre-de-facturation";
 
 // **D'ABORD LE TAUX LE PLUS HAUT** — sa décision du 27 décembre 2026, sur la
 // planche `appli/soignee/tva-acomptes-a-part.html` : « Une facture à deux taux
@@ -233,10 +234,10 @@ cas("aux débits, l'émission déclare chaque taux moins ce que l'acompte a pris
 });
 
 cas("ce qui attend est la TVA de la facture moins ce que ses règlements ont déclaré", () => {
-  const attente = enAttenteDeReglement([{ facture: FACTURE, paiements: [{ date: "2026-12-10", montant: "513.00" }], taux: D }], "encaissements");
+  const attente = enAttenteDeReglement([{ facture: FACTURE, paiements: [{ date: "2026-12-10", montant: "513.00" }], taux: D, regime: "encaissements" }]);
   assert.equal(attente.ttc, "1197.00");
   assert.equal(attente.tva, "124.50");
-  const avant = enAttenteDeReglement([{ facture: FACTURE, paiements: [{ date: "2026-12-10", montant: "513.00" }], taux: PROPORTION }], "encaissements");
+  const avant = enAttenteDeReglement([{ facture: FACTURE, paiements: [{ date: "2026-12-10", montant: "513.00" }], taux: PROPORTION, regime: "encaissements" }]);
   assert.equal(avant.tva, "147.00");
 });
 
@@ -358,6 +359,7 @@ cas("un règlement dit s'il a payé d'abord le taux le plus haut, comme la règl
     chantier: null,
     parTaux: [{ taux: "20.00", ht: 60000, tva: 12000 }, { taux: "10.00", ht: 90000, tva: 9000 }],
     methode,
+    categorie: null,
     ht: 150000,
     tva: 21000,
     ttc: 171000,
@@ -380,15 +382,16 @@ cas("un règlement dit s'il a payé d'abord le taux le plus haut, comme la règl
 });
 
 cas("le registre dit la méthode seulement quand une pièce du registre a payé d'abord le taux le plus haut", () => {
-  const ce = (dAbordLePlusHaut: boolean) => ({ numero: "F2026-000002", client: "Mme Garnier", tvaDue: 0, dAbordLePlusHaut, paiement: null });
+  const ce = (dAbordLePlusHaut: boolean, categorie: CeQueLOnFacture | null = null) => ({ numero: "F2026-000002", client: "Mme Garnier", tvaDue: 0, dAbordLePlusHaut, paiement: null, categorie });
   const acompte = (d: boolean) => ({ acompte: { ht: 42750, tva: 8550 }, facture: ce(d) });
-  const reglement = (d: boolean) => ({ acompte: null, facture: ce(d) });
+  const reglement = (d: boolean, categorie: CeQueLOnFacture | null = null) => ({ acompte: null, facture: ce(d, categorie) });
   const phrase = (
     exigibilite: "encaissements" | "debits",
     reglements: Parameters<typeof phraseDeLaMethode>[0]["reglements"],
     facturesDAcompte: { dAbordLePlusHaut: boolean }[] = [],
-    franchise = false
-  ) => phraseDeLaMethode({ exigibilite, franchise, reglements, facturesDAcompte });
+    franchise = false,
+    vousFacturez: CeQueLOnFacture | null = null
+  ) => phraseDeLaMethode({ exigibilite, vousFacturez, franchise, reglements, facturesDAcompte });
   const ENCAISSEMENTS = "Un acompte ou un règlement paie d'abord la part au taux le plus haut, puis la suivante.";
   const DEBITS = "Un acompte paie d'abord la part au taux le plus haut, puis la suivante.";
   assert.equal(phrase("encaissements", [acompte(true)]), ENCAISSEMENTS);
@@ -403,6 +406,13 @@ cas("le registre dit la méthode seulement quand une pièce du registre a payé 
   assert.equal(phrase("debits", [], [{ dAbordLePlusHaut: false }]), null);
   assert.equal(phrase("encaissements", [acompte(true), reglement(true)], [{ dAbordLePlusHaut: true }], true), null, "en franchise, il n'y a pas de TVA à partager");
   assert.equal(phrase("encaissements", []), null);
+  // Le régime de chaque facture (sa réponse A du 27 décembre 2026) : la TVA
+  // d'une vente est due à sa facture, son règlement ne partage rien.
+  assert.equal(phrase("encaissements", [reglement(true, "biens")], [], false, "les_deux"), null, "le règlement d'une vente a fait parler le registre");
+  assert.equal(phrase("encaissements", [reglement(true, "prestations")], [], false, "les_deux"), ENCAISSEMENTS);
+  assert.equal(phrase("encaissements", [acompte(true)], [], false, "biens"), DEBITS, "chez qui ne vend que des biens, le registre promet un règlement qui partage");
+  // Une prestation d'avant qu'il ne vende plus que des biens : son règlement a partagé.
+  assert.equal(phrase("encaissements", [reglement(true, "prestations")], [], false, "biens"), ENCAISSEMENTS);
 });
 
 if (echecs > 0) {

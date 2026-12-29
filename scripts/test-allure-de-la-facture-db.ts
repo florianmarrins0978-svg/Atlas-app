@@ -185,7 +185,7 @@ async function main() {
     assert.deepEqual(await withEntreprise(b.utilisateurId, b.entrepriseId, (tx) => imagesDesAllures(tx, a.entrepriseId)), []);
     await assert.rejects(
       withEntreprise(b.utilisateurId, b.entrepriseId, (tx) =>
-        tx.insert(alluresDocuments).values({ entrepriseId: a.entrepriseId, document: "devis", etat: "brouillon", reglages: { allure: null, logos: [], places: null, fond: null } })
+        tx.insert(alluresDocuments).values({ entrepriseId: a.entrepriseId, document: "devis", etat: "brouillon", reglages: { allure: null, logos: [], places: null, fond: null, forme: null, formeDuDevis: false, formeQuittee: null } })
       )
     );
   });
@@ -194,7 +194,7 @@ async function main() {
     const ctx = await monter("Une vérité");
     await assert.rejects(
       withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) =>
-        tx.insert(alluresDocuments).values({ entrepriseId: ctx.entrepriseId, document: "devis", etat: "valide", reglages: { allure: null, logos: [], places: null, fond: null } })
+        tx.insert(alluresDocuments).values({ entrepriseId: ctx.entrepriseId, document: "devis", etat: "valide", reglages: { allure: null, logos: [], places: null, fond: null, forme: null, formeDuDevis: false, formeQuittee: null } })
       )
     );
   });

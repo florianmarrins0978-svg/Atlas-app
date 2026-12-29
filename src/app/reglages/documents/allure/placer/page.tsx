@@ -3,7 +3,7 @@ import { colors, font } from "@/lib/design-tokens";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { estProprietaire } from "@/server/autorisation";
 import { sesAllures } from "@/server/repositories/allures-documents";
-import { adresseDe } from "@/lib/reglages-du-papier";
+import { adresseDe, documentDemande } from "@/lib/reglages-du-papier";
 import { typographieDe } from "@/lib/allure-documents";
 import RubriqueReservee from "../../../RubriqueReservee";
 import PlacerClient from "./PlacerClient";
@@ -19,7 +19,7 @@ export const dynamic = "force-dynamic";
  * Sous « L'allure de mes devis », d'où le bouton « Placer sur la page » y mène.
  * Réservé au propriétaire, comme elle : l'adresse se tape.
  */
-export default async function PlacerPage({ searchParams }: { searchParams: Promise<{ document?: string }> }) {
+export default async function PlacerPage({ searchParams }: { searchParams: Promise<{ document?: string; depuis?: string }> }) {
   await garderLaPage();
   const ctx = await getCurrentCtx();
   if (!(await estProprietaire(ctx))) {
@@ -32,7 +32,7 @@ export default async function PlacerPage({ searchParams }: { searchParams: Promi
   }
 
   const [{ reglages, aValider }, demande] = await Promise.all([sesAllures(ctx), searchParams]);
-  const document = demande.document === "facture" ? "facture" : "devis";
+  const document = documentDemande(demande.document);
   const { allure, logos, places, fond } = reglages[document];
 
   return (
@@ -40,7 +40,12 @@ export default async function PlacerPage({ searchParams }: { searchParams: Promi
       <EnTeteEcran
         allure="soignee"
         titre="Placer mon logo"
-        retour={{ href: adresseDe("/reglages/documents/allure", document), libelle: "Retour à L'allure de mes devis" }}
+        // Venu de « Votre tableau », sa flèche l'y ramène (sa règle du 24 décembre 2026 : toujours un retour).
+        retour={
+          demande.depuis === "tableau"
+            ? { href: adresseDe("/reglages/documents/allure/tableau", document), libelle: "Retour à Votre tableau" }
+            : { href: adresseDe("/reglages/documents/allure", document), libelle: "Retour à L'allure de mes devis" }
+        }
       />
       <PlacerClient
         document={document}

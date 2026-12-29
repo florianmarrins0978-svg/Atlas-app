@@ -1,8 +1,7 @@
 "use client";
 
 import { colors } from "@/lib/design-tokens";
-import { enEuros } from "@/lib/euros";
-import { prixAchatsProposes, type PrixAchatCandidat } from "@/lib/prix-achat";
+import { coutEnMots, montantQuIlDit, prixAchatsProposes, TVA_A_DONNER, type PrixAchatCandidat } from "@/lib/prix-achat";
 
 /** Au-delà, la liste couvrirait la ligne suivante : les moins chers suffisent. */
 const PROPOSES_AU_PLUS = 4;
@@ -90,11 +89,18 @@ export default function PrixDAchatDeLaLigne({
                   {c.nom}
                 </span>
               </span>
+              {/* Ce qu'il lui coûte (`montantQuIlDit`) : le TTC en franchise ; sa TVA
+                  à donner, le hors taxes, et le manque se dit dessous. */}
               <span
                 className="flex-none whitespace-nowrap text-right text-[15px] font-bold"
                 style={{ color: colors.ink, fontVariantNumeric: "tabular-nums lining-nums" }}
               >
-                {enEuros(c.prixHt)} HT
+                {coutEnMots(montantQuIlDit(c))}
+                {c.cout === null && (
+                  <small className="block text-[13px] font-semibold" style={{ color: colors.orTexte }} data-atlas="tva-a-donner">
+                    {TVA_A_DONNER}
+                  </small>
+                )}
               </span>
             </button>
           ))}

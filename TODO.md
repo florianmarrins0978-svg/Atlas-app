@@ -2,11 +2,41 @@
 
 Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont sorties, 363 réglées et 47 vieux essais sans trace retirés sur son « Oui » (ses phrases qui n'étaient écrites nulle part ailleurs sont recopiées dans ce document) ; 208 autres, que le tri croit réglées mais qui portent un reste possible, sont restées, marquées « [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ». Elles se relisent telles qu'elles étaient par `git show 553f026:TODO.md`, et un renvoi « `TODO.md` §… » d'un document plus ancien y trouve sa cible.
 
-## ⏳ LE PRIX D'ACHAT ET SA TVA (28 décembre 2026) : PLANCHE PUBLIÉE ; À LUI DE CHOISIR
+## ⏳ LA VISITE GUIDÉE REJOUÉE SUR L'APPLI D'AUJOURD'HUI, ET CE QU'ELLE A FAIT TROUVER (28 décembre 2026) : SUR `main` LE 29 DÉCEMBRE 2026, AVEC LA TVA D'UN PRIX D'ACHAT (`docs/lot-batterie-tva-et-visite.md`)
 
-- Ses demandes : *« je me demande si on peux pas noter aussi la tva que je vais payer qlq part ? »*, *« On peut marquer le prix ht puis le prix avec la tva que je vais payer »*, *« Et quand on la note dans le devis on note le prix ttc direct »*, *« il faut noter prendre le prix ttc lappli prend le prix ht »*. Sa planche : `appli/soignee/tva-du-prix-d-achat.html`. Le détail : `docs/lot-planche-tva-du-prix-d-achat.md`.
-- À lui : le hors taxes puis le TTC sur chaque prix, et la feuille qui donne sa TVA ; l'étiquette déposée depuis la liste (chez qui, puis son prix) ; en franchise, un prix sans TVA connue : A, sa ligne reste « à chiffrer » ; B, chiffrée au hors taxes et dite ; son réglage « Votre TVA ».
-- Puis à coder : le taux d'un prix d'achat (migration, nullable), sa lecture sur chaque ligne d'un devis (`lire-devis-fournisseur.ts`), le coût TTC en franchise et HT sinon, une seule règle sous `prixDepuisAchat` (`src/lib/prix-achat.ts`) et le plan d'arrosage (`src/lib/arrosage/prix-du-plan.ts`).
+Sa réponse : *« 1 Oui et regarde si il y a d'autre chose à corriger / 2 ok »*. Le détail : `docs/lot-visite-sur-main.md`.
+
+| Qui | Quoi |
+|---|---|
+| ~~lui~~ | ~~son « oui » pour la batterie (niveau 3 : la migration 0275), puis son go pour `main`~~ Sa réponse du 29 décembre 2026 : *« Prend la session 6 avec toi et joue la batterie »* : la batterie commune, avec la TVA d'un prix d'achat (`docs/lot-batterie-tva-et-visite.md`) |
+| lui | une ligne qui groupe la taille de haie et son ramassage prend la mesure de la haie (25 ml × 12 € = 300 €), sans le forfait du ramassage (90 €) : comme une grille au ml. Le forfait doit-il s'y ajouter ? |
+| la session qui livre | l'adresse de la visite, une fois sur `main` et publiée (`https://florianmarrins0978-svg.github.io/Atlas-app/visite-guidee.html`) |
+
+Ce qui reste, mesuré et non corrigé (`docs/lot-visite-sur-main.md`, « Ce qui reste ouvert ») :
+- **un retrait écrit au moment même où l'appli se ferme** : sa trace s'efface quand l'écriture part, pour que rien ne s'écrive deux fois (`useRetraits`, `reprendreLesTraces`). Coupée dans la seconde de l'écriture, elle est perdue. La garder jusqu'à la réponse demande que chacun des 19 tiroirs supporte une écriture rejouée : à mesurer tiroir par tiroir.
+- **une trace ne se rejoue qu'au retour sur le même écran** : son écriture est celle de l'écran qui l'a posée.
+- **deux façons d'ouvrir Messages** : `ouvrirAdresse` touche un lien (`src/lib/ouvrir-messagerie.ts`, qui dit pourquoi un seul mécanisme), mais trois gestes passent par `location.assign` (`TransmettreAuClient.tsx:196`, `TransmettreLaFacture.tsx:248` et `:296` : une coordonnée qu'il vient de taper, la facture acquittée). Les navigateurs des suites et de la visite retiennent le lien, pas `location.assign` (`RETENIR_LE_SAUT_VERS_LA_MESSAGERIE`, `scripts/_navigateur.mjs`) : après ces trois gestes, Chromium sans tête ne reçoit plus aucun appui. Les ramener au lien change l'ouverture de Messages sur son téléphone : un lot à part, essayé chez lui.
+- **pas vérifiés** : une trace rejouée par un second compte sur le même téléphone (la clé ne porte que l'adresse et le tiroir, `useRetraits.ts:219` ; la RLS devrait tout refuser) ; un tiroir resté monté quand l'adresse change (`useRetraits.ts:368`).
+- **la réponse de l'assistant n'est pas toujours la même** : l'histoire de la visite s'arrête si elle ne donne pas la ligne de claustra et son prix (`histoire.mjs`), et se rejoue.
+
+## ⏳ LE PRIX DE L'ÉTIQUETTE, TOUCHÉ POUR DEVENIR SON PRIX (29 décembre 2026) : PLANCHE PUBLIÉE, À LUI DE CHOISIR A OU B
+
+- Sa demande, sur sa capture de la feuille du photinia : *« Ça serait bien de pouvoir cliquer sur le prix, là, 35,90, prix sur l'étiquette […] il se met en tant que prix »*. Sa planche : `appli/soignee/prix-de-l-etiquette.html` ; le détail : `docs/lot-planche-prix-de-l-etiquette.md`.
+- À lui : A (la case reste hors taxes, 35,90 € TTC s'y pose ramené à sa TVA) ou B (la case passe en TTC et prend 35,90).
+- Puis à coder : le prix touché, « € HT » dans la case, et 35,90 gardé exact au centime (le hors taxes au centime redonne 10,51 € pour 10,50 € TTC à 10 %).
+
+## ⏳ LE PRIX D'ACHAT ET SA TVA (28 décembre 2026) : SUR `main` LE 29 DÉCEMBRE 2026, APRÈS LA BATTERIE COMMUNE (`docs/lot-batterie-tva-et-visite.md`) ; RESTE SON RÉGLAGE
+
+- Ses demandes : *« je me demande si on peux pas noter aussi la tva que je vais payer qlq part ? »*, *« On peut marquer le prix ht puis le prix avec la tva que je vais payer »*, *« Et quand on la note dans le devis on note le prix ttc direct »*, *« il faut noter prendre le prix ttc lappli prend le prix ht »*. Sa planche : `appli/soignee/tva-du-prix-d-achat.html` ; sa réponse « Parfait code ça », puis « La À ».
+- ~~Puis à coder : le taux d'un prix d'achat, sa lecture sur chaque ligne d'un devis, le coût TTC en franchise et HT sinon, une seule règle sous `prixDepuisAchat`.~~ Codé le 28 décembre 2026 (`docs/lot-tva-du-prix-d-achat.md`, `ARCHITECTURE.md` §791), groupé avec « Une étiquette importée se lit comme scannée ».
+- À lui : son réglage « Votre TVA » (Réglages), assujetti ou en franchise : l'appli suit ce réglage, jamais une supposition.
+- ~~Le total du plan d'arrosage additionne les prix d'achat hors taxes~~ : codé avec le lot ; en franchise, « Total indicatif, TVA comprise » (`baseDuTotal`, `src/lib/arrosage/prix-du-plan.ts`).
+- À une session : une société créée et son premier prix s'écrivent dans deux transactions (`ajouterLEtiquetteAction`, `rangerLeDevisLuAction`, `src/app/reglages/fournisseurs/actions.ts`) ; une panne entre les deux laisse un fournisseur sans prix, et le geste refait en crée un second du même nom. La racine : `prendreLesLignes` en une seule transaction, la création comprise, pour ses quatre appelants.
+- À une session : `lireLEntreprise` (`src/server/repositories/entreprises.ts`) rend `null` quand la ligne de l'entreprise manque, et ses 46 appelants (`getEntreprise`) la supposent par leurs `?.` : `mon-annee.ts:89` et `reglages/identite/page.tsx:97` la lisent alors « assujettie ». Sous `withEntreprise` elle se voit toujours. La racine : qu'elle lève, journalisée, comme `regimeDuCompte` depuis le 28 décembre 2026, et que ses appelants perdent leurs `?.`.
+- À une session, vu par la revue de la batterie commune du 29 décembre 2026 (`docs/lot-batterie-tva-et-visite.md`), déjà vrai sur `main` : rien dans `src/` n'écrit l'historique des prix (`enregistrerPrixHistorique`, `src/server/repositories/historique-prix.ts`, n'a que des suites pour appelants), et l'outil « Vos anciens prix » de l'assistant (`rechercher-historique-prix.ts`) le lit, toujours vide. À trancher : l'écrire là où un prix se pratique, ou retirer l'outil et sa table.
+- À une session, vu le 29 décembre 2026 après la poussée de la batterie commune : le CI de GitHub sur `main` n'a aucune exécution verte dans ses 100 dernières (`gh api "repos/florianmarrins0978-svg/Atlas-app/actions/runs?branch=main&per_page=100&status=success"` : aucune `CI`), alors que la batterie locale est verte (819 et 290). Deux causes lues dans ses journaux, en plus de `test-toucher-une-notification` (plus haut) : « Vérification des types » meurt faute de mémoire (`JavaScript heap out of memory` vers 2 Go, sur `b17e45b52` et `7139e5f96`, pas sur `74b1263b2` : intermittent) ; `test-migration-0277-base-habitee` et `test-migration-0278-base-habitee` rougissent au CI seul depuis `74b1263b2` (« ce qui existait est resté »), vertes dans la batterie. À lire : `.github/workflows/ci.yml` (`npm run typecheck` sans `NODE_OPTIONS`), et ce que la base du CI tient déjà quand ces suites tournent.
+- À lui, sur son téléphone après le déploiement : un vrai devis photographié donne-t-il la TVA de chaque ligne (le vrai modèle ne se joue pas ici).
+- À lui : son « oui » pour la batterie (`npm run verifier:avant-livraison`), puis `main`.
 
 ## ⏳ LA SARL REPRISE GARDE SON SIRET (28 décembre 2026) : LIVRÉ SUR `main` LE 28 DÉCEMBRE 2026 ; RESTE UN GESTE À LUI
 
@@ -21,6 +51,12 @@ Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont so
 - VIES : sa forme vérifiée le 28 décembre 2026 contre le vrai service, par le code (`ARCHITECTURE.md` §783). Depuis son serveur : pas vérifié ici, et rien à lui demander (sa consigne du 29 novembre, plus bas) ; sans réponse, la fiche ne montre aucun n° TVA, le reste marche.
 - ~~La page de confidentialité ne nomme ni le registre des entreprises ni VIES~~ : corrigée le 28 décembre 2026 sur sa demande, version 0.2, avec les dix-sept autres destinataires qu'elle taisait (`docs/lot-confidentialite-destinataires.md`), et figée en version 0.2 dans `versions.ts` à la place de canevas-2, qui disait encore « Atlas ». L'éditeur, l'hébergeur et le contact y sont ceux des conditions générales. La tête, le bandeau et le pied des conditions générales (« ATLAS », « Version 0.1 » sur le texte de la version 7, l'éditeur dit inexistant, le lien vers `essais.html`) corrigés le même jour : ils ne font pas partie du texte accepté (`texteDeLaPage`, `scripts/_texte-page-legale.ts` ; même correction dans `docs/lot-conditions-version-7.md`, réunie à la fusion). Les copies sont tenues : `test-pages-legales-uniques.ts` (l'éditeur, le corps égal à la dernière version, les liens), `test-confidentialite-suit-le-registre.ts` (les destinataires, les durées), `test-nom-cause.ts` (qui lit aussi `public/`).
 - Réglages n'a pas de suite navigateur pour sa fiche du registre (le serveur de la batterie interrogerait le vrai registre) : un faux registre servi par la batterie (`REGISTRE_ENTREPRISES_BASE`) le permettrait, déjà noté plus bas, sous « LE SIRET QUI REPREND L'ENTREPRISE DU REGISTRE ».
+
+## ⏳ LA DICTÉE COUPÉE PAR LA VEILLE, LE SAPIN SOUS LA BONNE LIGNE, LE DÉTAIL SANS DOUBLE (28 décembre 2026) : CODÉ SUR `claude/tender-gauss-3kcubx` ; SON GO POUR LA BATTERIE ET `main`
+
+- Document : `docs/lot-dictee-coupee-et-prix-sous-la-bonne-ligne.md`.
+- À jouer chez lui : redicter sa liste du chêne (le détail ne doit plus redire la liste) ; dicter une minute sans toucher l'écran (l'écran reste allumé).
+- Dette vue en chemin : trois micros (`DicterDansLeDevis.tsx`, `DicterCoordonnees.tsx`, `AssistantSidebar.tsx`) écrivent leur propre `MediaRecorder` au lieu de `magnetophone.ts` ; coupés par la veille, ils envoient ce qui a été capté sans le dire. Les ramener sur le magnétophone, dans leur propre lot.
 
 ## ⏳ LA FACTURE D'ACOMPTE, POUR TOUS SES CLIENTS (27 et 28 décembre 2026) : SA A, CODÉE SUR SA BRANCHE ; À LUI DE CONFIRMER LA 2 SUR SA PLANCHE, PUIS SON GO POUR LA BATTERIE ET `main`
 
@@ -52,7 +88,7 @@ Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont so
 | à lui, s'il le veut | une facture qui écrit « arrosage automatique » compte-t-elle comme le devis accepté ? Aujourd'hui elle ne fait que poser la question (sa « B » du 6 novembre) |
 | à lui, s'il le veut | un rappel sur l'accueil au 1er novembre (« N arrosages à hiverner ») : aujourd'hui, la proposition vit dans Vos clients et sur la fiche ; il se dessine d'abord |
 | limites connues | un devis qui pose un réseau sans écrire « arrosage automatique » (« 9 turbines ») garde la question ; la porte plus visible, « la B » de sa planche (`appli/soignee/porte-de-l-hivernage.html`), est codée |
-| vu en passant, rouge préexistant | `test-fiche-client-e2e`, « un nom de la liste ouvre sa fiche », rougit une fois sur deux à trois, **sur `main` propre aussi** (`04efa5e`, 1 sur 3, même message). Diagnostic posé le 26 décembre : à l'instant où l'écran d'attente part (`attendreLEcranAvecLAdresse`, `scripts/e2e-browser.ts`), le `<main>` du cadre (`CadreApplication.tsx`) est VIDE, ni attente ni fiche, et la fiche est là deux secondes plus tard. Pas reproduit en 20 essais hors de la suite (serveur de production, même geste). Revu le 28 décembre (`docs/lot-sarl-garde-son-siret.md`) : rouge 1 sur 2 sur la base propre `b17e45b`, même message. À trancher dans son lot : un écran blanc réel entre deux écrans, ou une attente du banc incomplète |
+| vu en passant, rouge préexistant | `test-fiche-client-e2e`, « un nom de la liste ouvre sa fiche », rougit une fois sur deux à trois, **sur `main` propre aussi** (`04efa5e`, 1 sur 3, même message). Diagnostic posé le 26 décembre : à l'instant où l'écran d'attente part (`attendreLEcranAvecLAdresse`, `scripts/e2e-browser.ts`), le `<main>` du cadre (`CadreApplication.tsx`) est VIDE, ni attente ni fiche, et la fiche est là deux secondes plus tard. Pas reproduit en 20 essais hors de la suite (serveur de production, même geste). Revu le 28 décembre (`docs/lot-sarl-garde-son-siret.md`) : rouge 1 sur 2 sur la base propre `b17e45b`, même message. **Mesuré le 28 décembre 2026 (batterie commune), image par image** : le toucher part pendant que Next précharge la fiche (préchargement fini à 89 ms) ; l'adresse change à 95 ms sur un `<main>` vide, sans l'écran d'attente de `src/app/clients/[id]/loading.tsx`, et la fiche n'arrive qu'avec la réponse de la navigation (164 à 177 ms). C'est donc un écran blanc réel, aussi long que la réponse du serveur, quand il touche un nom pendant le préchargement ; le banc le lit parce qu'il touche aussitôt la liste affichée. 1 rouge sur 2 à 3, seul comme derrière d'autres suites. À trancher dans son lot, qui touche toute la navigation (montrer l'attente au toucher, `useLinkStatus` de Next 16.4.6), pas dans celui d'un écran |
 | vu en passant, hors lot | enregistrer ses coordonnées range à part la civilité d'un nom qui la portait (« M. Faucher » du jeu de démo) : le titre de la fiche dit ensuite « Faucher » (`src/app/clients/[id]/page.tsx:231` affiche `nom` seul). Voulu ou non : pas vérifié |
 
 ## ⏳ LE MÉTIER DE L'ENTREPRISE, EN BANDEAU DÉROULANT (27 décembre 2026) : LIVRÉ SUR `main` (`34c26ea5a`) ; RESTENT SES CHOIX
@@ -67,19 +103,47 @@ Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont so
 - À faire, par une session, avant la prochaine migration qui contracte la base : le bouton « Chercher les dernières corrections » de Réglages tire `main` puis migre pendant que le serveur tourne (`src/app/reglages/actions.ts`). Avec le veilleur, le serveur est coupé et reconstruit aussitôt ; sans lui, l'ancienne version tourne sur le schéma neuf jusqu'à ce qu'il rouvre l'espace (`src/lib/issue-mise-a-jour.ts`). Pour 0272, un code d'avant 0271 y crée les comptes sans contexte et ses tournées ne voient aucun compte. La racine : ne migrer que pour le code qui sera servi.
 - À faire, par une session, au fil des lots : 78 suites recopient le montage « BEGIN, contexte, COMMIT » (`grep -lE 'BEGIN.{0,3}"\);?\s*$' scripts/*.ts | xargs grep -l "set_config('app.entreprise_id'"` : 79 fichiers, la version commune comprise) ; la version commune est `sousSonContexte` (`scripts/_sous-son-contexte.ts`). Une suite touchée pour autre chose la reprend.
 
-## ⏳ LA TVA D'UNE VENTE DE BIENS (27 décembre 2026) : PLANCHE PUBLIÉE ; À LUI DE CHOISIR
+## ⏳ CE QUE VOUS FACTUREZ (27 décembre 2026) : CODÉ SUR LA BRANCHE, CE QUI RESTE
 
-- La trouvaille 8 de la revue du lot « Ce que vous facturez » : la TVA d'une vente de biens est due le mois de la facture, ou de l'acompte payé avant (CGI, art. 269, 2-a), jamais au paiement. Sa planche : `appli/soignee/tva-d-une-vente.html`. Le détail : `docs/lot-planche-tva-d-une-vente.md`.
-- À lui : A (une seule ligne, cochée, recommandée) ou B (plus de question) chez qui répond « Des ventes de biens » ; chez qui fait « Les deux », le titre « Je reverse la TVA de mes prestations ». Avec sa comptable : une facture « Les deux » comptée comme des prestations.
-- Puis le code, après le lot « Ce que vous facturez » (branche `claude/relaxed-noether-61oz7k`) : une règle pure du mois où la TVA d'une facture est due, selon sa catégorie, lue par le relevé, la plage dorée et le dossier comptable.
+`docs/lot-ce-que-vous-facturez.md`, sur ses planches
+`appli/soignee/ce-que-vous-facturez.html` et `appli/soignee/les-mots-du-devis.html`
+(`docs/lot-planche-ce-que-vous-facturez.md`) et ses choix du 27 décembre 2026
+(« Vous facturez » B ; « Les deux » A ; le papier et le SIRET du client
+proposés ; les mots du devis comme la facture ; « À l'étranger » A ; la TVA
+d'une vente A ; le « Mr. » d'une collectivité retiré). Codé : le réglage « Vous facturez », la question « Cette
+facture », la ligne « Opérations », l'option pour les débits imprimée, BT-23
+dans la Factur-X, le rappel des pénalités du devis aligné, la case « À
+l'étranger » de la fiche, la TVA d'une vente due à sa facture, le SIRET du
+client exigé au 1er septembre 2027, plus de « Mr. » devant une collectivité
+nommée sans pastille, la fiche d'une société ou d'une collectivité sans pastille
+ouverte sur la sienne (sa A). Reste :
+
+| | |
+|---|---|
+| le SIRET du client, la date | codé au 1er septembre 2027 (`JOUR_DU_SIRET_DU_CLIENT`, `src/lib/mentions-manquantes.ts`), date d'une PME, sur sa demande de se renseigner. Posé à sa comptable (question 16 de `appli/soignee/questions-au-comptable.html`) : si elle dit « dès aujourd'hui », la date change, rien d'autre |
+| une entreprise à l'étranger, à la création du chantier | la case n'est que sur la fiche (`src/lib/civilite.ts`, `casesDuClient`) : venu de sa fiche ou reconnu en tapant son nom, la création n'ouvre pas la case SIRET, et la porte qui complète la fiche ne l'écrit pas (`completerSaFicheDeLaSaisie`) ; un client inconnu garde la case SIRET, que l'on peut laisser vide. À lui, s'il veut la case « À l'étranger » là aussi, et son n° TVA seul sur la rangée (pas dessinés) |
+| l'e-reporting d'une entreprise à l'étranger | au 1er septembre 2027, avec la liaison de la plateforme : sa facture part en PDF (`pieceDeLaFacture`), rien ne se transmet encore |
+| la TVA d'une facture « Les deux » | comptée comme des prestations (`regimeDeCeQuiEstFacture`, sa planche) : à confirmer avec sa comptable |
+| la règle des manques chez chaque appelant d'`emettreFacture` | pansement assumé (`src/server/repositories/contrats-entretien.ts`, la facture du passage) : l'écran, l'envoi à l'Urssaf et le passage d'entretien demandent chacun `manquesDeLaFactureAEmettre`. La racine : l'émission refuse elle-même, et les suites qui émettent sur une entreprise incomplète passent par `mettreEnRegle` (`grep -n "emettreFacture(" scripts/*.ts \| cut -d: -f1 \| sort -u \| wc -l` : 68 suites à relire) |
+| la facture d'acompte chez qui fait « les deux » | elle prend « Prestations » d'office, sans question : rien ne se choisit sur un acompte aujourd'hui. À lui, si un acompte de vente de biens se présente |
+| la clause 3 des conditions générales d'origine | elle dit le taux d'un particulier ou d'une entreprise ; pour une mairie, le taux de la commande publique n'y est pas, quand le rappel du devis le dit (`src/lib/conditions-generales.ts`, `TEXTE_ORIGINE_CONDITIONS_GENERALES`). C'est son texte, qu'il a retenu tel quel et que chaque artisan réécrit : à lui |
+| les rangées à cocher | 5 copies du dessin de `ChoixEnPhrases` restent (`docs/doublons-et-rustines.md`) |
+| la facture de Cause qui attend le SIRET et l'adresse | codé (sa réponse du 28 décembre 2026 : « elle attend le siret et l'adresse ») : le paiement se range dans `factures_atlas_en_attente` (migration 0279), sa facture part quand Mon entreprise les porte ou au paiement suivant, datée du jour où elle part, le jour du prélèvement écrit dessus (`src/server/repositories/factures-atlas.ts`). Posé à sa comptable (question 17 de `appli/soignee/questions-au-comptable.html`) : la date, un délai au bout duquel elle part sans, et l'artisan qui ne les donne jamais (compte résilié, Mon entreprise ne s'écrit plus) |
+| ~~la facture de Cause sur un SIRET que le registre n'a pas encore confirmé~~ | codé le 28 décembre 2026 (sa réponse : « on attend ») : elle attend le registre comme ses pièces (`manqueDuSiret`, `src/lib/mentions-manquantes.ts`), part à la confirmation (`reconfirmerLeSiret`), et le réveil de chaque heure redemande au registre (`redemanderLeRegistrePourLaFile`, `src/server/repositories/entreprises.ts`) |
+| ~~le PDF de la facture de Cause~~ | codé le 28 décembre 2026 (sa réponse : « ok retire ») : ni « Lieu des travaux » (`sansLieuDesTravaux`) ni « Net à payer » (`naitPayee`), et sa Factur-X ne dit rien de dû |
+| ~~les factures Cause : où il les voit, et leurs relances~~ | codé le 28 décembre 2026 (sa réponse : « Je choisis à et à ») : « Les factures Cause » en bas des Réglages, pour l'éditeur seul (`src/app/reglages/factures-cause/`), et les relances du réveil de l'heure, trois jours, une semaine, puis chaque mois (`src/lib/relances-facture-cause.ts`, migration 0280) |
+| la facture Cause d'un compte fermé ou en lecture seule, à qui il manque son SIRET ou son adresse | elle attend, et rien ne le relance : il ne peut plus écrire Mon entreprise (`peutCompleterMonEntreprise`). Quand rien ne lui manque, elle part (`emettreLesFacturesEnAttente`, sous l'entreprise). L'éditeur la voit dans « En attente ». À lui, avec sa comptable : une facture sans SIRET, ou rien |
+| la date du SIRET du client, lue dans le texte | l'article est lu (CGI, annexe II, art. 242 nonies A, copie de Légifrance sur codes.droit.org, rédaction du décret 2024-1195) ; la disposition qui fixe sa date, non : Légifrance refuse la lecture automatique. La date vient de la loi 2023-1322, art. 91, et de Service-Public. À vérifier par sa comptable (question 16) ou par lui sur Légifrance |
+| la facture d'un passage d'entretien sans civilité | pas jouée en base : même appel (`siretDuClient`, `factures.ts`) et même relecture à l'émission que la facture sans devis, jouée par `scripts/test-siret-du-client-db.ts` |
 
 ## ⏳ LES PRIX D'UN FOURNISSEUR : SCANNER, IMPORTER, CHANGER, RETIRER PLUSIEURS, AUGMENTER (27 décembre 2026) : SUR `main` LE 28 DÉCEMBRE 2026, AVEC LA MÉTHODE DES TAUX ; RESTENT SON ESSAI DU LECTEUR ET SA QUESTION 1
 
 - Sa planche (`appli/soignee/prix-du-fournisseur.html`) est codée sur la branche `claude/blissful-galileo-6y17q0`, avec le lot de l'étiquette qui la précède : `docs/lot-gestes-des-prix-du-fournisseur.md`, `ARCHITECTURE.md` §782. Ses choix : A pour le prix d'une étiquette ; ni photo ni devis gardés ; « PDF » ouvre aussi Excel.
-- **À jouer sur son espace** : le vrai lecteur d'étiquettes (`lireEtiquette`) sur ses deux photos du photinia, puis « Ajouter, étiquette suivante » qui rouvre l'appareil. Ici, le compte OpenAI de la session est à sec (429 `insufficient_quota`) et le serveur des suites n'a pas de lecteur.
+- **À jouer sur son téléphone** : le vrai lecteur d'étiquettes (`lireEtiquette`) sur ses photos du photinia, puis « Ajouter, étiquette suivante » qui rouvre la porte d'où l'étiquette vient. Ici, le compte OpenAI de la session est à sec (429 `insufficient_quota`) et le serveur des suites n'a pas de lecteur.
+- **Une étiquette importée se lit comme scannée** (sa capture du 28 décembre 2026, `docs/lot-etiquette-importee.md`, `ARCHITECTURE.md` §790), sur `main` le 29 décembre 2026, après la batterie commune (`docs/lot-batterie-tva-et-visite.md`). Puis, à jouer sur son téléphone par le vrai modèle : réimporter sa photo du photinia par « Importer un fichier », puis « Photothèque » (la feuille de l'étiquette doit s'ouvrir, le nom sans le « A - » du passeport), et un vrai devis en photo (toutes ses lignes, gardé sous « Devis »). Et retirer le devis vide que son essai du 28 a gardé. Sa règle du même jour (*« Peux importe par quelle porte je passe »*) : le scan lit aussi un devis, codé sur la même branche ; à jouer aussi sur son téléphone, scanner le photinia (la feuille de l'étiquette) et un vrai devis par « Scanner une étiquette » (gardé sous « Devis », ses lignes lues) ; ~~l'étiquette déposée depuis la liste attend son choix sur `appli/soignee/tva-du-prix-d-achat.html`, puis se code~~ codée le même jour avec la TVA du prix d'achat (§791) ; à jouer aussi sur son téléphone, une étiquette déposée sous la liste (« Chez quel fournisseur ? »).
 - Fusionné le 28 décembre 2026 sur `claude/eager-thompson-3pcx0j`, avec la méthode des taux (niveau 3, migrations 0268 et 0273). La batterie commune, sur son go (« Ok ») : suites base 797 sur 798, navigateur 279 sur 279 ; le rouge, une preuve du mode d'emploi déplacée par la revue, corrigé. Sa correction étant de niveau 3, une seconde batterie sur son « oui » (« Oui lance la batterie et pousse sur main ») : suites base 798 sur 798, navigateur 279 sur 279 au rattrapage, puis `main` (`docs/lot-fusion-methode-d-et-prix-du-fournisseur.md`, « La batterie »).
-- La visite guidée (`appli/visite-guidee.html`) fige encore l'ancienne partie « Prix » d'un fournisseur. Sa réponse aux questions 2 et 4, rapportée par la session 6 le 28 décembre 2026 : « Supprime les vielles phrases et refait la visite guidée » ; la session 6 la fait dans son propre lot, parti de `main`.
-- À lui : sa question 1 (un prix changé ou augmenté reste quand son devis est retiré ; la session conseille de le garder).
+- La visite guidée et les sources déjà écrites (« Lu sur le devis « Devis du 26/12/2026 » du 26/12/2026 ») : sa demande du 28 décembre 2026, « Retire moi les ancien date et corrige la visite guidée », faite dans le lot `docs/lot-dates-et-visite-des-prix.md` (migration 0275, la visite refigée sur l'écran de `main`), puis la visite rejouée en entier sur sa réponse « 1 Oui et regarde si il y a d'autre chose à corriger » (`docs/lot-visite-sur-main.md`, la section ci-dessus). **Attendent son « oui »** pour la batterie (niveau 3, une migration de données) et son go pour `main`.
+- ~~À lui : sa question 1 (un prix changé ou augmenté reste quand son devis est retiré ; la session conseille de le garder).~~ Sa réponse le 28 décembre 2026 : « 2 ok », le prix reste.
 
 ## ⏳ VU PENDANT LE TRI DU 26 DÉCEMBRE 2026 : HORS DE TODO.md JUSQU'ICI, À CORRIGER DANS LEUR PROPRE LOT
 
@@ -102,7 +166,7 @@ Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont so
 | ~~à lui de trancher : un chantier venu d'un devis envoyé reçoit-il le bloc ?~~ | tranché le 26 décembre 2026 : *« dans tous les cas […] mais en aucun cas que ça ne rajoute un travail sur le devis »*. Codé : les ajouts vont à côté du devis (`travaux_en_plus`, migration 0261), sur la fiche et sous chaque feuille d'« Ajouter » (`ARCHITECTURE.md` §773) |
 | ~~à lui de trancher : un travail écrit à la main AVANT qu'un devis parte quitte la fiche quand le devis part~~ | tranché le 27 décembre 2026 : *« Laisse comme ça »*. Son choix 1 du 7 octobre reste (`travauxAffiches`) |
 | ~~à lui de trancher : « Poser » du tiroir et le morceau tenu au doigt posent d'un appui, sans bloc~~ | tranché le 27 décembre 2026 : *« Laisse comme ça »*. L'ajout se fait sur la fiche (`PlanningClient.tsx:2335`, `:1432`) |
-| une session du planning, dans son propre lot | `scripts/test-bloquer-sans-devis-e2e.ts`, « un chantier qui attend, venu d'un devis parti », rouge une fois dans la seconde batterie du 28 décembre 2026 (la carte du 4 janvier 2027 sans la fiche ni le nom du chantier, en 15 s), vert seul trois fois et vert dans la première batterie, même code et même décor : cause non trouvée ; la reprendre en rejouant la suite derrière les 35 suites navigateur qui la précèdent dans la batterie (`docs/lot-fusion-methode-d-et-prix-du-fournisseur.md`, « La seconde batterie ») |
+| ~~une session du planning, dans son propre lot~~ | fait le 28 décembre 2026 par la batterie commune des sessions 5, 7 et 8 : `test-bloquer-sans-devis-e2e.ts` rougissait derrière `test-acompte-coche-e2e.ts`, qui laisse un chantier terminé sans date ; « En attente d'un jour » le proposait, et le calendrier ne le peignait plus une fois posé. Un chantier fini n'attend plus de jour (`estFini`, `getPlanificationEtat`) ; rejouée derrière les 35 suites qui la précèdent, elle est verte (`docs/lot-batterie-commune-28-decembre.md`) |
 | à lui, à essayer | une fois sur `main` : « Un client », un client choisi, deux travaux, « Poser », puis sa fiche d'intervention ; un chantier venu d'un devis, choisi sous « En attente d'un jour », avec un travail de plus : sur sa fiche, les lignes du devis sans croix, le travail avec la sienne ; « Poser » d'un devis envoyé (« Signe sur son lien ») avec un travail ; un devis expiré, un travail écrit, « Relire le devis » puis « Continuer » : le travail est toujours là |
 
 ## ⏳ FICHE DE SÉCURITÉ, RETOUR ET CONTRAT FIGÉS : CE QUE LES LOTS DES 26 ET 27 DÉCEMBRE 2026 LAISSENT À TRANCHER
@@ -121,26 +185,25 @@ Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont so
 | le nombre de travailleurs d'une fiche neuve part du nombre d'équipes du planning, puis devient le nombre de présents dès que l'équipe change ; le PDF l'imprime « de l'entreprise » ; et une personne posée au planning mais absente de l'équipe de la fiche n'est jamais appelée à signer la lecture | lui | ce que ce nombre compte, et si l'équipe du planning doit entrer dans la fiche |
 | la maison est désormais barrée sur le PDF comme à l'écran : la session a pris l'écran pour modèle en écrivant les mesures une fois (`FORME_DES_MARQUES`, `src/lib/croquis-securite.ts`) | lui | la garder ; le rectangle seul, s'il le préfère, change aux deux endroits d'un coup |
 
-## ⏳ UNE ENTREPRISE À L'ÉTRANGER (27 décembre 2026) : PLANCHE PUBLIÉE ; À LUI DE CHOISIR
-
-- Sa réponse : *« Je peux avoir des clients d'entreprise à l'étranger, oui. C'est hyper rare, mais ça peut arriver. »* Sa planche : `appli/soignee/entreprise-a-l-etranger.html`. Le détail : `docs/lot-planche-entreprise-a-l-etranger.md`.
-- À lui : A (une case « À l'étranger » sous les numéros) ou B (deux pastilles sous la civilité).
-- Puis, dans le lot du cadre de facturation : la fiche le retient ; une entreprise à l'étranger n'a ni case SIRET, ni SIRET exigé, ni passage par la plateforme (sans quoi l'annuaire la refuserait faute de SIRET, sur la branche `claude/relaxed-noether-61oz7k`). Son e-reporting, au 1er septembre 2027 : avec la liaison de la plateforme.
-
-## ⏳ CE QUE VOUS FACTUREZ, ET LES MOTS DU DEVIS (26 décembre 2026) : SES CHOIX DU 27 DÉCEMBRE ; À CODER
-
-- Ses planches : `appli/soignee/ce-que-vous-facturez.html` et `appli/soignee/les-mots-du-devis.html`. Le détail : `docs/lot-planche-ce-que-vous-facturez.md`.
-- Ses choix du 27 décembre 2026 : « Vous facturez » B ; « Les deux » A ; le papier proposé ; le SIRET d'une entreprise exigé (reste à lui : dès aujourd'hui ou au 1er septembre 2027) ; les mots du devis comme la facture.
-- Puis le lot de code : le réglage, la question sur la facture, le code du cadre de facturation (BT-23) dans la Factur-X, les mentions du papier, et la TVA d'une vente de biens exigible à la livraison.
-
-## ⏳ REPRENDRE SON DEVIS : TOUTES SES PHRASES EN COULEUR, ET SA FORME EN TABLEAU (26 décembre 2026) : PLANCHE FINIE ; À LUI DE LA VALIDER
+## ⏳ REPRENDRE SON DEVIS : TOUTES SES PHRASES EN COULEUR, ET SA FORME EN TABLEAU (26 décembre 2026) : LOTS 1 ET 2 SUR LA BRANCHE, BATTERIE ET `main` SUR SON GO
 
 - Sa planche : `appli/soignee/reprendre-son-devis.html`. Le détail, le verdict et ce que le code devra trancher : `docs/lot-planche-reprendre-son-devis.md`.
-- La racine : la lecture ne rend qu'une phrase, le `pied`, qui tombe dans « Notes / conditions » (`src/lib/conditions-documents.ts:271`) ; un seul texte posé, tenu dans l'en-tête (`bornerTexte`, `src/lib/places-du-papier.ts:957`).
+- ~~La racine : la lecture ne rend qu'une phrase, le `pied`, qui tombe dans « Notes / conditions » ; un seul texte posé, tenu dans l'en-tête.~~ Corrigée par le lot 1 (27 décembre 2026, `docs/lot-forme-cause-toutes-les-phrases.md`, `ARCHITECTURE.md` §787) : la lecture rend ses phrases (`phrases`, `src/server/ai/services/lire-allure-devis.ts`), six textes posés en haut ou sous les lignes (`textes`, `src/lib/places-du-papier.ts`).
 - Ses décisions : un tableau prêt dans l'appli (26 décembre) ; puis ses colonnes lues sur son devis, tout intitulé réécrivable, chaque phrase gardée ou retirée (27 décembre). « Virement, chèque, espèces » était son réglage.
 - Ses remarques suivantes du 27 décembre, dans la planche : la référence par ligne (donnée neuve, copiée du prix fournisseur), la poignée qui agrandit logo et phrases, la case TVA par taux gardée et supprimable.
-- À lui : valider la planche finie (le code attend, sa consigne du 27 décembre) ; les colonnes que l'appli n'a pas (Remise, Référence, Code) gardées vides ou retirées d'office.
-- Puis deux lots de code : la forme Cause (la lecture rend toutes les phrases, plusieurs textes posés, la phrase posée n'est plus recopiée dans les notes, pas de fond quand la photo n'en a pas), puis le tableau en cases (la lecture rend les colonnes, une règle pure les range, la référence sur la ligne, la case TVA par taux, le réglage de la forme et des mesures, une seconde mise en page dans `src/server/pdf/document-commun.ts`).
+- Planche validée le 27 décembre : les colonnes que l'appli n'a pas (Remise, Référence, Code) restent vides, comme lues, et se retirent d'un toucher.
+- Lot 1, la forme Cause : fait sur `claude/pensive-noether-enq6ik` (toutes les phrases lues, plusieurs textes posés, chacun gardé ou retiré, la phrase posée n'est plus recopiée dans les notes). Niveau 3 : `npm run verifier:avant-livraison` sur son « oui », puis `main`.
+- ~~À lui : « pas de fond quand la photo n'en a pas » (la planche) contre *le fond que la photo ne montre pas reste le sien*.~~ Sa réponse du 27 décembre 2026, « 2 oui » : une page sans fond éteint le sien, à sa place (`"aucun"`, `placesDeLaPhoto`, `src/lib/logo-de-la-photo.ts`).
+- ~~À lui : sur un devis de deux pages, le texte du bas en bas de la première page, ou sur la dernière, sous le total.~~ Sa réponse du 27 décembre 2026 : *« La phrase sous le total »* (`sousLeTotal`, `src/lib/places-du-papier.ts`).
+- À lui : *« la mettre où il voudra »* tient en haut de la page et sous le total ; une phrase posée sur les lignes ou le total descend sous lui (`sousLeTotal`, `src/lib/places-du-papier.ts`), et le tiers du milieu reste aux lignes (`bornerTexte`). La poser par-dessus ses lignes : à dessiner d'abord.
+- À jouer sur son espace : la consigne `phrases` par un vrai modèle, `npx tsx scripts/eprouver-phrases-de-la-photo.mts` (pas jouée ici, crédit OpenAI de la session épuisé).
+- ~~Lot 2, le tableau en cases : la lecture rend les colonnes, une règle pure les range, la référence sur la ligne, la case TVA par taux, le réglage de la forme et des mesures, une seconde mise en page dans `src/server/pdf/document-commun.ts`.~~ Codé le 27 décembre 2026 sur `claude/pensive-noether-enq6ik` (`docs/lot-tableau-en-cases.md`, `ARCHITECTURE.md` §788). Niveau 3 : `npm run verifier:avant-livraison` sur son « oui », puis `main`.
+- À jouer sur son espace : la consigne `tableau` par un vrai modèle, `npx tsx scripts/eprouver-tableau-de-la-photo.mts` (pas jouée ici : OpenAI répond 429, crédit épuisé).
+- ~~À lui : la facture en cases, A (le tableau du devis) ou B (le sien) : `appli/soignee/la-facture-en-cases.html`, `docs/lot-planches-reference-et-facture.md`. Avec son choix, le mot « pareils » de « L'allure de mes devis », faux quand le devis est en cases et la facture non (`factureCommeLeDevis` ignore la forme) : A le rend vrai, B demande de comparer la forme.~~ Sa réponse du 28 décembre 2026 : *« Pour la facture faut mettre à la fois la A et la B »*. Codée le 28 décembre 2026 sur `claude/pensive-noether-enq6ik` (`docs/lot-la-facture-en-cases.md`, `ARCHITECTURE.md` §789) ; « pareils » compare la forme (`factureCommeLeDevis`). Niveau 3 : batterie sur son « oui », puis `main`.
+- ~~À lui : taper une référence sur une ligne, A (une case Réf.) ou B (sous la ligne) : `appli/soignee/sa-reference-sur-la-ligne.html`. Seulement quand son tableau a une colonne qui montre la référence.~~ Sa réponse du 28 décembre 2026 : la A, seulement en cases avec une colonne Réf. Codée le même jour, sur le devis et la facture (`docs/lot-la-facture-en-cases.md`).
+- ~~À lui : ses coordonnées s'impriment au pied de la dernière page du devis en cases, pas de chaque page.~~ Corrigé le 27 décembre 2026 comme sa planche et le devis de son fournisseur : au bas de chaque page (`poserLeBasDePage`, `src/server/pdf/document-commun.ts`).
+- Ses coordonnées au bas du devis en cases, au delà de 545 caractères (une adresse de 370 lettres) : à 5 points, une quatrième ligne monte de quelques points dans la place des textes posés (`HAUT_DU_PIED_DE_PAGE`) ; le corps du devis reste au-dessus (`scripts/test-tableau-en-cases-pdf.ts`), un texte posé tout en bas la toucherait. Le remède : la borne basse des textes posés suit le haut de ses coordonnées, dans le PDF (`sousLeTotal`, `bornerTexte`) et dans « Placer » à la fois.
+- ~~L'étape « Lu » de la planche, son devis donné avec chaque partie encadrée.~~ Codée le 27 décembre 2026 (`SaPageLue`, `cadresLus`) : la consigne `tableau` rend le cadre de chaque partie. À jouer sur son espace avec le reste de `tableau` : `npx tsx scripts/eprouver-tableau-de-la-photo.mts`.
 
 ## ✅ LE DOSSIER DIT LA MÉTHODE DES TAUX (27 décembre 2026) : SA RÉPONSE « A », ET LA LIGNE DE L'EXCEL ; SUR `main` LE 28 DÉCEMBRE 2026
 
@@ -586,14 +649,14 @@ Sa plainte, capture à l'appui : *« J'ai donné cette photo pour qu'il reprenne
 
 **Reste ouvert, à lui de trancher** :
 
-- ~~**un nom d'entreprise NU au bas de page passe encore**~~ **tranché le 18 décembre 2026** (*« La 1 avec la possibilité de tout modifier ou supprimer »*) : la photo reprend le bas de page, il le modifie ou l'éteint sur « Ce qui s'imprime ».
+- ~~**un nom d'entreprise NU au bas de page passe encore**~~ **tranché le 18 décembre 2026** (*« La 1 avec la possibilité de tout modifier ou supprimer »*) : la photo reprend le bas de page, il le modifie ou l'éteint sur « Ce qui s'imprime ». **Depuis le 27 décembre 2026**, la photo ne remplit plus le bas de page : chaque phrase se pose sur la page, et il la retire sur « Placer mon logo » (`ARCHITECTURE.md` §787).
 - **ce que d'anciennes photos ont déjà écrit reste en base** : un IBAN ou une adresse d'un autre dans ses moyens de paiement ou son bas de page. Aucune migration : rien ne distingue son propre IBAN de celui d'un autre. L'écran des conditions montre une ancienne valeur de paiement en pastille de plus (`ConditionsClient.tsx`) ; son bas de page, lui, se relit sur l'écran des conditions. Pas vérifié sur sa base.
 
 Trouvé par le banc (`docs/essais-photo-reprend-le-logo.md`, §5), en rejouant TELLE QUELLE la lecture de production (`lire-allure-devis.ts`) sur 25 documents, gpt-4o et gpt-5.5. Défauts déjà dans l'appli, indépendants du logo :
 
 | Défaut | Mesuré | Correction proposée |
 |---|---|---|
-| bas de page = SIRET, adresse, RCS du document photographié | 8 sur 25 (les deux modèles) | refuser un `textePied` qui porte SIRET, SIREN, RCS, capital, adresse, téléphone ou e-mail |
+| bas de page = SIRET, adresse, RCS du document photographié | 8 sur 25 (les deux modèles) | refuser une phrase (un `textePied` jusqu'au 27 décembre 2026) qui porte SIRET, SIREN, RCS, capital, adresse, téléphone ou e-mail |
 | un IBAN dans `moyensPaiement` | 5 sur 25 avec gpt-5.5, dont un IBAN complet avec son BIC | refuser IBAN, BIC et tout numéro de compte |
 | « TVA non applicable, art. 293 B » pris comme bas de page | 2 | refuser : la mention vient de son réglage de TVA (`franchise-tva.ts`) |
 | bas de page sans sens (« Page 1 », « Signature ») | 3 à 6 | refuser |
@@ -2126,8 +2189,8 @@ suivant : le risque vit surtout **sur un chantier mal couvert**, où un moyen de
 paiement ou une date peut revenir en arrière sans qu'il le voie. Pas vérifié
 sur son téléphone. Racine à corriger : n'envoyer que le champ changé (ou
 enchaîner les enregistrements), avec un test rouge d'abord. Argent : niveau 3,
-donc une batterie, sur son « oui ». La visite (`figer-neufs.mjs`) le contourne
-en laissant chaque champ s'enregistrer avant le suivant.
+donc une batterie, sur son « oui ». La visite (`histoire.mjs`, `enregistrer`)
+le contourne en laissant chaque champ s'enregistrer avant le suivant.
 
 **Corrigé le 22 novembre, sur son « oui »** : l'écran n'envoie que le champ
 changé, et le dépôt le pose sur la ligne lue en base, verrouillée. Vu rouge en
@@ -2258,12 +2321,13 @@ de l'écran.
 
 ## ⚠️ VISITE GUIDÉE : CE QUI RESTE À RÉPARER DANS SES ÉCRANS FIGÉS (vu le 21 novembre 2026)
 
-- **Ce qui REFAIT les écrans ajoutés le 21 au soir existe** (fiche de
-  sécurité jusqu'au PDF, véhicules, portes des Réglages) :
-  `appli/scripts/visite-guidee/donnees.ts`, `figer-neufs.mjs`,
-  `composer-neufs.mjs`, mode d'emploi dans son `LISEZ-MOI.md`. Il demande une
-  base de démonstration neuve, donc son « oui ». Les 95 écrans d'origine, eux,
-  n'ont toujours pas leur script (ligne suivante). **Piège :** `donnees.ts`
+- **Ce qui REFAIT toute la visite existe depuis le 28 décembre 2026** :
+  `appli/scripts/visite-guidee/histoire.mjs` rejoue l'histoire jour par jour,
+  base et appli à l'heure de l'histoire, sur la base locale `atlas_test`
+  (`donnees.ts` pour ce qui ne se tape pas), puis pose chaque écran ; mode
+  d'emploi dans son `LISEZ-MOI.md`. `figer-neufs.mjs`, `composer-neufs.mjs` et
+  `fournisseurs.mjs`, qui n'en refaisaient qu'une part, sont retirés.
+  **Piège :** `donnees.ts`
   est sous `appli/`, que `npm run niveau` classe au niveau 1, mais
   `tsconfig.json` le vérifie avec tout le projet. Deux erreurs de types y ont
   été vues le 21 avant de partir : toute retouche se vérifie par
@@ -2272,12 +2336,10 @@ de l'écran.
   `appli/scripts/visite-guidee/parcourir.mjs` (la visite au doigt à quatre
   largeurs, les essais enchaînés, les boutons muets, le guide chronométré à
   chaque étape). À jouer après toute retouche de la visite.
-- **Le script qui la refait manque** (`scripts/planche-figee/visite-guidee/`,
-  jamais enregistré : l'entrée ci-dessous le dit). **Le plus court** : si la
-  session qui a fait la visite (`claude/sleepy-sagan-gq6c0x`) est encore
-  ouverte, lui faire enregistrer ce dossier. Sinon le réécrire, sur une base de
-  démonstration neuve, donc sur son « oui ». `verifier:memoire` ne pouvait pas
-  le voir : il ne lit ni les `.sh` ni un nom de fichier cité sans son dossier.
+- ~~**Le script qui la refait manque**~~ **réécrit le 28 décembre 2026**
+  (`histoire.mjs`, ligne précédente). Celui d'origine
+  (`scripts/planche-figee/visite-guidee/`) est resté sur la branche
+  `claude/focused-gates-9m90x9`, jamais sur `main`.
 - ~~**Le trait d'or sous l'onglet ouvert** de la fiche d'un client n'est juste
   qu'à 390 points de large~~ **réglé le 21 au soir dans la visite entière**
   (`recalerLesOnglets`, repris de la seconde proposition). La première
@@ -2288,12 +2350,12 @@ de l'écran.
   crans sur ce qu'elle montre. **Pas vérifié dans l'appli elle-même** : si la
   même liste s'ouvre déjà défilée chez lui, sur ordinateur, avec une carte en
   tête, c'est un défaut de `src/`, à regarder sur son espace.
-- **Les chantiers de l'accueil sont datés de juillet** quand l'histoire de
-  Mme Costa est en novembre. Cela demande de rejouer la base.
-- **La visite entière demande une image qui n'existe pas en ligne** : ses
-  écrans du devis préchargent `/images/devis-note-chez-le-client.jpg` à la
-  racine du site, qui répond 404 (mesuré en ligne le 21 novembre). Rien ne
-  s'affiche de travers pour l'instant ; à corriger quand la visite se refait.
+- ~~**Les chantiers de l'accueil sont datés de juillet**~~ **réglé le
+  28 décembre 2026** : `donnees.ts` les glisse à la fin d'octobre, avant
+  l'histoire de Mme Costa.
+- ~~**La visite entière demande une image qui n'existe pas en ligne**~~
+  **réglé le 28 décembre 2026** : un écran figé ne garde plus aucun lien de
+  préchargement (`corps()`, `scripts/planche-figee/figer.mjs`).
 
 ## ⏳ UNE PLANCHE À REGARDER : LA VISITE GUIDÉE DU SITE (20 novembre 2026)
 
@@ -2341,10 +2403,10 @@ tranche de fiction de l'ARCEP (06 39 98, 02 61 91), domaine réservé
 dix-neuf rubriques des Réglages libres). Chaque écran est le vrai écran de
 l'appli bâtie, joué pour de vrai sur la base de démonstration
 (`scripts/planche-figee/visite-guidee/tout.sh` refait tout, de la dictée au
-dossier du comptable). Retour : `docs/visite-guidee.md`. **Corrigé le
-21 novembre : ce dossier n'a jamais été commité** (ni `tout.sh`, ni
-`histoire.mjs`, ni `parcourir-visite.mjs`) ; refaire la visite demande de
-réécrire son parcours.
+dossier du comptable). Retour : `docs/visite-guidee.md`. **Ce dossier est
+resté sur la branche `claude/focused-gates-9m90x9`**, jamais sur `main` ; le
+parcours est réécrit le 28 décembre 2026
+(`appli/scripts/visite-guidee/histoire.mjs`).
 
 **Le début revu, retenu le 21 au soir et porté sur toute la visite** :
 `appli/visite-guidee-le-debut.html` reste comme planche ; la visite compte
@@ -2369,8 +2431,8 @@ disponible ici » est retiré du ticket lu. Et partout, l'exemple
 « 06 12 34 56 78 » des champs devient « 06 39 98 00 00 ».
 
 **Sa demande du soir, faite** : entrer dans la fiche d'un client. Mme Costa a
-une histoire jouée avant la visite (`histoire.mjs`, non enregistré lui non
-plus) : devis signé, retour
+une histoire jouée avant la visite (`histoire.mjs`, réécrit le 28 décembre
+2026) : devis signé, retour
 d'intervention, facture envoyée et due ; sa fiche montre Devis, Factures, et
 « Dernier devis » avec « + 10 % ». **Les retours d'intervention ne sont pas sur
 la fiche du client** dans l'appli : la visite les montre dans Terminés. Les y
@@ -4512,8 +4574,9 @@ pour un particulier et une mairie. **Rien n'est codé.** Reste, dans l'ordre :
 
 1. ~~**le lot Factur-X**~~ **CODÉ LE 5 NOVEMBRE** (branche `lot/facture-x`,
    `ARCHITECTURE.md` §555) : une entreprise reçoit une Factur-X, jugée par les
-   règles EN 16931 officielles et veraPDF. Reste dans ce lot : les règles
-   françaises de XP Z12-012, non vérifiables ici ; et le rappel au patron que
+   règles EN 16931 officielles et veraPDF. ~~Les règles françaises de XP Z12-012~~
+   tenues (BR-FR-05 et BT-49 le 26 décembre 2026, BT-23 le 27 décembre ; voir « la Factur-X
+   échoue sur 5 règles françaises », plus bas). Reste dans ce lot : le rappel au patron que
    **son adresse dans Mon entreprise doit porter le code postal**, sinon la
    facture repart en PDF ordinaire (journalisé, pas affiché) ;
 2. ~~**le branchement**~~ **CODÉ LE 5 NOVEMBRE** (`ARCHITECTURE.md` §555,
@@ -4607,6 +4670,60 @@ pour un particulier et une mairie. **Rien n'est codé.** Reste, dans l'ordre :
      manquement, faillite) ; réversibilité gratuite des données sous 3 mois ;
      responsabilité plafonnée à ce que Cause a payé sur 12 mois ; prélèvement
      SEPA ou carte ; Cause garantit Super PDP contre un usage non conforme ;
+   - **revérifié le 26 décembre 2026** (`docs/facture-electronique-plateforme-comprise.md`,
+     « Revérifié le 26 décembre 2026 ») : l'entreprise au registre officiel
+     (SIREN 853 322 915, active, dirigeants Ottenwaelter et Pontet), son site
+     confirmé par France Num ; **à lui** : relire la liste officielle des
+     plateformes (impots.gouv.fr en maintenance d'ici) et les annonces légales
+     (refusées aux robots), puis créer le compte d'essai, sans sa vraie
+     entreprise ni la réception (la portabilité la retirerait de Pennylane) ;
+   - **la Factur-X échoue sur 5 règles françaises** (26 décembre 2026,
+     `docs/facture-electronique-plateforme-comprise.md`, « La Factur-X de
+     Cause devant les règles françaises ») : ~~trois notes codées à couper~~
+     **faites le 26 décembre** (`docs/lot-notes-codees-factur-x.md`) ;
+     ~~le cadre de facturation BT-23~~ **codé le 27 décembre**
+     (`docs/lot-ce-que-vous-facturez.md` : le réglage « Vous facturez », sans
+     réponse d'office, la facture l'attend ; « Cette facture » chez qui fait
+     les deux, « Prestations » par défaut) ; ~~l'adresse de l'acheteur
+     BT-49~~ **codée le 26 décembre** (sa décision A : lue dans l'annuaire de
+     la plateforme reliée depuis le SIRET, sans case ; éprouvée contre la
+     fausse plateforme). **Pas
+     éprouvée contre un vrai annuaire** : aucune plateforme n'est offerte
+     tant que la liaison Super PDP par bouton OAuth n'est pas faite (planche
+     d'abord, plus haut). Ce lot-là jouera, sur son bac à sable, ce que
+     l'annuaire rend pour Tricatel (une adresse `315143296_…`) et pour un
+     SIREN qu'il ne connaît pas (une liste vide, ou un 404 que Cause dirait
+     « ne répond pas »). Les règles françaises de la
+     FNFE sont jouées par `scripts/test-facture-x.ts` et, sur la facture
+     émise depuis l'écran, par `scripts/test-facture-x-de-l-ecran-e2e.ts`
+     depuis le 26 décembre : elles ne refusent plus rien depuis le
+     27 décembre (la liste `ENCORE_REFUSE` est supprimée). **Sa question du
+     26 décembre (« seulement ces trois choix ? ») a sa réponse lue** : la loi
+     (242 nonies A, I, 8° bis de l'annexe II du CGI) et la norme (BR-FR-08)
+     n'en connaissent que trois ; une facture sans fourniture porte S
+     (`docs/facture-electronique-plateforme-comprise.md`, « Le cadre de
+     facturation, lu dans la norme ») ;
+   - **les autres mentions neuves du même article, absentes de Cause**
+     (relues le 26 décembre 2026 ; à émettre au 1er septembre 2027,
+     `docs/check-up-legal-documents.md`) : le SIREN du client sur une facture
+     d'entreprise (1°), exigé au 1er septembre 2027 (codé le 27 décembre 2026 sur
+     la branche `claude/relaxed-noether-61oz7k`, `siretDuClientManque` ; la date
+     posée à sa comptable, question 16) ; ~~*« Option pour le
+     paiement de la taxe d'après les débits »* (11° bis), jamais imprimée~~
+     **imprimée depuis le 27 décembre** quand la facture porte de la TVA et
+     des prestations (`mentionsDeTva`) ; l'adresse de
+     livraison (7° bis), que le lieu des travaux couvre sans doute, à
+     confirmer. Avec le lot du cadre de facturation : même article, même
+     planche ;
+   - ~~**le rappel des pénalités sur le devis n'a pas les mots de la facture**~~
+     **aligné le 27 décembre** sur sa planche (*« La planche rappel des
+     pénalité me vas »*) : le devis dit la phrase de la facture
+     (`phraseDuRetard`), sans les 40 € pour un particulier. L'entrée d'origine :
+     pour une entreprise et un particulier (« pénalités au taux de… » contre
+     « une pénalité au taux de… est exigible », `lignesConditionsDevis`) :
+     le commentaire disait « mot pour mot ». Seul le taux d'une mairie est
+     aligné (26 décembre 2026). Aligner les mots change le devis de tous :
+     à lui ;
    - **assurance RC pro et cyber** (projet Dattak par Assur'Up, reçu le
      26 novembre, valable jusqu'au 23 février 2027) : 833,81 € TTC par an,
      plafond 250 000 € toutes garanties confondues, franchise 1 000 €. Ses

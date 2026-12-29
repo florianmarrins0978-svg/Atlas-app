@@ -4,7 +4,8 @@ import { exigerEcran } from "@/server/garde-action";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { getChantier, reprendreChantier } from "@/server/repositories/chantiers";
 import { trouverOuCreerClient, mettreAJourClient, completerSaFicheDeLaSaisie } from "@/server/repositories/clients";
-import { canalRetenu, type CanalClient } from "@/lib/canal-client";
+import type { CanalClient } from "@/lib/canal-client";
+import { ceQuiVaSurSaFiche } from "@/lib/saisie-fiche-client";
 import { nomDuChantier } from "@/lib/nom-chantier";
 import type { CiviliteClient } from "@/lib/civilite";
 import { jourIso } from "@/lib/jour";
@@ -71,19 +72,10 @@ export async function reprendreChantierAction(
 
     const nomClient = data.nomClient?.trim();
     // Un numéro qui ne joint personne se refuse (sa capture du 7 octobre 2026).
-    const lu = telephoneLu(data.telephone);
-    if (lu === null) return { ok: false, raison: "Le téléphone a 10 chiffres." };
-    const telephone = lu || undefined;
-    const email = data.email?.trim() || undefined;
-
-    // Un canal sans la coordonnée correspondante est un cul-de-sac : l'envoi
-    // s'annoncerait possible puis échouerait au dernier moment. Même règle
-    // qu'à la création.
-    const canal = canalRetenu(data.canal, { telephone, email });
-
-    // « Si différente de l'adresse du chantier » — alors identique par défaut.
-    // C'est ce que l'écran promet sous ce champ, et le patron l'a lu ainsi.
-    const adresseDuClient = data.adresseClient?.trim() || data.adresseChantier?.trim() || undefined;
+    if (telephoneLu(data.telephone) === null) return { ok: false, raison: "Le téléphone a 10 chiffres." };
+    // Le reste de sa fiche se lit comme à la création, par la même règle.
+    const saFiche = ceQuiVaSurSaFiche(data);
+    const { telephone, email, canalCommunication: canal, adresse: adresseDuClient } = saFiche;
 
     let clientId: string | null | undefined;
     if (nomClient) {
@@ -124,14 +116,7 @@ export async function reprendreChantierAction(
     // Ses numéros vont sur SA fiche par la porte de la création : le vide seul
     // se complète (`completerSaFicheDeLaSaisie`).
     const sonClient = chantier.clientId ?? clientId;
-    if (sonClient) {
-      await completerSaFicheDeLaSaisie(ctx, sonClient, {
-        civilite: data.civilite,
-        siret: data.siret,
-        numeroTva: data.numeroTva,
-        codeService: data.codeService,
-      });
-    }
+    if (sonClient) await completerSaFicheDeLaSaisie(ctx, sonClient, saFiche);
 
     // **LE NOM SE RECALCULE, SINON LA LIGNE NE CHANGE PAS.** C'est le défaut
     // qu'il a signalé : « Chantier du lundi 17 août » est le nom fabriqué faute

@@ -3,6 +3,7 @@
 import { useRef, useState, useTransition } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import CarteChoix from "@/components/atlas/reglages/CarteChoix";
 import { colors, font, voile } from "@/lib/design-tokens";
 import {
@@ -18,9 +19,19 @@ import { ecrireNumero } from "@/lib/numero-documents";
 import { ACCEPT_PHOTOS_OU_PDF } from "@/lib/exif";
 import { logoPret } from "@/components/atlas/logo-pret";
 import { logoEnPng, preparerLeDocument } from "@/components/atlas/photo-du-devis";
-import { decouperLeLogo, type CadreDeLaPage } from "@/lib/logo-de-la-photo";
+import SaPageLue from "@/components/atlas/reglages/SaPageLue";
+import { decouperLeLogo, joindreLaPage, type CadreDeLaPage } from "@/lib/logo-de-la-photo";
 import { LOGOS_AU_PLUS } from "@/lib/places-du-papier";
-import { adresseDe, motDeValider, reglagesPareils, type AlluresMontrees, type DocumentHabille } from "@/lib/reglages-du-papier";
+import { situationOrdinaire } from "@/lib/tableau-en-cases";
+import {
+  adresseDe,
+  factureCommeLeDevis,
+  formeImprimee,
+  motDeValider,
+  tableauDeDepart,
+  type AlluresMontrees,
+  type DocumentHabille,
+} from "@/lib/reglages-du-papier";
 import { retoucherLAdresse } from "@/components/atlas/journal-navigateur";
 import BarreEnregistrer from "@/components/atlas/BarreEnregistrer";
 import RailDeChoix from "@/components/atlas/RailDeChoix";
@@ -32,8 +43,10 @@ import {
   changerLogoAction,
   fondSurMonLogoAction,
   majAllureAction,
+  formeDuDevisPourLaFactureAction,
   memeChosePourLaFactureAction,
   prendreLeLogoDeLaPhotoAction,
+  reglerLaFormeAction,
   reprendreAllurePhotoAction,
   retirerLogoAction,
   validerLesAlluresAction,
@@ -106,6 +119,7 @@ export default function AllureClient({
   documentInitial,
   entrepriseNom,
   formatNumero,
+  regimeTva,
 }: {
   /** Ses deux documents, tels qu'il les règle, et ceux qui attendent « Valider ». */
   alluresInitiales: AlluresMontrees;
@@ -113,11 +127,21 @@ export default function AllureClient({
   entrepriseNom: string;
   /** Le format de ses numéros : l'aperçu le montre à droite du titre. */
   formatNumero: string | null;
+  /** Son régime de TVA : ce que le tableau de l'appli et l'aperçu en cases montrent d'une pièce ordinaire. */
+  regimeTva: "assujettie" | "franchise" | null | undefined;
 }) {
   // Les deux documents, tels que chaque geste les rend RELUS en base.
   const [etat, setEtat] = useState<AlluresMontrees>(alluresInitiales);
   const [quoi, setQuoi] = useState<DocumentHabille>(documentInitial);
   const { allure, logos, places, fond: fondCle } = etat.reglages[quoi];
+  const situation = situationOrdinaire(regimeTva, quoi);
+  // Son tableau : la forme Cause, celui du devis (la facture seule), ou le
+  // sien. « Comme le devis » se montre même quand le devis est à la forme
+  // Cause : c'est ce que la facture fait tant qu'il n'a rien choisi, et
+  // « Forme Cause » doit pouvoir l'en détacher (la revue du 28 décembre 2026).
+  const avecCommeLeDevis = quoi === "facture";
+  const choixDuTableau: "cause" | "devis" | "sienne" =
+    etat.reglages[quoi].forme !== null ? "sienne" : etat.reglages[quoi].formeDuDevis ? "devis" : "cause";
   // Un seul champ de fichier pour tous les gestes : celui qui l'ouvre dit ce
   // que l'image deviendra. Par défaut, un logo de plus.
   const cible = useRef<{ geste: "ajouter" } | { geste: "changer"; id: string | null } | { geste: "fond" }>({
@@ -135,12 +159,16 @@ export default function AllureClient({
   // Le geste qui a ouvert le choix de la photo : c'est lui qui dit « Lecture… ».
   const photoVoulue = useRef<DocumentHabille>("devis");
   const [lecture, setLecture] = useState<DocumentHabille | null>(null);
+  const router = useRouter();
 
   // ── Reprendre l'allure d'un document PHOTOGRAPHIÉ, sa demande du 25 août ──
   // Ce que la photo a repris (couleurs, police, mentions) et ce qu'elle n'a pas
   // su faire (réserve). Le même geste, la même transition que le réglage à la
   // main juste dessous : photographier n'est qu'une autre façon de le remplir.
   const [reprise, setReprise] = useState<{ repris: string[]; reserve: string | null } | null>(null);
+  // Sa page, avec ce que la lecture y a trouvé encadré (l'étape « Lu » de sa
+  // planche du 27 décembre 2026).
+  const [lue, setLue] = useState<React.ComponentProps<typeof SaPageLue> | null>(null);
   // Le logo découpé de la photo, PROPOSÉ (sa planche du 16 décembre 2026) :
   // rien ne remplace le sien sans « Prendre ce logo ». `cadre` est sa place sur
   // la page, `fond` celle du fond de page qui le reprend.
@@ -181,6 +209,8 @@ export default function AllureClient({
     setRefus(null);
     setReprise(null);
     oublierLaProposition();
+    if (lue) URL.revokeObjectURL(lue.url);
+    setLue(null);
     const document = photoVoulue.current;
     setLecture(document);
     demarrer(async () => {
@@ -190,6 +220,7 @@ export default function AllureClient({
       const formulaire = new FormData();
       formulaire.append("fichier", prepare.envoi);
       formulaire.append("document", document);
+      if (prepare.montree) joindreLaPage(formulaire, prepare.montree);
       const r = await reprendreAllurePhotoAction(formulaire);
       setLecture(null);
       if (!r.ok) {
@@ -203,6 +234,9 @@ export default function AllureClient({
       const decoupe = r.logo && prepare.page ? decouperLeLogo(prepare.page, r.logo) : null;
       const png = decoupe && (await logoEnPng(decoupe));
       if (decoupe && png) setPropose({ document, url: URL.createObjectURL(png), fichier: png, cadre: decoupe.cadre, fond: r.fondDeLaPage });
+      // Les cadres sont lus sur la page préparée : c'est elle qui les montre.
+      const montree = prepare.montree;
+      if (montree && r.cadres.length) setLue({ document, url: URL.createObjectURL(montree.fichier), largeur: montree.largeur, hauteur: montree.hauteur, cadres: r.cadres });
       // Un logo vu mais pas découpé se dit : il le chercherait sinon.
       const manque = r.logo && !png ? "Le logo n’a pas pu être découpé de cette photo, ajoutez-le à la main." : null;
       // **Les mentions relues, elles, ne sont plus affichées ICI** : elles
@@ -341,7 +375,7 @@ export default function AllureClient({
         ))}
       </div>
       <p className="mx-6 mt-2.5 text-[14px] leading-[1.45]" style={{ color: colors.inkSoft }}>
-        Le logo, les couleurs et la police. Les mentions, du devis seulement. Ni les lignes, ni les prix.
+        Le logo, les couleurs, la police et le tableau. Les mentions, du devis seulement. Ni les lignes, ni les prix.
       </p>
 
       {reprise && (
@@ -354,6 +388,8 @@ export default function AllureClient({
           </PlageTon>
         </div>
       )}
+
+      {lue && <SaPageLue {...lue} />}
 
       {/* Le logo de la photo, sous « Repris », avec ses deux gestes recopiés de
           la ligne de « Mon logo » (sa planche du 16 décembre 2026). « Garder
@@ -469,13 +505,15 @@ export default function AllureClient({
             fond={fondCle}
             nom={entrepriseNom}
             numero={ecrireNumero(formatNumero, quoi, EXEMPLE_NUMERO)}
+            forme={formeImprimee(etat.reglages, quoi)}
+            situation={situation}
           />
         </div>
       </div>
 
       {/* Le bouton demandé, toujours du devis vers la facture. Pareils, il n'a
           plus rien à faire : il le dit. */}
-      {reglagesPareils(etat.reglages.devis, etat.reglages.facture) ? (
+      {factureCommeLeDevis(etat.reglages.devis, etat.reglages.facture) ? (
         <p
           data-atlas="allure-pareils"
           className="mx-6 mt-[18px] flex min-h-[44px] items-center justify-center gap-2 text-[14.5px]"
@@ -504,6 +542,52 @@ export default function AllureClient({
           </button>
         </div>
       )}
+
+      {/* Sa planche du 27 décembre 2026 : la forme Cause, ou un tableau en
+          cases qu'il règle sur « Votre tableau ». La facture, sa A et sa B du
+          28 décembre (« Pour la facture faut mettre à la fois la A et la B ») :
+          comme le devis, un seul tableau à régler, ou le sien. */}
+      <Paquet titre="Le tableau" sansPlage>
+        <div className={`grid gap-2.5 ${avecCommeLeDevis ? "grid-cols-3" : "grid-cols-2"}`}>
+          <CarteChoix
+            dataAtlas="forme-cause"
+            pris={choixDuTableau === "cause"}
+            titre="Forme Cause"
+            detail="Votre logo et vos phrases dessus."
+            onChoix={() => {
+              if (choixDuTableau === "cause") return;
+              demarrer(async () => void (await suivre(() => reglerLaFormeAction(null, quoi))));
+            }}
+          />
+          {avecCommeLeDevis && (
+            <CarteChoix
+              dataAtlas="forme-comme-le-devis"
+              pris={choixDuTableau === "devis"}
+              titre="Comme le devis"
+              detail="Elle suit le devis."
+              onChoix={() => {
+                if (choixDuTableau === "devis") return;
+                demarrer(async () => void (await suivre(formeDuDevisPourLaFactureAction)));
+              }}
+            />
+          )}
+          <CarteChoix
+            dataAtlas="forme-tableau"
+            pris={choixDuTableau === "sienne"}
+            titre="Un tableau en cases"
+            detail="Vos colonnes, à vos mesures."
+            onChoix={() =>
+              demarrer(async () => {
+                // Le sien s'il l'a quitté, sinon celui de son devis pour la
+                // facture, sinon celui de l'appli, tout prêt (`tableauDeDepart`).
+                if (choixDuTableau !== "sienne" && !(await suivre(() => reglerLaFormeAction(tableauDeDepart(etat.reglages, situation), quoi))))
+                  return;
+                router.push(adresseDe("/reglages/documents/allure/tableau", quoi));
+              })
+            }
+          />
+        </div>
+      </Paquet>
 
       <Paquet titre="Mon logo">
         <div className="py-[18px]">

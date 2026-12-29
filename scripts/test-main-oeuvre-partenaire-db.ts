@@ -41,13 +41,14 @@ async function main() {
 
   // Son cas : un partenaire à la journée, AUCUNE marge enregistrée.
   const arbres = await creerSociete(A, "partenaire", "Arbres des jardins");
-  const journee = await ajouterPrixAchat(A, arbres.id, { nom: "M.O", unite: "journée", prixHt: "350", source: "essai" });
-  const heure = await ajouterPrixAchat(A, arbres.id, { nom: "Élagage", unite: "heure", prixHt: "60", source: "essai" });
-  const m2 = await ajouterPrixAchat(A, arbres.id, { nom: "Pose de pavés", unite: "m²", prixHt: "40", source: "essai" });
+  const journee = await ajouterPrixAchat(A, arbres.id, { nom: "M.O", unite: "journée", prixHt: "350", tauxTva: null, source: "essai" });
+  const heure = await ajouterPrixAchat(A, arbres.id, { nom: "Élagage", unite: "heure", prixHt: "60", tauxTva: null, source: "essai" });
+  const m2 = await ajouterPrixAchat(A, arbres.id, { nom: "Pose de pavés", unite: "m²", prixHt: "40", tauxTva: null, source: "essai" });
   const chezLeVoisin = await ajouterPrixAchat(B, (await creerSociete(B, "partenaire", "Son partenaire")).id, {
     nom: "M.O",
     unite: "journée",
     prixHt: "1",
+    tauxTva: null,
     source: "essai",
   });
 

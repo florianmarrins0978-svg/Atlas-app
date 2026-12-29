@@ -25,6 +25,7 @@
  * | nom du client | oui | oui | |
  * | adresse du client (à défaut celle du chantier) | non | oui | 242 nonies A, I-2° |
  * | numéro de TVA du donneur d'ordre, en autoliquidation | non | oui | 242 nonies A, I-4° |
+ * | SIRET d'une entreprise en France ou d'un client public, au 1er septembre 2027 | non | oui | 242 nonies A, I-1° |
  *
  * **LA DÉCENNALE ET LE MÉDIATEUR RAPPELLENT, ILS NE BLOQUENT PAS** — sa règle
  * du 7 octobre 2026 : *« il ne faut pas que ces éléments bloquent les devis, il
@@ -45,12 +46,38 @@ import { formeADuCapital } from "./formes-juridiques";
 import { enMinuscule } from "./capitale";
 import { CROCHET_DECENNALE, conditionsGeneralesRemplies } from "./conditions-generales";
 import { remarquesSurLAttestation, type AttestationLue } from "./attestation-lue";
+import type { CeQueLOnFacture } from "./cadre-de-facturation";
+import { attendUnSiret, type CiviliteChoisie } from "./civilite";
+import { cheminAutorise, type Role } from "./acces-roles";
+import { accesOuvert, type EtatAcces } from "./abonnements";
 
 /**
- * Où il complète : l'écran de son entreprise, la fiche du client, ou la pièce
- * elle-même (le numéro de TVA du donneur d'ordre se saisit sur la facture).
+ * Où il complète : l'écran de son entreprise, le client de son chantier (son
+ * nom, son adresse), la fiche du client (son SIRET), ou la pièce elle-même (le
+ * numéro de TVA du donneur d'ordre se saisit sur la facture).
  */
-export type OuCompleter = "entreprise" | "client" | "piece";
+export type OuCompleter = "entreprise" | "client" | "fiche" | "piece";
+
+/** Mon entreprise, où vivent les cases de l'artisan : la page que « Compléter » ouvre pour elles. */
+export const PORTE_DE_MON_ENTREPRISE = "/reglages/identite";
+
+/**
+ * La page que « Compléter » ouvre : celle où la case vit.
+ *
+ * **Le SIRET du client vit sur sa fiche** (« Ses coordonnées »), avec
+ * « À l'étranger » qui l'ôte : le formulaire du chantier ne l'enregistre pas
+ * (`reprendreChantierAction`). Il y menait, et la case manquait (trouvée en
+ * codant sa A du 27 décembre 2026). Un chantier sans client n'a pas de fiche :
+ * le formulaire du chantier la fait naître.
+ */
+export function porteDuManque(
+  ou: Exclude<OuCompleter, "piece">,
+  ids: { chantierId: string; clientId: string | null }
+): string {
+  if (ou === "entreprise") return PORTE_DE_MON_ENTREPRISE;
+  if (ou === "fiche" && ids.clientId !== null) return `/clients/${ids.clientId}/coordonnees`;
+  return `/chantiers/${ids.chantierId}/coordonnees`;
+}
 
 export type Manque = { cle: string; libelle: string; ou: OuCompleter };
 
@@ -88,6 +115,94 @@ export type ClientAVerifier = {
 const vide = (v: string | number | null | undefined) => String(v ?? "").trim() === "";
 
 /**
+ * **LE SIRET DU CLIENT, MENTION DE LA FACTURE AU 1ER SEPTEMBRE 2027.** Le
+ * SIREN du client entre à la liste (CGI ann. II, 242 nonies A, I-1°, rédaction
+ * du décret 2024-1195) pour les factures émises à compter du 1er septembre 2026
+ * chez une grande entreprise ou une ETI, du 1er septembre 2027 chez une PME ou
+ * une micro-entreprise (loi 2023-1322, art. 91 ; Service-Public, « Mentions
+ * obligatoires sur une facture », vérifiée le 11 août 2026). Cause tient ses
+ * artisans pour des PME, comme son émission (`pieceDeLaFacture`) : d'où une
+ * date, pas un réglage. Avant elle, la facture part sans, comme la loi le
+ * permet.
+ *
+ * Son choix « Proposé » (`appli/soignee/ce-que-vous-facturez.html`) : elle
+ * attend le SIRET, comme l'adresse. Le client qui en a un est celui dont les
+ * pièces le portent (`attendUnSiret`) : une entreprise établie en France, ou un
+ * client public, que Chorus Pro ne reçoit pas sans.
+ */
+export const JOUR_DU_SIRET_DU_CLIENT = "2027-09-01";
+
+/** Le SIRET que sa facture réclame, ce `jour` (AAAA-MM-JJ, heure de Paris). */
+export function siretDuClientManque(
+  client: { nom: string | null | undefined; civilite: CiviliteChoisie; aLEtranger: boolean | null; siret: string | null },
+  jour: string
+): boolean {
+  return jour >= JOUR_DU_SIRET_DU_CLIENT && attendUnSiret(client) && vide(client.siret);
+}
+
+/**
+ * **CE QUE LA FACTURE QUE CAUSE ADRESSE À L'ARTISAN ATTEND DE MON ENTREPRISE** :
+ * son SIRET et son adresse (`ceQueLaFactureCauseAttend`). Sans eux, le
+ * paiement se range et sa facture part quand ils arrivent (sa réponse du
+ * 28 décembre 2026 : *« elle attend le siret et l'adresse »*). Les deux questions de la création du compte se passent, et
+ * rien ne les redemandait avant le prélèvement. Sa B du 27 décembre 2026
+ * (`appli/soignee/siret-a-l-abonnement.html`) : une ligne sous le ruban de
+ * l'essai, à l'accueil, tant qu'il manque, « Compléter » vers Mon entreprise.
+ * L'adresse, mention de toute facture, la rejoint (sixième revue du lot « Ce
+ * que vous facturez »).
+ *
+ * Elle parle tant qu'une facture peut venir (`accesOuvert`) : pendant l'essai
+ * (le premier prélèvement) et abonné (chaque échéance), pas en lecture seule
+ * ni le compte fermé, où Mon entreprise ne s'écrit plus. Son Atlas à lui n'a
+ * pas d'abonnement, donc pas de facture Cause. Et seulement à qui ouvre Mon
+ * entreprise : une ligne qu'on ne peut pas suivre s'apprend à être ignorée.
+ * Pas de date : elle ne bloque que la facture de Cause, et ce qu'elle demande
+ * sert aussi ses propres factures (« Votre SIRET », « L'adresse de votre
+ * entreprise »).
+ */
+/** Ce que la facture Cause attend de l'artisan lui-même, ou du registre : les clés de ses manques. */
+export type AttenteDeLArtisan = "siret" | "siret-registre" | "adresse";
+
+/**
+ * **La facture Cause attend le SIRET et l'adresse de l'artisan** (sa réponse
+ * du 28 décembre 2026 : *« elle attend le siret et l'adresse »*). Le paiement
+ * se range sans numéro, et sa facture part quand Mon entreprise les porte
+ * (`emettreLesFacturesEnAttente`). L'accueil dit la même attente par la même
+ * lecture (`phraseDeLaFactureCause`).
+ *
+ * **Et que le registre confirme ce SIRET** (sa réponse du même jour :
+ * *« on attend »*), comme ses devis et ses factures l'attendent : la même
+ * lecture (`manqueDuSiret`). Elle part à la confirmation
+ * (`reconfirmerLeSiret`), que le réveil de chaque heure redemande
+ * (`redemanderLeRegistrePourLaFile`).
+ */
+export function ceQueLaFactureCauseAttend(acheteur: {
+  siret: string | null;
+  siretAConfirmer: boolean;
+  adresse: string | null;
+}): AttenteDeLArtisan[] {
+  const siret = manqueDuSiret(acheteur);
+  return [...(siret ? [siret.cle] : []), ...(vide(acheteur.adresse) ? (["adresse"] as const) : [])];
+}
+
+export function phraseDeLaFactureCause(a: {
+  abonnement: { statut: string } | null | undefined;
+  acces: EtatAcces | null;
+  entreprise: { siret: string | null; siretAConfirmer: boolean; adresse: string | null } | null;
+  role: Role;
+}): string | null {
+  if (!a.abonnement || !a.entreprise || !accesOuvert(a.acces)) return null;
+  if (!cheminAutorise(a.role, PORTE_DE_MON_ENTREPRISE)) return null;
+  // Le registre qui n'a pas encore confirmé son SIRET ne se dit pas ici : la
+  // facture l'attend aussi, mais il n'y a rien à taper dans Mon entreprise, et
+  // le réveil de chaque heure le redemande (`redemanderLeRegistrePourLaFile`).
+  const attendus = ceQueLaFactureCauseAttend(a.entreprise).flatMap((c) =>
+    c === "siret" ? ["votre SIRET"] : c === "adresse" ? ["votre adresse"] : []
+  );
+  return attendus.length > 0 ? `Votre facture Cause attend ${attendus.join(" et ")}` : null;
+}
+
+/**
  * **Un assureur nommé dit que ses travaux y sont soumis**, et c'est le seul
  * signe qu'Atlas en ait. La loi veut alors, sur chaque devis et chaque facture,
  * les coordonnées de l'assureur (loi 96-603, art. 22-2) et l'attestation jointe
@@ -112,19 +227,34 @@ function manquesDeLAssurance(e: EmetteurAVerifier, jour: string): Manque[] {
   return m;
 }
 
+/**
+ * LE SIRET DE L'ÉMETTEUR, lu d'une seule façon : ses devis et ses factures
+ * (`manquesDeLEmetteur`) et la facture Cause qu'il reçoit
+ * (`ceQueLaFactureCauseAttend`) l'attendent pareil.
+ *
+ * **Sa règle du 23 novembre 2026** : *« il ne faut pas le bloquer ; il ne
+ * faut pas non plus qu'il puisse créer des comptes gratuits à
+ * tire-larigot »*. Le compte et l'essai vivent ; ce qui a de la valeur, le
+ * devis et la facture, attend le registre. Une entreprise toute neuve
+ * attend un jour ou deux ; un numéro inventé n'envoie jamais rien.
+ */
+function manqueDuSiret(e: {
+  siret: string | null | undefined;
+  siretAConfirmer?: boolean;
+}): (Manque & { cle: "siret" | "siret-registre" }) | null {
+  if (vide(e.siret)) return { cle: "siret", libelle: "Votre SIRET", ou: "entreprise" };
+  if (e.siretAConfirmer) {
+    return { cle: "siret-registre", libelle: "Votre SIRET, que le registre des entreprises n'a pas encore confirmé", ou: "entreprise" };
+  }
+  return null;
+}
+
 function manquesDeLEmetteur(e: EmetteurAVerifier): Manque[] {
   const m: Manque[] = [];
   if (vide(e.nom)) m.push({ cle: "nom", libelle: "Le nom de votre entreprise", ou: "entreprise" });
   if (vide(e.adresse)) m.push({ cle: "adresse", libelle: "L'adresse de votre entreprise", ou: "entreprise" });
-  if (vide(e.siret)) m.push({ cle: "siret", libelle: "Votre SIRET", ou: "entreprise" });
-  // **Sa règle du 23 novembre 2026** : *« il ne faut pas le bloquer ; il ne
-  // faut pas non plus qu'il puisse créer des comptes gratuits à
-  // tire-larigot »*. Le compte et l'essai vivent ; ce qui a de la valeur, le
-  // devis et la facture, attend le registre. Une entreprise toute neuve
-  // attend un jour ou deux ; un numéro inventé n'envoie jamais rien.
-  else if (e.siretAConfirmer) {
-    m.push({ cle: "siret-registre", libelle: "Votre SIRET, que le registre des entreprises n'a pas encore confirmé", ou: "entreprise" });
-  }
+  const siret = manqueDuSiret(e);
+  if (siret) m.push(siret);
   if (vide(e.formeJuridique)) {
     m.push({ cle: "forme", libelle: "Votre forme juridique (EI, SARL, SAS…)", ou: "entreprise" });
   } else if (formeADuCapital(e.formeJuridique)) {
@@ -203,16 +333,39 @@ export function rappelsDeLaFacture(e: EmetteurAVerifier, jour: string): Manque[]
 }
 
 /** Ce qui manque à une facture pour partir. Vide : elle part. */
-export function manquesDeLaFacture(
-  e: EmetteurAVerifier,
-  client: ClientAVerifier,
-  autoliquidation: { active: boolean; numeroTvaClient: string | null | undefined }
-): Manque[] {
+/**
+ * CE QUE MON ENTREPRISE DOIT PORTER POUR QU'UNE FACTURE PARTE : l'émetteur
+ * (`manquesDeLEmetteur`, le registre compris), son numéro de TVA hors
+ * franchise, ce qu'il facture. La facture des travaux (`manquesDeLaFacture`)
+ * et la facture d'acompte (`refusDeLaFactureDAcompte`) le lisent toutes deux :
+ * une facture d'acompte est une facture (CGI ann. II, art. 242 nonies A).
+ */
+export function manquesDeMonEntreprisePourUneFacture(e: EmetteurAVerifier, ceQueVousFacturez: CeQueLOnFacture | null): Manque[] {
   const m = manquesDeLEmetteur(e);
   if (e.regimeTva !== "franchise" && vide(e.numeroTva)) {
     m.push({ cle: "tva", libelle: "Votre numéro de TVA intracommunautaire", ou: "entreprise" });
   }
+  // Après le numéro de TVA, dans l'ordre de Mon entreprise.
+  if (ceQueVousFacturez === null) m.push({ cle: "ce-que-vous-facturez", libelle: "Ce que vous facturez", ou: "entreprise" });
+  return m;
+}
+
+export function manquesDeLaFacture(
+  e: EmetteurAVerifier,
+  client: ClientAVerifier & { civilite: CiviliteChoisie; aLEtranger: boolean | null; siret: string | null },
+  autoliquidation: { active: boolean; numeroTvaClient: string | null | undefined },
+  /**
+   * Son réglage « Vous facturez » (`cadre-de-facturation.ts`). Sans réponse, la
+   * facture attend, comme une adresse manquante : son choix B du 27 décembre
+   * 2026, rien de coché d'office.
+   */
+  ceQueVousFacturez: CeQueLOnFacture | null,
+  /** Le jour de l'émission (AAAA-MM-JJ, heure de Paris) : le SIRET du client en dépend. */
+  jour: string
+): Manque[] {
+  const m = manquesDeMonEntreprisePourUneFacture(e, ceQueVousFacturez);
   const duClient = manquesDuClient(client, true);
+  if (siretDuClientManque(client, jour)) duClient.push({ cle: "client-siret", libelle: "Le SIRET du client", ou: "fiche" });
   if (autoliquidation.active && vide(autoliquidation.numeroTvaClient)) {
     duClient.push({
       cle: "tva-client",

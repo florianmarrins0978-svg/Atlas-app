@@ -4,6 +4,7 @@ import { executerWorkflowDemande } from "../../orchestrateur/workflow";
 
 export const executerWorkflow: Outil = {
   nom: "ExecuterWorkflowDemande",
+  libelle: "Action demandée",
   description:
     "Exécute le workflow complet de traitement d'une demande client (analyse, recherche documentaire, " +
     "catalogue, historique, chiffrage, préparation du devis) en enchaînant les outils déjà existants. " +

@@ -28,6 +28,7 @@ import {
 } from "../src/server/repositories/factures";
 import { compteDeLaFranchise } from "../src/server/repositories/franchise-plafond";
 import type { Ctx } from "../src/server/repositories/context";
+import { withEntreprise } from "../src/server/db/with-entreprise";
 
 let echecs = 0;
 async function essai(nom: string, fn: () => Promise<void> | void) {
@@ -148,6 +149,21 @@ async function main() {
     await assert.rejects(
       () => emettreFacture(eden, suivante.id, MAINTENANT),
       (err: unknown) => err instanceof FacturePasseLePlafondError && err.arret.dejaPasse
+    );
+  });
+
+  // **Une entreprise qu'on ne voit pas ne se lit pas « assujettie »** : la
+  // lecture du régime, partagée par chaque écran qui en décide, lève au lieu
+  // de chiffrer, ou de refuser, au mauvais régime (revue du 28 décembre 2026).
+  await essai("le régime d'une entreprise hors de la transaction lève ; le sien se lit", async () => {
+    await assert.rejects(
+      () => withEntreprise(eden.utilisateurId, eden.entrepriseId, (tx) => entreprisesRepo.regimeDuCompte(tx, assujettie.entrepriseId)),
+      /introuvable/
+    );
+    assert.equal(await withEntreprise(eden.utilisateurId, eden.entrepriseId, (tx) => entreprisesRepo.regimeDuCompte(tx, eden.entrepriseId)), "franchise");
+    assert.equal(
+      await withEntreprise(assujettie.utilisateurId, assujettie.entrepriseId, (tx) => entreprisesRepo.regimeDuCompte(tx, assujettie.entrepriseId)),
+      "assujettie"
     );
   });
 

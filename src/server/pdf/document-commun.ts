@@ -40,6 +40,7 @@ import { enTeteDuDocument } from "@/lib/en-tete-document";
 import { lignesMentionsObligatoires } from "@/lib/mentions-obligatoires";
 import { LIBELLE_TOTAL_TTC, libelleDeLaTva, lignesDuPapier, quantiteLisible, tauxCourt } from "@/lib/lignes-du-papier";
 import { uniteDeLaLigne } from "@/lib/unite-de-ligne";
+import { alignementDeLaDonnee, bordsDesColonnes, type Partie, type PartieImprimee, type TableauImprime } from "@/lib/tableau-en-cases";
 import { protegerContreModification } from "./proteger-pdf";
 import { sansAnnotations } from "./attestation-deposee";
 import { annoncerLaLongueurDesPolices, POLICES_ARCHIVABLES } from "./polices-embarquees";
@@ -49,6 +50,7 @@ import { descriptionEnLignes, type Graisses, type LignePosee, type PolicesDeLaDe
 import {
   autreDuDocument,
   boite,
+  estSousLesLignes,
   fondDuDocument,
   fondSurLaPage,
   HAUTEUR_PAGE,
@@ -56,13 +58,18 @@ import {
   MARGE_PAGE,
   placeDesServices,
   regleDeLEnTete,
+  HAUT_DU_PIED_DE_PAGE,
+  sousLeTotal,
   teteDuDocument,
   texteDuDocument,
+  type Alignement,
   type Bloc,
   type GenreDePage,
+  type Mesure,
   type PlaceDuFond,
   type PlaceDuTexte,
   type PlacesDuPapier,
+  type StyleDuTexte,
   type TailleImage,
 } from "@/lib/places-du-papier";
 import { composerLeTexte, enChemin, EPAISSEUR_SOULIGNE, surLaPage, type Point, type TexteCompose } from "@/lib/texte-de-la-page";
@@ -215,6 +222,21 @@ const DROITE = LARGEUR - MARGE;
  * ailleurs (`poserLePied`).
  */
 const PLANCHER = MARGE + 14;
+
+/** Le numéro de page, au bas de la page, sur la marge. */
+const TAILLE_DU_NUMERO = 7.5;
+/**
+ * Ses coordonnées descendent un point sous le plus petit corps du papier
+ * (`TEXTE_TAILLE_MIN`) : à 6 points, l'en-tête chargé d'une société prend
+ * trois lignes, qui montent dans la place des textes qu'il pose.
+ */
+const TAILLE_MIN_DU_BAS_DE_PAGE = 5;
+
+/**
+ * La ligne de ses coordonnées au bas de la page du devis en cases : le milieu,
+ * moins la place du numéro de page de chaque côté (« Page 12 / 12 »).
+ */
+const LARGEUR_DU_BAS_DE_PAGE = LARGEUR - 2 * MARGE - 2 * 56;
 
 /**
  * Le pied se pose SOUS la dernière ligne écrite, à cette distance de son trait :
@@ -379,7 +401,7 @@ export type TraceDocument = {
    * pour déplacer les morceaux de la vraie page avec la même règle que celle-ci
    * (`regleDeLEnTete`) : il ne remesure rien.
    */
-  enTete: { gauche: Bloc; droite: Bloc; trait: number } | null;
+  enTete: { gauche: Bloc; droite: Bloc; trait: number; ensemble?: true } | null;
   /**
    * La signature du client posée dans le cadre : une image ne laisse pas de
    * texte, et sans sa place aucun contrôle ne saurait dire qu'elle est DANS le
@@ -399,6 +421,22 @@ export type TraceDocument = {
   surlignes: CadreTrace[];
   /** Le pied posé : sa page, son haut (cadre de signature compris), son bas. */
   pied: { page: number; haut: number; bas: number } | null;
+  /**
+   * LE DEVIS EN CASES : le cadre de chaque partie tel qu'il est tombé, un par
+   * page pour les lignes. Un trait ne laisse pas de texte : sans cette trace,
+   * aucun contrôle ne saurait qu'un montant est DANS sa case. Absent sur la
+   * forme Cause. `exemple` : ce que sa première rangée porte dans la colonne,
+   * tel qu'imprimé (« Votre tableau » le montre sous l'intitulé, sa planche).
+   */
+  parties?: {
+    partie: Partie;
+    page: number;
+    x: number;
+    y: number;
+    largeur: number;
+    hauteur: number;
+    colonnes: { donnee: string | null; x: number; largeur: number; exemple: string }[];
+  }[];
 };
 
 type Contexte = {
@@ -424,6 +462,12 @@ type Contexte = {
    * deux pages ouvre sa seconde par `place`, qui ignore tout de l'annexe.
    */
   genre: GenreDePage;
+  /**
+   * Ses coordonnées au bas de chaque page du devis en cases, comme son devis
+   * de fournisseur et sa planche du 27 décembre 2026 ; `null` dans la forme
+   * Cause, qui les écrit en tête.
+   */
+  basDePage: Cellule | null;
 };
 
 /** Une image à sa place sur la page, en points depuis le HAUT, comme l'écran la voit. */
@@ -661,6 +705,7 @@ function pageSuivante(ctx: Contexte): number {
   ctx.trace.pages = ctx.numeroPage;
   poserPapier(ctx);
   poserLeFond(ctx);
+  poserLeBasDePage(ctx);
   return Y_PAGE_SUIVANTE;
 }
 
@@ -716,6 +761,8 @@ export type LigneDocument = {
    * (`formeDuLibelle`) : sinon la description s'écrit en texte simple.
    */
   miseEnForme?: unknown;
+  /** La référence de l'article (migrations 0277 et 0278) : seule la pièce en cases l'imprime, dans sa colonne. */
+  reference?: string | null;
 };
 
 export type DonneesDocument = {
@@ -789,6 +836,12 @@ export type DonneesDocument = {
   clientNumeroEngagement?: string | null;
   clientCodeService?: string | null;
   adresseChantier?: string | null;
+  /**
+   * **Aucun chantier** : la facture d'abonnement de Cause (sa réponse du
+   * 28 décembre 2026). Sans lui, la colonne recopiait l'adresse du client sous
+   * « Lieu des travaux », la règle d'un artisan qui travaille chez son client.
+   */
+  sansLieuDesTravaux?: boolean;
   conditionsPaiement?: string | null;
   devise: string;
   tauxTva: string;
@@ -885,6 +938,30 @@ function poserLeFond(ctx: Contexte) {
   ctx.trace.imagesDeFond.push({ ...poserImage(ctx, ctx.fond.image, ctx.fond), page: ctx.numeroPage });
 }
 
+/** La page porte ses coordonnées : celles du devis en cases, pas ses annexes. */
+const porteSesCoordonnees = (ctx: Contexte) => ctx.basDePage !== null && ctx.genre === "document";
+
+/**
+ * Ses coordonnées au bas de la page, centrées, sur la ligne du numéro de page,
+ * qui passe à droite (`numeroterLesPages`) : sous `HAUT_DU_PIED_DE_PAGE`, où
+ * aucun texte qu'il pose ne descend. Les annexes ne les portent pas : ce sont
+ * ses conditions, au dos du devis.
+ */
+function poserLeBasDePage(ctx: Contexte) {
+  const c = ctx.basDePage;
+  if (!c || !porteSesCoordonnees(ctx)) return;
+  c.lignes.forEach((l, i) =>
+    ecrire(ctx, l, (LARGEUR - c.police.widthOfTextAtSize(surLePapier(l), c.taille)) / 2, MARGE + (c.lignes.length - 1 - i) * interligneEnCase(c), {
+      taille: c.taille,
+      police: c.police,
+      couleur: ctx.teintes.coordonnees,
+    })
+  );
+}
+
+/** Le haut de ses coordonnées au bas de la page : le contenu s'arrête au-dessus. */
+const hautDuBasDePage = (c: Cellule) => MARGE + (c.lignes.length - 1) * interligneEnCase(c) + c.taille;
+
 /** Pose une image à sa place, tournée autour de son centre et pâlie ; rend ce qu'elle a posé. */
 function poserImage(ctx: Contexte, image: ImageDuPdf, p: PlaceSurLaPage): ImageTrace {
   const y = HAUTEUR - p.t - p.h;
@@ -922,26 +999,31 @@ function poserImage(ctx: Contexte, image: ImageDuPdf, p: PlaceSurLaPage): ImageT
 // arqué. Ici, l'encre. La seule chose qui diffère de l'écran est la mesure
 // d'une lettre, lue par `fontkit` dans le même fichier de police.
 
-type TexteDeLEnTete = { place: PlaceDuTexte & { w: number; h: number }; compose: TexteCompose; police: PDFFont };
+type TexteAPoser = { place: PlaceDuTexte & { w: number; h: number }; compose: TexteCompose; police: PDFFont };
 
 /** Le dossier des polices embarquées : celles de l'allure et de la mise en forme. */
 const DOSSIER_DES_POLICES = path.join(process.cwd(), "src/server/pdf/polices");
 
 /**
- * Le texte prêt à poser, ou `null` : éteint, vide, ou vidé par ce que la police
+ * Ce que le papier écrit d'un texte posé : ligne par ligne, puisque le retour
+ * à la ligne n'est pas une lettre que la police écrit, et `surLePapier` le
+ * retirerait.
+ */
+const valeurSurLePapier = (valeur: string) => valeur.split("\n").map(surLePapier).join("\n");
+
+/**
+ * Un texte prêt à poser, ou `null` : éteint, vide, ou vidé par ce que la police
  * ne sait pas écrire. La police ne s'embarque qu'une fois ces portes passées.
  */
-async function texteDeLEnTete(
+async function texteAPoser(
   ctx: Contexte,
-  place: PlaceDuTexte | undefined,
+  place: PlaceDuTexte,
   description: PolicesDeLaDescription
-): Promise<TexteDeLEnTete | null> {
-  if (!place?.visible || !place.valeur.trim()) return null;
-  // Ligne par ligne : le retour à la ligne n'est pas une lettre que la police
-  // écrit, et `surLePapier` le retirerait.
-  const valeur = place.valeur.split("\n").map(surLePapier).join("\n");
+): Promise<TexteAPoser | null> {
+  if (!place.visible || !place.valeur.trim()) return null;
+  const valeur = valeurSurLePapier(place.valeur);
   if (!valeur.trim()) return null;
-  const police = await policeDuTexte(ctx, place, description);
+  const police = await policeDuTexte(ctx.pdfDoc, ctx, place, description.familles);
   const compose = composerLeTexte(valeur, place, (c) => police.widthOfTextAtSize(c, 1));
   const posee = texteDuDocument({ ...place, valeur }, compose.mesure);
   return posee ? { place: posee, compose, police } : null;
@@ -954,27 +1036,46 @@ async function texteDeLEnTete(
  * `policesDesFormes`) : le texte s'écrit dans la police du document, et le
  * journal le dit.
  */
-async function policeDuTexte(ctx: Contexte, place: PlaceDuTexte, description: PolicesDeLaDescription): Promise<PDFFont> {
-  const duDocument = place.gras ? ctx.sansGras : ctx.sans;
-  const famille = familleDe(place.famille);
-  if (!famille) return duDocument;
-  const deja = description.familles.get(famille.cle);
-  if (deja) return place.gras ? deja.gras : deja.normal;
+async function policeDuTexte(
+  pdfDoc: PDFDocument,
+  duDocument: { sans: PDFFont; sansGras: PDFFont },
+  style: Pick<StyleDuTexte, "famille" | "gras">,
+  familles: PolicesDeLaDescription["familles"]
+): Promise<PDFFont> {
+  const parDefaut = style.gras ? duDocument.sansGras : duDocument.sans;
+  const famille = familleDe(style.famille);
+  if (!famille) return parDefaut;
+  const deja = familles.get(famille.cle);
+  if (deja) return style.gras ? deja.gras : deja.normal;
   try {
-    const octets = await readFile(path.join(DOSSIER_DES_POLICES, `${famille.fichier}-${place.gras ? 700 : 400}.ttf`));
+    const octets = await readFile(path.join(DOSSIER_DES_POLICES, `${famille.fichier}-${style.gras ? 700 : 400}.ttf`));
     // `subset: false` : le découpeur du fontkit perd des caractères en silence (`policesDu`).
-    return await ctx.pdfDoc.embedFont(octets, { subset: false });
+    return await pdfDoc.embedFont(octets, { subset: false });
   } catch (err) {
-    logger.error("Police du texte de l'en-tête introuvable, écrit dans celle du document", {
+    logger.error("Police d'un texte posé introuvable, écrit dans celle du document", {
       police: famille.cle,
       erreur: err instanceof Error ? err.message : String(err),
     });
-    return duDocument;
+    return parDefaut;
   }
 }
 
 /**
- * Pose le texte sur la page 1 : le surligné d'abord (sous les lettres), puis
+ * LA MESURE D'UN TEXTE, AVANT TOUT DOCUMENT : la lecture d'une photo de devis
+ * pose ses phrases à la taille que le papier leur donnera
+ * (`texteDeLaPhoto`). Mêmes polices que le document de cette allure, même
+ * composition : la boîte mesurée ici est celle que le devis posera.
+ */
+export async function mesureDuTexte(style: StyleDuTexte, allure: Allure | null): Promise<Mesure> {
+  const pdfDoc = await PDFDocument.create();
+  pdfDoc.registerFontkit(fontkit);
+  const police = await policeDuTexte(pdfDoc, await policesDu(pdfDoc, allure), style, new Map());
+  return composerLeTexte(valeurSurLePapier(style.valeur), style, (c) => police.widthOfTextAtSize(c, 1)).mesure;
+}
+
+/**
+ * Pose le texte sur la page courante (la première pour ceux du haut, celle du
+ * total pour ceux du bas) : le surligné d'abord (sous les lettres), puis
  * chaque lettre, puis le souligné.
  *
  * **Chaque lettre se pose dans son propre repère** (`concatTransformationMatrix`),
@@ -983,7 +1084,7 @@ async function policeDuTexte(ctx: Contexte, place: PlaceDuTexte, description: Po
  * seule matrice approchée qui écrase la lettre dès qu'elle tourne ; ici, la
  * pente s'applique dans le repère déjà tourné, comme à l'écran.
  */
-function poserLeTexte(ctx: Contexte, t: TexteDeLEnTete) {
+function poserLeTexte(ctx: Contexte, t: TexteAPoser) {
   const r = t.place;
   const u = t.compose.mesure;
   const encre = couleurHexa(r.couleur);
@@ -1179,6 +1280,173 @@ export type AttestationDocument = { octets: Uint8Array; mime: string };
  * est déposé, et la mention, toujours (`mentionSurLePapier`).
  */
 export type ServicesALaPersonneDocument = { logo: LogoDocument | null; mention: string };
+
+/**
+ * LE DEVIS ET LA FACTURE EN CASES (sa planche validée du 27 décembre 2026,
+ * `appli/soignee/reprendre-son-devis.html`, et sa A et B du 28 pour la
+ * facture) : la page que la règle imprime (`tableauImprime`, sa situation
+ * comprise), et ce que montrent les cases que la règle des lignes ne connaît
+ * pas. Ce module ne décide de rien : il dessine.
+ */
+export type PageEnCases = {
+  tableau: TableauImprime;
+  /** La valeur des cases du haut, par donnée (`numero`, `date`…) ; sans valeur, la case reste vide. */
+  cases: Readonly<Partial<Record<string, string>>>;
+  /**
+   * Les totaux que les lignes ne donnent pas, en montant, par donnée : la main
+   * d'œuvre nommée (`mo`), l'acompte demandé ou les acomptes reçus
+   * (`acompte`), le net à payer de la facture (`net`). Sans valeur, la case
+   * reste vide.
+   */
+  totaux: Readonly<Partial<Record<string, string>>>;
+};
+
+// ─── Le devis en cases : une case, ses intitulés, ses valeurs ───────────────
+
+/** Le blanc entre le trait d'une case et ce qu'elle porte (la planche : 4 points). */
+const DANS_LA_CASE = 4;
+/** Plus petit, un chiffre ou un intitulé ne se lit plus : il passe à la ligne. */
+const TAILLE_MIN_EN_CASE = 6;
+/** La rangée des intitulés : 16 points aux cases, à la TVA et aux totaux, 22 aux lignes (la planche). */
+const HAUTEUR_DES_INTITULES = 16;
+const HAUTEUR_DES_INTITULES_DES_LIGNES = 22;
+const EPAISSEUR_DES_CASES = 0.8;
+/** Le client, à droite de « DEVIS » : la largeur du cadre de signature et de son blanc (la planche). */
+const LARGEUR_DU_CLIENT_EN_CASES = 200;
+
+type Cellule = { lignes: string[]; taille: number; police: PDFFont };
+
+/**
+ * Un texte dans sa case, sans jamais rien couper : ce qui `rapetisse` (un
+ * chiffre, un intitulé) perd d'abord de sa taille jusqu'à `tient` (une seule
+ * ligne, sauf mention contraire) ou jusqu'à `tailleMin`, puis passe à la
+ * ligne ; un mot passe à la ligne. Un montant tronqué se lirait faux.
+ */
+function dansLaCase(
+  contenu: string,
+  police: PDFFont,
+  taille: number,
+  largeur: number,
+  rapetisse: boolean,
+  tient: (c: Cellule) => boolean = (c) => c.lignes.length <= 1,
+  tailleMin = TAILLE_MIN_EN_CASE
+): Cellule {
+  if (!contenu) return { lignes: [], taille, police };
+  const enCellule = (t: number): Cellule => ({
+    lignes: police.widthOfTextAtSize(surLePapier(contenu), t) <= largeur ? [contenu] : enLignes(contenu, police, t, largeur),
+    taille: t,
+    police,
+  });
+  let c = enCellule(taille);
+  while (rapetisse && c.taille > tailleMin && !tient(c)) c = enCellule(Math.max(tailleMin, c.taille - 0.5));
+  return c;
+}
+
+const interligneEnCase = (c: Cellule) => c.taille * 1.25;
+const hauteurDeLaCellule = (c: Cellule) => c.lignes.length * interligneEnCase(c);
+
+/** Écrit une cellule dans sa colonne, sa première ligne de base en `yBase`. */
+function ecrireLaCellule(ctx: Contexte, c: Cellule, x: number, largeur: number, yBase: number, alignement: Alignement) {
+  c.lignes.forEach((l, i) => {
+    const w = c.police.widthOfTextAtSize(surLePapier(l), c.taille);
+    const gauche =
+      alignement === "gauche" ? x + DANS_LA_CASE : alignement === "droite" ? x + largeur - DANS_LA_CASE - w : x + (largeur - w) / 2;
+    ecrire(ctx, l, gauche, yBase - i * interligneEnCase(c), { taille: c.taille, police: c.police });
+  });
+}
+
+/** Une cellule au milieu de sa rangée, de haut en bas : sa première ligne de base. */
+const baseAuMilieu = (c: Cellule, haut: number, hauteur: number) => haut - (hauteur - hauteurDeLaCellule(c)) / 2 - c.taille * 0.95;
+
+/** Les intitulés d'une partie, en gras, rapetissés pour tenir (la planche les coupait : ici, rien ne se coupe). */
+function intitulesEnCases(ctx: Contexte, p: PartieImprimee, hauteurMin: number): { cellules: Cellule[]; hauteur: number } {
+  const cellules = p.colonnes.map((c) => dansLaCase(c.titre, ctx.sansGras, 7.4, c.largeur - 2 * DANS_LA_CASE, true));
+  return { cellules, hauteur: Math.max(hauteurMin, ...cellules.map((c) => hauteurDeLaCellule(c) + 6)) };
+}
+
+/** Un trait de case sur la page qui le porte : un cadre peut se fermer sur la page qu'on vient de quitter. */
+function filet(ctx: Contexte, page: PDFPage, x0: number, y0: number, x1: number, y1: number) {
+  page.drawLine({ start: { x: x0, y: y0 }, end: { x: x1, y: y1 }, thickness: EPAISSEUR_DES_CASES, color: ctx.teintes.encre });
+}
+
+/** Ce qu'une cellule porte, ses lignes remises bout à bout. */
+const texteDeLaCellule = (c: Cellule | null) => (c ? c.lignes.join(" ") : "");
+
+/** Le cadre d'une partie, ses traits verticaux à chaque bord de colonne, et sa trace avec sa première rangée. */
+function cadreEnCases(
+  ctx: Contexte,
+  page: PDFPage,
+  numero: number,
+  nom: Partie,
+  p: PartieImprimee,
+  haut: number,
+  bas: number,
+  exemples: readonly string[]
+) {
+  const bords = bordsDesColonnes(p);
+  filet(ctx, page, p.x, haut, p.x + p.largeur, haut);
+  filet(ctx, page, p.x, bas, p.x + p.largeur, bas);
+  for (const x of bords) filet(ctx, page, x, haut, x, bas);
+  (ctx.trace.parties ??= []).push({
+    partie: nom,
+    page: numero,
+    x: p.x,
+    y: bas,
+    largeur: p.largeur,
+    hauteur: haut - bas,
+    colonnes: p.colonnes.map((c, i) => ({ donnee: c.donnee, x: bords[i], largeur: c.largeur, exemple: exemples[i] })),
+  });
+}
+
+/**
+ * Une partie en cases entière (les cases du haut, la case TVA, les totaux) :
+ * ses intitulés, puis chaque rangée aussi haute que sa plus haute cellule, et
+ * jamais moins que la hauteur qu’il a réglée. `hauteur` est la sienne, sans
+ * rien poser ; `poser` la dessine depuis `haut` et rend son bas.
+ */
+function grilleEnCases(ctx: Contexte, nom: Partie, p: PartieImprimee, rangees: Cellule[][]) {
+  const tete = intitulesEnCases(ctx, p, HAUTEUR_DES_INTITULES);
+  const hauteurs = rangees.map((r) => Math.max(p.hauteur, ...r.map((c) => hauteurDeLaCellule(c) + 6)));
+  const hauteur = tete.hauteur + hauteurs.reduce((a, h) => a + h, 0);
+  const poser = (haut: number): number => {
+    const bords = bordsDesColonnes(p);
+    tete.cellules.forEach((c, i) => ecrireLaCellule(ctx, c, bords[i], p.colonnes[i].largeur, baseAuMilieu(c, haut, tete.hauteur), "centre"));
+    let yRangee = haut - tete.hauteur;
+    rangees.forEach((r, k) => {
+      filet(ctx, ctx.page, p.x, yRangee, p.x + p.largeur, yRangee);
+      r.forEach((c, i) =>
+        ecrireLaCellule(ctx, c, bords[i], p.colonnes[i].largeur, baseAuMilieu(c, yRangee, hauteurs[k]), alignementDeLaDonnee(nom, p.colonnes[i].donnee))
+      );
+      yRangee -= hauteurs[k];
+    });
+    cadreEnCases(ctx, ctx.page, ctx.numeroPage, nom, p, haut, yRangee, rangees[0].map(texteDeLaCellule));
+    return yRangee;
+  };
+  return { hauteur, poser };
+}
+
+/**
+ * Ce que le client lit de lui-même, dans l'ordre : son nom, puis son adresse,
+ * son téléphone et ce qu'un professionnel ou un acheteur public y ajoute. Les
+ * deux formes du devis l'écrivent : une seule liste.
+ */
+function lignesDuClient(data: DonneesDocument, adresseClient: string | null): { nom: string | null; suite: string[] } {
+  return {
+    // **Le papier nomme le client comme l'écran et le message.** Une seule
+    // règle (`src/lib/civilite.ts`) : recopiée ici, elle aurait fini par dire
+    // « Mme Roux » à l'écran et « Mr. Roux » sur le PDF qu'elle garde.
+    nom: avecCivilite(data.clientNom, data.clientCivilite) || null,
+    suite: [
+      adresseClient,
+      data.clientTelephone,
+      data.clientSiret ? `SIRET ${data.clientSiret}` : null,
+      // Là où le SIRET s'imprime déjà (22 octobre 2026) : Chorus Pro les lit
+      // ensemble, et une ligne vide ne s'imprime pas (`lignesChorus`).
+      ...lignesChorus({ numeroEngagement: data.clientNumeroEngagement ?? null, codeService: data.clientCodeService ?? null }),
+      data.clientNumeroTva ? `TVA intracommunautaire ${data.clientNumeroTva}` : null,
+    ].filter((l): l is string => !!l),
+  };
+}
 
 export type OptionsDocument = {
   /** « DEVIS », « FACTURE », le même pour un brouillon (`ARCHITECTURE.md` §695). */
@@ -1401,6 +1669,13 @@ export type OptionsDocument = {
    * écrites. Absente : rien ne change.
    */
   archivable?: boolean;
+  /**
+   * LE DEVIS EN CASES : « DEVIS » et le client sur une bande, ses cases, ses
+   * lignes dans leur cadre, la case TVA par taux et les totaux en cases ; ses
+   * coordonnées passent au bas de chaque page. Absent : la forme Cause, au point près
+   * (`scripts/test-fiche-chantier-pdf.ts`).
+   */
+  enCases?: PageEnCases | null;
 };
 
 
@@ -1490,6 +1765,29 @@ async function composerUneFois(
   pdfDoc.registerFontkit(fontkit);
   const polices = await policesDu(pdfDoc, options.allure, options.archivable);
   const policesDescription = await policesDesFormes(pdfDoc, data.lignes, polices);
+  // Son nom en tête : la forme Cause l'écrit à part, en grand, et ses lignes ne le portent pas.
+  // Le plus grand corps, 8 points au plus, qui tient sous la place qu'aucun
+  // texte posé n'atteint (`HAUT_DU_PIED_DE_PAGE`) : deux lignes à 8 points
+  // pour un artisan, 5 points pour l'en-tête chargé d'une société (forme,
+  // capital, RCS, RM, TVA), trois lignes au delà de 360 caractères environ.
+  // Au delà de 545, une quatrième ligne monte dans la place des textes posés :
+  // ses champs n'ont pas de longueur bornée, et rien ne se coupe (`TODO.md`).
+  const basDePage = options.enCases
+    ? dansLaCase(
+        [data.entrepriseNom, ...enTete.lignes.map((l) => l.texte)].join(", "),
+        polices.sansGras,
+        8,
+        LARGEUR_DU_BAS_DE_PAGE,
+        true,
+        (c) => hautDuBasDePage(c) <= HAUTEUR - HAUT_DU_PIED_DE_PAGE,
+        TAILLE_MIN_DU_BAS_DE_PAGE
+      )
+    : null;
+  // Le contenu s'arrête au-dessus de ses coordonnées, à l'écart qu'il garde
+  // au-dessus du numéro de page ; le pied, de même. Les pages qui ne les
+  // portent pas (`porteSesCoordonnees`) gardent le plancher de toujours.
+  const plancherSousSesCoordonnees = basDePage ? Math.max(PLANCHER, hautDuBasDePage(basDePage) + PLANCHER - MARGE - TAILLE_DU_NUMERO) : PLANCHER;
+  const basPermisDuPied = BAS_DU_PIED + plancherSousSesCoordonnees - PLANCHER;
   const ctx: Contexte = {
     pdfDoc,
     page: pdfDoc.addPage([LARGEUR, HAUTEUR]),
@@ -1500,7 +1798,9 @@ async function composerUneFois(
     sansPapier: options.sansPapier === true,
     fond: null,
     genre: "document",
+    basDePage,
   };
+  const plancher = () => (porteSesCoordonnees(ctx) ? plancherSousSesCoordonnees : PLANCHER);
   poserPapier(ctx);
 
   /** La ligne de départ de l'en-tête, avant que le logo ne pousse le nom. */
@@ -1515,7 +1815,7 @@ async function composerUneFois(
 
   /** Descend de `hauteur`, en changeant de page si le bas est atteint. */
   const place = (hauteur: number): void => {
-    if (y - hauteur < PLANCHER) {
+    if (y - hauteur < plancher()) {
       y = pageSuivante(ctx);
       enHautDePage = true;
     }
@@ -1538,7 +1838,7 @@ async function composerUneFois(
   const espacerSiDemande = (cle: string, hauteur: number): void => {
     const demandes = Math.floor(espaces[cle] ?? 0);
     if (demandes < 1 || enHautDePage || sauts.has(cle)) return;
-    const tiennent = Math.floor((y - hauteur - PLANCHER) / ESPACE_D_UNE_LIGNE);
+    const tiennent = Math.floor((y - hauteur - plancher()) / ESPACE_D_UNE_LIGNE);
     const n = Math.min(demandes, Math.max(0, tiennent));
     if (n < 1) return;
     ctx.trace.espaces.push({ cle, n, page: ctx.numeroPage, haut: y + 11, bas: y - n * ESPACE_D_UNE_LIGNE + 11 });
@@ -1578,13 +1878,56 @@ async function composerUneFois(
   // Les deux blocs, en points depuis le haut, tels que les boucles ci-dessous
   // les écrivent sans logo : le nom (22 points) et une ligne de 11 par
   // coordonnée à gauche ; les références, 17 points chacune, à droite.
-  const gauche: Bloc = {
+  //
+  // **Le devis en cases a sa bande** (sa planche du 27 décembre 2026) :
+  // « DEVIS » à gauche et le client à droite, qui descendent ensemble sous
+  // ses logos (`regleDeLEnTete`, `ensemble`) ; ses coordonnées passent au bas
+  // de chaque page (`poserLeBasDePage`), et le lieu des travaux sous le client
+  // quand il est ailleurs.
+  const enCases = options.enCases ?? null;
+  const adresses = adressesDuDocument(data);
+  const leClient = lignesDuClient(data, adresses.adresseClient);
+  // Son titre sous « DEVIS », quand aucune de ses cases ne le montre : il l'a écrit, il ne se perd pas.
+  const titreSousDevis =
+    enCases && options.titreLibre?.trim() && !enCases.tableau.cases.colonnes.some((c) => c.donnee === "titre")
+      ? options.titreLibre.trim()
+      : null;
+  const hautEnCases = enCases
+    ? (() => {
+        const lignes: { texte: string; t: number; style: Style; espace?: true }[] = [];
+        let t = 9;
+        const poserLe = (textes: string[], style: Style) => {
+          for (const texte of textes) {
+            lignes.push({ texte, t, style });
+            t += 12;
+          }
+        };
+        if (leClient.nom) poserLe(enLignes(leClient.nom, ctx.sansGras, 9, LARGEUR_DU_CLIENT_EN_CASES), { taille: 9, police: ctx.sansGras });
+        poserLe(leClient.suite.flatMap((l) => enLignes(l, ctx.sans, 9, LARGEUR_DU_CLIENT_EN_CASES)), { taille: 9 });
+        if (adresses.chantierSepare) {
+          t += 4;
+          lignes.push({ texte: "LIEU DES TRAVAUX", t, style: { taille: 7.5, police: ctx.sansGras, couleur: ctx.teintes.titrePartie }, espace: true });
+          t += 13;
+          poserLe(enLignes(adresses.chantierSepare, ctx.sans, 9, LARGEUR_DU_CLIENT_EN_CASES), { taille: 9 });
+        }
+        const largeurDuTitre = Math.max(
+          ctx.sansGras.widthOfTextAtSize(surLePapier(options.titre), 22),
+          titreSousDevis ? ctx.serifItalique.widthOfTextAtSize(surLePapier(titreSousDevis), 10.5) : 0
+        );
+        return {
+          lignes,
+          gauche: { x0: MARGE, x1: MARGE + largeurDuTitre, t0: MARGE, t1: MARGE + (titreSousDevis ? 46 : 28) },
+          droite: { x0: DROITE - LARGEUR_DU_CLIENT_EN_CASES, x1: DROITE, t0: MARGE, t1: MARGE + (lignes.length ? t - 7 : 0) },
+        };
+      })()
+    : null;
+  const gauche: Bloc = hautEnCases?.gauche ?? {
     x0: MARGE,
     x1: MARGE + Math.max(largeurEcrite(data.entrepriseNom, 22), ...enTete.lignes.map((l) => largeurEcrite(l.texte, 8.5))),
     t0: MARGE,
     t1: MARGE + 22 + 15 + 11 * enTete.lignes.length,
   };
-  const droite: Bloc = {
+  const droite: Bloc = hautEnCases?.droite ?? {
     x0: DROITE - 175,
     x1: DROITE,
     t0: MARGE + 13,
@@ -1610,6 +1953,7 @@ async function composerUneFois(
       poserLeFond(ctx);
     }
   }
+  poserLeBasDePage(ctx);
 
   if (imageSienne === undefined) imageSienne = await imageDuLogo(pdfDoc, options.logo);
   const imageServices = await imageDuLogo(pdfDoc, options.servicesALaPersonne?.logo);
@@ -1630,115 +1974,131 @@ async function composerUneFois(
   }
   for (const p of poses) poserLogo(ctx, p.image, p);
 
-  // ─── Le texte encadré : au-dessus des logos, et il pousse l'en-tête ─────
-  // comme eux. Vide ou éteint, rien ne s'embarque ni ne bouge.
-  const texte = await texteDeLEnTete(ctx, options.places?.texte, policesDescription);
-  if (texte) poserLeTexte(ctx, texte);
-  const regle = regleDeLEnTete([...poses.map(boite), ...(texte ? [boite(texte.place)] : [])], gauche, droite);
-
-  // ─── En-tête : l'entreprise à gauche, les références à droite ───────────
-  // Chacun descend de ce que la règle lui donne ; sans logo, rien.
-  y = yEnTete - regle.dG;
-  ecrire(ctx, data.entrepriseNom, MARGE, y, { taille: 22, police: ctx.sans });
-
-  // **Une ligne par information** (sa demande du 25 août 2026), les mentions
-  // d'une société à la place qu'il a choisie : l'ordre vit dans
-  // `enTeteDuDocument`, et nulle part ailleurs.
-  let yCoord = y - 15;
-  for (const ligne of enTete.lignes) {
-    ecrire(ctx, ligne.texte, MARGE, yCoord, { taille: 8.5, couleur: ctx.teintes.coordonnees });
-    yCoord -= 11;
+  // ─── Ses textes : au-dessus des logos. En haut, ils poussent l'en-tête ──
+  // comme eux ; sous les lignes, ils se posent sous le total, une fois le
+  // pied placé (plus bas). Vides ou éteints, rien ne s'embarque ni ne bouge.
+  const textes: TexteAPoser[] = [];
+  for (const place of options.places?.textes ?? []) {
+    const t = await texteAPoser(ctx, place, policesDescription);
+    if (t) textes.push(t);
   }
+  const textesDuBas = textes.filter((t) => estSousLesLignes(boite(t.place)));
+  const textesDuHaut = textes.filter((t) => !textesDuBas.includes(t));
+  for (const t of textesDuHaut) poserLeTexte(ctx, t);
+  const regle = regleDeLEnTete([...poses.map(boite), ...textesDuHaut.map((t) => boite(t.place))], gauche, droite, enCases !== null);
 
-  let yRef = yEnTete - regle.dD;
-  for (const [libelle, valeur] of references) {
-    ecrire(ctx, libelle, DROITE - 175, yRef, { taille: 8.5, police: ctx.sansGras, couleur: ctx.teintes.etiquette });
-    // **Une valeur qui ne tient pas à côté de son libellé passe dessous**,
-    // calée à droite. « Début des travaux » et « sous 30 jours après
-    // l'accord » (3 octobre 2026) se chevauchaient : la colonne ne mesurait
-    // rien, et toute référence longue l'aurait refait.
-    if (referenceSurDeuxLignes(libelle, valeur)) yRef -= 12;
-    ecrireADroite(ctx, valeur, DROITE, yRef, { taille: 9 });
-    trait(ctx, yRef - 4, 0.5, ctx.teintes.traitClair, DROITE - 105, DROITE);
-    yRef -= 17;
-  }
+  if (enCases && hautEnCases) {
+    // ─── Le devis en cases : la bande, puis ses cases du haut ─────────────
+    const yHaut = HAUTEUR - MARGE - regle.dG;
+    ecrire(ctx, options.titre, MARGE, yHaut - 20, { taille: 22, police: ctx.sansGras });
+    if (titreSousDevis) ecrire(ctx, titreSousDevis, MARGE, yHaut - 40, { taille: 10.5, police: ctx.serifItalique, couleur: ctx.teintes.coordonnees });
+    const xClient = DROITE - LARGEUR_DU_CLIENT_EN_CASES;
+    for (const l of hautEnCases.lignes) {
+      if (l.espace) ecrireEspace(ctx, l.texte, xClient, yHaut - l.t, APPROCHE_ETIQUETTE, l.style);
+      else ecrire(ctx, l.texte, xClient, yHaut - l.t, l.style);
+    }
+    // Comme l'en-tête d'aujourd'hui : le corps passe huit points sous le plus
+    // bas de la bande et des logos, et l'écran « Placer » coupe la page là.
+    y = Math.min(HAUTEUR - (gauche.t1 + regle.dG), HAUTEUR - (droite.t1 + regle.dD), regle.basDesPoses === null ? Infinity : HAUTEUR - regle.basDesPoses) - 8;
+    ctx.trace.enTete = { gauche, droite, trait: HAUTEUR - y, ensemble: true };
+    const lesCases = enCases.tableau.cases;
+    const cases = grilleEnCases(ctx, "cases", lesCases, [
+      lesCases.colonnes.map((c) => dansLaCase((c.donnee && enCases.cases[c.donnee]) || "", ctx.sansGras, 8.5, c.largeur - 2 * DANS_LA_CASE, false)),
+    ]);
+    // Le haut du cadre des lignes, douze points sous les cases.
+    y = cases.poser(y - 4) - 12;
+  } else {
+    // ─── En-tête : l'entreprise à gauche, les références à droite ───────────
+    // Chacun descend de ce que la règle lui donne ; sans logo, rien.
+    y = yEnTete - regle.dG;
+    ecrire(ctx, data.entrepriseNom, MARGE, y, { taille: 22, police: ctx.sans });
 
-  // Le trait passe sous le plus bas des deux blocs, et sous un logo posé plus
-  // bas qu'eux sans les toucher.
-  y = Math.min(yCoord, yRef, regle.basDesPoses === null ? Infinity : HAUTEUR - regle.basDesPoses) - 8;
-  trait(ctx, y, 1.6, ctx.teintes.encre);
-  ctx.trace.enTete = { gauche, droite, trait: HAUTEUR - y };
-  y -= 30;
+    // **Une ligne par information** (sa demande du 25 août 2026), les mentions
+    // d'une société à la place qu'il a choisie : l'ordre vit dans
+    // `enTeteDuDocument`, et nulle part ailleurs.
+    let yCoord = y - 15;
+    for (const ligne of enTete.lignes) {
+      ecrire(ctx, ligne.texte, MARGE, yCoord, { taille: 8.5, couleur: ctx.teintes.coordonnees });
+      yCoord -= 11;
+    }
 
-  // ─── Titre à gauche, numéro à droite — sa planche du 14 septembre 2026 ──
-  const titre = options.titre;
-  ecrireEspace(ctx, titre, MARGE, y, APPROCHE_TITRE, { taille: 17, police: ctx.serif });
-  if (options.numero) {
-    ecrireADroite(ctx, `n° ${options.numero}`, DROITE, y, { taille: 11, police: ctx.serif, couleur: ctx.teintes.coordonnees });
-  }
-  y -= 12;
-  trait(ctx, y, 0.6, ctx.teintes.traitClair);
-  y -= 18;
-  // Son titre — « Aménagement du jardin » —, s'il en a donné un. Jamais d'office.
-  if (options.titreLibre?.trim()) {
-    ecrire(ctx, options.titreLibre.trim(), MARGE, y, { taille: 10.5, police: ctx.serifItalique, couleur: ctx.teintes.coordonnees });
+    let yRef = yEnTete - regle.dD;
+    for (const [libelle, valeur] of references) {
+      ecrire(ctx, libelle, DROITE - 175, yRef, { taille: 8.5, police: ctx.sansGras, couleur: ctx.teintes.etiquette });
+      // **Une valeur qui ne tient pas à côté de son libellé passe dessous**,
+      // calée à droite. « Début des travaux » et « sous 30 jours après
+      // l'accord » (3 octobre 2026) se chevauchaient : la colonne ne mesurait
+      // rien, et toute référence longue l'aurait refait.
+      if (referenceSurDeuxLignes(libelle, valeur)) yRef -= 12;
+      ecrireADroite(ctx, valeur, DROITE, yRef, { taille: 9 });
+      trait(ctx, yRef - 4, 0.5, ctx.teintes.traitClair, DROITE - 105, DROITE);
+      yRef -= 17;
+    }
+
+    // Le trait passe sous le plus bas des deux blocs, et sous un logo posé plus
+    // bas qu'eux sans les toucher.
+    y = Math.min(yCoord, yRef, regle.basDesPoses === null ? Infinity : HAUTEUR - regle.basDesPoses) - 8;
+    trait(ctx, y, 1.6, ctx.teintes.encre);
+    ctx.trace.enTete = { gauche, droite, trait: HAUTEUR - y };
+    y -= 30;
+
+    // ─── Titre à gauche, numéro à droite — sa planche du 14 septembre 2026 ──
+    const titre = options.titre;
+    ecrireEspace(ctx, titre, MARGE, y, APPROCHE_TITRE, { taille: 17, police: ctx.serif });
+    if (options.numero) {
+      ecrireADroite(ctx, `n° ${options.numero}`, DROITE, y, { taille: 11, police: ctx.serif, couleur: ctx.teintes.coordonnees });
+    }
+    y -= 12;
+    trait(ctx, y, 0.6, ctx.teintes.traitClair);
     y -= 18;
+    // Son titre — « Aménagement du jardin » —, s'il en a donné un. Jamais d'office.
+    if (options.titreLibre?.trim()) {
+      ecrire(ctx, options.titreLibre.trim(), MARGE, y, { taille: 10.5, police: ctx.serifItalique, couleur: ctx.teintes.coordonnees });
+      y -= 18;
+    }
+
+
+    // ─── Le client, seul ────────────────────────────────────────────────────
+    // Le client occupe la moitié gauche : au-delà, une adresse longue viendrait
+    // courir sous les références du devis, qui tiennent le quart droit.
+    const largeurColonne = (DROITE - MARGE) / 2 - 10;
+
+    // Ces deux-là sont des `h3` dans le modèle : ils prennent donc la serif, là
+    // où les en-têtes de colonnes et les intertitres restent en linéale.
+    // **Le PDF n'a jamais chargé Playfair ni Inter** — il embarque Times et
+    // Helvetica, les polices standard du format. C'est ce qui l'a mis d'accord
+    // tout seul avec l'écran le 10 août 2026, quand l'application est passée aux
+    // polices de l'appareil.
+    // **L'ÉMETTEUR N'APPARAÎT PLUS DEUX FOIS.** Sa question du 25 août 2026 :
+    // *« pourquoi il y a deux fois l'émetteur sur l'aperçu ? »*. Il avait raison,
+    // et ce n'était pas une convention : l'en-tête porte déjà le nom, l'adresse et
+    // le SIRET, et le bloc du bas les réécrivait mot pour mot, dix centimètres
+    // plus bas. Rien ne l'exigeait — les mentions obligatoires doivent figurer,
+    // pas figurer deux fois.
+    //
+    // **Le client passe donc à gauche**, seul de sa rangée : une colonne
+    // « CLIENT » restée à droite avec un vide en face se serait lue comme un
+    // bloc oublié à l'impression.
+    // **Deux colonnes, comme sur sa planche** : le client, et le lieu des
+    // travaux — celui du chantier, ou l'adresse du client quand c'est chez lui.
+    // Les étiquettes sont en linéale, en or : c'est ce qu'on LIT.
+    const etiquettePartie: Style = { taille: 7.5, police: ctx.sansGras, couleur: ctx.teintes.titrePartie };
+    const xLieu = MARGE + largeurColonne + 20;
+    ecrireEspace(ctx, "CLIENT", MARGE, y, APPROCHE_ETIQUETTE, etiquettePartie);
+    if (!data.sansLieuDesTravaux) ecrireEspace(ctx, "LIEU DES TRAVAUX", xLieu, y, APPROCHE_ETIQUETTE, etiquettePartie);
+    y -= 15;
+
+    const client = [leClient.nom, ...leClient.suite]
+      .filter((l): l is string => !!l)
+      .flatMap((l) => enLignes(l, ctx.sans, 9, largeurColonne));
+    const lieu = (data.sansLieuDesTravaux ? [] : [data.adresseChantier?.trim() || adresses.adresseClient])
+      .filter((l): l is string => !!l)
+      .flatMap((l) => enLignes(l, ctx.sans, 9, largeurColonne));
+
+    client.forEach((l, i) => ecrire(ctx, l, MARGE, y - i * 12, { taille: 9 }));
+    lieu.forEach((l, i) => ecrire(ctx, l, xLieu, y - i * 12, { taille: 9 }));
+    y -= Math.max(client.length, lieu.length) * 12 + 22;
   }
-
-
-  // ─── Le client, seul ────────────────────────────────────────────────────
-  // Le client occupe la moitié gauche : au-delà, une adresse longue viendrait
-  // courir sous les références du devis, qui tiennent le quart droit.
-  const largeurColonne = (DROITE - MARGE) / 2 - 10;
-
-  // Ces deux-là sont des `h3` dans le modèle : ils prennent donc la serif, là
-  // où les en-têtes de colonnes et les intertitres restent en linéale.
-  // **Le PDF n'a jamais chargé Playfair ni Inter** — il embarque Times et
-  // Helvetica, les polices standard du format. C'est ce qui l'a mis d'accord
-  // tout seul avec l'écran le 10 août 2026, quand l'application est passée aux
-  // polices de l'appareil.
-  // **L'ÉMETTEUR N'APPARAÎT PLUS DEUX FOIS.** Sa question du 25 août 2026 :
-  // *« pourquoi il y a deux fois l'émetteur sur l'aperçu ? »*. Il avait raison,
-  // et ce n'était pas une convention : l'en-tête porte déjà le nom, l'adresse et
-  // le SIRET, et le bloc du bas les réécrivait mot pour mot, dix centimètres
-  // plus bas. Rien ne l'exigeait — les mentions obligatoires doivent figurer,
-  // pas figurer deux fois.
-  //
-  // **Le client passe donc à gauche**, seul de sa rangée : une colonne
-  // « CLIENT » restée à droite avec un vide en face se serait lue comme un
-  // bloc oublié à l'impression.
-  // **Deux colonnes, comme sur sa planche** : le client, et le lieu des
-  // travaux — celui du chantier, ou l'adresse du client quand c'est chez lui.
-  // Les étiquettes sont en linéale, en or : c'est ce qu'on LIT.
-  const etiquettePartie: Style = { taille: 7.5, police: ctx.sansGras, couleur: ctx.teintes.titrePartie };
-  const xLieu = MARGE + largeurColonne + 20;
-  ecrireEspace(ctx, "CLIENT", MARGE, y, APPROCHE_ETIQUETTE, etiquettePartie);
-  ecrireEspace(ctx, "LIEU DES TRAVAUX", xLieu, y, APPROCHE_ETIQUETTE, etiquettePartie);
-  y -= 15;
-
-  const adresses = adressesDuDocument(data);
-  const client = [
-    // **Le papier nomme le client comme l'écran et le message.** Une seule
-    // règle (`src/lib/civilite.ts`) : recopiée ici, elle aurait fini par dire
-    // « Mme Roux » à l'écran et « Mr. Roux » sur le PDF qu'elle garde.
-    avecCivilite(data.clientNom, data.clientCivilite),
-    adresses.adresseClient,
-    data.clientTelephone,
-    data.clientSiret ? `SIRET ${data.clientSiret}` : null,
-    // Là où le SIRET s'imprime déjà (22 octobre 2026) : Chorus Pro les lit
-    // ensemble, et une ligne vide ne s'imprime pas (`lignesChorus`).
-    ...lignesChorus({ numeroEngagement: data.clientNumeroEngagement ?? null, codeService: data.clientCodeService ?? null }),
-    data.clientNumeroTva ? `TVA intracommunautaire ${data.clientNumeroTva}` : null,
-  ]
-    .filter((l): l is string => !!l)
-    .flatMap((l) => enLignes(l, ctx.sans, 9, largeurColonne));
-  const lieu = [data.adresseChantier?.trim() || adresses.adresseClient]
-    .filter((l): l is string => !!l)
-    .flatMap((l) => enLignes(l, ctx.sans, 9, largeurColonne));
-
-  client.forEach((l, i) => ecrire(ctx, l, MARGE, y - i * 12, { taille: 9 }));
-  lieu.forEach((l, i) => ecrire(ctx, l, xLieu, y - i * 12, { taille: 9 }));
-  y -= Math.max(client.length, lieu.length) * 12 + 22;
 
   // ─── Tableau des lignes — Désignation · Qté · Unité · P.U. HT · Rem. % ·
   //     Total HT · TVA % · Total TTC, sa planche du 14 septembre 2026 ───────
@@ -1864,7 +2224,7 @@ async function composerUneFois(
   // « Total TTC » avait déjà son style à lui ; les sept autres colonnes le
   // rejoignent, et il n'y a donc plus qu'un style pour la ligne.
   const enTeteColonne: Style = { taille: 7, police: ctx.sansGras, couleur: ctx.teintes.encre };
-  const enTeteTableau = () => {
+  const enTeteCause = () => {
     ecrireEspace(ctx, options.enTeteLignes ?? "DÉSIGNATION", MARGE, y, APPROCHE_ETIQUETTE, enTeteColonne);
     if (!options.sansChiffrage) {
       ecrireEspaceADroite(ctx, "QTÉ", xQte, y, APPROCHE_ETIQUETTE, enTeteColonne);
@@ -1880,20 +2240,92 @@ async function composerUneFois(
     trait(ctx, y - 9, 1.2, ctx.teintes.encre);
     y -= HAUTEUR_EN_TETE_TABLEAU;
   };
-  enTeteTableau();
 
-  if (data.lignes.length === 0) {
-    // Un tableau vide sans un mot laisse croire à un document tronqué.
-    ecrire(ctx, "Aucune ligne pour l'instant.", MARGE, y, { taille: 9, couleur: ctx.teintes.etiquette });
-    y -= 14;
-    trait(ctx, y, 0.7, ctx.teintes.traitClair);
-    y -= 12;
-  }
-
+  // ─── Le devis en cases : les lignes dans leur cadre ─────────────────────
+  // Les intitulés qu'il a écrits, puis chaque ligne dans sa rangée, sans trait
+  // entre deux lignes (sa planche). Le cadre d'une page se ferme quand le
+  // tableau reprend en haut de la suivante, et sous la dernière ligne : ses
+  // traits verticaux vont du haut des intitulés au bas de la dernière rangée.
+  const L = enCases?.tableau.lignes ?? null;
+  const bordsL = L ? bordsDesColonnes(L) : [];
+  const iDesignation = L ? L.colonnes.findIndex((c) => c.donnee === "designation") : -1;
+  const xDuLibelle = L ? bordsL[iDesignation] + DANS_LA_CASE : MARGE;
+  const teteL = L ? intitulesEnCases(ctx, L, HAUTEUR_DES_INTITULES_DES_LIGNES) : null;
+  let cadreOuvert: { page: PDFPage; numero: number; haut: number; bas: number } | null = null;
+  const fermerLeCadre = () => {
+    if (L && cadreOuvert) cadreEnCases(ctx, cadreOuvert.page, cadreOuvert.numero, "lignes", L, cadreOuvert.haut, cadreOuvert.bas, exemplesDesLignes);
+    cadreOuvert = null;
+  };
+  const marquerLeBas = (bas: number) => {
+    if (cadreOuvert) cadreOuvert.bas = Math.min(cadreOuvert.bas, bas);
+  };
+  const enTeteTableau = () => {
+    if (!L || !teteL) return enTeteCause();
+    fermerLeCadre();
+    const haut = y;
+    teteL.cellules.forEach((c, i) => ecrireLaCellule(ctx, c, bordsL[i], L.colonnes[i].largeur, baseAuMilieu(c, haut, teteL.hauteur), "centre"));
+    filet(ctx, ctx.page, L.x, haut - teteL.hauteur, L.x + L.largeur, haut - teteL.hauteur);
+    cadreOuvert = { page: ctx.page, numero: ctx.numeroPage, haut, bas: haut - teteL.hauteur };
+    // La première ligne, sa base à dix points sous le haut de sa rangée.
+    y = haut - teteL.hauteur - 10;
+  };
+  const hauteurDeLEnTete = teteL ? teteL.hauteur + 10 : HAUTEUR_EN_TETE_TABLEAU;
+  /** Ce que porte chaque autre colonne d'une ligne ; `null` à la désignation, que la description écrit. */
+  const valeursDeLaLigne = (p: (typeof papier.lignes)[number]): (Cellule | null)[] =>
+    (L?.colonnes ?? []).map((c) => {
+      const ligne = p.ligne;
+      const attend = ligneAttendSonPrix({ libelle: ligne.libelle, montant: ligne.montant, aChiffrer: ligne.aChiffrer });
+      const largeur = c.largeur - 2 * DANS_LA_CASE;
+      const chiffre = (texte: string, police: PDFFont = ctx.sans) => dansLaCase(texte, police, 9, largeur, true);
+      switch (c.donnee) {
+        case "designation":
+          return null;
+        case "reference":
+          return dansLaCase(ligne.reference ?? "", ctx.sans, 9, largeur, false);
+        case "quantite":
+          return chiffre(quantiteLisible(ligne.quantite));
+        case "unite":
+          return dansLaCase(uniteDeLaLigne(ligne.unite), ctx.sans, 9, largeur, false);
+        // Une ligne à chiffrer n'a ni prix ni taux : « à chiffrer » au total HT, comme la forme Cause.
+        case "pu":
+          return chiffre(attend ? "" : formatMontant(ligne.prixUnitaire, data.devise));
+        case "remise":
+          return chiffre(!attend && remiseCourte && recoitLaRemise(ligne) ? remiseCourte : "");
+        case "montant":
+          return attend ? chiffre("à chiffrer", ctx.sansGras) : chiffre(formatMontant(p.net, data.devise));
+        case "tva":
+          return chiffre(attend ? "" : tauxCourt(p.taux));
+        case "ttc":
+          return chiffre(attend ? "" : formatMontant(p.ttc, data.devise), ctx.sansGras);
+        default:
+          return dansLaCase("", ctx.sans, 9, largeur, false);
+      }
+    });
   const blocs = [
     { supplement: false, lignes: papier.lignes.filter((p) => !p.ligne.supplement) },
     { supplement: true, lignes: papier.lignes.filter((p) => Boolean(p.ligne.supplement)) },
   ].filter((b) => b.lignes.length > 0);
+  // La première ligne posée, telle que son cadre la porte : la désignation est son libellé.
+  const premiere = blocs.length > 0 ? blocs[0].lignes[0] : null;
+  const exemplesDesLignes = premiere
+    ? valeursDeLaLigne(premiere).map((c, i) => (L?.colonnes[i].donnee === "designation" ? premiere.ligne.libelle : texteDeLaCellule(c)))
+    : (L?.colonnes ?? []).map(() => "");
+  enTeteTableau();
+
+  if (data.lignes.length === 0) {
+    // Un tableau vide sans un mot laisse croire à un document tronqué.
+    ecrire(ctx, "Aucune ligne pour l'instant.", xDuLibelle, y, { taille: 9, couleur: ctx.teintes.etiquette });
+    if (L) {
+      const bas = Math.min(y + 10 - L.hauteur, y - 5);
+      marquerLeBas(bas);
+      y = bas - 10;
+    } else {
+      y -= 14;
+      trait(ctx, y, 0.7, ctx.teintes.traitClair);
+      y -= 12;
+    }
+  }
+
   const montrerBlocs = blocs.length > 1 && !options.sansChiffrage;
   let rangDeLaLigne = 0;
   /** La page de la dernière ligne posée : une ligne qui en change ouvre le tableau de sa page. */
@@ -1912,7 +2344,7 @@ async function composerUneFois(
       y -= HAUTEUR_TITRE_BLOC;
     };
     if (montrerBlocs && bloc.supplement) {
-      if (y - 34 < PLANCHER) {
+      if (y - 34 < plancher()) {
         y = pageSuivante(ctx);
         enHautDePage = true;
         enTeteTableau();
@@ -1925,12 +2357,21 @@ async function composerUneFois(
       const cle = ligne.id ? `ligne:${ligne.id}` : `ligne-${rangDeLaLigne}`;
       rangDeLaLigne += 1;
       // Sans colonnes de prix, le libellé dispose de toute la feuille.
-      const largeurLibelle = options.sansChiffrage ? DROITE - MARGE : largeurLibelleChiffree;
+      const largeurLibelle = options.sansChiffrage
+        ? DROITE - MARGE
+        : L
+          ? L.colonnes[iDesignation].largeur - 2 * DANS_LA_CASE
+          : largeurLibelleChiffree;
       const forme = formeDuLibelle(ligne.libelle, ligne.miseEnForme);
       const lignesLibelle: LignePosee[] = forme
         ? descriptionEnLignes(forme, policesDescription, largeurLibelle, surLePapier)
         : enLignes(ligne.libelle, ctx.sans, 9, largeurLibelle).map((texte) => ligneSimple(ctx, texte));
-      const hauteurLigne = lignesLibelle.reduce((h, l) => h + l.hauteur, 0) + 19;
+      const hauteurDuTexte = lignesLibelle.reduce((h, l) => h + l.hauteur, 0);
+      // Dans le cadre, la rangée est aussi haute que sa plus haute colonne
+      // (une référence sur deux lignes), et jamais moins que la sienne.
+      const valeurs = L ? valeursDeLaLigne(p) : [];
+      const hauteurDesValeurs = Math.max(0, ...valeurs.map((c) => (c ? hauteurDeLaCellule(c) : 0)));
+      const hauteurLigne = L ? Math.max(L.hauteur, hauteurDuTexte + 5, hauteurDesValeurs + 4) - 10 : hauteurDuTexte + 19;
       const tableauDeLaPage = () => {
         y = pageSuivante(ctx);
         enHautDePage = true;
@@ -1944,14 +2385,14 @@ async function composerUneFois(
       // tableau vide si elle ouvre celui de sa page. Elle ne passe alors que
       // si son premier texte n'a plus la place.
       const placeDUnePageNeuve =
-        Y_PAGE_SUIVANTE - HAUTEUR_EN_TETE_TABLEAU - (montrerBlocs && bloc.supplement ? HAUTEUR_TITRE_BLOC : 0) - PLANCHER;
+        Y_PAGE_SUIVANTE - hauteurDeLEnTete - (montrerBlocs && bloc.supplement ? HAUTEUR_TITRE_BLOC : 0) - plancher();
       const entiereAilleurs = hauteurLigne <= placeDUnePageNeuve && pageDeLaLignePrecedente === ctx.numeroPage;
       if (sauterSiDemande(cle)) {
         enTeteTableau();
         titreBloc(true);
       } else {
         espacerSiDemande(cle, hauteurLigne);
-        if (y - hauteurLigne < PLANCHER && (entiereAilleurs || y - 30 < PLANCHER)) tableauDeLaPage();
+        if (y - hauteurLigne < plancher() && (entiereAilleurs || y - Math.max(30, hauteurDesValeurs) < plancher())) tableauDeLaPage();
       }
       const yDebutLigne = y;
       // Les montants se posent en face du premier mot, sur sa page, et après
@@ -1960,7 +2401,11 @@ async function composerUneFois(
       // premier mot : plus grand que 9 points, il descend, et eux avec lui.
       const yMontants = yDebutLigne - (lignesLibelle[0].hauteur - 11);
       const poserLesMontants = () => {
-        if (!options.sansChiffrage) {
+        if (!options.sansChiffrage && L) {
+          valeurs.forEach(
+            (c, i) => c && ecrireLaCellule(ctx, c, bordsL[i], L.colonnes[i].largeur, yMontants, alignementDeLaDonnee("lignes", L.colonnes[i].donnee))
+          );
+        } else if (!options.sansChiffrage) {
           // « 3 », jamais « 3.00 » ; l'unité dans SA colonne, centrée — et « u »
           // quand il n'en a posé aucune (sa demande du 15 septembre 2026).
           ecrireADroite(ctx, quantiteLisible(ligne.quantite), xQte, yMontants, { taille: 9 });
@@ -1995,24 +2440,35 @@ async function composerUneFois(
         // quoi ne pas toucher le numéro de page.
         const dessous = i === lignesLibelle.length - 1 ? 30 : 8;
         const plusBas = ligneDePapier.hauteur - 11;
-        if (i > 0 && y - plusBas - dessous < PLANCHER) {
+        if (i > 0 && y - plusBas - dessous < plancher()) {
           if (!suite) poserLesMontants();
           consigner(cle, yDuMorceau, suite);
           tableauDeLaPage();
           yDuMorceau = y;
           suite = true;
         }
-        poserLaLigne(ctx, ligneDePapier, MARGE, y - plusBas);
+        poserLaLigne(ctx, ligneDePapier, xDuLibelle, y - plusBas);
         y -= ligneDePapier.hauteur;
+        marquerLeBas(y + 5);
       });
       if (!suite) poserLesMontants();
-      y -= 7;
-      trait(ctx, y, 0.7, ctx.teintes.traitClair);
-      y -= 12;
+      if (L) {
+        // La rangée descend sous son texte et sous ses valeurs, posées sur sa
+        // première page ; jamais moins haute que la hauteur qu'il a réglée.
+        const bas = Math.min(yDuMorceau + 10 - L.hauteur, y + 5, suite ? Infinity : yMontants - hauteurDesValeurs + 6);
+        marquerLeBas(bas);
+        y = bas - 10;
+      } else {
+        y -= 7;
+        trait(ctx, y, 0.7, ctx.teintes.traitClair);
+        y -= 12;
+      }
       consigner(cle, yDuMorceau, suite);
       pageDeLaLignePrecedente = ctx.numeroPage;
     }
   }
+
+  fermerLeCadre();
 
   // ─── Totaux, calés à droite ─────────────────────────────────────────────
   // Le bloc entier tient sur une seule page : un « Total TTC » séparé de son
@@ -2044,77 +2500,9 @@ async function composerUneFois(
     return { ...ligne, plie: enLignes(ligne.libelle, ctx.sans, 9, DROITE - largeurDuMontant - 12 - gaucheTotaux) };
   });
   const sousLeTotalHt = options.sousLeTotalHt ?? [];
-  const hauteurBloc =
-    (avecRemise ? 74 + 32 : 74) +
-    (parTaux.length - 1) * 16 +
-    sousLeTotalHt.length * 16 +
-    apresTotal.reduce((acc, l) => acc + (l.style === "grand" ? 22 : 16 + (l.plie.length - 1) * 11), 0) +
-    (options.tampon ? 26 : 0);
-  sauterSiDemande("totaux");
-  espacerSiDemande("totaux", hauteurBloc);
-  place(hauteurBloc);
-  const yDebutTotaux = y;
-  y -= 6;
-  const yHautTotaux = y;
-
-  // La ligne « Total HT », brute ou nette : c'est le premier total écrit, en
-  // gras — sa planche.
-  const ecrireSousLeTotalHt = () => {
-    for (const ligne of sousLeTotalHt) {
-      ecrire(ctx, ligne.libelle, gaucheTotaux, y, { taille: 9, couleur: ctx.teintes.etiquette });
-      ecrireADroite(ctx, formatMontant(ligne.montant, data.devise), DROITE, y, { taille: 9, couleur: ctx.teintes.etiquette });
-      y -= 16;
-    }
-  };
-
-  if (avecRemise) {
-    // **Le prix plein d'abord**, puis ce qui a été consenti, puis le net.
-    const brut = new Decimal(data.totalHt).plus(new Decimal(data.reductionMontant!)).toFixed(2);
-    ecrire(ctx, "Total HT", gaucheTotaux, y, { taille: 9.5, police: ctx.sansGras });
-    ecrireADroite(ctx, formatMontant(brut, data.devise), DROITE, y, { taille: 9.5, police: ctx.sansGras });
-    y -= 16;
-    ecrireSousLeTotalHt();
-
-    // La remise en or : ce qui est consenti se LIT.
-    ecrire(ctx, libelleRemise!, gaucheTotaux, y, { taille: 9.5, couleur: ctx.teintes.titrePartie });
-    // **Le trait d'union, jamais le « moins » typographique (U+2212)** : WinAnsi
-    // ne le connaît pas, et la remise sortirait « ? » (avant la reprise de
-    // pdf-lib, `ARCHITECTURE.md` §725, c'était TOUT le devis qui ne se générait plus).
-    ecrireADroite(ctx, `- ${formatMontant(data.reductionMontant!, data.devise)}`, DROITE, y, { taille: 9.5, couleur: ctx.teintes.titrePartie });
-    y -= 16;
-
-    ecrire(ctx, "Total HT après remise", gaucheTotaux, y, { taille: 9.5, police: ctx.sansGras });
-    ecrireADroite(ctx, formatMontant(data.totalHt, data.devise), DROITE, y, { taille: 9.5, police: ctx.sansGras });
-    y -= 16;
-  } else {
-    ecrire(ctx, "Total HT", gaucheTotaux, y, { taille: 9.5, police: ctx.sansGras });
-    ecrireADroite(ctx, formatMontant(data.totalHt, data.devise), DROITE, y, { taille: 9.5, police: ctx.sansGras });
-    y -= 16;
-    ecrireSousLeTotalHt();
-  }
-
-  // « TVA 20 % », sans parenthèses — sa planche.
-  for (const categorie of parTaux) {
-    ecrire(ctx, libelleDeLaTva(categorie.taux), gaucheTotaux, y, { taille: 9.5 });
-    ecrireADroite(ctx, formatMontant(categorie.tva, data.devise), DROITE, y, { taille: 9.5 });
-    y -= 16;
-  }
-  y += 2;
-
-  trait(ctx, y, 1.6, ctx.teintes.encre, gaucheTotaux, DROITE);
-  y -= 22;
-
-  ecrire(ctx, options.libelleTotalTtc ?? LIBELLE_TOTAL_TTC, gaucheTotaux, y, { taille: 14, police: ctx.serifGras });
-  ecrireADroite(ctx, formatMontant(data.totalTtc, data.devise), DROITE, y, {
-    taille: 14,
-    police: ctx.serifGras,
-  });
-
-  // Sous le total : les acomptes en plus petit, à l'encre comme tout le papier
-  // (§378), puis le reste à régler ou le net à payer dans la fonte du Total
-  // TTC — sa planche du 14 septembre 2026.
-  if (apresTotal.length) {
-    y -= 20;
+  // Sous le total : les acomptes en plus petit, puis le reste à régler, sous
+  // les deux formes du devis.
+  const ecrireApresTotal = () => {
     for (const ligne of apresTotal) {
       if (ligne.style === "grand") {
         y -= 4;
@@ -2129,13 +2517,12 @@ async function composerUneFois(
         y -= 16 + suite.length * 11;
       }
     }
-    y -= 6;
-  } else {
-    y -= 22;
-  }
-
-  // Le tampon : « Acquittée le … », encadré d'or, comme un tampon posé.
-  if (options.tampon) {
+  };
+  const hauteurApresTotal = apresTotal.reduce((acc, l) => acc + (l.style === "grand" ? 22 : 16 + (l.plie.length - 1) * 11), 0);
+  // Le tampon : « Acquittée le … », encadré d'or, comme un tampon posé, sous
+  // les totaux de l'une ou l'autre forme.
+  const poserLeTampon = () => {
+    if (!options.tampon) return;
     const texte = options.tampon.toUpperCase();
     const largeur = largeurEspacee(texte, ctx.sansGras, 7.5, 0.16) + 20;
     ctx.page.drawRectangle({
@@ -2149,32 +2536,173 @@ async function composerUneFois(
     ctx.trace.cadres.push({ x: DROITE - largeur, y: y - 6, largeur, hauteur: 18, page: ctx.numeroPage });
     ecrireEspace(ctx, texte, DROITE - largeur + 10, y, 0.16, { taille: 7.5, police: ctx.sansGras, couleur: ctx.teintes.titrePartie });
     y -= 26;
-  }
-  const yBasTotaux = y;
-
-  // ─── Les bases par taux, à gauche du bloc — BASE HT · TAUX · TVA ────────
-  // Le client refait le calcul de SA TVA sans additionner les lignes lui-même.
-  if (parTaux.length > 0) {
-    const droiteBases = MARGE + 170;
-    const enTeteBase: Style = { taille: 7, police: ctx.sansGras, couleur: ctx.teintes.etiquette };
-    let yb = yHautTotaux;
-    ecrireEspace(ctx, "BASE HT", MARGE, yb, APPROCHE_ETIQUETTE, enTeteBase);
-    ecrireEspaceCentre("TAUX", MARGE + 100, yb, enTeteBase);
-    ecrireEspaceADroite(ctx, "TVA", droiteBases, yb, APPROCHE_ETIQUETTE, enTeteBase);
-    yb -= 6;
-    trait(ctx, yb, 0.8, ctx.teintes.encre, MARGE, droiteBases);
-    yb -= 13;
-    for (const categorie of parTaux) {
-      ecrire(ctx, formatMontant(categorie.baseHt, data.devise), MARGE, yb, { taille: 8.5 });
-      ecrireCentre(`${tauxCourt(categorie.taux)} %`, MARGE + 100, yb, { taille: 8.5 });
-      ecrireADroite(ctx, formatMontant(categorie.tva, data.devise), droiteBases, yb, { taille: 8.5 });
-      yb -= 5;
-      trait(ctx, yb, 0.5, ctx.teintes.traitClair, MARGE, droiteBases);
-      yb -= 12;
+  };
+  if (enCases) {
+    // ─── Le devis en cases : la case TVA par taux à gauche, les totaux à
+    //     droite, sur une bande (sa planche) ─────────────────────────────
+    // « Total HT » est la somme des lignes, déjà nettes de la remise : la
+    // remise se lit avant lui, comme « Rem. % » avant le total de chaque ligne.
+    const valeurDuTotal = (donnee: string | null): string => {
+      switch (donnee) {
+        case "ht":
+          return formatMontant(data.totalHt, data.devise);
+        case "remise":
+          return avecRemise ? `- ${formatMontant(data.reductionMontant!, data.devise)}` : "";
+        case "tva":
+          return formatMontant(data.totalTva, data.devise);
+        case "ttc":
+          return formatMontant(data.totalTtc, data.devise);
+        default: {
+          const montant = donnee === null ? undefined : enCases.totaux[donnee];
+          return montant ? formatMontant(montant, data.devise) : "";
+        }
+      }
+    };
+    const valeurDeLaTva = (donnee: string | null, c: (typeof parTaux)[number]): string =>
+      donnee === "base"
+        ? formatMontant(c.baseHt, data.devise)
+        : donnee === "taux"
+          ? `${tauxCourt(c.taux)} %`
+          : donnee === "montant"
+            ? formatMontant(c.tva, data.devise)
+            : "";
+    const lesTotaux = enCases.tableau.totaux;
+    const laTva = enCases.tableau.tva;
+    const totaux = grilleEnCases(ctx, "totaux", lesTotaux, [
+      lesTotaux.colonnes.map((c) => dansLaCase(valeurDuTotal(c.donnee), ctx.sansGras, 9, c.largeur - 2 * DANS_LA_CASE, true)),
+    ]);
+    const tva =
+      laTva && parTaux.length
+        ? grilleEnCases(
+            ctx,
+            "tva",
+            laTva,
+            parTaux.map((categorie) =>
+              laTva.colonnes.map((c) => dansLaCase(valeurDeLaTva(c.donnee, categorie), ctx.sans, 8, c.largeur - 2 * DANS_LA_CASE, true))
+            )
+          )
+        : null;
+    const hauteurDesTotaux =
+      2 + Math.max(totaux.hauteur, tva?.hauteur ?? 0) + (apresTotal.length ? 16 + hauteurApresTotal : 22) + (options.tampon ? 26 : 0);
+    sauterSiDemande("totaux");
+    espacerSiDemande("totaux", hauteurDesTotaux);
+    place(hauteurDesTotaux);
+    const yDebutTotaux = y;
+    const bas = Math.min(totaux.poser(y - 2), tva ? tva.poser(y - 2) : Infinity);
+    if (apresTotal.length) {
+      y = bas - 16;
+      ecrireApresTotal();
+      y -= 6;
+    } else {
+      y = bas - 22;
     }
+    poserLeTampon();
+    consigner("totaux", yDebutTotaux);
+  } else {
+    const hauteurBloc =
+      (avecRemise ? 74 + 32 : 74) +
+      (parTaux.length - 1) * 16 +
+      sousLeTotalHt.length * 16 +
+      hauteurApresTotal +
+      (options.tampon ? 26 : 0);
+    sauterSiDemande("totaux");
+    espacerSiDemande("totaux", hauteurBloc);
+    place(hauteurBloc);
+    const yDebutTotaux = y;
+    y -= 6;
+    const yHautTotaux = y;
+
+    // La ligne « Total HT », brute ou nette : c'est le premier total écrit, en
+    // gras — sa planche.
+    const ecrireSousLeTotalHt = () => {
+      for (const ligne of sousLeTotalHt) {
+        ecrire(ctx, ligne.libelle, gaucheTotaux, y, { taille: 9, couleur: ctx.teintes.etiquette });
+        ecrireADroite(ctx, formatMontant(ligne.montant, data.devise), DROITE, y, { taille: 9, couleur: ctx.teintes.etiquette });
+        y -= 16;
+      }
+    };
+
+    if (avecRemise) {
+      // **Le prix plein d'abord**, puis ce qui a été consenti, puis le net.
+      const brut = new Decimal(data.totalHt).plus(new Decimal(data.reductionMontant!)).toFixed(2);
+      ecrire(ctx, "Total HT", gaucheTotaux, y, { taille: 9.5, police: ctx.sansGras });
+      ecrireADroite(ctx, formatMontant(brut, data.devise), DROITE, y, { taille: 9.5, police: ctx.sansGras });
+      y -= 16;
+      ecrireSousLeTotalHt();
+
+      // La remise en or : ce qui est consenti se LIT.
+      ecrire(ctx, libelleRemise!, gaucheTotaux, y, { taille: 9.5, couleur: ctx.teintes.titrePartie });
+      // **Le trait d'union, jamais le « moins » typographique (U+2212)** : WinAnsi
+      // ne le connaît pas, et la remise sortirait « ? » (avant la reprise de
+      // pdf-lib, `ARCHITECTURE.md` §725, c'était TOUT le devis qui ne se générait plus).
+      ecrireADroite(ctx, `- ${formatMontant(data.reductionMontant!, data.devise)}`, DROITE, y, { taille: 9.5, couleur: ctx.teintes.titrePartie });
+      y -= 16;
+
+      ecrire(ctx, "Total HT après remise", gaucheTotaux, y, { taille: 9.5, police: ctx.sansGras });
+      ecrireADroite(ctx, formatMontant(data.totalHt, data.devise), DROITE, y, { taille: 9.5, police: ctx.sansGras });
+      y -= 16;
+    } else {
+      ecrire(ctx, "Total HT", gaucheTotaux, y, { taille: 9.5, police: ctx.sansGras });
+      ecrireADroite(ctx, formatMontant(data.totalHt, data.devise), DROITE, y, { taille: 9.5, police: ctx.sansGras });
+      y -= 16;
+      ecrireSousLeTotalHt();
+    }
+
+    // « TVA 20 % », sans parenthèses — sa planche.
+    for (const categorie of parTaux) {
+      ecrire(ctx, libelleDeLaTva(categorie.taux), gaucheTotaux, y, { taille: 9.5 });
+      ecrireADroite(ctx, formatMontant(categorie.tva, data.devise), DROITE, y, { taille: 9.5 });
+      y -= 16;
+    }
+    y += 2;
+
+    trait(ctx, y, 1.6, ctx.teintes.encre, gaucheTotaux, DROITE);
+    y -= 22;
+
+    ecrire(ctx, options.libelleTotalTtc ?? LIBELLE_TOTAL_TTC, gaucheTotaux, y, { taille: 14, police: ctx.serifGras });
+    ecrireADroite(ctx, formatMontant(data.totalTtc, data.devise), DROITE, y, {
+      taille: 14,
+      police: ctx.serifGras,
+    });
+
+    // Sous le total : les acomptes en plus petit, à l'encre comme tout le papier
+    // (§378), puis le reste à régler ou le net à payer dans la fonte du Total
+    // TTC — sa planche du 14 septembre 2026.
+    if (apresTotal.length) {
+      y -= 20;
+      ecrireApresTotal();
+      y -= 6;
+    } else {
+      y -= 22;
+    }
+
+    poserLeTampon();
+    const yBasTotaux = y;
+
+    // ─── Les bases par taux, à gauche du bloc — BASE HT · TAUX · TVA ────────
+    // Le client refait le calcul de SA TVA sans additionner les lignes lui-même.
+    if (parTaux.length > 0) {
+      const droiteBases = MARGE + 170;
+      const enTeteBase: Style = { taille: 7, police: ctx.sansGras, couleur: ctx.teintes.etiquette };
+      let yb = yHautTotaux;
+      ecrireEspace(ctx, "BASE HT", MARGE, yb, APPROCHE_ETIQUETTE, enTeteBase);
+      ecrireEspaceCentre("TAUX", MARGE + 100, yb, enTeteBase);
+      ecrireEspaceADroite(ctx, "TVA", droiteBases, yb, APPROCHE_ETIQUETTE, enTeteBase);
+      yb -= 6;
+      trait(ctx, yb, 0.8, ctx.teintes.encre, MARGE, droiteBases);
+      yb -= 13;
+      for (const categorie of parTaux) {
+        ecrire(ctx, formatMontant(categorie.baseHt, data.devise), MARGE, yb, { taille: 8.5 });
+        ecrireCentre(`${tauxCourt(categorie.taux)} %`, MARGE + 100, yb, { taille: 8.5 });
+        ecrireADroite(ctx, formatMontant(categorie.tva, data.devise), droiteBases, yb, { taille: 8.5 });
+        yb -= 5;
+        trait(ctx, yb, 0.5, ctx.teintes.traitClair, MARGE, droiteBases);
+        yb -= 12;
+      }
+    }
+    y = yBasTotaux;
+    consigner("totaux", yDebutTotaux);
   }
-  y = yBasTotaux;
-  consigner("totaux", yDebutTotaux);
   }
 
   // ─── Conditions et modalités de paiement ────────────────────────────────
@@ -2315,7 +2843,9 @@ async function composerUneFois(
   // un trou sous l'IBAN, et c'est ce trou qu'il a vu. S'il ne tient plus
   // au-dessus du numéro de page, `composerDocument` recommence avec un saut
   // (`sautQuiManque`) : rien ne se dessine jamais par-dessus le numéro.
-  const ecritSurLaPage = ctx.trace.textes.filter((t) => t.page === ctx.numeroPage).map((t) => t.y);
+  // Le contenu, c'est ce qui est écrit au-dessus du plancher : ses coordonnées
+  // au bas de la page du devis en cases sont dessous, et le pied ne les suit pas.
+  const ecritSurLaPage = ctx.trace.textes.filter((t) => t.page === ctx.numeroPage && t.y >= plancher()).map((t) => t.y);
   const derniereLigne = ecritSurLaPage.length ? Math.min(...ecritSurLaPage) : y;
   // **Un filet déjà tiré sous la dernière ligne EST le trait du pied** : sa
   // capture du 7 décembre 2026, sur la feuille de chantier, *« on voit 2
@@ -2330,9 +2860,16 @@ async function composerUneFois(
   // La légende tient une ligne sous le cadre, la phrase de la signature une de
   // plus : le pied qui déborde se juge sur ce qui s'écrit vraiment.
   const basDuCadre = yPied - 38 - (signature && options.legendeCadre !== null ? 10 : 0);
-  const basDuPied =
-    Math.min(yPied - (lignesDuPied.length - 1) * 10, options.cadreSignature ? basDuCadre : Number.POSITIVE_INFINITY) - 3;
-  const piedDeborde = basDuPied < BAS_DU_PIED;
+  const basDuBlocDuPied = Math.min(
+    yPied - (lignesDuPied.length - 1) * 10,
+    options.cadreSignature ? basDuCadre : Number.POSITIVE_INFINITY
+  );
+  const basDuPied = basDuBlocDuPied - 3;
+  // Ses textes sous les lignes descendent sous le total s'il le faut
+  // (`sousLeTotal`) : s'ils n'y tiennent plus au-dessus du numéro de page, le
+  // pied déborde, et la recomposition les emmène avec lui à la page suivante.
+  const sousLePied = sousLeTotal(textesDuBas.map((t) => boite(t.place)), HAUTEUR - basDuPied);
+  const piedDeborde = basDuPied < basPermisDuPied || !sousLePied.tiennent;
   ctx.trace.pied = { page: ctx.numeroPage, haut: yPied + (options.cadreSignature ? 26 : 22), bas: basDuPied };
   if (filetSousLeContenu === null) trait(ctx, yPied + 22, 0.7, ctx.teintes.traitClair);
   lignesDuPied.forEach((l, i) =>
@@ -2388,6 +2925,12 @@ async function composerUneFois(
     }
   }
 
+  // ─── Ses textes sous les lignes, sous le total, sur sa page ─────────────
+  // Posés une fois le pied placé : le pied se cale sous la dernière ligne
+  // écrite de sa page (`ecritSurLaPage`), et un texte du bas posé avant lui
+  // l'aurait attiré tout en bas.
+  for (const t of textesDuBas) poserLeTexte(ctx, { ...t, place: { ...t.place, t: t.place.t + sousLePied.decalage } });
+
   // ─── L'annexe : ses conditions générales, après le bon pour accord ─────────
   // Toujours une page neuve, même s'il restait de la place : le client signe la
   // dernière page du devis, et lit les conditions derrière — comme le dos d'un
@@ -2415,19 +2958,21 @@ async function composerUneFois(
     const pages = ctx.pdfDoc.getPages();
     pages.forEach((page, i) => {
       const numero = `Page ${i + 1} / ${pages.length}`;
-      const largeurNumero = ctx.sans.widthOfTextAtSize(numero, 7.5);
+      const largeurNumero = ctx.sans.widthOfTextAtSize(numero, TAILLE_DU_NUMERO);
+      // Ses coordonnées tiennent le milieu de la ligne : le numéro passe à droite.
+      const xNumero = ctx.basDePage ? DROITE - largeurNumero : (LARGEUR - largeurNumero) / 2;
       page.drawText(numero, {
-        x: (LARGEUR - largeurNumero) / 2,
+        x: xNumero,
         y: MARGE,
-        size: 7.5,
+        size: TAILLE_DU_NUMERO,
         font: ctx.sans,
         color: ctx.teintes.legal,
       });
       ctx.trace.textes.push({
         contenu: numero,
-        x: (LARGEUR - largeurNumero) / 2,
+        x: xNumero,
         y: MARGE,
-        taille: 7.5,
+        taille: TAILLE_DU_NUMERO,
         page: i + 1,
         // La teinte POSÉE, jamais celle de la palette : c'est la faute que
         // l'en-tête de ce fichier raconte (« la trace disait #ece9e1 pendant

@@ -218,10 +218,12 @@ async function main() {
       const pdf = page.waitForResponse((r) => r.url().includes("/termines/comptable/apercu/pdf") && r.ok(), { timeout: 120_000 });
       await page.goto(`${BASE}/termines/comptable/apercu?au=${aujourdhui}`, { waitUntil: "domcontentloaded" });
       const texte = sansEspaces(await texteDuPdf(new Uint8Array(await (await pdf).body())));
-      assert.ok(
-        texte.includes(sansEspaces("quand le client paie. Un acompte ou un règlement paie d'abord la part au taux le plus haut, puis la suivante.")),
-        `le registre ne dit pas la méthode : ${texte.slice(0, 600)}`
-      );
+      // Sous la phrase de la TVA, sans en être collée : une vente de biens de
+      // la période (« Ce que vous facturez », jouée avant dans la même base)
+      // y glisse la sienne, « Celle d'une vente de biens est due dès la facture ».
+      const tva = texte.indexOf(sansEspaces("quand le client paie."));
+      const methode = texte.indexOf(sansEspaces("Un acompte ou un règlement paie d'abord la part au taux le plus haut, puis la suivante."));
+      assert.ok(tva >= 0 && methode > tva, `le registre ne dit pas la méthode sous la TVA : ${texte.slice(Math.max(0, tva - 100), tva + 500)}`);
     });
 
     await test("l'aperçu du dossier, onglet Excel : la ligne de sa facture d'acompte dit qu'elle a payé d'abord la part au taux le plus haut", async () => {

@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
+import type { LigneDeLAnnuaire } from "../../lib/annuaire-facture";
 
 /**
  * L'API COMMUNE DES PLATEFORMES AGRÉÉES (AFNOR XP Z12-013, « Flow Service »).
@@ -20,6 +21,7 @@ import { createHash, randomUUID } from "node:crypto";
  * | vérifier la liaison | `GET /v1/healthcheck`, après le jeton |
  * | déposer | `POST /v1/flows`, en multipart : `flowInfo` (JSON) et `file` (le PDF) |
  * | lire l'état | `GET /v1/flows/{flowId}` (métadonnées) : `acknowledgement.status` |
+ * | lire l'annuaire | `POST /v1/directory-line/search` (« Directory Service »), par SIREN |
  *
  * **Ce qui revient au patron, c'est une phrase, jamais un code HTTP.** Trois
  * familles de refus, parce qu'elles appellent trois gestes différents :
@@ -29,7 +31,8 @@ import { createHash, randomUUID } from "node:crypto";
  */
 
 export type Identifiants = { identifiant: string | null; secret: string };
-export type AdressesPlateforme = { flux: string; jeton: string | null };
+/** `annuaire` : l'adresse de son « Directory Service », d'où se lit celle du client (BT-49). */
+export type AdressesPlateforme = { flux: string; jeton: string | null; annuaire: string };
 
 export type Refus = { ok: false; famille: "coupee" | "injoignable" | "refusee"; raison: string };
 export type EtatDuFlux = "en_cours" | "transmise" | "refusee";
@@ -91,6 +94,7 @@ async function appeler(
   nom: string,
   adresses: AdressesPlateforme,
   ids: Identifiants,
+  service: string,
   chemin: string,
   init: RequestInit,
   recuperer: Recuperer
@@ -99,7 +103,7 @@ async function appeler(
   if (!jeton.ok) return jeton;
   let reponse: Response;
   try {
-    reponse = await recuperer(`${adresses.flux}${chemin}`, {
+    reponse = await recuperer(`${service}${chemin}`, {
       ...init,
       headers: { ...(init.headers as Record<string, string>), Authorization: `Bearer ${jeton.jeton}`, "Request-Id": randomUUID() },
       signal: AbortSignal.timeout(DELAI_MS),
@@ -119,7 +123,7 @@ export async function verifierLaLiaison(
   ids: Identifiants,
   recuperer: Recuperer = fetch
 ): Promise<{ ok: true } | Refus> {
-  const r = await appeler(nom, adresses, ids, "/v1/healthcheck", { method: "GET" }, recuperer);
+  const r = await appeler(nom, adresses, ids, adresses.flux, "/v1/healthcheck", { method: "GET" }, recuperer);
   if (!r.ok) return r;
   return r.reponse.ok ? { ok: true } : injoignable(nom);
 }
@@ -148,7 +152,7 @@ export async function deposerLaFactureX(
     )
   );
   formulaire.append("file", new Blob([Buffer.from(piece.pdf)], { type: "application/pdf" }), piece.fichier);
-  const r = await appeler(nom, adresses, ids, "/v1/flows", { method: "POST", body: formulaire }, recuperer);
+  const r = await appeler(nom, adresses, ids, adresses.flux, "/v1/flows", { method: "POST", body: formulaire }, recuperer);
   if (!r.ok) return r;
   if (r.reponse.status === 202 || r.reponse.status === 200 || r.reponse.status === 201) {
     const corps = (await r.reponse.json().catch(() => ({}))) as { flowId?: string };
@@ -166,7 +170,7 @@ export async function etatDuFlux(
   fluxId: string,
   recuperer: Recuperer = fetch
 ): Promise<{ ok: true; etat: EtatDuFlux; raison: string | null } | Refus> {
-  const r = await appeler(nom, adresses, ids, `/v1/flows/${encodeURIComponent(fluxId)}?docType=Metadata`, { method: "GET" }, recuperer);
+  const r = await appeler(nom, adresses, ids, adresses.flux, `/v1/flows/${encodeURIComponent(fluxId)}?docType=Metadata`, { method: "GET" }, recuperer);
   if (!r.ok) return r;
   if (!r.reponse.ok) return injoignable(nom);
   const corps = (await r.reponse.json().catch(() => ({}))) as {
@@ -179,4 +183,60 @@ export async function etatDuFlux(
     return { ok: true, etat: "refusee", raison: raisons.join(" ") || null };
   }
   return { ok: true, etat: "en_cours", raison: null };
+}
+
+/**
+ * Les lignes de l'annuaire d'une entreprise, par son SIREN, toutes : la norme
+ * pagine (`limit`, `ignore`) et son total peut valoir -1 (« non tenu »), donc
+ * on lit jusqu'à une page incomplète. Une entreprise aux cent établissements
+ * aurait sinon la ligne du sien au-delà de la première page, et la facture
+ * partirait au siège. Le choix de la ligne est une règle pure
+ * (`adresseDuClientDansLAnnuaire`) : ici, seulement la lecture. Une plateforme
+ * dont l'annuaire n'a pas d'adresse connue n'est pas offerte (`catalogue.ts`).
+ */
+const LIGNES_PAR_PAGE = 100;
+const PAGES_AU_PLUS = 50;
+
+export async function lignesDeLAnnuaire(
+  nom: string,
+  adresses: AdressesPlateforme,
+  ids: Identifiants,
+  siren: string,
+  recuperer: Recuperer = fetch
+): Promise<{ ok: true; lignes: LigneDeLAnnuaire[] } | Refus> {
+  const texte = (v: unknown) => (typeof v === "string" ? v : null);
+  const lignes: LigneDeLAnnuaire[] = [];
+  for (let page = 0; page < PAGES_AU_PLUS; page++) {
+    const r = await appeler(
+      nom,
+      adresses,
+      ids,
+      adresses.annuaire,
+      "/v1/directory-line/search",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ filters: { siren: { op: "strict", value: siren } }, limit: LIGNES_PAR_PAGE, ignore: lignes.length }),
+      },
+      recuperer
+    );
+    if (!r.ok) return r;
+    if (!r.reponse.ok) return injoignable(nom);
+    const corps = (await r.reponse.json().catch(() => null)) as { results?: Record<string, unknown>[] } | null;
+    if (!corps || !Array.isArray(corps.results)) return injoignable(nom);
+    for (const l of corps.results) {
+      lignes.push({
+        adresse: texte(l.addressingIdentifier),
+        siren: texte(l.siren),
+        siret: texte(l.siret),
+        suffixe: texte(l.addressingSuffix),
+        codeDeRoutage: texte(l.routingIdentifier),
+        statut: texte(l.directoryLineStatus),
+      });
+    }
+    if (corps.results.length < LIGNES_PAR_PAGE) return { ok: true, lignes };
+  }
+  // Cinq mille lignes pour un SIREN : un annuaire qui ne s'arrête pas. Choisir
+  // sur une lecture partielle enverrait la facture au mauvais endroit.
+  return { ok: false, famille: "injoignable", raison: `L'annuaire de ${nom} ne finit pas de répondre. Réessayez dans un moment.` };
 }

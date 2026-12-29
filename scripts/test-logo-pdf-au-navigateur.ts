@@ -89,6 +89,7 @@ async function eprouver() {
       // `photoDeTelephone` : une image qui se compresse comme une photo (des
       // dégradés et du grain), et non comme un aplat qui tiendrait en 50 Ko.
       contents: `import { logoPret } from "@/components/atlas/logo-pret"; window.logoPret = logoPret;
+        import { preparerLeDocument } from "@/components/atlas/photo-du-devis"; window.preparerLeDocument = preparerLeDocument;
         window.photoDeTelephone = (largeur, hauteur, type) => {
           const toile = document.createElement("canvas");
           toile.width = largeur;
@@ -196,6 +197,30 @@ async function eprouver() {
       if (!r.ok) assert.match(r.raison, /ne s'ouvre pas/);
     });
 
+    // Seul le fichier refusé par pdf.js est « un PDF qui ne s'ouvre pas » : une
+    // peinture ratée sur ce téléphone remonte telle quelle (`PdfQuiNeSOuvrePas`).
+    await cas("une page que ce téléphone ne sait pas peindre n'est pas prise pour un PDF abîmé", async () => {
+      const octets = await a4AvecUnLogoDansLeCoin(false);
+      const r = await page.evaluate(async (donnees) => {
+        const proto = CanvasRenderingContext2D.prototype;
+        const avant = proto.fill;
+        proto.fill = function () {
+          throw new Error("peinture impossible");
+        };
+        try {
+          const fichier = new File([new Uint8Array(donnees)], "Logo.pdf", { type: "application/pdf" });
+          const sortie = await (window as unknown as { logoPret: (f: File) => Promise<{ ok: true } | { ok: false; raison: string }> }).logoPret(fichier);
+          return { leve: null, sortie: sortie.ok ? "pris" : sortie.raison };
+        } catch (err) {
+          return { leve: err instanceof Error ? err.message : String(err), sortie: null };
+        } finally {
+          proto.fill = avant;
+        }
+      }, Array.from(octets));
+      assert.equal(r.sortie, null, `une peinture ratée s'est dite « ${r.sortie} »`);
+      assert.match(r.leve ?? "", /peinture impossible/);
+    });
+
     /**
      * SA PHOTO EN FOND DE PAGE (14 décembre 2026) : *« j'ai essayé de mettre
      * cette photo et plusieurs photos que j'avais dans mes fichiers en fond de
@@ -241,6 +266,65 @@ async function eprouver() {
       assert.ok(png.ok && png.meme, "le PNG a été retouché");
       const webp = await jouer(page, pixel, "logo.webp", "image/webp");
       assert.equal(webp.ok, false);
+    });
+
+    // La même peinture sert « Photographier mon devis » (`premiere-page.ts`) :
+    // un devis en PDF part tel quel, sa première page peinte sur du blanc.
+    await cas("un devis en PDF donné à la photo part tel quel, sa page peinte sur du blanc à 1 600 pixels, le logo dedans", async () => {
+      const devis = await a4AvecUnLogoDansLeCoin(false);
+      const r = await page.evaluate(async (donnees) => {
+        const fichier = new File([new Uint8Array(donnees)], "devis.pdf", { type: "application/pdf" });
+        const prepare = await (
+          window as unknown as {
+            preparerLeDocument: (f: File) => Promise<{
+              envoi: File;
+              page: { data: Uint8ClampedArray; largeur: number; hauteur: number } | null;
+              montree: { fichier: File; largeur: number; hauteur: number } | null;
+            }>;
+          }
+        ).preparerLeDocument(fichier);
+        const p = prepare.page;
+        const m = prepare.montree;
+        const montree = m && { type: m.fichier.type, largeur: m.largeur, hauteur: m.hauteur, estLEnvoi: m.fichier === prepare.envoi };
+        if (!p) return { meme: prepare.envoi === fichier, largeur: 0, hauteur: 0, coin: [], logo: [], montree };
+        // Le logo, de 40 à 190 points en largeur et de 40 à 90 points depuis le haut
+        // (pas de fonction nommée ici : la page ne connaît pas l'aide que tsx y glisserait).
+        const echelle = p.hauteur / 842;
+        const auLogo = (Math.round(65 * echelle) * p.largeur + Math.round(100 * echelle)) * 4;
+        const auCoin = (2 * p.largeur + 2) * 4;
+        return {
+          meme: prepare.envoi === fichier,
+          largeur: p.largeur,
+          hauteur: p.hauteur,
+          coin: Array.from(p.data.slice(auCoin, auCoin + 4)),
+          logo: Array.from(p.data.slice(auLogo, auLogo + 4)),
+          montree,
+        };
+      }, Array.from(devis));
+      assert.equal(r.meme, true, "le PDF n'est pas parti tel quel");
+      assert.equal(r.hauteur, 1600, "le grand côté n'est pas à 1 600 pixels");
+      assert.equal(r.largeur, Math.ceil((595 * 1600) / 842));
+      assert.deepEqual(r.coin, [255, 255, 255, 255], "le papier n'est pas blanc");
+      assert.deepEqual(r.logo.slice(0, 3), [51, 79, 59], "le logo n'est pas peint");
+      // L'étape « Lu » montre cette page : en JPEG, à sa taille, à part du PDF qui part.
+      assert.deepEqual(r.montree, { type: "image/jpeg", largeur: r.largeur, hauteur: r.hauteur, estLEnvoi: false }, "la page montrée n'est pas celle du PDF");
+    });
+
+    await cas("une photo de son devis : la page montrée est celle qui part, à sa taille", async () => {
+      const r = await page.evaluate(async () => {
+        const w = window as unknown as {
+          photoDeTelephone: (l: number, h: number, type: string) => Promise<File>;
+          preparerLeDocument: (f: File) => Promise<{ envoi: File; page: { largeur: number; hauteur: number } | null; montree: { fichier: File; largeur: number; hauteur: number } | null }>;
+        };
+        const prepare = await w.preparerLeDocument(await w.photoDeTelephone(1200, 1600, "image/jpeg"));
+        const m = prepare.montree;
+        return {
+          page: prepare.page && { largeur: prepare.page.largeur, hauteur: prepare.page.hauteur },
+          montree: m && { largeur: m.largeur, hauteur: m.hauteur, estLEnvoi: m.fichier === prepare.envoi },
+        };
+      });
+      assert.ok(r.page, "la photo n'a pas été peinte");
+      assert.deepEqual(r.montree, { ...r.page, estLEnvoi: true }, "la page montrée n'est pas la photo qui part");
     });
 
     assert.deepEqual(erreurs, [], `la page a levé : ${erreurs.join(" ; ")}`);

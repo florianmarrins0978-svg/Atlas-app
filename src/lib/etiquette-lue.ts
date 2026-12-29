@@ -2,6 +2,7 @@ import { champDuModele, lireObjetJson } from "./json-du-modele";
 import { montantLu } from "./import-tarifs";
 import { jourNumerique } from "./jour";
 import { nomDuPrix, referenceDuPrix, type RubriqueAchat } from "./prix-achat";
+import type { LectureDuDevis } from "./devis-fournisseur-lu";
 
 /**
  * L'ÉTIQUETTE D'UNE PLANTE, LUE EN PÉPINIÈRE — sa demande du 26 décembre 2026 :
@@ -62,6 +63,47 @@ export function seScanneUneEtiquette(rubrique: RubriqueAchat): boolean {
   return rubrique === "fournisseur";
 }
 
+/**
+ * **Une photo qui est une étiquette** (sa capture du 28 décembre 2026 : la
+ * photo du photinia, prise dans sa photothèque, lue comme un devis et gardée ;
+ * puis sa règle du même jour : *« Peu importe par quelle porte je passe »*).
+ * La lecture du devis dit ce qu'elle est, quelle que soit la porte : chez un
+ * fournisseur, une photo reconnue pour une étiquette se lit comme telle, et
+ * rien ne se garde ; un devis photographié par « Scanner une étiquette » se
+ * garde comme un devis. Un PDF reste un document : le lecteur d'étiquette lit
+ * une photo.
+ *
+ * **Sans lecture qui dise ce qu'elle est, la porte le dit.** Une lecture le
+ * dit quand elle y trouve une étiquette, une ligne à prendre ou des totaux ;
+ * une lecture manquée, ou qui n'y trouve rien, ne dit rien : sans quoi, par le
+ * scan, l'étiquette dépendrait du seul drapeau du modèle, et sans lui
+ * redeviendrait un devis vide (la revue du 28 décembre 2026). Par le scan, il
+ * visait une étiquette, et ce qui ne se lit pas se dit sans rien garder ; il en
+ * scanne vingt à la file, et vingt devis vides se retireraient un à un. Par les
+ * autres portes, le document se garde, comme tout fichier qu'il donne
+ * (`deposerDevisRecuAction`).
+ */
+export function seLitCommeUneEtiquette(
+  lecture: LectureDuDevis,
+  nature: "photo" | "pdf" | "tableur",
+  rubrique: RubriqueAchat,
+  parLeScan: boolean
+): boolean {
+  if (!peutEtreUneEtiquette(nature, rubrique)) return false;
+  if (!lecture.ok) return parLeScan;
+  const { estUneEtiquette, lignes, totalHt, totalTtc } = lecture.devis;
+  const ditCeQuElleEst = estUneEtiquette || lignes.length > 0 || totalHt !== null || totalTtc !== null;
+  return ditCeQuElleEst ? estUneEtiquette : parLeScan;
+}
+
+/**
+ * Seule une photo, chez un fournisseur, peut être une étiquette : le lecteur
+ * d'étiquette lit une photo, et un partenaire ne vend pas de plantes.
+ */
+export function peutEtreUneEtiquette(nature: "photo" | "pdf" | "tableur", rubrique: RubriqueAchat): boolean {
+  return nature === "photo" && seScanneUneEtiquette(rubrique);
+}
+
 /** Une plante se compte à la pièce : l'unité du prix d'une étiquette, à l'écran comme en base. */
 export const UNITE_D_UNE_ETIQUETTE = "pièce";
 
@@ -98,9 +140,23 @@ export function tailleEnMots(taille: string): string {
 
 /** « Pot de 10 L, 80 à 100 cm. Réf. 3760187452319 » ; `null` quand l'étiquette ne porte rien de plus que son nom. */
 export function detailDeLEtiquette(e: EtiquetteLue): string | null {
-  const mesures = [e.contenant && contenantEnMots(e.contenant), e.taille && tailleEnMots(e.taille)].filter(Boolean).join(", ");
-  const morceaux = [mesures, e.reference && `Réf. ${e.reference}`].filter(Boolean);
+  const morceaux = [mesuresDeLEtiquette(e), e.reference && `Réf. ${e.reference}`].filter(Boolean);
   return morceaux.length === 0 ? null : morceaux.join(". ");
+}
+
+/** « Pot de 10 L, 100 à 125 cm » ; rien de lu, `""`. */
+function mesuresDeLEtiquette(e: EtiquetteLue): string {
+  return [e.contenant && contenantEnMots(e.contenant), e.taille && tailleEnMots(e.taille)].filter(Boolean).join(", ");
+}
+
+/**
+ * Ce qu'il a déposé depuis la liste, dit avant de demander chez qui elle entre
+ * (sa planche du 28 décembre 2026) : « Étiquette lue : Photinia x fraseri
+ * 'Red Robin', pot de 10 L, 100 à 125 cm. »
+ */
+export function etiquetteLueEnMots(e: EtiquetteLue): string {
+  // « Pot de » ouvre la phrase sous le titre ; au milieu de celle-ci, il suit une virgule.
+  return `Étiquette lue : ${[e.designation, mesuresDeLEtiquette(e).replace(/^Pot de /, "pot de ")].filter(Boolean).join(", ")}.`;
 }
 
 /** « Étiquette scannée le 27/12/2026, réf. 3760187452319 ». */

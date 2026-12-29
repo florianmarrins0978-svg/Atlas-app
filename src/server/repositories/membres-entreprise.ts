@@ -406,14 +406,16 @@ export async function adressesDesPatronsDans(
 /**
  * Les patrons avec leur compte, pour ce qui se rattache à la PERSONNE : le
  * préavis d'une nouvelle version des conditions, que chacun a acceptées pour
- * lui (`preavis-documents.ts`). La même lecture que les adresses, pas une seconde.
+ * lui (`preavis-documents.ts`), la relance de la facture Cause qui le salue
+ * par son prénom (`relances-facture-cause.ts`). La même lecture que les
+ * adresses, pas une seconde.
  */
 export async function patronsDans(
   tx: Parameters<Parameters<typeof withEntreprise>[2]>[0],
   entrepriseId: string
-): Promise<{ utilisateurId: string; email: string }[]> {
+): Promise<{ utilisateurId: string; email: string; prenom: string | null }[]> {
   return tx
-    .select({ utilisateurId: users.id, email: users.email })
+    .select({ utilisateurId: users.id, email: users.email, prenom: users.prenom })
     .from(membresEntreprise)
     .innerJoin(users, eq(users.id, membresEntreprise.utilisateurId))
     .where(and(eq(membresEntreprise.entrepriseId, entrepriseId), eq(membresEntreprise.role, "proprietaire")));

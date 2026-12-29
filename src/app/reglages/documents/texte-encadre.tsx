@@ -71,20 +71,22 @@ function charger(fichier: string): Promise<void> {
 }
 
 /**
- * Redessine quand le fichier arrive, ou qu'on sait qu'il ne viendra pas : ce
- * qui s'est mesuré avant l'était dans la police de secours. Ce qui est prêt se
- * lit dans `pretes` ; l'état ne sert qu'à provoquer ce second dessin.
+ * Redessine quand un des fichiers arrive, ou qu'on sait qu'il ne viendra pas :
+ * ce qui s'est mesuré avant l'était dans la police de secours. Ce qui est prêt
+ * se lit dans `pretes` ; l'état ne sert qu'à provoquer ce second dessin. Ses
+ * textes n'ont pas tous la même police : un seul crochet pour tous.
  */
-export function useFichierPret(fichier: string | null): void {
-  const [, setArrive] = useState<string | null>(null);
+export function useFichiersPrets(fichiers: readonly string[]): void {
+  const [, setArrives] = useState(0);
+  const attendus = [...new Set(fichiers)].filter((f) => !pretes.has(f)).sort().join("\n");
   useEffect(() => {
-    if (!fichier || pretes.has(fichier)) return;
+    if (!attendus) return;
     let abandonne = false;
-    charger(fichier).then(() => !abandonne && setArrive(fichier));
+    for (const f of attendus.split("\n")) charger(f).then(() => !abandonne && setArrives((n) => n + 1));
     return () => {
       abandonne = true;
     };
-  }, [fichier]);
+  }, [attendus]);
 }
 
 /** Une promesse qui tient quand le fichier est là, pour un geste qui doit mesurer après. */
@@ -124,8 +126,8 @@ export function composerALEcran(style: StyleDuTexte, document: FichiersDuDocumen
 }
 
 /**
- * Le texte composé pour l'écran, dans la police qu'il charge ; `null` sans
- * style, et au rendu du serveur.
+ * Ses textes composés pour l'écran, chacun dans la police qu'il charge, dans
+ * leur ordre ; `null` au rendu du serveur.
  *
  * **Le serveur ne compose rien** (17 décembre 2026) : la chasse d'une lettre
  * se lit sur la toile du navigateur, et le serveur n'en a pas. Composé pendant
@@ -134,10 +136,10 @@ export function composerALEcran(style: StyleDuTexte, document: FichiersDuDocumen
  * le téléphone refaisait l'écran seul. Il apparaît au premier rendu du
  * navigateur (`useSurLeClient`).
  */
-export function useTexteALEcran(style: StyleDuTexte | null | undefined, document: FichiersDuDocument): TexteALEcran | null {
-  useFichierPret(style ? fichierDuTexte(style, document) : null);
+export function useTextesALEcran(styles: readonly StyleDuTexte[], document: FichiersDuDocument): TexteALEcran[] | null {
+  useFichiersPrets(styles.map((s) => fichierDuTexte(s, document)));
   const surLeClient = useSurLeClient();
-  return style && surLeClient ? composerALEcran(style, document) : null;
+  return surLeClient ? styles.map((s) => composerALEcran(s, document)) : null;
 }
 
 /** L'échelle du dessin : à un pixel par cadratin, un navigateur arrondit mal. */

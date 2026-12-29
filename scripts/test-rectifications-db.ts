@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { mettreEnRegle } from "./_entreprise-en-regle";
 import { Client } from "pg";
 import { ajouterMouvements, confirmerLaLigneRecue } from "../src/server/repositories/banque";
 import { delier, joindreFactureRecue, poserCategorie, poserMotif, relierTicket } from "../src/server/repositories/pour-mon-comptable";
@@ -384,7 +385,10 @@ async function main() {
   await test("une facture d'acompte faite après l'arrêt : l'arrêté refait garde le devis pour pièce, le dossier suivant la range", async () => {
     const ctx = await atelier("Acompte Apres");
     await entreprisesRepo.mettreAJourEntreprise(ctx, { conditions: { acomptePourcent: "30" } });
-    const pro = await devisParti(ctx, { nom: "SARL Les Halles", civilite: "entreprise", adresse: "4 place du Marché, 13000 Marseille" });
+    // Une facture d'acompte est une facture : Mon entreprise en règle, ce qu'il
+    // facture compris (migration 0262), sans quoi elle se refuse.
+    await mettreEnRegle(ctx);
+    const pro = await devisParti(ctx, { nom: "SARL Les Halles", civilite: "entreprise", adresse: "4 place du Marché, 13000 Marseille", siret: "552 100 554 00025" });
     const acompte = await acompteNote(ctx, pro.chantierId);
     const ticket = await acheter({ fournisseur: "Jardiland", date: j(-20), ttc: "24", tva: "4", moyen: "carte" });
     const arrete = await arreter(ctx, [DEUX[0], j(0)], new Date(), true);

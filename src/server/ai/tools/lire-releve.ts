@@ -33,6 +33,7 @@ const JOUR = z
  */
 export const lireReleve: Outil = {
   nom: "LireReleve",
+  libelle: "Banque",
   description:
     "Lit le relevé : ce qui est entré, ce qui est sorti et ce qui reste, sur une période (du, au, compris), " +
     "les lignes de la banque reliée, les tickets qu'aucune ne paie et les règlements notés qu'aucune n'apporte ; " +

@@ -56,26 +56,7 @@ export default function FlecheRetour({
 }) {
   const chemin = usePathname();
   const router = useRouter();
-  // **`useSyncExternalStore` et non un état posé dans un effet.** Le journal est
-  // un rangement du navigateur, extérieur à React : c'est le seul crochet qui
-  // sache le lire sans provoquer un second rendu en cascade, et React s'y
-  // charge lui-même de rejouer la flèche quand la version du serveur — qui ne
-  // peut rien savoir du navigateur — diffère de celle de la page vivante.
-  //
-  // La flèche rendue par le serveur porte donc la sortie déclarée, puis se
-  // corrige : elle est utilisable dès la première image, sans attendre.
-  //
-  // **ELLE S'ABONNE AU JOURNAL, PAS AU `popstate`.** C'était le mauvais signal :
-  // le journal ne change pas avec l'événement mais APRÈS lui, quand
-  // `atterrirIci` a fait le ménage. La flèche relisait donc un journal périmé,
-  // et gardait l'adresse de l'écran qu'on venait de quitter — après un retour
-  // du navigateur, elle repartait EN AVANT. Sa panne du 10 septembre 2026 avait
-  // cette moitié-là en plus de l'autre.
-  const precedente = useSyncExternalStore(
-    sAbonnerAuJournal,
-    () => pagePrecedente(journalDeCetOnglet(), chemin),
-    () => null
-  );
+  const precedente = usePagePrecedente();
 
   const cerne = allure === "cerne";
   return (
@@ -142,5 +123,37 @@ export default function FlecheRetour({
         <path d="M15 5l-7 7 7 7" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     </Link>
+  );
+}
+
+/**
+ * La page d'où l'on vient, lue dans le journal de cet onglet, ou `null` sur la
+ * première page d'un onglet (signet, notification, application relancée).
+ *
+ * **La flèche et « Enregistrer » la lisent ici tous deux** : une fiche qui
+ * enregistre ramène là où sa flèche ramène (« Ses coordonnées », ouverte par la
+ * fiche du client ou par le « Compléter » d'une facture).
+ */
+export function usePagePrecedente(): string | null {
+  const chemin = usePathname();
+  // **`useSyncExternalStore` et non un état posé dans un effet.** Le journal est
+  // un rangement du navigateur, extérieur à React : c'est le seul crochet qui
+  // sache le lire sans provoquer un second rendu en cascade, et React s'y
+  // charge lui-même de rejouer la flèche quand la version du serveur — qui ne
+  // peut rien savoir du navigateur — diffère de celle de la page vivante.
+  //
+  // La flèche rendue par le serveur porte donc la sortie déclarée, puis se
+  // corrige : elle est utilisable dès la première image, sans attendre.
+  //
+  // **ELLE S'ABONNE AU JOURNAL, PAS AU `popstate`.** C'était le mauvais signal :
+  // le journal ne change pas avec l'événement mais APRÈS lui, quand
+  // `atterrirIci` a fait le ménage. La flèche relisait donc un journal périmé,
+  // et gardait l'adresse de l'écran qu'on venait de quitter — après un retour
+  // du navigateur, elle repartait EN AVANT. Sa panne du 10 septembre 2026 avait
+  // cette moitié-là en plus de l'autre.
+  return useSyncExternalStore(
+    sAbonnerAuJournal,
+    () => pagePrecedente(journalDeCetOnglet(), chemin),
+    () => null
   );
 }

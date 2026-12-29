@@ -91,6 +91,31 @@ async function main() {
     assert.equal(lignes.length, 2, "Les deux lignes du devis de Bernard");
   });
 
+  // La visite du 28 décembre 2026 : « Dans le devis de Mme Costa à Vertou… ».
+  // Le nom figé sur le devis est « Costa », sa civilité à part : le filtre, qui
+  // cherchait la phrase entière, ne trouvait ni « Mme Costa » ni « Costa Vertou ».
+  await test("Le client se cherche comme il le dit : « Mme Costa », « Costa Vertou », jamais « Costa Rezé »", async () => {
+    const costa = await clientsRepo.creerClient(A, {
+      nom: "Costa",
+      civilite: "mme",
+      adresse: "3 impasse des Lavandes, 44120 Vertou",
+      canalCommunication: "sms",
+    });
+    const chantierCosta = await chantiersRepo.creerChantier(A, {
+      nom: "Massif fleuri",
+      clientId: costa.id,
+      adresseChantier: "3 impasse des Lavandes, 44120 Vertou",
+    });
+    await ajouterLignePrix(A, chantierCosta.id, "Pose de claustras en bois", "495.00");
+    await getOuCreerDevisBrouillon(A, chantierCosta.id);
+    for (const client of ["costa", "Mme Costa", "Costa Vertou", "Vertou"]) {
+      const lignes = await rechercherLignesDevisEntreprise(A, { motCle: "claustra", client });
+      assert.deepEqual(lignes.map((l) => l.libelle), ["Pose de claustras en bois"], `« ${client} »`);
+    }
+    assert.deepEqual(await rechercherLignesDevisEntreprise(A, { motCle: "claustra", client: "Costa Rezé" }), []);
+    assert.deepEqual(await rechercherLignesDevisEntreprise(A, { client: "Mme" }), [], "une civilité seule ne désigne personne");
+  });
+
   await test("Sans mot-clé ni client, on ne rend RIEN — jamais tous les devis", async () => {
     assert.deepEqual(await rechercherLignesDevisEntreprise(A, {}), []);
     assert.deepEqual(await rechercherLignesDevisEntreprise(A, { motCle: "  ", client: null }), []);
@@ -129,6 +154,24 @@ async function main() {
     };
     assert.equal(resultat.trouve, true);
     assert.ok(resultat.lignes[0].ligneId, "Sans identifiant, la copie devrait recopier un montant — ce qui est refusé");
+  });
+
+  // **Vu le 28 décembre 2026, en refigeant la visite guidée** : à côté de
+  // `totalHt` et `totalTtc`, le `montant` nu d'une ligne se lisait TTC, et
+  // l'assistant annonçait « 495,00 € TTC » une ligne de 495 € HT.
+  await test("Les lignes que lit l'assistant disent hors taxes : « montantHt », jamais un « montant » nu", async () => {
+    const trouvees = (await getOutil("RechercherLignesDevis")!.executer({ ctx: A, chantierId: chantierDurand.id }, { motCle: "élagage" })) as {
+      lignes: Record<string, unknown>[];
+    };
+    assert.equal(trouvees.lignes[0].montantHt, "450.00");
+    assert.ok(!("montant" in trouvees.lignes[0]), `un montant nu : ${Object.keys(trouvees.lignes[0]).join(", ")}`);
+    const lu = (await getOutil("LireDevis")!.executer({ ctx: A, chantierId: chantierBernard.id }, { chantierId: chantierBernard.id })) as {
+      existe: boolean;
+      lignes?: Record<string, unknown>[];
+    };
+    assert.equal(lu.existe, true);
+    assert.deepEqual(lu.lignes?.map((l) => l.montantHt), ["450.00", "120.00"]);
+    assert.ok(lu.lignes!.every((l) => !("montant" in l)), "un montant nu sur une ligne lue");
   });
 
   // --- Le parcours entier, tel qu'il le vivra ------------------------------

@@ -17,6 +17,7 @@ import { pieceDuDevis } from "@/lib/pieces-de-l-assistant";
  */
 export const rechercherLignesDevis: Outil = {
   nom: "RechercherLignesDevis",
+  libelle: "Devis des autres clients",
   description:
     "Cherche une ligne dans les devis de TOUS les clients de l'entreprise, pour pouvoir la reprendre sur " +
     "le devis en cours. Filtre par un mot du libellé et/ou par le nom du client. Rend l'identifiant de chaque " +
@@ -25,7 +26,10 @@ export const rechercherLignesDevis: Outil = {
   // pour une même idée dans le registre, c'est une invitation à se tromper.
   schema: z.object({
     motCle: z.string().nullish().describe("Un mot du libellé cherché : « élagage », « haie », « broyage »."),
-    client: z.string().nullish().describe("Tout ou partie du nom du client sur le devis d'origine."),
+    client: z
+      .string()
+      .nullish()
+      .describe("Le client du devis d'origine, tel que le patron le désigne : « Bernard », « Costa Vertou »…"),
     nom: z.string().nullish(),
   }),
   async executer({ ctx }, parametres) {
@@ -42,13 +46,16 @@ export const rechercherLignesDevis: Outil = {
     if (lignes.length === 0) return { trouve: false, raison: "Aucune ligne de devis ne correspond." };
     // **La ligne est la pièce** (planche B du 27 octobre 2026) : c'est elle
     // qu'il touche, et elle ouvre le devis où elle est écrite.
+    // Le hors taxes se nomme, comme dans `LireDevis` : un `montant` nu se lisait TTC.
     return {
       trouve: true,
-      lignes: lignes.map(({ devisId, ...l }) => ({
+      lignes: lignes.map(({ devisId, montant, prixUnitaire, ...l }) => ({
         ...l,
+        montantHt: montant,
+        prixUnitaireHt: prixUnitaire,
         piece: pieceDuDevis(
           { devisId, numero: l.numeroDevis, date: l.dateEmission },
-          { titre: l.libelle, montant: l.montant }
+          { titre: l.libelle, montant }
         ),
       })),
     };

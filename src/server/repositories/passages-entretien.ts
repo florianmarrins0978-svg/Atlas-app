@@ -391,7 +391,8 @@ export async function figerPassage(
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     // L'en-tête part avec le rapport, lu dans la même transaction : la page et
     // le PDF du client ne relisent plus l'entreprise ni le client (migration 0267).
-    // L'émetteur se lit comme pour la facture et le contrat (`emetteurDuJour`).
+    // L'émetteur se lit comme pour la facture (`emetteurDuJour`), dont le retour
+    // ne fige que l'identité : son nom, son adresse, son SIRET, ses moyens d'appel.
     const entreprise = await emetteurDuJour(tx, ctx.entrepriseId);
     const [client] = passage.clientId
       ? await tx.select({ adresse: clients.adresse, telephone: clients.telephone }).from(clients).where(eq(clients.id, passage.clientId)).limit(1)

@@ -46,6 +46,12 @@ export type SesCoordonnees = {
   /** Pour un client public, ce que Chorus Pro vérifie (22 octobre 2026). */
   codeService: string;
   /**
+   * Une entreprise établie hors de France (sa réponse A du 27 décembre 2026).
+   * `null` : jamais dit, rendu tel quel tant qu'on n'y touche pas ; il vaut
+   * « en France ».
+   */
+  aLEtranger: boolean | null;
+  /**
    * Son arrosage et son hivernage (sa planche du 5 novembre 2026), absents
    * quand il n'a pas touché la case : corriger un téléphone ne répond pas à
    * sa place. `null` : jamais demandé.
@@ -85,15 +91,17 @@ export async function enregistrerSesCoordonneesAction(
   // caché : un n° TVA tapé sous Entreprise restait dans l'état sous Public, et
   // s'écrivait sur la fiche d'un client public, ou refusait l'enregistrement
   // pour une case qu'il ne voyait plus. « Reprendre » le registre d'une mairie
-  // y menait tout droit (28 décembre 2026). Une case fermée ne s'écrit pas : ce
-  // que la fiche portait reste.
-  const cases = casesDuClient(data.civilite);
+  // y menait tout droit (28 décembre 2026). Coché « À l'étranger », il n'a plus
+  // de SIRET (la session 7). Une case fermée ne s'écrit pas : ce que la fiche
+  // portait reste.
+  const cases = casesDuClient(data.civilite ?? null, data.aLEtranger);
   const siret = cases.siret ? siretLu(data.siret) : undefined;
   if (siret === null) return { ok: false, raison: "Le SIRET a 14 chiffres." };
   const numeroTva = !cases.numeroTva ? undefined : numeroTvaVide(data.numeroTva) ? "" : numeroTvaLu(data.numeroTva);
   if (numeroTva === null) {
     return { ok: false, raison: "Ce numéro de TVA n'a pas la bonne forme : FR suivi de 11 chiffres en France." };
   }
+  const codeService = cases.codeService ? referenceChorusLue(data.codeService) : undefined;
 
   // Le type n'existe pas à l'exécution : ce qui n'est ni oui, ni non, ni
   // « jamais demandé », ni une case pas touchée, ne s'écrit pas.
@@ -101,6 +109,7 @@ export async function enregistrerSesCoordonneesAction(
   if (!triEtat(data.arrosageAutomatique) || !triEtat(data.hivernageParNous)) {
     return { ok: false, raison: "La case de l'arrosage ne se lit pas." };
   }
+  if (!triEtat(data.aLEtranger)) return { ok: false, raison: "La case « À l'étranger » ne se lit pas." };
 
   const existant = await getClient(ctx, clientId);
   if (!existant) {
@@ -115,7 +124,8 @@ export async function enregistrerSesCoordonneesAction(
     adresse: data.adresse.trim() || null,
     siret: siret === undefined ? undefined : siret || null,
     numeroTva: numeroTva === undefined ? undefined : numeroTva || null,
-    codeService: cases.codeService ? referenceChorusLue(data.codeService) || null : undefined,
+    codeService: codeService === undefined ? undefined : codeService || null,
+    aLEtranger: cases.aLEtranger ? data.aLEtranger : undefined,
     arrosageAutomatique: data.arrosageAutomatique,
     hivernageParNous: data.hivernageParNous,
   });

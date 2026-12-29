@@ -13,6 +13,11 @@ import CocheRonde from "./CocheRonde";
  * des taux (27 décembre 2026), avait recopié le premier ligne à ligne (trouvé
  * par la revue du lot). Deux écritures du même geste finissent par ne plus se
  * ressembler (`CLAUDE.md` §3), et `ChoixEnMots` tient déjà les choix en un mot.
+ * « Vous facturez » la prend aussi : le lot qui l'a dessiné en avait écrit une
+ * troisième copie (`ChoixEnRangees`, retirée à la fusion du 28 décembre 2026).
+ *
+ * **Rien n'est pris quand `valeur` est nul** : « Vous facturez » part sans
+ * réponse (son choix B du 27 décembre 2026).
  */
 export default function ChoixEnPhrases<V extends string>({
   libelle,
@@ -27,7 +32,7 @@ export default function ChoixEnPhrases<V extends string>({
   /** Ce que le lecteur d'écran annonce, quand il diffère de ce qui est écrit. */
   annonce?: string;
   options: readonly { valeur: V; titre: string; quoi: string; dataAtlas?: string }[];
-  valeur: V;
+  valeur: V | null;
   enCours: boolean;
   onChoix: (v: V) => void;
 }) {

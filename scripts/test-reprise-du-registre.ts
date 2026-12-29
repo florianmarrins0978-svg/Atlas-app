@@ -88,9 +88,12 @@ async function main() {
   });
 
   await cas("« Reprendre » prend le nom, l'adresse et le n° TVA confirmé d'une entreprise", () => {
+    // « Entreprise » se fige : allumée par le nom tapé (« SARL Leroy »), elle
+    // s'éteindrait sous celui du registre (la revue du 29 décembre 2026).
     assert.deepEqual(repriseDuRegistre(SARL, { numeroTva: "FR", civilite: "entreprise" }), {
       nom: "LEROY ET FILS",
       adresse: "4 Rue des Tanneurs 44000 Nantes",
+      civilite: "entreprise",
       numeroTva: "FR25812345678",
     });
     assert.equal(phraseDeLaReprise(repriseDuRegistre(SARL, { numeroTva: "", civilite: "entreprise" }), "entreprise"), "Nom, adresse et n° TVA repris du registre.");

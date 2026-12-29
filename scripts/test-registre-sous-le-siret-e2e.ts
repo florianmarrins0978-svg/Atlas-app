@@ -320,6 +320,25 @@ async function main() {
     assert.deepEqual(demandes, []);
   });
 
+  // **« Entreprise » allumée par le nom se fige à la reprise** (la revue du
+  // 29 décembre 2026) : le nom du registre ne porte pas sa forme, et la case du
+  // SIRET tapé partait avec la pastille.
+  await cas("« SARL » tapée sans toucher la pastille : « Reprendre » garde « Entreprise » et le SIRET", async () => {
+    const nomBis = `LEROY ET FILS BIS ${Date.now()}`;
+    reponses["81234568400029"] = { ...LEROY, nom: nomBis };
+    await ouvrir();
+    await page.fill(NOM_CASE, `SARL Leroy ${Date.now()}`);
+    await page.locator(ADRESSE_CHANTIER).click();
+    assert.equal(await pastille("entreprise").getAttribute("aria-pressed"), "true", "« Entreprise » ne s'allume pas sur « SARL »");
+    await taperLeSiret("812 345 684 00029");
+    await page.locator(FICHE).waitFor({ state: "visible", timeout: 10_000 });
+    await page.locator(REPRENDRE).click();
+    await page.locator(REPRIS).waitFor({ state: "visible", timeout: 5_000 });
+    assert.equal(await page.inputValue(NOM_CASE), nomBis, "le nom du registre n'est pas repris");
+    assert.equal(await pastille("entreprise").getAttribute("aria-pressed"), "true", "« Entreprise » s'est éteinte sous le nom du registre");
+    assert.equal((await page.inputValue(CASE_SIRET)).replace(/\D/g, ""), "81234568400029", "le SIRET tapé est parti");
+  });
+
   await pool.end();
   await navigateur.close();
   console.log(`\n${echecs === 0 ? "✅" : "❌"} La fiche du registre sous le SIRET — ${echecs} échec(s).`);

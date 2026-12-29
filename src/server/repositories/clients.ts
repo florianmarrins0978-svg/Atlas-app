@@ -3,7 +3,7 @@ import { seulement } from "@/lib/champs-permis";
 import { withEntreprise } from "../db/with-entreprise";
 import { chantiers, clients } from "../db/schema";
 import type { Ctx } from "./context";
-import { casesDuClient, type CiviliteClient } from "@/lib/civilite";
+import { casesDuClient, ficheAOuvrir, type CiviliteClient } from "@/lib/civilite";
 import type { CanalClient } from "@/lib/canal-client";
 import { siretLu } from "@/lib/siren";
 import { numeroTvaLu } from "@/lib/autoliquidation";
@@ -58,6 +58,7 @@ export function clientsQuOnPeutReconnaitre(ctx: Ctx) {
         siret: clients.siret,
         numeroTva: clients.numeroTva,
         codeService: clients.codeService,
+        aLEtranger: clients.aLEtranger,
         creeLe: clients.createdAt,
       })
       .from(clients)
@@ -69,6 +70,12 @@ export function clientsQuOnPeutReconnaitre(ctx: Ctx) {
 export type ClientReconnu = {
   id: string;
   nom: string;
+  /**
+   * Le nom et la pastille tels que sa fiche s'ouvre (`ficheAOuvrir`), comme
+   * « Nouveau devis » : « SARL Leroy » sans pastille arrive sur « Entreprise »
+   * (sa capture du 29 décembre 2026, la SARL reconnue sans elle), « M. Lefort »
+   * sur « Mr » et « Lefort ».
+   */
   civilite: CiviliteClient | null;
   telephone: string | null;
   email: string | null;
@@ -78,6 +85,11 @@ export type ClientReconnu = {
   siret: string | null;
   numeroTva: string | null;
   codeService: string | null;
+  /**
+   * Sa case « À l'étranger » : reconnu, il reçoit les cases de sa fiche
+   * (`casesDuClient`), celles que le serveur garde (`completerSaFicheDeLaSaisie`).
+   */
+  aLEtranger: boolean | null;
   /** Combien de chantiers portent déjà sa fiche — « 3 chantiers » à l'écran. */
   chantiers: number;
 };
@@ -134,10 +146,11 @@ export async function reconnaitreLeClient(
   const comptes = await compterLesChantiers(ctx, retenus.map((c) => c.id));
   const fiches = retenus.map((c) => {
     const retrouve = existants.find((e) => e.id === c.id)!;
+    const ouverte = ficheAOuvrir({ nom: retrouve.nom, civilite: retrouve.civilite as CiviliteClient | null });
     return {
       id: retrouve.id,
-      nom: retrouve.nom,
-      civilite: retrouve.civilite as CiviliteClient | null,
+      nom: ouverte.nom,
+      civilite: ouverte.civilite,
       telephone: retrouve.telephone,
       email: retrouve.email,
       adresse: retrouve.adresse,
@@ -145,6 +158,7 @@ export async function reconnaitreLeClient(
       siret: retrouve.siret,
       numeroTva: retrouve.numeroTva,
       codeService: retrouve.codeService,
+      aLEtranger: retrouve.aLEtranger,
       chantiers: comptes.get(retrouve.id) ?? 0,
     };
   });
@@ -314,6 +328,8 @@ export async function completerLaFiche(
  * attendait partait sans rien garder. Une seule écriture pour les trois.
  *
  * **Les numéros sont ceux des cases que sa civilité ouvre** (`casesDuClient`),
+ * et « À l'étranger » sur sa fiche : une entreprise établie ailleurs n'a pas de
+ * SIRET à garder (la session 7, « Ce que vous facturez »). Ils sont
  * lus comme l'écran les a signalés (`siretLu`, `numeroTvaLu`,
  * `referenceChorusLue`) : une valeur qui n'en est pas une ne s'écrit pas. Les
  * coordonnées arrivent déjà lues (`ceQuiVaSurSaFiche`). Le vide seul se
@@ -333,7 +349,9 @@ export async function completerSaFicheDeLaSaisie(
     codeService?: string;
   }
 ): Promise<void> {
-  const cases = casesDuClient(saisie.civilite);
+  const fiche = await getClient(ctx, clientId);
+  if (!fiche) return;
+  const cases = casesDuClient(saisie.civilite, fiche.aLEtranger);
   const lue = {
     civilite: saisie.civilite,
     telephone: saisie.telephone,
@@ -345,8 +363,7 @@ export async function completerSaFicheDeLaSaisie(
     codeService: (cases.codeService && referenceChorusLue(saisie.codeService ?? "")) || undefined,
   };
   if (!Object.values(lue).some(Boolean)) return;
-  const fiche = await getClient(ctx, clientId);
-  if (fiche) await completerLaFiche(ctx, { ...fiche, creeLe: fiche.createdAt }, lue);
+  await completerLaFiche(ctx, { ...fiche, creeLe: fiche.createdAt }, lue);
 }
 
 export async function creerClient(
@@ -394,6 +411,8 @@ export async function mettreAJourClient(
     numeroTva?: string | null;
     /** Un client public (migration 0137) ; déjà lu par `referenceChorusLue`. */
     codeService?: string | null;
+    /** Une entreprise établie hors de France (migration 0263) : `null` remet « jamais dit ». */
+    aLEtranger?: boolean | null;
     /** Son arrosage et son hivernage (migration 0171) : `null` remet « jamais demandé ». */
     arrosageAutomatique?: boolean | null;
     hivernageParNous?: boolean | null;
@@ -417,6 +436,7 @@ export async function mettreAJourClient(
       .set({
         ...seulement(data, [
           "nom", "civilite", "telephone", "adresse", "email", "canalCommunication", "siret", "numeroTva", "codeService",
+          "aLEtranger",
         ]),
         ...sesReponses,
         updatedAt: new Date(),

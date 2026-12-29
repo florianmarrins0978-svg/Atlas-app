@@ -87,14 +87,15 @@ export async function chiffrerLesAjouts(
 export async function achatQuiChiffreLAjout(
   ctx: Ctx,
   ajout: { libelle: string; quantite: string; unite: string | null; prixUnitaire: string }
-): Promise<string | null> {
+): Promise<{ achatRetenu: string | null; reference: string | null }> {
+  const rien = { achatRetenu: null, reference: null };
   const [tarifs, achats, marges] = await Promise.all([listerTarifs(ctx), prixAchatCandidats(ctx), lireMarges(ctx)]);
-  if (achats.length === 0) return null;
+  if (achats.length === 0) return rien;
   const deVente = tarifs.map((t) => ({ tarifId: t.id, intitule: t.intitule, prix: t.prix, unite: t.unite }));
   const q = Number(ajout.quantite);
   const p = prixDUneLigneDictee(ajout.libelle, Number.isFinite(q) && q > 0 ? q : 1, { tarifs: deVente, achats, marges }, ajout.unite);
   const memePrix = Number(p.prixUnitaire) === Number(ajout.prixUnitaire) && Number(p.quantite) === Number(ajout.quantite);
-  return p.origine === "achat" && memePrix ? (p.achatRetenu ?? null) : null;
+  return p.origine === "achat" && memePrix ? { achatRetenu: p.achatRetenu ?? null, reference: p.reference ?? null } : rien;
 }
 
 /**

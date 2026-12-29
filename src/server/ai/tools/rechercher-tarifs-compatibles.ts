@@ -7,11 +7,12 @@ import { prixDUneLigneDictee } from "../../../lib/prix-achat";
 
 export const rechercherTarifsCompatibles: Outil = {
   nom: "RechercherTarifsCompatibles",
+  libelle: "Tarifs",
   description:
     "Recherche, parmi les tarifs déjà définis par l'entreprise, ceux dont l'intitulé correspond à un mot-clé " +
     "(ex. « élagage », « carrelage »). Sans tarif, cherche un prix d'achat chez ses fournisseurs ou ses " +
     "partenaires, multiplié par sa marge. Ne renvoie jamais un prix inventé : uniquement des prix réellement " +
-    "enregistrés, avec leur source.",
+    "enregistrés, avec leur source. Ses prix sont hors taxes.",
   schema: z.object({ motCle: z.string() }),
   async executer({ ctx }, parametres) {
     const { motCle } = parametres as { motCle: string };

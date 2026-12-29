@@ -22,7 +22,7 @@ import { prixSansQuantite, structureDepuisPrecisions } from "../../lib/prestatio
 import { debutsDUnLibelleEnrichi, questionsAvantChiffrage, type QuestionChiffrage } from "../../lib/questions-chiffrage";
 import { lireGrilles } from "../repositories/grilles-reglables";
 import { lignesVendables } from "../../lib/lignes-vendables";
-import { quantiteCommerciale } from "../../lib/quantite-commerciale";
+import { mesureDuTravail } from "../../lib/quantite-commerciale";
 import { libelleAvecDetail } from "../../lib/detail-de-la-ligne";
 import type { LectureDictee, PropositionExtraction } from "../ai/schemas/extraction";
 import { logger } from "../logger";
@@ -456,7 +456,7 @@ async function chiffrerEtPreparer(
       // La quantité PHYSIQUE survit même sans prix : une haie de 800 ml qu'on
       // ne sait pas chiffrer reste une haie de 800 ml, et c'est ce qu'il
       // regardera pour poser son montant.
-      const q = quantiteCommerciale(vendable.prestations);
+      const q = mesureDuTravail(vendable.prestations);
       const libelle = libelleAvecDetail(
         vendable.libelle,
         vendable.prestations.map((p) => (p.id ? detailDe.get(p.id) : null))

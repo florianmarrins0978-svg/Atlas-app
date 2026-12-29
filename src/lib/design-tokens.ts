@@ -258,6 +258,13 @@ export const surPlein = colors.card;
 export const surPhoto = {
   fond: "rgba(28,28,26,0.6)",
   trait: "#f6f1e6",
+  /**
+   * Ce que la lecture a trouvé, encadré sur SA page (`SaPageLue`) : l'or de sa
+   * planche, le même dans les sept chartes, puisque sa page ne change pas.
+   */
+  cadre: "#B98B47",
+  /** Le nom d'un cadre, écrit sur cet or : le crème de la planche n'y avait que 2,9 de contraste. */
+  surCadre: "#1c1c1a",
 } as const;
 
 /**

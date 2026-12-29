@@ -10,11 +10,14 @@ import assert from "node:assert/strict";
 import {
   contenantEnMots,
   detailDeLEtiquette,
+  etiquetteLueEnMots,
   lireReponseEtiquette,
   nomDeLEtiquette,
+  seLitCommeUneEtiquette,
   sourceDeLEtiquette,
   tailleEnMots,
 } from "../src/lib/etiquette-lue";
+import type { DevisLu } from "../src/lib/devis-fournisseur-lu";
 import { champDuModele } from "../src/lib/json-du-modele";
 
 let echecs = 0;
@@ -104,9 +107,44 @@ cas("le détail sous son nom : mesures, puis référence ; rien quand l'étiquet
   assert.equal(detailDeLEtiquette({ designation: "Lavande", contenant: null, taille: null, reference: null, prixPublicTtc: null }), null);
 });
 
+cas("déposée depuis la liste, l'étiquette lue se dit avant « chez qui » : son nom, ses mesures, sans sa référence", () => {
+  assert.equal(etiquetteLueEnMots(photinia), `Étiquette lue : ${photinia.designation}, pot de 10 L, 80 à 100 cm.`);
+  assert.equal(etiquetteLueEnMots({ ...photinia, contenant: "Motte" }), `Étiquette lue : ${photinia.designation}, Motte, 80 à 100 cm.`);
+  assert.equal(etiquetteLueEnMots({ designation: "Lavande", contenant: null, taille: null, reference: "LAV", prixPublicTtc: null }), "Étiquette lue : Lavande.");
+});
+
 cas("la source dit le jour du scan et sa référence", () => {
   assert.equal(sourceDeLEtiquette("3760187452319", "2026-12-27"), "Étiquette scannée le 27/12/2026, réf. 3760187452319");
   assert.equal(sourceDeLEtiquette(null, "2026-12-27"), "Étiquette scannée le 27/12/2026");
+});
+
+// Sa photo du 28 décembre 2026 : « A - PHOTINIA fraseri Red robin C 10 L 100/125 ».
+cas("son étiquette du photinia se dit « Pot de 10 L, 100 à 125 cm »", () => {
+  assert.equal(contenantEnMots("C 10 L"), "Pot de 10 L");
+  assert.equal(tailleEnMots("100/125"), "100 à 125 cm");
+});
+
+cas("une photo se lit comme une étiquette quelle que soit la porte : reconnue, chez un fournisseur, et rien d'autre", () => {
+  const lu = (estUneEtiquette: boolean, d: Partial<DevisLu> = {}): DevisLu => ({ emetteur: null, lignes: [], ecartees: 1, totalHt: null, totalTtc: null, estUneEtiquette, ...d });
+  const uneLigne = { lignes: [{ designation: "Charme commun 125/150", reference: null, quantite: "20", unite: "pièce", prixHt: "6.50" }] } as Partial<DevisLu>;
+  for (const parLeScan of [true, false]) {
+    const porte = parLeScan ? "par le scan" : "par une autre porte";
+    assert.equal(seLitCommeUneEtiquette({ ok: true, devis: lu(true) }, "photo", "fournisseur", parLeScan), true, porte);
+    assert.equal(seLitCommeUneEtiquette({ ok: true, devis: lu(false, uneLigne) }, "photo", "fournisseur", parLeScan), false, `${porte}, un devis lu passe pour une étiquette`);
+    assert.equal(seLitCommeUneEtiquette({ ok: true, devis: lu(false, { totalTtc: "120.00" }) }, "photo", "fournisseur", parLeScan), false, `${porte}, une facture lue par ses totaux passe pour une étiquette`);
+    assert.equal(seLitCommeUneEtiquette({ ok: true, devis: lu(true) }, "pdf", "fournisseur", parLeScan), false, "le lecteur d'étiquette ne lit qu'une photo");
+    assert.equal(seLitCommeUneEtiquette({ ok: true, devis: lu(true) }, "tableur", "fournisseur", parLeScan), false);
+    assert.equal(seLitCommeUneEtiquette({ ok: true, devis: lu(true) }, "photo", "partenaire", parLeScan), false, "un partenaire ne vend pas de plantes");
+  }
+  // Sans lecture qui dise ce qu'est la photo, la porte dit ce qu'il visait : une
+  // lecture manquée, ou une lecture qui n'y trouve ni étiquette, ni ligne, ni total.
+  const manquee = { ok: false as const, raison: "Cause IA est en pause." };
+  for (const [rien, nom] of [[manquee, "sans lecture"], [{ ok: true as const, devis: lu(false) }, "sans rien de lu"]] as const) {
+    assert.equal(seLitCommeUneEtiquette(rien, "photo", "fournisseur", true), true, `${nom}, un scan garderait un devis vide`);
+    assert.equal(seLitCommeUneEtiquette(rien, "photo", "fournisseur", false), false, `${nom}, une autre porte ne garde plus le document`);
+    assert.equal(seLitCommeUneEtiquette(rien, "photo", "partenaire", true), false);
+    assert.equal(seLitCommeUneEtiquette(rien, "pdf", "fournisseur", true), false);
+  }
 });
 
 console.log(`\n${echecs === 0 ? "✅" : "❌"} L'étiquette d'une plante — ${echecs} échec(s).`);

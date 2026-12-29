@@ -361,7 +361,16 @@ export function getNextActionHref(id: string, action: NextAction): string {
 
 export type PlanificationEtat = "a_planifier" | "planifie" | "attente_client" | "devis_expire" | "non_concerne";
 
-export type EtatPourPlanification = {
+/**
+ * Les jalons de fin d'un chantier : facturé, ou déclaré terminé. Une seule
+ * déclaration, que le planning, le rangement des onglets et la reprise lisent.
+ */
+export type JalonsDeFin = {
+  termineAt?: Date | string | null;
+  factureEnvoyeeAt?: Date | string | null;
+};
+
+export type EtatPourPlanification = JalonsDeFin & {
   devisEnvoyeAt: Date | string | null;
   /**
    * Le contrat d'entretien dont ce chantier est un passage (migration 0107).
@@ -375,11 +384,24 @@ export type EtatPourPlanification = {
   envoiReponse?: "acceptee" | "refusee" | "correction" | null;
 };
 
+/** Le chantier est-il clos, facturé ou déclaré terminé ? Fini, il n'attend plus de jour. */
+export function estFini(c: JalonsDeFin): boolean {
+  return Boolean(c.factureEnvoyeeAt || c.termineAt);
+}
+
 export function getPlanificationEtat(
   c: EtatPourPlanification,
   maintenant: Date = new Date()
 ): PlanificationEtat {
   if (c.datePlanifiee) return "planifie";
+
+  // **Fini, il n'attend plus de jour** (la batterie commune du 28 décembre
+  // 2026). Déclaré terminé sans avoir été daté, il restait « à planifier » :
+  // « En attente d'un jour » le proposait, et posé sur un jour à venir il
+  // s'effaçait du calendrier, qui range un chantier fini dans « Terminés »
+  // (`ongletDepuisJalons`). Le serveur l'écartait déjà
+  // (`chantiersDemiJourneeAPlanifier`).
+  if (estFini(c)) return "non_concerne";
 
   // Un chantier dont le client est en train de choisir sa date n'est PAS « à
   // planifier » : le patron qui le planifierait lui-même poserait une date que
@@ -599,7 +621,13 @@ export function retireDeLaListe(c: {
  * pour avoir accès au devis ? »*.
  * ───────────────────────────────────────────────────────────────────────────
  */
-export function lienDeReprise(id: string, c: EtatChantierPourAction): string {
+// Ses jalons de fin, obligatoires ici : un appelant qui les oublierait
+// renverrait un chantier fini vers le planning, où il n'est plus.
+export function lienDeReprise(id: string, c: EtatChantierPourAction & Required<JalonsDeFin>): string {
+  // **Fini, il se reprend sur sa facture**, là où « Terminés » l'ouvre
+  // (`ListeTermines.tsx`) : le planning ne le montre plus (`estFini`, batterie
+  // commune du 28 décembre 2026), et « Planifier le chantier » y menait à vide.
+  if (estFini(c)) return `/chantiers/${id}/facture`;
   const action = getNextAction(c);
   // La date est posée : il n'y a plus d'étape, il y a une JOURNÉE.
   if (!action) return lienVersLeChantierAuPlanning(id);

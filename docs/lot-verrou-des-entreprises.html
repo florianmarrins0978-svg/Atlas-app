@@ -173,7 +173,7 @@
 <tr>
 <td>appels nus à <code>db</code> sur <code>entreprises</code> hors transaction</td>
 <td><code>rg -U -n -o "\bdb\s*\.\s*(select|update|insert|delete)\b[^;]{0,80}" src/server/repositories/</code> sur <code>origin/main</code>, puis ici</td>
-<td>7 à <code>main</code>, 0 ici (deux faux positifs : des types, <code>entreprises.ts:552</code> et <code>600</code>)</td>
+<td>7 à <code>main</code>, 0 ici (deux faux positifs : des types, <code>entreprises.ts:557</code> et <code>600</code>)</td>
 </tr>
 <tr>
 <td>fonctions de la base qui lisent ou écrivent <code>entreprises</code></td>

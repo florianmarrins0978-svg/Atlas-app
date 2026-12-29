@@ -51,9 +51,9 @@ Rien : une planche ajoute une page à regarder, elle ne compense rien dans le co
 
 | Point | Qui |
 |---|---|
-| A ou B ; le titre de « Les deux ». A recommandée : il lit quand sa TVA est due, sans choix à faire | lui |
+| A ou B ; le titre de « Les deux ». A recommandée : il lit quand sa TVA est due, sans choix à faire | **tranché le 27 décembre 2026** : *« Sur la planche précédente la À aussi »* ; codé sur la branche `claude/relaxed-noether-61oz7k` (`docs/lot-ce-que-vous-facturez.md`) |
 | Une facture « Les deux » porte une vente et des prestations : la catégorie est celle de la facture, pas de chaque ligne, et la planche la compte sur le réglage, comme des prestations. Si ses ventes comptent, une ligne par nature : à voir avec sa comptable | lui, avec sa comptable |
-| Un acompte de vente encaissé sans facture d'acompte : le relevé le compterait au mois de la facture finale | la session qui codera, à vérifier sur le relevé |
+| Un acompte de vente encaissé sans facture d'acompte : le relevé le compterait au mois de la facture finale | **vérifié, il ne le fait pas** : un acompte reçu avant sa facture fige sa TVA et entre au relevé le jour reçu, sous les deux régimes (`entreeDeLAcompte`, migration 0255) ; le cas « une vente aux encaissements entre au relevé le mois de sa facture, l'acompte reçu avant le sien » de `scripts/test-exigibilite-tva.ts` |
 
 ## La mesure
 

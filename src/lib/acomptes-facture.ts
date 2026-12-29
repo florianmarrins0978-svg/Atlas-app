@@ -1,6 +1,6 @@
 import Decimal from "decimal.js";
 import { enCapitale } from "./capitale";
-import { enEuros } from "./euros";
+import { enEuros, sommeDesMontants } from "./euros";
 import { jourNumerique } from "./jour";
 import { echeancierDevis, type AcompteDevis } from "./acomptes-devis";
 import { lireUnMontantTape } from "./import-tarifs";
@@ -334,7 +334,7 @@ export function acomptesQueLaBanqueAttend(
 
 /** La somme reçue, à deux décimales. */
 export function totalRecu(reglements: readonly Pick<ReglementRecu, "montant">[]): string {
-  return reglements.reduce((acc, g) => acc.plus(new Decimal(g.montant || 0)), new Decimal(0)).toFixed(2);
+  return sommeDesMontants(reglements.map((g) => g.montant || "0"));
 }
 
 /** Ce qui reste à payer — jamais négatif. */

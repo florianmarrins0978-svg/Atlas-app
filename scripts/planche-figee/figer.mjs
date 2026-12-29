@@ -10,17 +10,34 @@
 // parcourt comme lui, chaque geste compris. Modèles :
 // `appli/soignee/planning-sans-fiche.html`, `client-nouvelle-facture.html`.
 import { createRequire } from "node:module";
-import { cheminDuNavigateur } from "../_navigateur.mjs";
+import { cheminDuNavigateur, RETENIR_LE_SAUT_VERS_LA_MESSAGERIE } from "../_navigateur.mjs";
 const exiger = createRequire(import.meta.url);
 export const { chromium } = exiger("playwright");
-/** `args` : les options de Chromium d'une planche qui en a besoin (une caméra simulée). */
-export const lancer = (args = []) => chromium.launch({ executablePath: cheminDuNavigateur(), args });
+/**
+ * `args` : les options de Chromium d'une planche qui en a besoin (une caméra simulée).
+ * Chaque contexte retient le saut vers Messages, comme ceux des suites.
+ */
+export async function lancer(args = [], env) {
+  const nav = await chromium.launch({ executablePath: cheminDuNavigateur(), args, env });
+  const creerContexte = nav.newContext.bind(nav);
+  nav.newContext = async (...options) => {
+    const contexte = await creerContexte(...options);
+    await contexte.addInitScript(RETENIR_LE_SAUT_VERS_LA_MESSAGERIE);
+    return contexte;
+  };
+  return nav;
+}
 
 export const BASE = process.env.ATLAS_ADRESSE ?? "http://localhost:3001";
 
-export async function ouvrir({ largeur = 390, hauteur = 844 } = {}) {
-  const nav = await lancer();
-  const contexte = await nav.newContext({ viewport: { width: largeur, height: hauteur }, deviceScaleFactor: 1 });
+/**
+ * Connecté au compte de démonstration. `densite` : celle de l'écran figé (3 pour la visite guidée).
+ * `args` : comme pour `lancer`. `env` : celui du navigateur, son horloge comprise
+ * (`appli/scripts/visite-guidee/histoire.mjs` le fait vivre au jour de l'histoire).
+ */
+export async function ouvrir({ largeur = 390, hauteur = 844, densite = 1, args, env } = {}) {
+  const nav = await lancer(args, env);
+  const contexte = await nav.newContext({ viewport: { width: largeur, height: hauteur }, deviceScaleFactor: densite });
   const page = await contexte.newPage();
   await page.goto(`${BASE}/login`);
   await page.fill('input[name="email"]', "demo@atlas.local");
@@ -93,5 +110,9 @@ export async function corps(page, contexte) {
     if (d) html = html.split(`src="${u}"`).join(`src="${d}"`);
   }
   html = html.replace(/\ssrcset="[^"]*"/g, "");
+  // Une image annoncée d'avance (`<link rel="preload">`, que React pose pour une
+  // image prioritaire) visait l'adresse de l'appli : la planche publiée la
+  // demandait à la racine du site, qui répond 404. Ses images sont déjà en ligne.
+  html = html.replace(/<link rel="preload"[^>]*\shref="\/[^"]*"[^>]*>/g, "");
   return { ...brut, html };
 }

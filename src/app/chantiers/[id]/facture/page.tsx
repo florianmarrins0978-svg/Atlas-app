@@ -1,4 +1,5 @@
 import { headers } from "next/headers";
+import { categorieDeLaFacture } from "@/lib/cadre-de-facturation";
 import { originePublique } from "@/server/origine-publique";
 import { notFound } from "next/navigation";
 import EnTeteEcran from "@/components/atlas/EnTeteEcran";
@@ -51,7 +52,7 @@ export default async function FacturePage({
 
   // Ce que la facture arrêtée devient dépend du régime : au relevé tout de
   // suite, ou en attente de règlement (migration 0045).
-  const regimeTva = await exigibiliteDe(ctx);
+  const { reglage: regimeTva } = await exigibiliteDe(ctx);
 
   // La facture n'est PAS bâtie à l'ouverture de l'écran : consulter n'est pas
   // clôturer. Elle naît de l'appui sur « Créer la facture », jamais d'un regard.
@@ -235,6 +236,12 @@ export default async function FacturePage({
                     clientNom: existante.facture.clientNom,
                     clientCivilite: existante.facture.clientCivilite,
                   }),
+                  // Chez qui fait les deux, au réglage du jour : un brouillon
+                  // part avec lui (`emettreFacture`).
+                  cetteFacture:
+                    existante.facture.statut === "brouillon" && entreprise?.ceQueVousFacturez === "les_deux"
+                      ? categorieDeLaFacture("les_deux", existante.facture.categorieOperations)
+                      : null,
                   clientNumeroTva: existante.facture.clientNumeroTva,
                   clientSiret: existante.facture.clientSiret,
                   clientNumeroEngagement: existante.facture.clientNumeroEngagement,

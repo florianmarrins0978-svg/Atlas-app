@@ -56,8 +56,12 @@ export async function exigerEditeur(ctx: Ctx, action: string): Promise<void> {
 }
 
 /**
- * **LA SEULE TRANSACTION OÙ UN COMPTE LIT AU-DELÀ DE SON ENTREPRISE** — les
+ * **LA SEULE POLITIQUE QUI OUVRE UNE TABLE AU-DELÀ D'UNE ENTREPRISE** — les
  * idées pour l'appli, et elles seules (migration 0170, 5 novembre 2026).
+ * L'autre lecture de l'éditeur au-delà de son entreprise, ses factures Cause
+ * (`lesFacturesCause`, 28 décembre 2026), n'en ajoute aucune : derrière
+ * `exigerEditeur`, elle passe par `lireChaqueEntreprise`, chaque entreprise
+ * sous son propre contexte.
  *
  * L'éditeur lit les idées de toutes les entreprises. La table `idees` porte
  * pour cela une politique de plus, qui ne s'ouvre que si

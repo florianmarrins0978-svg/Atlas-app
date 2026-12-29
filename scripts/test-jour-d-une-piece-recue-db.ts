@@ -60,7 +60,7 @@ async function main() {
   });
 
   await test("un prix noté sans date est relevé au jour du patron", async () => {
-    await ajouterPrixAchat(ctx, societe.id, { nom: "Terreau", unite: "sac", prixHt: "8.50", source: "main" });
+    await ajouterPrixAchat(ctx, societe.id, { nom: "Terreau", unite: "sac", prixHt: "8.50", tauxTva: null, source: "main" });
     assert.deepEqual((await prixDeLaSociete(ctx, societe.id)).map((p) => p.releveLe), [aParis]);
   });
 

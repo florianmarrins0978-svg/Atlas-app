@@ -14,20 +14,36 @@ import type { AddressInfo } from "node:net";
  * | `refuse` | prend le dépôt, puis le refuse au contrôle (`Error`, avec sa raison) |
  * | `rejette` | refuse le dépôt sur-le-champ (422, avec sa raison) |
  * | `muette` | répond 503 à tout |
+ * | `depot-muet` | répond à l'annuaire, puis 503 au dépôt : la panne après la facture écrite |
  * | `revoque` | refuse les identifiants (401) |
  *
  * **Elle vérifie ce qu'on lui envoie** — un jeton, le multipart, le
  * `flowInfo` en JSON, un vrai PDF — et garde chaque dépôt : une suite peut
  * relire ce qui est vraiment parti.
+ *
+ * **Elle a son annuaire** (« Directory Service », `POST /v1/directory-line/search`),
+ * dont une suite pose les lignes (`annuaire`) : la recherche par SIREN rend
+ * celles du SIREN, page par page (`limit`, `ignore`), comme la norme.
  */
 
-export type ModeFaussePlateforme = "accepte" | "refuse" | "rejette" | "muette" | "revoque";
+export type ModeFaussePlateforme = "accepte" | "refuse" | "rejette" | "muette" | "depot-muet" | "revoque";
 export type DepotRecu = { flowId: string; flowInfo: Record<string, unknown>; fichier: Buffer };
+export type LigneDeLaFausseAnnuaire = {
+  addressingIdentifier: string;
+  siren: string;
+  siret?: string;
+  addressingSuffix?: string;
+  routingIdentifier?: string;
+  directoryLineStatus: "Enabled" | "Disabled" | "Upcoming";
+};
 
 export type FaussePlateforme = {
   adresseFlux: string;
   adresseJeton: string;
+  adresseAnnuaire: string;
   depots: DepotRecu[];
+  annuaire: LigneDeLaFausseAnnuaire[];
+  recherches: Record<string, unknown>[];
   mode: ModeFaussePlateforme;
   fermer: () => Promise<void>;
 };
@@ -68,7 +84,7 @@ function parties(corps: Buffer, typeDeContenu: string): Map<string, Buffer> {
 }
 
 export async function demarrerFaussePlateforme(mode: ModeFaussePlateforme = "accepte"): Promise<FaussePlateforme> {
-  const etat = { mode, depots: [] as DepotRecu[] };
+  const etat = { mode, depots: [] as DepotRecu[], annuaire: [] as LigneDeLaFausseAnnuaire[], recherches: [] as Record<string, unknown>[] };
   const repondre = (res: import("node:http").ServerResponse, code: number, corps: unknown) => {
     res.writeHead(code, { "Content-Type": "application/json" });
     res.end(JSON.stringify(corps));
@@ -91,7 +107,21 @@ export async function demarrerFaussePlateforme(mode: ModeFaussePlateforme = "acc
 
     if (req.method === "GET" && url.pathname === "/flow-service/v1/healthcheck") return repondre(res, 200, { status: "UP" });
 
+    if (req.method === "POST" && url.pathname === "/directory-service/v1/directory-line/search") {
+      if (!String(req.headers["content-type"] ?? "").startsWith("application/json")) return repondre(res, 400, { errorMessage: "JSON exigé" });
+      const recherche = JSON.parse(corps.toString("utf8")) as { filters?: { siren?: { op?: string; value?: string } }; limit?: number; ignore?: number };
+      etat.recherches.push(recherche as Record<string, unknown>);
+      const siren = recherche.filters?.siren;
+      if (siren?.op !== "strict" || !/^\d{9}$/.test(siren.value ?? "")) return repondre(res, 400, { errorMessage: "filters.siren strict exigé" });
+      const toutes = etat.annuaire.filter((l) => l.siren === siren.value);
+      const depuis = recherche.ignore ?? 0;
+      const results = toutes.slice(depuis, depuis + (recherche.limit ?? 50));
+      // -1 : la norme permet de ne pas tenir le total ; le lecteur ne doit pas s'y fier.
+      return repondre(res, 200, { results, totalNumberOfResults: -1 });
+    }
+
     if (req.method === "POST" && url.pathname === "/flow-service/v1/flows") {
+      if (etat.mode === "depot-muet") return repondre(res, 503, { errorMessage: "Service indisponible" });
       const morceaux = parties(corps, String(req.headers["content-type"] ?? ""));
       const info = morceaux.get("flowInfo");
       const fichier = morceaux.get("file");
@@ -125,8 +155,18 @@ export async function demarrerFaussePlateforme(mode: ModeFaussePlateforme = "acc
   return {
     adresseFlux: `http://127.0.0.1:${port}/flow-service`,
     adresseJeton: `http://127.0.0.1:${port}/token`,
+    adresseAnnuaire: `http://127.0.0.1:${port}/directory-service`,
     get depots() {
       return etat.depots;
+    },
+    get annuaire() {
+      return etat.annuaire;
+    },
+    set annuaire(lignes: LigneDeLaFausseAnnuaire[]) {
+      etat.annuaire = lignes;
+    },
+    get recherches() {
+      return etat.recherches;
     },
     get mode() {
       return etat.mode;

@@ -8,7 +8,7 @@ import { SiretMalFormeError, mettreAJourEntreprise, reconfirmerLeSiret } from "@
 import { PreuveRecenteExigeeError } from "@/server/preuve-recente";
 import { exigerProprietaire } from "@/server/autorisation";
 import { lireMarges, prixAchatCandidats } from "@/server/repositories/fournisseurs-partenaires";
-import { achatRetenuEnMots, prixDepuisAchat } from "@/lib/prix-achat";
+import { ceQuiManqueEnMots, prixDepuisAchat } from "@/lib/prix-achat";
 import { seulement } from "@/lib/champs-permis";
 // La ligne ajoutée à la dictée se compte par la règle de toutes les lignes : sa
 // copie d'ici multipliait en nombres à virgule, et ENREGISTRAIT 216,62 € pour
@@ -134,6 +134,8 @@ export async function majLigneAction(
     tauxTva?: string | null;
     /** La mise en forme de la description, relue par le dépôt (migration 0220). */
     miseEnForme?: unknown;
+    /** La référence tapée dans la case « Réf. », relue par le dépôt (`referenceDuPrix`). */
+    reference?: string | null;
   }
 ) {
   const ctx = await getCurrentCtx();
@@ -216,7 +218,14 @@ export async function choisirUnPrixDAchatAction(
 ): Promise<
   | {
       ok: true;
-      ligne: { prixUnitaire: string; unite: string | null; montant: string; aChiffrer: boolean | null; achatRetenu: string | null };
+      ligne: {
+        prixUnitaire: string;
+        unite: string | null;
+        montant: string;
+        aChiffrer: boolean | null;
+        achatRetenu: string | null;
+        reference: string | null;
+      };
     }
   | { ok: false; raison: string }
 > {
@@ -226,12 +235,12 @@ export async function choisirUnPrixDAchatAction(
   const prix = candidats.find((c) => c.id === prixAchatId && c.rubrique === "fournisseur");
   if (!prix) return { ok: false, raison: "Ce prix d’achat n’existe plus. Rechargez l’écran." };
   const calcul = prixDepuisAchat(prix, 1, marges);
-  if (calcul.venteHt === null) return { ok: false, raison: "Votre marge sur le matériel est à donner, dans Ce que je paie." };
+  if (calcul.venteHt === null) return { ok: false, raison: ceQuiManqueEnMots(calcul.manque, prix.rubrique) };
   const ligne = await modifierLignePrix(
     ctx,
     id,
     { prixUnitaire: calcul.venteHt, unite: prix.unite },
-    { achatRetenu: achatRetenuEnMots(prix) }
+    { achatRetenu: calcul.achatRetenu, reference: calcul.reference }
   );
   if (!ligne) return { ok: false, raison: "Cette ligne n’est plus sur le devis. Rechargez l’écran." };
   // Le prix choisi est le sien, comme un prix tapé : l'agent l'apprend pareil.
@@ -245,6 +254,7 @@ export async function choisirUnPrixDAchatAction(
       montant: ligne.montant,
       aChiffrer: ligne.aChiffrer,
       achatRetenu: ligne.achatRetenu,
+      reference: ligne.reference,
     },
   };
 }
@@ -415,7 +425,7 @@ export async function glisserLigneAction(
   return posee;
 }
 
-/** La catégorie disparaît, ses lignes reviennent au taux du devis. */
+/** La catégorie disparaît, ses lignes écrites reviennent au taux du devis ; rend celles qui sont parties. */
 export async function retirerCategorieTvaAction(
   chantierId: string,
   taux: string,
@@ -423,8 +433,9 @@ export async function retirerCategorieTvaAction(
 ) {
   const ctx = await getCurrentCtx();
   await exigerGestionDevis(ctx, "retirer une TVA du devis");
-  await retirerCategorieTva(ctx, chantierId, taux, tauxDuDevis);
+  const parties = await retirerCategorieTva(ctx, chantierId, taux, tauxDuDevis);
   declarerLEcriture();
+  return parties;
 }
 
 /**
@@ -457,25 +468,26 @@ export type LignesDuDevisApresLeForfait =
  * lignes rendues : elles se relisent comme la page les lit
  * (`reponsesSousLesLignes`), jamais devinées par l'écran.
  */
+async function lignesALEcran(ctx: Awaited<ReturnType<typeof getCurrentCtx>>, chantierId: string, lignes: Extract<LignesApresLeForfait, { ok: true }>["lignes"]) {
+  const [liens, prestationsDuDevis] = await Promise.all([
+    liensDesLignesDuChantier(ctx, chantierId),
+    listerPrestationsDuDevis(ctx, chantierId),
+  ]);
+  const reponses = reponsesSousLesLignes(liens, prestationsDuDevis);
+  return lignes.map(({ lignesDuForfait, ...l }) => ({
+    ...l,
+    forfait: seDelie(lignesDuForfait),
+    reponses: reponses[l.id] ?? [],
+  }));
+}
+
 async function versLEcran(
   ctx: Awaited<ReturnType<typeof getCurrentCtx>>,
   chantierId: string,
   fait: LignesApresLeForfait
 ): Promise<LignesDuDevisApresLeForfait> {
   if (!fait.ok) return fait;
-  const [liens, prestationsDuDevis] = await Promise.all([
-    liensDesLignesDuChantier(ctx, chantierId),
-    listerPrestationsDuDevis(ctx, chantierId),
-  ]);
-  const reponses = reponsesSousLesLignes(liens, prestationsDuDevis);
-  return {
-    ok: true,
-    lignes: fait.lignes.map(({ lignesDuForfait, ...l }) => ({
-      ...l,
-      forfait: seDelie(lignesDuForfait),
-      reponses: reponses[l.id] ?? [],
-    })),
-  };
+  return { ok: true, lignes: await lignesALEcran(ctx, chantierId, fait.lignes) };
 }
 
 export async function lierEnForfaitAction(
@@ -625,9 +637,10 @@ export async function appliquerRetouchesAction(chantierId: string, changements: 
           // Ce qu'il a dicté de gras ou de taille, relu par le dépôt contre
           // son texte (`formeDuLibelle`) : l'écran ne fait que le transmettre.
           miseEnForme: c.miseEnForme ?? undefined,
-          // Le fournisseur sous la ligne, pour lui seul : relu par le serveur,
-          // jamais pris de l'écran (`achatQuiChiffreLAjout`).
-          achatRetenu: c.prixUnitaire === null ? null : await achatQuiChiffreLAjout(ctx, { libelle: c.libelle, quantite, unite: c.unite, prixUnitaire: prix }),
+          // Le fournisseur sous la ligne, pour lui seul, et la référence de
+          // l'article : relus par le serveur, jamais pris de l'écran
+          // (`achatQuiChiffreLAjout`).
+          ...(c.prixUnitaire === null ? {} : await achatQuiChiffreLAjout(ctx, { libelle: c.libelle, quantite, unite: c.unite, prixUnitaire: prix })),
         });
         // **Une ligne ajoutée au micro enseigne comme une ligne tapée** : il a
         // dit ce travail et vu son prix avant de cocher. « Rajoute la pose de
@@ -649,29 +662,15 @@ export async function appliquerRetouchesAction(chantierId: string, changements: 
   const devis = await getDevisPourChantier(ctx, chantierId);
   declarerLEcriture();
   return {
-    lignes: lignes.map((l) => ({
-      id: l.id,
-      libelle: l.libelle,
-      quantite: l.quantite,
-      prixUnitaire: l.prixUnitaire,
-      montant: l.montant,
-      // L'écran se recale sur ce que rend cette action : sans la mention, le
-      // fournisseur choisi disparaîtrait de sous sa ligne. L'action est gardée
-      // par `exigerGestionDevis` : qui la joue rédige le devis.
-      achatRetenu: l.achatRetenu,
-      // **« À CHIFFRER » REPARTAIT AVEC LES LIGNES, ET IL NE PARTAIT PAS.**
-      // Trouvé le 11 septembre 2026 en branchant le champ du prix sur ce
-      // drapeau : l'écran se recale ENTIÈREMENT sur ce que rend cette action,
-      // et comme elle ne rendait pas le drapeau, toutes les lignes le
-      // perdaient après la moindre dictée. « À chiffrer » devenait alors
-      // « 0,00 € » sous ses yeux — une ligne non chiffrée présentée comme
-      // GRATUITE, sur le document qui part chez son client. Le garde-fou de
-      // l'envoi tenait encore, lui : il relit la base, pas l'écran.
-      aChiffrer: l.aChiffrer,
-      // Et sa mise en forme : sans elle, l'écran recalé montrerait la ligne
-      // nue, et le premier passage dans la case l'effacerait en base.
-      miseEnForme: l.miseEnForme,
-    })),
+    // **L'écran se recale ENTIÈREMENT sur ces lignes : elles repartent
+    // entières**, comme après un forfait (`lignesALEcran`). Rendues champ par
+    // champ, chaque colonne neuve s'oubliait : « à chiffrer » le 11 septembre
+    // 2026 (une ligne non chiffrée devenue « 0,00 € » sous ses yeux), puis la
+    // mise en forme, puis la référence le 28 décembre (la case Réf. vidée à
+    // l'écran, que le premier passage effaçait en base). La mention du
+    // fournisseur en fait partie : l'action est gardée par
+    // `exigerGestionDevis`, qui la joue rédige le devis.
+    lignes: await lignesALEcran(ctx, chantierId, lignes),
     reductionPourcent: devis?.reductionPourcent ?? null,
   };
 }

@@ -321,8 +321,9 @@ async function main() {
     await page.fill(CASE_SIRET, "813 345 678 00027");
     await page.locator('[data-atlas="ce-n-est-pas-lui"]').click();
     await page.waitForTimeout(600);
-    // La pastille reprise part avec ce qu'Atlas a posé : on la remet pour lire.
-    await pastille("entreprise").click();
+    // La pastille reprise part avec ce qu'Atlas a posé, mais « SARL » dans le
+    // nom la garde allumée (sa règle du 29 décembre 2026) : la case reste.
+    assert.equal(await pastille("entreprise").getAttribute("aria-pressed"), "true", "« SARL » n'allume plus « Entreprise »");
     assert.equal(await page.inputValue(CASE_SIRET), "813 345 678 00027", "sa correction du SIRET a été effacée");
   });
 
@@ -332,7 +333,7 @@ async function main() {
     await page.locator(BANDEAU).waitFor({ state: "visible", timeout: 15_000 });
     await page.locator('[data-atlas="ce-n-est-pas-lui"]').click();
     await page.waitForTimeout(600);
-    await pastille("entreprise").click();
+    assert.equal(await pastille("entreprise").getAttribute("aria-pressed"), "true", "« SARL » n'allume plus « Entreprise »");
     assert.equal(await page.inputValue(CASE_SIRET), "", "le SIRET repris est resté");
     assert.equal(await page.inputValue(CASE_TVA), "FR", "le n° TVA repris est resté");
   });

@@ -47,7 +47,7 @@ concordent, pas du texte officiel. **À faire confirmer par son comptable.**
 **Un effet de bord évité.** Sortir les mairies des entreprises leur aurait
 retiré les 40 € de frais de recouvrement sur leurs **devis** : la phrase des
 pénalités du devis se choisissait selon « entreprise ou non ». Une règle
-`estUnClientProfessionnel` (entreprise OU public) la tient désormais, éprouvée.
+`categorieDuClient` (entreprise OU public) la tient désormais, éprouvée.
 
 ## 4. Ce qui a été codé
 

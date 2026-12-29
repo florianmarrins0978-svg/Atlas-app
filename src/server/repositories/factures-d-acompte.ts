@@ -11,20 +11,22 @@ import { withEntreprise } from "../db/with-entreprise";
 import { chantiers, clients, envoisFacturesDAcompte, factures, facturesDAcompte, paiementsFacture } from "../db/schema";
 import type { Ctx } from "./context";
 import type { CanalClient } from "@/lib/canal-client";
-import type { CiviliteClient } from "@/lib/civilite";
+import { siretDuClient, type CiviliteClient } from "@/lib/civilite";
 import { jourIso } from "@/lib/jour";
+import { categorieDeLaFacture } from "@/lib/cadre-de-facturation";
 import { enCentimes, type FactureDAcompteDuDossier } from "@/lib/dossier-du-comptable";
 import { methodeDeLAcompte } from "@/lib/methode-des-taux";
 import { estUnIdentifiant } from "@/lib/identifiant";
 import { nomAvecForme } from "@/lib/formes-juridiques";
 import {
+  clientDeLaFactureDAcompte,
   lignesDeLaFactureDAcompte,
   noteDeLaFactureDAcompte,
   refusDeLaFactureDAcompte,
   totauxDeLaFactureDAcompte,
 } from "@/lib/facture-d-acompte";
-import { attribuerNumero, emetteurDuJour } from "./factures";
-import { allureDesDocuments } from "./entreprises";
+import { attribuerNumero, emetteurAVerifierDuJour, emetteurDuJour } from "./factures";
+import { allureDesDocuments, reconfirmerLeSiret } from "./entreprises";
 import { VALIDITE_LIEN_JOURS } from "./envois-factures";
 import { genererJeton } from "./envois-devis";
 import { composerFactureDAcomptePdf } from "../pdf/facture-pdf";
@@ -49,6 +51,7 @@ async function clientDuPaiement(tx: DbOrTx, p: { chantierId: string | null; fact
       adresse: clients.adresse,
       telephone: clients.telephone,
       siret: clients.siret,
+      aLEtranger: clients.aLEtranger,
       adresseChantier: chantiers.adresseChantier,
     })
     .from(chantiers)
@@ -74,30 +77,40 @@ export type ResultatFactureDAcompte = { ok: true; factureDAcompte: FactureDAcomp
 export async function faireLaFactureDAcompte(ctx: Ctx, paiementId: string, maintenant: Date = new Date()): Promise<ResultatFactureDAcompte> {
   // Une adresse tapée à la main n'est pas une erreur de base : un « introuvable ».
   if (!estUnIdentifiant(paiementId)) return { ok: false, raison: "Cet acompte est introuvable." };
+  // Hors de la transaction, comme avant d'émettre la facture des travaux : un
+  // SIRET retapé a sa chance d'être confirmé (`reconfirmerLeSiret`).
+  await reconfirmerLeSiret(ctx);
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const [p] = await tx.select().from(paiementsFacture).where(eq(paiementsFacture.id, paiementId)).limit(1).for("update");
     if (!p) return { ok: false as const, raison: "Cet acompte est introuvable." };
     const [deja] = await tx.select({ numero: facturesDAcompte.numero }).from(facturesDAcompte).where(eq(facturesDAcompte.paiementId, p.id));
-    const client = await clientDuPaiement(tx, p);
+    const fiche = await clientDuPaiement(tx, p);
+    const client = fiche === null ? null : clientDeLaFactureDAcompte(p.tvaDeLAcompte, fiche);
     const [travaux] = p.factureId
       ? await tx.select({ statut: factures.statut, numero: factures.numeroCommercial }).from(factures).where(eq(factures.id, p.factureId)).limit(1)
       : [];
+    const { emetteur, aVerifier } = await emetteurAVerifierDuJour(tx, ctx.entrepriseId);
     const refus = refusDeLaFactureDAcompte({
-      client: { nom: client?.nom ?? null, civilite: client?.civilite ?? null, adresse: client?.adresse ?? null },
+      emetteur: aVerifier,
+      client: {
+        nom: client?.nom ?? null,
+        civilite: client?.civilite ?? null,
+        adresse: client?.adresse ?? null,
+        aLEtranger: client?.aLEtranger ?? null,
+        siret: client?.siret ?? null,
+      },
       tva: p.tvaDeLAcompte,
       deja: deja?.numero ?? null,
       travauxPartis: travaux?.statut === "emise" ? travaux.numero : null,
+      ceQueVousFacturez: emetteur.entrepriseCeQueVousFacturez,
+      jour: jourIso(maintenant),
     });
     if (refus || !p.tvaDeLAcompte || !client) return { ok: false as const, raison: refus ?? "Cet acompte est introuvable." };
 
     const tva = p.tvaDeLAcompte;
-    // Le nom que l'acompte a figé avec sa TVA (0255), sur le papier ET sur la
-    // ligne : la pièce et son registre disent le même client.
-    const nomDuClient = tva.client ?? client.nom;
     const totaux = totauxDeLaFactureDAcompte(tva.parts);
     const numero = await attribuerNumero(tx, ctx.entrepriseId, "facture", maintenant);
     const date = jourIso(maintenant);
-    const emetteur = await emetteurDuJour(tx, ctx.entrepriseId);
     // Une facture d'acompte est une facture : elle porte l'allure de la
     // facture (0253), pas celle du devis.
     const { allure, logo, places, autresLogos, imageDuFond } = await allureDesDocuments(tx, ctx.entrepriseId, "facture");
@@ -105,14 +118,19 @@ export async function faireLaFactureDAcompte(ctx: Ctx, paiementId: string, maint
       {
         ...emetteur,
         regimeTva: emetteur.entrepriseRegimeTva,
+        // Né une fois et jamais refait : le réglage du jour EST celui de la
+        // pièce. Chez qui fait les deux, rien ne se choisit sur un acompte : la
+        // catégorie d'office (`categorieDeLaFacture`).
+        categorieOperations: categorieDeLaFacture(emetteur.entrepriseCeQueVousFacturez, null),
+        tvaSurLesDebits: emetteur.entrepriseTvaSurLesDebits === true,
         numeroCommercial: numero,
         dateEmission: date,
         numeroDevis: tva.devis,
-        clientNom: nomDuClient,
+        clientNom: client.nom,
         clientCivilite: (client.civilite as CiviliteClient | null) ?? null,
         clientAdresse: client.adresse,
         clientTelephone: client.telephone,
-        clientSiret: client.siret,
+        clientSiret: siretDuClient(client),
         adresseChantier: client.adresseChantier,
         devise: "EUR",
         tauxTva: tva.parts[0]?.taux ?? "0.00",
@@ -134,7 +152,8 @@ export async function faireLaFactureDAcompte(ctx: Ctx, paiementId: string, maint
         numero,
         dateEmission: date,
         devisNumero: tva.devis,
-        clientNom: nomDuClient,
+        // Le même nom que son papier (`clientDeLaFactureDAcompte`) : la pièce et son registre disent le même client.
+        clientNom: client.nom,
         // Le nom que le PDF imprime : la page du client le relit d'ici.
         entrepriseNom: emetteur.entrepriseNom,
         entrepriseFormeJuridique: emetteur.entrepriseFormeJuridique,

@@ -12,12 +12,14 @@ import { listerTarifs } from "./tarifs";
 import { montantDeLaLigne } from "../../lib/montant-de-ligne";
 import { memeValeur } from "../../lib/euros";
 import { uniteAdmise } from "../../lib/unite-de-ligne";
+import { referenceDuPrix } from "../../lib/prix-achat";
 import { lireLeNombreTape, nombreDeLigneLu, type CaseDeLigne } from "../../lib/montant-ecrivable";
 import { mainDoeuvreAdditionnee, morceauDeSaLigne, partsAppliquees, type LigneDeMainOeuvre, type TravailRepris } from "../../lib/feuille-main-oeuvre";
 import type { LienDeLaLigne } from "../../lib/reponses-sous-le-travail";
 import { sousFranchise } from "../../lib/franchise-tva";
 import { ecrituresDuGlisse, poserLaLigneGlissee, type PlaceDansLeDevis } from "../../lib/glisser-une-ligne";
 import { tauxEnBase } from "../../lib/reduction-devis";
+import { ligneOuverteAEcrire } from "../../lib/ligne-ouverte-devis";
 import { formeDuLibelle } from "../../lib/mise-en-forme";
 import {
   forfaitDesLignes,
@@ -176,6 +178,8 @@ type OptionsDeLigneNeuve = {
     hommesMainDoeuvre?: number | null;
     /** Le prix d'achat qui la chiffre, en mots (migration 0188), pour lui seul : le serveur seul le pose. */
     achatRetenu?: string | null;
+    /** La référence de l'article du même prix d'achat (migration 0277) : le serveur seul la pose. */
+    reference?: string | null;
     /** Sa mise en forme (migration 0220), relue contre son texte avant d'être posée. */
     miseEnForme?: unknown;
     /** Sur la ligne d'un forfait (migration 0225) : les lignes qu'il remplace, posées par le serveur seul. */
@@ -238,6 +242,7 @@ async function insererLigne(
       partGrille: options?.partGrille ?? null,
       hommesMainDoeuvre: options?.hommesMainDoeuvre ?? null,
       achatRetenu: options?.achatRetenu ?? null,
+      reference: options?.reference ?? null,
       miseEnForme: options?.miseEnForme === undefined ? null : formeDuLibelle(libelle, options.miseEnForme),
       lignesDuForfait: options?.lignesDuForfait ?? null,
       ordre: existantes.length,
@@ -267,6 +272,11 @@ type DonneesDeLigne = {
      * texte est celui du libellé. `null` la retire.
      */
     miseEnForme?: unknown;
+    /**
+     * La référence qu'il tape dans la case « Réf. » (sa A du 28 décembre
+     * 2026), relue par `referenceDuPrix` ; vide, `null` : aucune.
+     */
+    reference?: string | null;
 };
 
 /**
@@ -282,6 +292,8 @@ type DuServeur = {
    * par le seul choix d'un prix d'achat (`choisirUnPrixDAchatAction`).
    */
   achatRetenu?: string | null;
+  /** La référence de l'article, posée avec `achatRetenu` (`ceQueLAchatLaisse`). */
+  reference?: string | null;
 };
 
 export async function modifierLignePrix(ctx: Ctx, id: string, data: DonneesDeLigne, duServeur?: DuServeur) {
@@ -334,10 +346,12 @@ async function reecrireLigne(
     partAncienne?: null;
     partGrille?: null;
     achatRetenu?: null;
+    reference?: string | null;
   } = seulement(data, [
     "libelle", "montant", "quantite", "prixUnitaire", "unite", "aChiffrer", "tauxTva",
   ]);
   if (data.unite !== undefined) patch.unite = uniteAdmise(data.unite);
+  if (data.reference !== undefined) patch.reference = referenceDuPrix(data.reference);
   // **La forme ne s'écrit qu'avec son texte, et relue ici** : l'action est
   // appelable avec l'objet qu'on veut, et ce qui part en base n'est jamais
   // que des morceaux de la liste fermée (`lireMiseEnForme`), jamais du HTML.
@@ -423,7 +437,11 @@ async function reecrireLigne(
   // LIGNE** (migration 0188) : « Matériaux Garnier, 8,90 € HT le sac » sous
   // un prix qu'il a changé dirait d'où vient un chiffre qui n'en vient plus.
   // En valeur, comme la reprise : la case du prix quittée sans retouche le
-  // renvoie écrit autrement, et ce n'est pas un prix changé.
+  // renvoie écrit autrement, et ce n'est pas un prix changé. **La référence
+  // reste** : elle nomme l'article, la mention dit d'où vient le prix, et un
+  // prix retapé ne change pas d'article. Sa case « Réf. » la lui montre, il la
+  // change s'il veut (sa A du 28 décembre 2026 ; tombée avec le prix, elle
+  // effaçait aussi celle qu'il avait retouchée, la revue du même jour).
   if (
     duServeur?.achatRetenu === undefined &&
     avant?.achatRetenu != null &&
@@ -437,7 +455,7 @@ async function reecrireLigne(
     .set({
       ...patch,
       ...(duServeur?.hommesMainDoeuvre !== undefined ? { hommesMainDoeuvre: duServeur.hommesMainDoeuvre } : {}),
-      ...(duServeur?.achatRetenu !== undefined ? { achatRetenu: duServeur.achatRetenu } : {}),
+      ...(duServeur?.achatRetenu !== undefined ? { achatRetenu: duServeur.achatRetenu, reference: duServeur.reference ?? null } : {}),
       updatedAt: new Date(),
     })
     .where(eq(lignesPrix.id, id))
@@ -695,30 +713,45 @@ export async function changerTauxCategorie(
 }
 
 /**
- * Retirer une catégorie — SES LIGNES NE SONT PAS SUPPRIMÉES.
+ * Retirer une catégorie — SES LIGNES ÉCRITES NE SONT PAS SUPPRIMÉES.
  *
  * Elles reviennent à la catégorie d'accueil, celle du taux du devis. Supprimer
  * les lignes serait la faute : il retirerait une TVA posée par erreur et
  * perdrait du même geste le travail qu'il venait de chiffrer, sans qu'aucun
  * écran ne le prévienne.
+ *
+ * **Une ligne où rien n'est écrit part avec sa TVA** (trouvé le 28 décembre
+ * 2026 en rejouant la visite guidée) : « Ajouter une TVA » en crée une, vide
+ * (`ajouterCategorieTvaAction`), et la ramener au taux du devis laissait une
+ * ligne vide de plus sous le devis à chaque essai. Rien d'écrit se lit par la
+ * question qui fait naître une ligne (`ligneOuverteAEcrire`) : une seule
+ * règle dit ce qu'une ligne porte. Rend les lignes parties, que l'écran les
+ * quitte à son tour.
  */
 export async function retirerCategorieTva(
   ctx: Ctx,
   chantierId: string,
   taux: string,
   tauxDuDevis: string
-) {
+): Promise<string[]> {
   const vise = new Decimal(taux).toFixed(2);
   // Retirer la catégorie d'accueil n'a pas de sens : c'est celle où tout
   // retombe. L'écran ne propose d'ailleurs pas le geste sur elle.
-  if (new Decimal(tauxDuDevis).toFixed(2) === vise) return;
+  if (new Decimal(tauxDuDevis).toFixed(2) === vise) return [];
 
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const lignes = await tx.select().from(lignesPrix).where(eq(lignesPrix.chantierId, chantierId));
+    const parties: string[] = [];
     for (const ligne of lignes) {
       if (ligne.tauxTva === null || new Decimal(ligne.tauxTva).toFixed(2) !== vise) continue;
+      if (!ligneOuverteAEcrire(ligne)) {
+        await tx.delete(lignesPrix).where(eq(lignesPrix.id, ligne.id));
+        parties.push(ligne.id);
+        continue;
+      }
       await tx.update(lignesPrix).set({ tauxTva: null, updatedAt: new Date() }).where(eq(lignesPrix.id, ligne.id));
     }
+    return parties;
   });
 }
 
@@ -815,6 +848,7 @@ export async function reprendreLesLignesPrix(
       mainDoeuvre: l.mainDoeuvre,
       partMainDoeuvre: l.partMainDoeuvre,
       joursMainDoeuvre: l.joursMainDoeuvre,
+      reference: l.reference,
     })),
     grille.map((t) => ({ intitule: t.intitule, prix: t.prix, unite: t.unite }))
   );
@@ -843,6 +877,7 @@ export async function reprendreLesLignesPrix(
       joursMainDoeuvre: l.joursMainDoeuvre,
       partAncienne: l.sort === "attend-son-prix" ? null : l.partMainDoeuvre,
       partGrille: l.sort === "attend-son-prix" ? null : l.partGrille,
+      reference: l.reference,
     });
   }
 
@@ -1149,6 +1184,7 @@ export async function lierEnForfait(
       partGrille: l.partGrille,
       hommesMainDoeuvre: l.hommesMainDoeuvre,
       achatRetenu: l.achatRetenu,
+      reference: l.reference,
       lignesDuForfait: lireLesLignesDuForfait(l.lignesDuForfait),
       prestations: liens.filter((x) => x.lignePrixId === l.id).map((x) => x.prestationId),
     }));
@@ -1206,6 +1242,7 @@ export async function delierLeForfait(ctx: Ctx, chantierId: string, forfaitId: s
         partGrille: g.partGrille,
         hommesMainDoeuvre: g.hommesMainDoeuvre,
         achatRetenu: g.achatRetenu,
+        reference: g.reference,
         miseEnForme: g.miseEnForme ?? undefined,
         lignesDuForfait: g.lignesDuForfait,
       });

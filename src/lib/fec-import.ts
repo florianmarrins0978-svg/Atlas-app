@@ -3,6 +3,8 @@ import { enMinuscule } from "./capitale";
 import { codeDuTiers, surplusDeLaLigne, tauxEnMots, type CleDuMoyen, type LigneComptable, type RangDuRegistre, type ReglementDeFacture, type ReglementDuDossier } from "./dossier-du-comptable";
 import type { MoyenDePaiement } from "./acomptes-facture";
 import type { Correction } from "./ecritures-correctives";
+import type { CeQueLOnFacture } from "./cadre-de-facturation";
+import { regimeDeCeQuiEstFacture } from "./exigibilite-tva";
 import { jourNumerique } from "./jour";
 
 /**
@@ -47,7 +49,9 @@ import { jourNumerique } from "./jour";
  * **La TVA d'une vente suit son régime.** Aux encaissements (les travaux, le
  * cas courant), elle attend au 44574 que le client paie, puis passe au 44571
  * au prorata de chaque paiement ; aux débits, elle est due dès la facture. En
- * franchise, aucune TVA ne s'écrit.
+ * franchise, aucune TVA ne s'écrit. **Le régime est celui de chaque facture**
+ * (`regimeDeCeQuiEstFacture`) : une vente de biens est due dès sa facture,
+ * même chez qui reverse aux encaissements.
  *
  * **Le lettrage** relie une facture à ce qui la solde dans CE fichier : la
  * facture de fournisseur et son paiement, la vente et les virements de son
@@ -85,6 +89,7 @@ export type EcritureFec = {
 export type EntreeDuFec = {
   du: string;
   au: string;
+  /** Son réglage ; chaque facture le précise par ce qu'elle porte (`regimeDeCeQuiEstFacture`). */
   exigibilite: "encaissements" | "debits";
   franchise: boolean;
   comptes: ComptesDuDossier;
@@ -171,7 +176,10 @@ export function ecrituresDuDossier(e: EntreeDuFec, intitules: IntitulesDesCompte
     }
   };
   const { comptes: C } = e;
-  const tvaDeVente = e.exigibilite === "encaissements" ? C.tvaEnAttente : C.tvaCollectee;
+  // La TVA de CETTE facture attend-elle le paiement ? Jamais en franchise, ni
+  // pour une vente de biens.
+  const attendLePaiement = (categorie: CeQueLOnFacture | null) => !e.franchise && regimeDeCeQuiEstFacture(categorie, e.exigibilite) === "encaissements";
+  const tvaDeVente = (categorie: CeQueLOnFacture | null) => (attendLePaiement(categorie) ? C.tvaEnAttente : C.tvaCollectee);
   let lettres = 0;
 
   // ─── Ce qui solde une vente ICI : ses avoirs de la période, ses règlements
@@ -205,7 +213,7 @@ export function ecrituresDuDossier(e: EntreeDuFec, intitules: IntitulesDesCompte
       ecrire("VT", v.date, v.numero, v.date, `Facture ${v.numero}, ${v.client}`, [
         { ...client, debit: v.ttc },
         { compte: C.ventes, credit: ht },
-        ...tva.map((t) => ({ compte: tvaDeVente, libEcriture: `Facture ${v.numero}, ${v.client}, TVA ${tauxDuFec(t.taux)}`, credit: t.tva })),
+        ...tva.map((t) => ({ compte: tvaDeVente(v.categorie), libEcriture: `Facture ${v.numero}, ${v.client}, TVA ${tauxDuFec(t.taux)}`, credit: t.tva })),
       ]);
       // **Elle reprend ses acomptes** (question 12 au comptable, schéma de
       // son choix « 1 », 22 décembre 2026) : leur base quitte le 4191 pour le
@@ -216,13 +224,13 @@ export function ecrituresDuDossier(e: EntreeDuFec, intitules: IntitulesDesCompte
         const tvaReprise = e.franchise ? 0 : v.acomptes.reduce((s, a) => s + a.tva, 0);
         ecrire("OD", v.date, v.numero, v.date, `Acomptes repris par la facture ${v.numero}, ${v.client}`, [
           { compte: C.acomptesRecus, aux, auxLib: v.client, debit: ht },
-          { compte: tvaDeVente, debit: tvaReprise },
+          { compte: tvaDeVente(v.categorie), debit: tvaReprise },
           { ...client, credit: ht + tvaReprise },
         ]);
       }
       // Soldée par ses seuls acomptes, la facture rend due à son émission la
       // TVA que le devis n'avait pas dite : l'écran TVA la déclare ce jour-là.
-      const ecart = e.franchise || e.exigibilite !== "encaissements" ? 0 : v.tvaDueALEmission;
+      const ecart = attendLePaiement(v.categorie) ? v.tvaDueALEmission : 0;
       if (ecart !== 0) {
         ecrire("OD", v.date, v.numero, v.date, `TVA due à l'émission de la facture ${v.numero}, ${v.client}`, [
           { compte: C.tvaEnAttente, debit: Math.max(ecart, 0), credit: Math.max(-ecart, 0) },
@@ -235,7 +243,7 @@ export function ecrituresDuDossier(e: EntreeDuFec, intitules: IntitulesDesCompte
       ecrire("VT", v.date, v.numero, v.date, `Avoir ${v.numero} sur ${v.facture}, ${v.client}`, [
         { ...client, credit: -v.ttc },
         { compte: C.ventes, debit: -ht },
-        ...tva.map((t) => ({ compte: tvaDeVente, libEcriture: `Avoir ${v.numero} sur ${v.facture}, ${v.client}, TVA ${tauxDuFec(t.taux)}`, debit: -t.tva })),
+        ...tva.map((t) => ({ compte: tvaDeVente(v.categorie), libEcriture: `Avoir ${v.numero} sur ${v.facture}, ${v.client}, TVA ${tauxDuFec(t.taux)}`, debit: -t.tva })),
       ]);
     }
   }
@@ -243,7 +251,7 @@ export function ecrituresDuDossier(e: EntreeDuFec, intitules: IntitulesDesCompte
   // Aux encaissements, la TVA de ce que le client paie devient due : celle que
   // l'écran TVA compte pour ce règlement (`reglementDe`), quel que soit son
   // moyen, la même règle.
-  const partDue = (f: ReglementDeFacture) => (!e.franchise && e.exigibilite === "encaissements" ? f.tvaDue : 0);
+  const partDue = (f: ReglementDeFacture) => (attendLePaiement(f.categorie) ? f.tvaDue : 0);
 
   // ─── Les règlements notés, chacun au compte par lequel il entre (`cle`), au jour où il est reçu.
   for (const r of e.reglements) {
@@ -305,7 +313,7 @@ export function ecrituresDuDossier(e: EntreeDuFec, intitules: IntitulesDesCompte
       ]);
       continue;
     }
-    const part = !e.franchise && e.exigibilite === "encaissements" ? c.tva : 0;
+    const part = attendLePaiement(c.categorie) ? c.tva : 0;
     ecrire(JOURNAL_DU_COMPTE[c.compte], c.jour, c.facture, c.jour, lib, [
       { ...client, debit: rendu },
       { compte: C[c.compte], credit: rendu },

@@ -58,8 +58,8 @@
 <body>
 <main>
 <h1 id="ce-que-lassistant-sait-répondre">Ce que l'assistant sait répondre</h1>
-<p><em>Engendré le 2026-12-28 par <code>npx tsx scripts/engendrer-questions-reponses.ts</code>. Ne pas corriger à la main : corriger la fiche, puis relancer.</em></p>
-<p><strong>591 questions</strong>, posées comme un artisan les pose. Pour chacune, la réponse est la fiche que l'assistant trouve et récite. Chaque fiche est confrontée au code de l'application : le jour où un bouton change de nom, le contrôle rougit au lieu de laisser l'assistant enseigner un geste mort.</p>
+<p><em>Engendré le 2026-12-29 par <code>npx tsx scripts/engendrer-questions-reponses.ts</code>. Ne pas corriger à la main : corriger la fiche, puis relancer.</em></p>
+<p><strong>597 questions</strong>, posées comme un artisan les pose. Pour chacune, la réponse est la fiche que l'assistant trouve et récite. Chaque fiche est confrontée au code de l'application : le jour où un bouton change de nom, le contrôle rougit au lieu de laisser l'assistant enseigner un geste mort.</p>
 <p>Ce qui n'est pas dans cette liste, il le cherche dans le sommaire de ses fiches. S'il ne trouve rien, il le dit, et donne l'adresse à qui écrire. Il répond aussi sur vos données (qui vous doit, ce que vous avez encaissé, votre planning), qu'il lit dans l'application : ces réponses-là changent chaque jour, elles ne sont donc pas ici.</p>
 <h2 id="comment-fonctionne-un-écran">Comment fonctionne un écran</h2>
 <h3 id="-comment-fonctionne-le-planning--">« Comment fonctionne le planning ? »</h3>
@@ -381,7 +381,7 @@
 </tr>
 <tr>
 <td>Comment suivre ce que mes clients me doivent</td>
-<td><em>« Terminés » dans la barre du bas, puis « Ma TVA à déclarer ».</em> Sous les trois premières factures en attente, appuyez sur « Voir toutes les factures en attente ». La liste n'existe que si votre TVA est déclarée aux encaissements.</td>
+<td><em>« Terminés » dans la barre du bas, puis « Ma TVA à déclarer ».</em> Sous les trois premières factures en attente, appuyez sur « Voir toutes les factures en attente ». La liste n'existe que si votre TVA est déclarée aux encaissements. Une vente de biens n'y est pas : sa TVA compte dès sa facture.</td>
 </tr>
 <tr>
 <td>Comment organiser la semaine de mes équipes</td>
@@ -1187,7 +1187,7 @@
 </tr>
 <tr>
 <td>Comment je sais si le client a ouvert sa facture</td>
-<td><em>« Terminés » dans la barre du bas, puis « Ma TVA à déclarer ».</em> Sous « Factures en attente », chaque facture dit « Ouverte le », « Réception confirmée le » ou « Pas encore ouverte. ». Le client confirme en touchant « J'ai bien reçu cette facture » sur sa page. Cette liste n'existe que si votre TVA est déclarée aux encaissements.</td>
+<td><em>« Terminés » dans la barre du bas, puis « Ma TVA à déclarer ».</em> Sous « Factures en attente », chaque facture dit « Ouverte le », « Réception confirmée le » ou « Pas encore ouverte. ». Le client confirme en touchant « J'ai bien reçu cette facture » sur sa page. Cette liste n'existe que si votre TVA est déclarée aux encaissements. Une vente de biens n'y est pas : sa TVA compte dès sa facture.</td>
 </tr>
 <tr>
 <td>Comment faire une facture pour un dépannage sans devis</td>
@@ -1243,7 +1243,7 @@
 </tr>
 <tr>
 <td>Comment je note qu'une facture est payée</td>
-<td><em>« Terminés » dans la barre du bas, puis « Ma TVA à déclarer ».</em> Sous « Factures en attente », appuyez sur « J'ai reçu le paiement », ou « J'ai reçu une partie » pour un acompte. Une facture payée quitte cette liste et entre au relevé de TVA. La liste n'existe que si votre TVA est déclarée aux encaissements.</td>
+<td><em>« Terminés » dans la barre du bas, puis « Ma TVA à déclarer ».</em> Sous « Factures en attente », appuyez sur « J'ai reçu le paiement », ou « J'ai reçu une partie » pour un acompte. Une facture payée quitte cette liste et entre au relevé de TVA. La liste n'existe que si votre TVA est déclarée aux encaissements. Une vente de biens n'y est pas : sa TVA compte dès sa facture.</td>
 </tr>
 <tr>
 <td>Le client a payé une partie, je le note où</td>
@@ -1255,7 +1255,7 @@
 </tr>
 <tr>
 <td>Voir toutes les factures impayées</td>
-<td><em>« Terminés » dans la barre du bas, puis « Ma TVA à déclarer ».</em> Sous les trois premières factures en attente, appuyez sur « Voir toutes les factures en attente ». La liste n'existe que si votre TVA est déclarée aux encaissements.</td>
+<td><em>« Terminés » dans la barre du bas, puis « Ma TVA à déclarer ».</em> Sous les trois premières factures en attente, appuyez sur « Voir toutes les factures en attente ». La liste n'existe que si votre TVA est déclarée aux encaissements. Une vente de biens n'y est pas : sa TVA compte dès sa facture.</td>
 </tr>
 <tr>
 <td>J'ai changé d'iban, comment prévenir le client</td>
@@ -1777,7 +1777,7 @@
 </tr>
 <tr>
 <td>Tva sur les encaissements ou les débits</td>
-<td><em>« Réglages » dans la barre du bas, puis Mon entreprise, paquet Votre TVA.</em> Sous « Je reverse ma TVA aux impôts », touchez « Le mois où mon client me paie » ou « Le mois où j'envoie la facture ». Ce choix doit correspondre à ce que les impôts savent de vous : votre comptable vous le dit.</td>
+<td><em>« Réglages » dans la barre du bas, puis Mon entreprise, paquet Votre TVA.</em> Sous « Je reverse ma TVA aux impôts », touchez « Le mois où mon client me paie » ou « Le mois où j'envoie la facture ». Pour vos prestations : une vente de biens compte le mois de sa facture. Ce choix doit correspondre à ce que les impôts savent de vous : votre comptable vous le dit.</td>
 </tr>
 <tr>
 <td>Changer l'indicatif du téléphone</td>
@@ -1841,11 +1841,23 @@
 </tr>
 <tr>
 <td>La même allure pour la facture que pour le devis</td>
-<td><em>« Réglages » dans la barre du bas, puis Devis &amp; factures, puis L'allure de mes devis.</em> Touchez « La même chose pour la facture » : elle reprend les logos, les places, les couleurs, la police et le fond du devis. Pour la régler à part, touchez « Facture » au-dessus de l'aperçu. « Valider les deux » met le tout sur vos documents. Réservé au patron. Les factures déjà envoyées ne changent pas.</td>
+<td><em>« Réglages » dans la barre du bas, puis Devis &amp; factures, puis L'allure de mes devis.</em> Touchez « La même chose pour la facture » : elle reprend les logos, les places, les couleurs, la police, le fond et le tableau du devis. Pour la régler à part, touchez « Facture » au-dessus de l'aperçu. « Valider les deux » met le tout sur vos documents. Réservé au patron. Les factures déjà envoyées ne changent pas.</td>
 </tr>
 <tr>
 <td>Je veux la même chose pour ma facture</td>
-<td><em>« Réglages » dans la barre du bas, puis Devis &amp; factures, puis L'allure de mes devis.</em> Touchez « La même chose pour la facture » : elle reprend les logos, les places, les couleurs, la police et le fond du devis. Pour la régler à part, touchez « Facture » au-dessus de l'aperçu. « Valider les deux » met le tout sur vos documents. Réservé au patron. Les factures déjà envoyées ne changent pas.</td>
+<td><em>« Réglages » dans la barre du bas, puis Devis &amp; factures, puis L'allure de mes devis.</em> Touchez « La même chose pour la facture » : elle reprend les logos, les places, les couleurs, la police, le fond et le tableau du devis. Pour la régler à part, touchez « Facture » au-dessus de l'aperçu. « Valider les deux » met le tout sur vos documents. Réservé au patron. Les factures déjà envoyées ne changent pas.</td>
+</tr>
+<tr>
+<td>Mettre mon devis en tableau avec des cases</td>
+<td><em>« Réglages » dans la barre du bas, puis Devis &amp; factures, puis L'allure de mes devis, puis « Un tableau en cases ».</em> Dans « L’allure de mes devis », touchez « Un tableau en cases » : votre devis s'ouvre en tableau. Choisissez la partie, touchez un intitulé, sur la page ou dans la bande, pour le réécrire, changer ce qu'il montre ou le retirer. Tirez un trait pour élargir, la barre pour la hauteur. « Ajouter une colonne » aux lignes, « Ajouter une case » en haut et aux totaux, « Retirer la case TVA », puis « Valider ». « Garder la forme Cause » revient au devis de Cause, et « Remettre le tableau » vous rend le vôtre jusqu'à « Valider ». Pour la facture, touchez « Facture » au-dessus de l'aperçu : « Comme le devis » suit le tableau du devis, « Un tableau en cases » lui en donne un à elle. Une colonne « Réf. » montre une case « Réf. » sur les lignes du devis et de la facture : vous y tapez la référence de l'article. Réservé au patron. Il faut un devis déjà fait, une facture pour celui de la facture : le tableau se règle sur le vôtre. Les factures déjà envoyées gardent le tableau qu'elles avaient.</td>
+</tr>
+<tr>
+<td>Changer le nom d'une colonne du tableau</td>
+<td><em>« Réglages » dans la barre du bas, puis Devis &amp; factures, puis L'allure de mes devis, puis « Un tableau en cases ».</em> Dans « L’allure de mes devis », touchez « Un tableau en cases » : votre devis s'ouvre en tableau. Choisissez la partie, touchez un intitulé, sur la page ou dans la bande, pour le réécrire, changer ce qu'il montre ou le retirer. Tirez un trait pour élargir, la barre pour la hauteur. « Ajouter une colonne » aux lignes, « Ajouter une case » en haut et aux totaux, « Retirer la case TVA », puis « Valider ». « Garder la forme Cause » revient au devis de Cause, et « Remettre le tableau » vous rend le vôtre jusqu'à « Valider ». Pour la facture, touchez « Facture » au-dessus de l'aperçu : « Comme le devis » suit le tableau du devis, « Un tableau en cases » lui en donne un à elle. Une colonne « Réf. » montre une case « Réf. » sur les lignes du devis et de la facture : vous y tapez la référence de l'article. Réservé au patron. Il faut un devis déjà fait, une facture pour celui de la facture : le tableau se règle sur le vôtre. Les factures déjà envoyées gardent le tableau qu'elles avaient.</td>
+</tr>
+<tr>
+<td>Élargir une colonne du devis</td>
+<td><em>« Réglages » dans la barre du bas, puis Devis &amp; factures, puis L'allure de mes devis, puis « Un tableau en cases ».</em> Dans « L’allure de mes devis », touchez « Un tableau en cases » : votre devis s'ouvre en tableau. Choisissez la partie, touchez un intitulé, sur la page ou dans la bande, pour le réécrire, changer ce qu'il montre ou le retirer. Tirez un trait pour élargir, la barre pour la hauteur. « Ajouter une colonne » aux lignes, « Ajouter une case » en haut et aux totaux, « Retirer la case TVA », puis « Valider ». « Garder la forme Cause » revient au devis de Cause, et « Remettre le tableau » vous rend le vôtre jusqu'à « Valider ». Pour la facture, touchez « Facture » au-dessus de l'aperçu : « Comme le devis » suit le tableau du devis, « Un tableau en cases » lui en donne un à elle. Une colonne « Réf. » montre une case « Réf. » sur les lignes du devis et de la facture : vous y tapez la référence de l'article. Réservé au patron. Il faut un devis déjà fait, une facture pour celui de la facture : le tableau se règle sur le vôtre. Les factures déjà envoyées gardent le tableau qu'elles avaient.</td>
 </tr>
 <tr>
 <td>Donner un accès à un salarié</td>
@@ -2265,7 +2277,15 @@
 </tr>
 <tr>
 <td>Noter le prix d'achat d'une pièce chez mon fournisseur</td>
-<td><em>« Réglages » dans la barre du bas, puis « Fournisseurs et partenaires », puis la société.</em> Touchez la société, puis « Prix » : tapez la fourniture, choisissez l'unité et le « Prix HT », puis « Ajouter ce prix ». Plus vite : « Importer un fichier » (une photo, la photothèque ou un PDF, qui ouvre aussi un tableau Excel), ou dans « Devis » et « Factures », « Prendre un devis en photo », puis cochez les prix lus et ajoutez-les. En pépinière, « Scanner une étiquette » : Cause lit le nom, le pot, la taille et la référence, vous tapez votre prix. Touchez une ligne pour changer son prix ; « Choisir » pour en retirer plusieurs ; « Augmenter les prix » de 5, 10, 15 % ou du taux que vous tapez. Réservé au patron. Un prix qui a monté se voit, l'ancien barré dessous. Le devis dicté prend ces prix après vos tarifs, avec votre marge. Une hausse ne touche que les prix montrés : une recherche posée la limite. Un retrait et une hausse ont leur « Annuler » quelques secondes. Un prix que vous changez ou augmentez devient le vôtre : retirer plus tard le devis d'où il venait ne l'emporte pas. Un devis gardé par erreur se retire, « Retirer » : ses prix partent avec lui, ceux qu'il remplaçait reviennent, et « Annuler » le rend. Une facture ne se retire pas. Une étiquette scannée ne garde ni photo ni document.</td>
+<td><em>« Réglages » dans la barre du bas, puis « Fournisseurs et partenaires », puis la société.</em> Touchez la société, puis « Prix » : tapez la fourniture, choisissez l'unité et le « Prix HT », puis « Ajouter ce prix ». Plus vite : « Importer un fichier » (une photo, la photothèque ou un PDF, qui ouvre aussi un tableau Excel), ou dans « Devis » et « Factures », « Prendre un devis en photo », puis cochez les prix lus et ajoutez-les. En pépinière, « Scanner une étiquette » : Cause lit le nom, le pot, la taille et la référence, vous tapez votre prix ; un devis photographié par là se lit comme un devis. Une étiquette déposée depuis la liste demande « Chez quel fournisseur ? » : l'un des vôtres, ou « Un nouveau fournisseur ». Touchez une ligne pour changer son prix ; « Choisir » pour en retirer plusieurs ; « Augmenter les prix » de 5, 10, 15 % ou du taux que vous tapez. Réservé au patron. Un prix qui a monté se voit, l'ancien barré dessous. Le devis dicté prend ces prix après vos tarifs, avec votre marge. Une hausse ne touche que les prix montrés : une recherche posée la limite. Un retrait et une hausse ont leur « Annuler » quelques secondes. Un prix que vous changez ou augmentez devient le vôtre : retirer plus tard le devis d'où il venait ne l'emporte pas. Un devis gardé par erreur se retire, « Retirer » : ses prix partent avec lui, ceux qu'il remplaçait reviennent, et « Annuler » le rend. Une facture ne se retire pas. Une étiquette, scannée ou importée en photo, ne garde ni photo ni document.</td>
+</tr>
+<tr>
+<td>Noter la tva que je vais payer sur un prix d'achat</td>
+<td><em>« Réglages » dans la barre du bas, puis « Fournisseurs et partenaires », puis la société, « Prix ».</em> Sous chaque prix hors taxes, Cause écrit ce que vous payez : son prix TTC, « sans TVA », ou « TVA à donner ». Touchez la ligne, puis sa TVA : 5,5 %, 10 %, 20 % ou « Sans TVA », et « Enregistrer ». Un devis photographié donne la TVA qu'il imprime ; sur une étiquette, touchez-la avec votre prix : elle reste choisie pour la suivante. En franchise de TVA, le devis prend le prix TTC, ce que vous payez vraiment, puis votre marge ; un prix dont la TVA est à donner laisse la ligne à chiffrer. Assujetti, il prend le prix hors taxes : la TVA, vous la récupérez. Changer seulement la TVA ne barre pas le prix.</td>
+</tr>
+<tr>
+<td>Je suis en franchise, prendre le prix ttc de mes achats</td>
+<td><em>« Réglages » dans la barre du bas, puis « Fournisseurs et partenaires », puis la société, « Prix ».</em> Sous chaque prix hors taxes, Cause écrit ce que vous payez : son prix TTC, « sans TVA », ou « TVA à donner ». Touchez la ligne, puis sa TVA : 5,5 %, 10 %, 20 % ou « Sans TVA », et « Enregistrer ». Un devis photographié donne la TVA qu'il imprime ; sur une étiquette, touchez-la avec votre prix : elle reste choisie pour la suivante. En franchise de TVA, le devis prend le prix TTC, ce que vous payez vraiment, puis votre marge ; un prix dont la TVA est à donner laisse la ligne à chiffrer. Assujetti, il prend le prix hors taxes : la TVA, vous la récupérez. Changer seulement la TVA ne barre pas le prix.</td>
 </tr>
 <tr>
 <td>Comment régler ma marge sur le matériel</td>
@@ -2321,7 +2341,11 @@
 </tr>
 <tr>
 <td>Écrire un texte en arc sur mon devis</td>
-<td>Allumez « Un texte » et écrivez-le. Choisissez police, taille, couleur, gras, italique, souligné, alignement. Pour le courber, touchez « Arquer », puis glissez vers le haut ou vers le bas. « Valider » le met sur vos documents. Réservé au patron.</td>
+<td><em>« Réglages » dans la barre du bas, puis « Devis &amp; factures », « L'allure de mes devis », puis « Placer sur la page ».</em> Touchez « Ajouter un texte » et écrivez-le, jusqu'à six. En haut de la page, il est dans l'en-tête ; en bas, sous les lignes. Choisissez police, taille, couleur, gras, italique, souligné, alignement. Pour le courber, touchez « Arquer », puis glissez vers le haut ou vers le bas. L'interrupteur de chacun le garde ou le retire. Touchez un texte puis « Supprimer le texte » : il quitte la page et libère sa place, sa ligne reste barrée avec « Remettre » jusqu'à « Valider ». « Valider » les met sur vos documents. Réservé au patron.</td>
+</tr>
+<tr>
+<td>Supprimer une phrase de mon devis</td>
+<td><em>« Réglages » dans la barre du bas, puis « Devis &amp; factures », « L'allure de mes devis », puis « Placer sur la page ».</em> Touchez « Ajouter un texte » et écrivez-le, jusqu'à six. En haut de la page, il est dans l'en-tête ; en bas, sous les lignes. Choisissez police, taille, couleur, gras, italique, souligné, alignement. Pour le courber, touchez « Arquer », puis glissez vers le haut ou vers le bas. L'interrupteur de chacun le garde ou le retire. Touchez un texte puis « Supprimer le texte » : il quitte la page et libère sa place, sa ligne reste barrée avec « Remettre » jusqu'à « Valider ». « Valider » les met sur vos documents. Réservé au patron.</td>
 </tr>
 <tr>
 <td>Mettre une photo en fond de page du devis</td>
@@ -2679,7 +2703,7 @@
 </tr>
 <tr>
 <td>Comment reprendre l'allure de mon devis en photo</td>
-<td>Ouvrez « L’allure de mes devis », appuyez sur « Photographier mon devis » ou « Photographier ma facture », choisissez l'appareil photo ou la photothèque, puis « Valider ». Le logo, les couleurs et la police sont repris ; les mentions, du devis seulement ; ni les lignes, ni les prix. Le logo de la photo ne remplace le vôtre que si vous touchez « Prendre ce logo ».</td>
+<td>Ouvrez « L’allure de mes devis », appuyez sur « Photographier mon devis » ou « Photographier ma facture », choisissez l'appareil photo ou la photothèque, puis « Valider ». Le logo, les couleurs, la police, vos phrases et votre tableau sont repris ; les mentions, du devis seulement ; ni les lignes, ni les prix. Chaque phrase se pose à sa place sur « Placer mon logo », où vous la gardez, la retirez ou la supprimez. Le logo de la photo ne remplace le vôtre que si vous touchez « Prendre ce logo ».</td>
 </tr>
 <tr>
 <td>Combien de chantiers partent en même temps, où je règle ça</td>

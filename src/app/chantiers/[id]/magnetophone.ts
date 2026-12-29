@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useEcranAllume } from "@/components/atlas/useEcranAllume";
 
 /**
  * Le magnétophone — écrit UNE fois, pour les deux endroits qui enregistrent.
@@ -27,7 +28,24 @@ export function useMagnetophone() {
   const streamRef = useRef<MediaStream | null>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const morceauxRef = useRef<Blob[]>([]);
+  /**
+   * **Le son, dès que le magnétophone s'arrête, quelle qu'en soit la cause** —
+   * sa panne du 28 décembre 2026 : le téléphone s'est mis en veille pendant
+   * qu'il dictait, il l'a rouvert, a continué de parler, et « Envoyer » a tourné
+   * sans fin. La veille coupe le micro ; le navigateur arrête alors
+   * l'enregistrement de lui-même, et son unique événement de fin passait sans
+   * personne pour l'entendre. `arreter` attendait ensuite un second événement
+   * que `stop()` ne rend jamais sur un enregistrement déjà arrêté. La fin
+   * s'écoute donc dès le départ, une seule fois, et `arreter` la lit.
+   */
+  const finRef = useRef<Promise<Blob> | null>(null);
+  /** Posé par `arreter` et `jeter` : un arrêt qui n'en vient pas est subi. */
+  const arretVoulu = useRef(false);
+  /** Le chrono, lu par l'événement de fin posé au départ (son rendu à lui est figé). */
+  const secondesRef = useRef(0);
   const [enregistre, setEnregistre] = useState(false);
+  /** L'enregistrement s'est arrêté sans lui : le son d'avant la coupure reste à envoyer ou à jeter. */
+  const [coupe, setCoupe] = useState(false);
   const [secondes, setSecondes] = useState(0);
   const [erreur, setErreur] = useState<string | null>(null);
 
@@ -105,10 +123,18 @@ export function useMagnetophone() {
     // Le compteur suit la dictée, et rien d'autre ne l'arrête : **la pause a
     // été retirée le 31 août 2026, à sa demande** (voir `basculerSuspension`
     // plus bas, qui n'existe plus).
-    if (!enregistre) return;
+    // Une dictée coupée ne compte plus : sa durée est celle du son gardé.
+    if (!enregistre || coupe) return;
     const t = setInterval(() => setSecondes((s) => s + 1), 1000);
     return () => clearInterval(t);
-  }, [enregistre]);
+  }, [enregistre, coupe]);
+
+  useEffect(() => {
+    secondesRef.current = secondes;
+  }, [secondes]);
+
+  // Il dicte sans toucher le téléphone : la veille ne doit pas couper le micro.
+  useEcranAllume(enregistre && !coupe);
 
   /**
    * **Le micro se relâche même si l'écran disparaît.** Sans cela, le voyant
@@ -131,10 +157,33 @@ export function useMagnetophone() {
       recorder.ondataavailable = (e) => {
         if (e.data.size > 0) morceauxRef.current.push(e.data);
       };
+      arretVoulu.current = false;
+      finRef.current = new Promise<Blob>((resolve) => {
+        recorder.addEventListener(
+          "stop",
+          () => {
+            resolve(new Blob(morceauxRef.current, { type: recorder.mimeType || "audio/webm" }));
+            // Un ancien enregistrement jeté juste avant celui-ci ne parle pas pour lui.
+            if (arretVoulu.current || recorderRef.current !== recorder) return;
+            setCoupe(true);
+            // **Coupé avant la première seconde, l'avion ne part pas** : il
+            // refuse une note de moins d'une seconde (le double appui de la
+            // dictée B). Lui dire « Envoyez » serait lui tendre un geste qui ne
+            // fait rien ; la poubelle, elle, rend le micro.
+            setErreur(
+              secondesRef.current < 1
+                ? "Le micro s'est coupé. Jetez, puis redictez."
+                : "Le micro s'est coupé. Envoyez ce qui a été dit, ou jetez."
+            );
+          },
+          { once: true }
+        );
+      });
       recorder.start();
       recorderRef.current = recorder;
       brancherLEcoute(stream);
       setSecondes(0);
+      setCoupe(false);
       setEnregistre(true);
       return true;
     } catch {
@@ -172,6 +221,7 @@ export function useMagnetophone() {
    */
   const jeter = useCallback(() => {
     const recorder = recorderRef.current;
+    arretVoulu.current = true;
     try {
       if (recorder && recorder.state !== "inactive") {
         // Le `Blob` ne sera pas réclamé : on coupe l'écoute avant l'arrêt pour
@@ -186,29 +236,35 @@ export function useMagnetophone() {
     streamRef.current?.getTracks().forEach((piste) => piste.stop());
     streamRef.current = null;
     recorderRef.current = null;
+    finRef.current = null;
     fermerLEcoute();
     setSecondes(0);
+    if (coupe) setErreur(null);
+    setCoupe(false);
     setEnregistre(false);
-  }, [fermerLEcoute]);
+  }, [coupe, fermerLEcoute]);
 
   /** Arrête et rend le son capté, ou `null` si rien ne tournait. */
   const arreter = useCallback(async (): Promise<{ blob: Blob; secondes: number } | null> => {
     const recorder = recorderRef.current;
-    if (!recorder) return null;
+    const fin = finRef.current;
+    if (!recorder || !fin) return null;
     const dureeFinale = secondes;
 
-    const blob = await new Promise<Blob>((resolve) => {
-      recorder.onstop = () =>
-        resolve(new Blob(morceauxRef.current, { type: recorder.mimeType || "audio/webm" }));
-      recorder.stop();
-    });
+    arretVoulu.current = true;
+    if (recorder.state !== "inactive") recorder.stop();
+    const blob = await fin;
     streamRef.current?.getTracks().forEach((piste) => piste.stop());
     streamRef.current = null;
     recorderRef.current = null;
+    finRef.current = null;
     fermerLEcoute();
+    // La coupure dite ne survit pas au son qu'elle concernait.
+    if (coupe) setErreur(null);
+    setCoupe(false);
     setEnregistre(false);
     return { blob, secondes: dureeFinale };
-  }, [secondes, fermerLEcoute]);
+  }, [secondes, coupe, fermerLEcoute]);
 
   return {
     enregistre,

@@ -349,6 +349,9 @@ export const QUESTIONS_PAR_ZONE: Record<string, [string, string][]> = {
     ["changer la couleur et la police du devis", "reglages-allure-couleurs"],
     ["la même allure pour la facture que pour le devis", "reglages-allure-facture"],
     ["je veux la même chose pour ma facture", "reglages-allure-facture"],
+    ["mettre mon devis en tableau avec des cases", "reglages-allure-tableau"],
+    ["changer le nom d'une colonne du tableau", "reglages-allure-tableau"],
+    ["élargir une colonne du devis", "reglages-allure-tableau"],
     ["donner un accès à un salarié", "reglages-donner-acces"],
     ["changer le rôle d'un salarié en facturation", "reglages-role"],
     ["limiter ce que le salarié voit du planning", "reglages-portee-planning"],
@@ -577,6 +580,8 @@ export const QUESTIONS_PAR_ZONE: Record<string, [string, string][]> = {
     ["comment ajouter un fournisseur", "fournisseur-ajouter"],
     ["ajouter mon sous-traitant comme partenaire", "fournisseur-ajouter"],
     ["noter le prix d'achat d'une pièce chez mon fournisseur", "fournisseur-prix"],
+    ["noter la tva que je vais payer sur un prix d'achat", "fournisseur-tva-du-prix"],
+    ["je suis en franchise, prendre le prix ttc de mes achats", "fournisseur-tva-du-prix"],
     ["comment régler ma marge sur le matériel", "fournisseur-marge"],
     ["vendre les pièces sans marge", "fournisseur-marge"],
     // Équipe
@@ -594,6 +599,7 @@ export const QUESTIONS_PAR_ZONE: Record<string, [string, string][]> = {
     ["agrandir mon logo sur le devis", "logo-placer"],
     ["déplacer le logo sur la page", "logo-placer"],
     ["écrire un texte en arc sur mon devis", "logo-texte"],
+    ["supprimer une phrase de mon devis", "logo-texte"],
     ["mettre une photo en fond de page du devis", "logo-fond-de-page"],
     ["mettre mon logo en filigrane", "logo-fond-de-page"],
     // Abonnement
