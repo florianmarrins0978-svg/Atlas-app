@@ -1,5 +1,9 @@
 # État du projet
 
+## LA BATTERIE COMMUNE DE LA TVA D'UN PRIX D'ACHAT ET DE LA VISITE GUIDÉE (29 décembre 2026) : BATTERIE EN COURS
+
+Sur la branche `claude/intelligent-bell-53zc8t` : « Une étiquette importée se lit comme scannée » et « Le prix d'achat porte sa TVA » (ce lot, migration 0276), la visite guidée rejouée et les gestes des prix (session 6, migration 0275), réunis avec `main`. La référence d'un article et le coût d'un prix passent par une seule règle (`prixDepuisAchat`) ; la visite est refigée avec la TVA de chaque prix. Détail : `docs/lot-batterie-tva-et-visite.md`.
+
 ## LA BATTERIE COMMUNE DES SESSIONS 5, 7 ET 8 (28 décembre 2026) : DEUX BATTERIES, DÉFAUTS CORRIGÉS, SUR `main` LE 29 DÉCEMBRE
 
 Sur la branche `claude/pensive-noether-enq6ik` : « Reprendre son devis » (lots 1 à 4), « Ce que vous facturez » (session 7) et la dictée coupée (session 8), réunis avec `main`. La batterie a trouvé trois défauts, corrigés à leur racine : l'en-tête du contrat d'entretien, la capitale de l'article d'un prix, et un chantier terminé sans date qui attendait encore un jour ; la seconde revue a trouvé ce dernier défaut dans l'assistant, les demi-journées à poser et la reprise, corrigés par la même règle (`estFini`). `main` refusionné deux fois ensuite (le registre sous le SIRET, les conditions générales) ; la troisième revue, sur la fusion, a fait lire « À l'étranger » au client reconnu à la création, et une seule lecture de la saisie de la fiche (`ceQuiVaSurSaFiche`). Le garde-fou a demandé une seconde batterie (le diff depuis la première atteignait le niveau 3) : jouée sur son « oui », verte (815 suites en base, 288 navigateur). Détail : `docs/lot-batterie-commune-28-decembre.md`.
