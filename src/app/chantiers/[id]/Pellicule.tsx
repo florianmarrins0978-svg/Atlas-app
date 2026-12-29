@@ -78,6 +78,7 @@ export default function Pellicule({
   // même transaction que sa suppression, donc appeler le serveur au moment du
   // geste rendrait « Annuler » menteur — la ligne reviendrait, le fichier non.
   const retraits = useRetraits({
+    nom: "photos",
     valider: async (id) => {
       try {
         const r = await supprimerPhotoAction(id);

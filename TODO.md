@@ -2,6 +2,23 @@
 
 Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont sorties, 363 réglées et 47 vieux essais sans trace retirés sur son « Oui » (ses phrases qui n'étaient écrites nulle part ailleurs sont recopiées dans ce document) ; 208 autres, que le tri croit réglées mais qui portent un reste possible, sont restées, marquées « [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ». Elles se relisent telles qu'elles étaient par `git show 553f026:TODO.md`, et un renvoi « `TODO.md` §… » d'un document plus ancien y trouve sa cible.
 
+## ⏳ LA VISITE GUIDÉE REJOUÉE SUR L'APPLI D'AUJOURD'HUI, ET CE QU'ELLE A FAIT TROUVER (28 décembre 2026) : SUR LA BRANCHE `claude/blissful-galileo-6y17q0` ; SON « OUI » POUR LA BATTERIE, PUIS SON GO POUR `main`
+
+Sa réponse : *« 1 Oui et regarde si il y a d'autre chose à corriger / 2 ok »*. Le détail : `docs/lot-visite-sur-main.md`.
+
+| Qui | Quoi |
+|---|---|
+| lui | son « oui » pour la batterie (niveau 3 : la migration 0275), puis son go pour `main` |
+| lui | une ligne qui groupe la taille de haie et son ramassage prend la mesure de la haie (25 ml × 12 € = 300 €), sans le forfait du ramassage (90 €) : comme une grille au ml. Le forfait doit-il s'y ajouter ? |
+| la session qui livre | l'adresse de la visite, une fois sur `main` et publiée (`https://florianmarrins0978-svg.github.io/Atlas-app/visite-guidee.html`) |
+
+Ce qui reste, mesuré et non corrigé (`docs/lot-visite-sur-main.md`, « Ce qui reste ouvert ») :
+- **un retrait écrit au moment même où l'appli se ferme** : sa trace s'efface quand l'écriture part, pour que rien ne s'écrive deux fois (`useRetraits`, `reprendreLesTraces`). Coupée dans la seconde de l'écriture, elle est perdue. La garder jusqu'à la réponse demande que chacun des 19 tiroirs supporte une écriture rejouée : à mesurer tiroir par tiroir.
+- **une trace ne se rejoue qu'au retour sur le même écran** : son écriture est celle de l'écran qui l'a posée.
+- **deux façons d'ouvrir Messages** : `ouvrirAdresse` touche un lien (`src/lib/ouvrir-messagerie.ts`, qui dit pourquoi un seul mécanisme), mais trois gestes passent par `location.assign` (`TransmettreAuClient.tsx:196`, `TransmettreLaFacture.tsx:248` et `:296` : une coordonnée qu'il vient de taper, la facture acquittée). Les navigateurs des suites et de la visite retiennent le lien, pas `location.assign` (`RETENIR_LE_SAUT_VERS_LA_MESSAGERIE`, `scripts/_navigateur.mjs`) : après ces trois gestes, Chromium sans tête ne reçoit plus aucun appui. Les ramener au lien change l'ouverture de Messages sur son téléphone : un lot à part, essayé chez lui.
+- **pas vérifiés** : une trace rejouée par un second compte sur le même téléphone (la clé ne porte que l'adresse et le tiroir, `useRetraits.ts:219` ; la RLS devrait tout refuser) ; un tiroir resté monté quand l'adresse change (`useRetraits.ts:368`).
+- **la réponse de l'assistant n'est pas toujours la même** : l'histoire de la visite s'arrête si elle ne donne pas la ligne de claustra et son prix (`histoire.mjs`), et se rejoue.
+
 ## ⏳ LE PRIX D'ACHAT ET SA TVA (28 décembre 2026) : CODÉ SUR LA BRANCHE ; À LUI LA BATTERIE ET MAIN
 
 - Ses demandes : *« je me demande si on peux pas noter aussi la tva que je vais payer qlq part ? »*, *« On peut marquer le prix ht puis le prix avec la tva que je vais payer »*, *« Et quand on la note dans le devis on note le prix ttc direct »*, *« il faut noter prendre le prix ttc lappli prend le prix ht »*. Sa planche : `appli/soignee/tva-du-prix-d-achat.html` ; sa réponse « Parfait code ça », puis « La À ».
@@ -117,8 +134,8 @@ ouverte sur la sienne (sa A). Reste :
 - **À jouer sur son téléphone** : le vrai lecteur d'étiquettes (`lireEtiquette`) sur ses photos du photinia, puis « Ajouter, étiquette suivante » qui rouvre la porte d'où l'étiquette vient. Ici, le compte OpenAI de la session est à sec (429 `insufficient_quota`) et le serveur des suites n'a pas de lecteur.
 - **Une étiquette importée se lit comme scannée** (sa capture du 28 décembre 2026, `docs/lot-etiquette-importee.md`, `ARCHITECTURE.md` §790), sur la branche `claude/intelligent-bell-53zc8t`, niveau 3 : attend son « oui » pour la batterie et `main`. Puis, à jouer sur son téléphone par le vrai modèle : réimporter sa photo du photinia par « Importer un fichier », puis « Photothèque » (la feuille de l'étiquette doit s'ouvrir, le nom sans le « A - » du passeport), et un vrai devis en photo (toutes ses lignes, gardé sous « Devis »). Et retirer le devis vide que son essai du 28 a gardé. Sa règle du même jour (*« Peux importe par quelle porte je passe »*) : le scan lit aussi un devis, codé sur la même branche ; à jouer aussi sur son téléphone, scanner le photinia (la feuille de l'étiquette) et un vrai devis par « Scanner une étiquette » (gardé sous « Devis », ses lignes lues) ; ~~l'étiquette déposée depuis la liste attend son choix sur `appli/soignee/tva-du-prix-d-achat.html`, puis se code~~ codée le même jour avec la TVA du prix d'achat (§784) ; à jouer aussi sur son téléphone, une étiquette déposée sous la liste (« Chez quel fournisseur ? »).
 - Fusionné le 28 décembre 2026 sur `claude/eager-thompson-3pcx0j`, avec la méthode des taux (niveau 3, migrations 0268 et 0273). La batterie commune, sur son go (« Ok ») : suites base 797 sur 798, navigateur 279 sur 279 ; le rouge, une preuve du mode d'emploi déplacée par la revue, corrigé. Sa correction étant de niveau 3, une seconde batterie sur son « oui » (« Oui lance la batterie et pousse sur main ») : suites base 798 sur 798, navigateur 279 sur 279 au rattrapage, puis `main` (`docs/lot-fusion-methode-d-et-prix-du-fournisseur.md`, « La batterie »).
-- La visite guidée (`appli/visite-guidee.html`) fige encore l'ancienne partie « Prix » d'un fournisseur. Sa réponse aux questions 2 et 4, rapportée par la session 6 le 28 décembre 2026 : « Supprime les vielles phrases et refait la visite guidée » ; la session 6 la fait dans son propre lot, parti de `main`.
-- À lui : sa question 1 (un prix changé ou augmenté reste quand son devis est retiré ; la session conseille de le garder).
+- La visite guidée et les sources déjà écrites (« Lu sur le devis « Devis du 26/12/2026 » du 26/12/2026 ») : sa demande du 28 décembre 2026, « Retire moi les ancien date et corrige la visite guidée », faite dans le lot `docs/lot-dates-et-visite-des-prix.md` (migration 0275, la visite refigée sur l'écran de `main`), puis la visite rejouée en entier sur sa réponse « 1 Oui et regarde si il y a d'autre chose à corriger » (`docs/lot-visite-sur-main.md`, la section ci-dessus). **Attendent son « oui »** pour la batterie (niveau 3, une migration de données) et son go pour `main`.
+- ~~À lui : sa question 1 (un prix changé ou augmenté reste quand son devis est retiré ; la session conseille de le garder).~~ Sa réponse le 28 décembre 2026 : « 2 ok », le prix reste.
 
 ## ⏳ VU PENDANT LE TRI DU 26 DÉCEMBRE 2026 : HORS DE TODO.md JUSQU'ICI, À CORRIGER DANS LEUR PROPRE LOT
 
@@ -2163,8 +2180,8 @@ suivant : le risque vit surtout **sur un chantier mal couvert**, où un moyen de
 paiement ou une date peut revenir en arrière sans qu'il le voie. Pas vérifié
 sur son téléphone. Racine à corriger : n'envoyer que le champ changé (ou
 enchaîner les enregistrements), avec un test rouge d'abord. Argent : niveau 3,
-donc une batterie, sur son « oui ». La visite (`figer-neufs.mjs`) le contourne
-en laissant chaque champ s'enregistrer avant le suivant.
+donc une batterie, sur son « oui ». La visite (`histoire.mjs`, `enregistrer`)
+le contourne en laissant chaque champ s'enregistrer avant le suivant.
 
 **Corrigé le 22 novembre, sur son « oui »** : l'écran n'envoie que le champ
 changé, et le dépôt le pose sur la ligne lue en base, verrouillée. Vu rouge en
@@ -2295,12 +2312,13 @@ de l'écran.
 
 ## ⚠️ VISITE GUIDÉE : CE QUI RESTE À RÉPARER DANS SES ÉCRANS FIGÉS (vu le 21 novembre 2026)
 
-- **Ce qui REFAIT les écrans ajoutés le 21 au soir existe** (fiche de
-  sécurité jusqu'au PDF, véhicules, portes des Réglages) :
-  `appli/scripts/visite-guidee/donnees.ts`, `figer-neufs.mjs`,
-  `composer-neufs.mjs`, mode d'emploi dans son `LISEZ-MOI.md`. Il demande une
-  base de démonstration neuve, donc son « oui ». Les 95 écrans d'origine, eux,
-  n'ont toujours pas leur script (ligne suivante). **Piège :** `donnees.ts`
+- **Ce qui REFAIT toute la visite existe depuis le 28 décembre 2026** :
+  `appli/scripts/visite-guidee/histoire.mjs` rejoue l'histoire jour par jour,
+  base et appli à l'heure de l'histoire, sur la base locale `atlas_test`
+  (`donnees.ts` pour ce qui ne se tape pas), puis pose chaque écran ; mode
+  d'emploi dans son `LISEZ-MOI.md`. `figer-neufs.mjs`, `composer-neufs.mjs` et
+  `fournisseurs.mjs`, qui n'en refaisaient qu'une part, sont retirés.
+  **Piège :** `donnees.ts`
   est sous `appli/`, que `npm run niveau` classe au niveau 1, mais
   `tsconfig.json` le vérifie avec tout le projet. Deux erreurs de types y ont
   été vues le 21 avant de partir : toute retouche se vérifie par
@@ -2309,12 +2327,10 @@ de l'écran.
   `appli/scripts/visite-guidee/parcourir.mjs` (la visite au doigt à quatre
   largeurs, les essais enchaînés, les boutons muets, le guide chronométré à
   chaque étape). À jouer après toute retouche de la visite.
-- **Le script qui la refait manque** (`scripts/planche-figee/visite-guidee/`,
-  jamais enregistré : l'entrée ci-dessous le dit). **Le plus court** : si la
-  session qui a fait la visite (`claude/sleepy-sagan-gq6c0x`) est encore
-  ouverte, lui faire enregistrer ce dossier. Sinon le réécrire, sur une base de
-  démonstration neuve, donc sur son « oui ». `verifier:memoire` ne pouvait pas
-  le voir : il ne lit ni les `.sh` ni un nom de fichier cité sans son dossier.
+- ~~**Le script qui la refait manque**~~ **réécrit le 28 décembre 2026**
+  (`histoire.mjs`, ligne précédente). Celui d'origine
+  (`scripts/planche-figee/visite-guidee/`) est resté sur la branche
+  `claude/focused-gates-9m90x9`, jamais sur `main`.
 - ~~**Le trait d'or sous l'onglet ouvert** de la fiche d'un client n'est juste
   qu'à 390 points de large~~ **réglé le 21 au soir dans la visite entière**
   (`recalerLesOnglets`, repris de la seconde proposition). La première
@@ -2325,12 +2341,12 @@ de l'écran.
   crans sur ce qu'elle montre. **Pas vérifié dans l'appli elle-même** : si la
   même liste s'ouvre déjà défilée chez lui, sur ordinateur, avec une carte en
   tête, c'est un défaut de `src/`, à regarder sur son espace.
-- **Les chantiers de l'accueil sont datés de juillet** quand l'histoire de
-  Mme Costa est en novembre. Cela demande de rejouer la base.
-- **La visite entière demande une image qui n'existe pas en ligne** : ses
-  écrans du devis préchargent `/images/devis-note-chez-le-client.jpg` à la
-  racine du site, qui répond 404 (mesuré en ligne le 21 novembre). Rien ne
-  s'affiche de travers pour l'instant ; à corriger quand la visite se refait.
+- ~~**Les chantiers de l'accueil sont datés de juillet**~~ **réglé le
+  28 décembre 2026** : `donnees.ts` les glisse à la fin d'octobre, avant
+  l'histoire de Mme Costa.
+- ~~**La visite entière demande une image qui n'existe pas en ligne**~~
+  **réglé le 28 décembre 2026** : un écran figé ne garde plus aucun lien de
+  préchargement (`corps()`, `scripts/planche-figee/figer.mjs`).
 
 ## ⏳ UNE PLANCHE À REGARDER : LA VISITE GUIDÉE DU SITE (20 novembre 2026)
 
@@ -2378,10 +2394,10 @@ tranche de fiction de l'ARCEP (06 39 98, 02 61 91), domaine réservé
 dix-neuf rubriques des Réglages libres). Chaque écran est le vrai écran de
 l'appli bâtie, joué pour de vrai sur la base de démonstration
 (`scripts/planche-figee/visite-guidee/tout.sh` refait tout, de la dictée au
-dossier du comptable). Retour : `docs/visite-guidee.md`. **Corrigé le
-21 novembre : ce dossier n'a jamais été commité** (ni `tout.sh`, ni
-`histoire.mjs`, ni `parcourir-visite.mjs`) ; refaire la visite demande de
-réécrire son parcours.
+dossier du comptable). Retour : `docs/visite-guidee.md`. **Ce dossier est
+resté sur la branche `claude/focused-gates-9m90x9`**, jamais sur `main` ; le
+parcours est réécrit le 28 décembre 2026
+(`appli/scripts/visite-guidee/histoire.mjs`).
 
 **Le début revu, retenu le 21 au soir et porté sur toute la visite** :
 `appli/visite-guidee-le-debut.html` reste comme planche ; la visite compte
@@ -2406,8 +2422,8 @@ disponible ici » est retiré du ticket lu. Et partout, l'exemple
 « 06 12 34 56 78 » des champs devient « 06 39 98 00 00 ».
 
 **Sa demande du soir, faite** : entrer dans la fiche d'un client. Mme Costa a
-une histoire jouée avant la visite (`histoire.mjs`, non enregistré lui non
-plus) : devis signé, retour
+une histoire jouée avant la visite (`histoire.mjs`, réécrit le 28 décembre
+2026) : devis signé, retour
 d'intervention, facture envoyée et due ; sa fiche montre Devis, Factures, et
 « Dernier devis » avec « + 10 % ». **Les retours d'intervention ne sont pas sur
 la fiche du client** dans l'appli : la visite les montre dans Terminés. Les y

@@ -12,6 +12,7 @@ import { pieceDuBilan } from "@/lib/pieces-de-l-assistant";
  */
 export const lireBilans: Outil = {
   nom: "LireBilans",
+  libelle: "Bilans",
   description:
     "Lit les bilans comptables déposés, avec la période de leur dossier (du, au), le plus récent d'abord. " +
     "À utiliser pour « mon bilan », « le bilan de 2025 ».",

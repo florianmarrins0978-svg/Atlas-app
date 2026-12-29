@@ -77,6 +77,7 @@ export default function VocabulaireClient({ initiaux }: { initiaux: Terme[] }) {
   // phrase la plus longue à réécrire. Rien n'est écrit tant que le tiroir
   // est ouvert.
   const retraits = useRetraits({
+    nom: "mots",
     valider: async (id) => {
       try {
         await supprimerTermeAction(id);

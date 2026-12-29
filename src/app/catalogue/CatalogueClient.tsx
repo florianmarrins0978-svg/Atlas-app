@@ -45,6 +45,7 @@ export default function CatalogueClient({
   const [paquetDuRetrait, setPaquetDuRetrait] = useState<Famille | null>(null);
 
   const retraits = useRetraits({
+    nom: "mots",
     valider: async (id) => {
       await retirerMotAction(id);
       // La liste vit dans l'état de l'écran : il l'oublie lui-même, sans quoi

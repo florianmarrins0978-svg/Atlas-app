@@ -5,6 +5,7 @@ import { getNoteVocale } from "../../repositories/notes-vocales";
 
 export const lireTranscription: Outil = {
   nom: "LireTranscription",
+  libelle: "Transcription",
   description: "Lit le texte de la transcription de la note vocale d'un chantier, si elle est disponible. " +
     "Sans chantierId, celui qui est ouvert ; sinon, celui que RechercherChantier a rendu.",
   schema: z.object({ ...CHAMP_CHANTIER_VISE }),

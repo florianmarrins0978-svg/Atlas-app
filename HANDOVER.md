@@ -469,7 +469,7 @@ L'apprentissage : `src/server/services/apprendre-de-la-ligne.ts`, appelé par `m
 - **un canal se lit dans `src/lib/canal-client.ts`, jamais en dur** : `CANAUX` pour les capsules, `coordonneeDuCanal` pour le destinataire, `parTelephone` pour ce qui prend un numéro. Un `canal === "sms" ? téléphone : e-mail` envoie un WhatsApp à l'adresse e-mail ;
 - **une action serveur qui reçoit un canal le revérifie** (`estUnCanal`, refus `CANAL_INCONNU` en valeur) ;
 - **le lien est `whatsapp://send`**, construit par `lienTransmission` (`message-client.ts`) avec `numeroInternational` ; `wa.me` remplacerait la page de Cause ;
-- **les suites navigateur interceptent `whatsapp:`** comme `sms:` (`RETENIR_LE_SAUT`, `scripts/e2e-browser.ts`) : sans quoi la navigation coupe la suite.
+- **les suites navigateur interceptent `whatsapp:`** comme `sms:` (`RETENIR_LE_SAUT_VERS_LA_MESSAGERIE`, `scripts/_navigateur.mjs`, posé par `scripts/e2e-browser.ts` et la visite guidée) : sans quoi la navigation coupe la suite.
 
 ## UNE TÂCHE INCONNUE DEVIENT UN TARIF (15 décembre 2026) : SUR `main`, AVEC LES HAIES
 
@@ -10778,7 +10778,9 @@ promesses, pas des détails :**
    vocale mettent leur fichier en file de purge dans la MÊME transaction que la
    suppression : appeler le serveur au moment du geste rendrait « Annuler »
    menteur — la ligne reviendrait, le fichier non. `useRetraits` masque la
-   ligne et n'écrit qu'à la fermeture (minuteur, `pagehide`, démontage).
+   ligne et n'écrit qu'à la fermeture (minuteur, démontage), ou, la page
+   quittée, par la page suivante du même écran, qui reprend la trace inscrite
+   au geste (`useRetraits.ts`, 28 décembre 2026).
 2. **Le fond ne glisse jamais.** Seule la colonne du texte bouge ; la date, le
    fil et la plage restent en place (`avant`, `plage`). Laisser la carte partir
    avec son fond la tire hors de l'écran, bordure tranchée — vu en capture sur

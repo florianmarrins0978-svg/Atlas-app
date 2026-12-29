@@ -16,6 +16,7 @@ import { ceQueDitLaFiche } from "@/lib/fiche-securite";
  */
 export const lireDocumentsChantier: Outil = {
   nom: "LireDocumentsChantier",
+  libelle: "Documents du chantier",
   description:
     "Rend les PDF d'un chantier : la feuille de chantier (le devis sans les prix, celle du salarié, que le " +
     "patron appelle aussi fiche d'intervention), la fiche chantier, et la fiche de sécurité si elle existe. " +

@@ -4,6 +4,7 @@ import { rechercherCartes } from "../../repositories/mots-catalogue";
 
 export const rechercherMaterielCatalogueOutil: Outil = {
   nom: "RechercherMateriel",
+  libelle: "Catalogue du matériel",
   description:
     "Recherche les matériels correspondant à un mot-clé dans le vocabulaire partagé de Cause ET dans les mots " +
     "ajoutés par l'entreprise.",

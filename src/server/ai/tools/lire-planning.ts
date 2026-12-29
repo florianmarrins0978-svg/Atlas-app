@@ -13,6 +13,7 @@ import { listerChantiersPourPlanning } from "../../repositories/chantiers";
  */
 export const lirePlanning: Outil = {
   nom: "LirePlanning",
+  libelle: "Planning",
   description:
     "Lit le planning : les chantiers posés avec leur jour, et ceux qui attendent encore un jour. " +
     "À utiliser avant de proposer de planifier, de déplacer ou de retirer un chantier du planning.",

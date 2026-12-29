@@ -1,7 +1,7 @@
 import { manquesDuDevis, type Manque } from "@/lib/mentions-manquantes";
 import { TAUX_SANS_TVA, tauxRendus, tauxSousAutoliquidation } from "@/lib/autoliquidation";
 import { lignesDeLaPiece, sansTva } from "@/lib/franchise-tva";
-import { avecCivilite, estUneEntreprise, siretDuClient } from "@/lib/civilite";
+import { avecCivilite, detacherCivilite, estUneEntreprise, siretDuClient } from "@/lib/civilite";
 import { caseParDefaut, laCaseExiste } from "@/lib/services-a-la-personne";
 import { and, asc, desc, eq, isNull, sql, type SQL } from "drizzle-orm";
 import { jourIso, moisDuPatron } from "@/lib/jour";
@@ -1633,10 +1633,17 @@ export type LigneDevisAilleurs = {
  * entreprise_id = …` écrit à la main serait une seconde règle, et c'est
  * exactement ce que `CLAUDE.md` §3 interdit.
  *
- * **Deux filtres, tous deux facultatifs** : un mot du libellé, un bout du nom du
- * client. Sans aucun des deux, on ne rend rien plutôt que le devis entier de
- * l'entreprise : une liste de trois cents lignes ne se lit pas, et l'assistant
- * choisirait alors au hasard.
+ * **Deux filtres, tous deux facultatifs** : un mot du libellé, et le client tel
+ * qu'il le désigne. Sans aucun des deux, on ne rend rien plutôt que le devis
+ * entier de l'entreprise : une liste de trois cents lignes ne se lit pas, et
+ * l'assistant choisirait alors au hasard.
+ *
+ * **Le client se cherche mot à mot dans tout le dossier**, comme
+ * `RechercherChantier` : « Mme Costa à Vertou » (la visite du 28 décembre
+ * 2026) devenait la phrase entière cherchée dans le nom figé, « Costa », et ne
+ * trouvait rien. La civilité se détache par la règle de la fiche
+ * (`detacherCivilite`) ; chaque autre mot doit paraître dans le nom, l'adresse
+ * ou le chantier du devis.
  */
 export async function rechercherLignesDevisEntreprise(
   ctx: Ctx,
@@ -1644,13 +1651,14 @@ export async function rechercherLignesDevisEntreprise(
   maximum = 12
 ): Promise<LigneDevisAilleurs[]> {
   const motCle = (filtres.motCle ?? "").trim();
-  const nomClient = (filtres.client ?? "").trim();
-  if (!motCle && !nomClient) return [];
+  const motsDuClient = detacherCivilite(filtres.client).nom.split(/[\s,]+/).filter(Boolean);
+  if (!motCle && motsDuClient.length === 0) return [];
 
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const conditions = [];
     if (motCle) conditions.push(sql`${lignesDevis.libelle} ILIKE ${"%" + motCle + "%"}`);
-    if (nomClient) conditions.push(sql`${devis.clientNom} ILIKE ${"%" + nomClient + "%"}`);
+    const dossier = sql`concat_ws(' ', ${devis.clientNom}, ${devis.clientAdresse}, ${chantiers.nom}, ${chantiers.adresseChantier})`;
+    for (const mot of motsDuClient) conditions.push(sql`${dossier} ILIKE ${"%" + mot + "%"}`);
 
     const lignes = await tx
       .select({

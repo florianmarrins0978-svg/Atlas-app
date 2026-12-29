@@ -3078,10 +3078,15 @@ l'écran, et l'écriture attend la fermeture du tiroir. Annuler n'est alors qu'u
 oubli. L'ancienne mécanique — supprimer, puis RECRÉER à l'annulation — rendait
 une ligne neuve avec un identifiant neuf, ce qui n'est pas la même chose.
 
-**Trois sorties, et il en faut trois** : le minuteur (six secondes), le départ
-de la page (`pagehide`), et le démontage. Sans les deux dernières, quitter
-l'écran pendant le délai annulerait le retrait en silence, et le patron
-retrouverait la ligne qu'il croit supprimée.
+**Trois sorties, et il en faut trois** : le minuteur (six secondes), le
+démontage, et la page quittée. Sans les deux dernières, quitter l'écran pendant
+le délai annulerait le retrait en silence, et le patron retrouverait la ligne
+qu'il croit supprimée. La page quittée n'écrit plus rien elle-même (28 décembre
+2026) : le navigateur abandonne une requête partie d'une page qui se décharge.
+Le retrait s'inscrit dans le téléphone au geste (`localStorage`, sous l'adresse
+de l'écran et le nom du tiroir), avec ce que son écriture lit ailleurs que dans
+l'identifiant (la société d'une hausse, le texte d'une idée), et la page
+suivante du même écran l'écrit en s'ouvrant (`useRetraits.ts`).
 
 ### Le glissement est un défilement natif, pas un suivi du doigt
 
@@ -37081,7 +37086,7 @@ Contrôle : `test-retention-effacement` (sous `atlas_app` : le brouillon d'un cl
 
 **Figé sur la ligne.** Le prénom de l'auteur, son rôle et le nom de son entreprise sont écrits au moment de l'envoi : l'éditeur ne lit jamais `users` ni `entreprises`. Une idée dit qui et quel jour, rien d'autre : ni l'heure, ni « à la voix », ni l'écran d'origine (ses deux règles du même soir).
 
-**L'artisan écrit une fois.** INSERT seul, à l'état « envoyée », sans réponse ni date de tri (vérifié par `WITH CHECK`) ; ni UPDATE ni DELETE ne lui sont ouverts. « Envoyée, Annuler » se joue AVANT l'envoi, par `useRetraits` : l'idée se pose à l'écran, et ne part qu'à la fermeture du tiroir (le minuteur, `pagehide` ou le démontage). Le tri de l'éditeur passe par le même crochet : « Marquée prévue, Annuler ».
+**L'artisan écrit une fois.** INSERT seul, à l'état « envoyée », sans réponse ni date de tri (vérifié par `WITH CHECK`) ; ni UPDATE ni DELETE ne lui sont ouverts. « Envoyée, Annuler » se joue AVANT l'envoi, par `useRetraits` : l'idée se pose à l'écran, et ne part qu'au minuteur ou au démontage du tiroir ; la page quittée entre-temps, elle part à la réouverture du même écran (inscrite dans le téléphone au geste, `useRetraits.ts`). Le tri de l'éditeur passe par le même crochet : « Marquée prévue, Annuler ».
 
 **La voix n'est pas gardée.** La planche montrait « Écouter » chez l'éditeur ; le code transcrit et oublie, comme la question dictée à l'assistant. Garder la voix de chaque utilisateur sur un serveur ne valait pas le confort d'écouter. Un écart à la planche, dit ici et à lui.
 
@@ -45288,7 +45293,7 @@ absence comme « pas encore choisi ».
 - **« Importer un fichier » sous « Ajouter ce prix »** : une photo, la photothèque, ou « PDF », qui ouvre aussi un tableau Excel (« ça me va »). Le document se dépose comme sous « Devis » (`deposer`), et ce qui est lu s'affiche là où il a été déposé (`ceQuiEstLu`) ; une photo d'étiquette, elle, se lit comme scannée (§790).
 - **« Scanner une étiquette », chez un fournisseur seulement** : `lireEtiquette` (`src/server/ai/services/lire-etiquette.ts`) rend le nom, le pot, la taille, la référence et le prix public, sans rien deviner (`lireReponseEtiquette`, `src/lib/etiquette-lue.ts`). Son choix A : **il tape son prix**, le prix public s'affiche en note. L'article entre à la pièce par la règle des lignes d'un devis (`prendreLesLignes`) : la même référence ou le même nom remplace l'ancien prix, barré. Rien n'est gardé : ni la photo ni un document (« ça me va »). « Ajouter, étiquette suivante » rouvre, dans le même toucher, la porte d'où l'étiquette est venue ; un devis photographié par le scan se garde comme un devis (§790).
 - **Tout geste qui écrit un prix attend d'abord les tiroirs** (`viderLesTiroirs`) : l'écran compte sans les prix masqués, le serveur avec la base.
-- **Une date se dit une fois** (`jourHorsDuNom`, `src/lib/devis-fournisseur-lu.ts`) : un document déposé sans nom prend sa date pour nom (« Devis du 27/12/2026 »), et ni la source de ses prix (`sourceDuDevisLu`, `sourceDeLaFactureLue`) ni sa ligne sous « Devis » et « Factures » (`recuEnMots`, sortie de l'écran) ne la redisent. Les prix déjà écrits gardent leur phrase : la source est un texte rangé avec chaque prix.
+- **Une date se dit une fois** (`jourHorsDuNom`, `src/lib/devis-fournisseur-lu.ts`) : un document déposé sans nom prend sa date pour nom (« Devis du 27/12/2026 »), et ni la source de ses prix (`sourceDuDevisLu`, `sourceDeLaFactureLue`) ni sa ligne sous « Devis » et « Factures » (`recuEnMots`, sortie de l'écran) ne la redisent. La source est un texte rangé avec chaque prix : ceux écrits avant ont perdu leur date redite par la migration 0275 (sa demande du 28 décembre 2026, « Retire moi les ancien date »), sur la même règle que `jourHorsDuNom` (la date est dans le nom).
 - **L'« Annuler » d'une hausse se lit sous « Augmenter les prix »** : sous la liste, il sortait de l'écran dès quatre prix.
 - **« Annuler » dit ce qu'il défait** (`TiroirDesRetires`, `annule`) : « Annuler la hausse de 10 % », « Annuler l'envoi » (« le dernier envoi » quand plusieurs attendent, car il ne rend que le dernier), « Annuler le tri » ; « Annuler le retrait » disait le contraire d'une hausse, d'un envoi d'idée ou d'un tri.
 - **Ce que la revue du 28 décembre 2026 a ramené à une règle** : le nom et la référence d'un prix (`nomDuPrix`, `referenceDuPrix`, sur `champDuModele`) ; « une étiquette se scanne chez un fournisseur » et son unité (`seScanneUneEtiquette`, `UNITE_D_UNE_ETIQUETTE`) ; les fichiers qu'un devis reçu accepte (`DEVIS_RECU`, `DOCUMENT_RECU`) ; retirer l'ancien et poser le nouveau (`remplacerDans`) ; la hausse, que le serveur écrit par la règle qui la montre pendant « Annuler » (`apresLaHausse`). La case d'une feuille rend `{ valeur }` (`LectureDeLaCase`), taux ou prix.

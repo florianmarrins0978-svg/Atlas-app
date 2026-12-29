@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { auTauxSiJuste, quantiteCommerciale, prevenirQuantiteNonMultipliee } from "../src/lib/quantite-commerciale";
+import { auTauxSiJuste, mesureDuTravail, quantiteCommerciale, prevenirQuantiteNonMultipliee } from "../src/lib/quantite-commerciale";
 
 // **La quantité PHYSIQUE et la quantité COMMERCIALE ne se synchronisent pas.**
 //
@@ -113,6 +113,57 @@ cas("30 m² pour 1 000 € : 33,33 € ferait 999,90 €, la ligne reste au forf
 
 cas("un forfait sans unité reste un forfait", () => {
   assert.equal(auTauxSiJuste("150.00", { quantite: "1", unite: null }), null);
+});
+
+// **Le défaut vu le 28 décembre 2026, en refigeant la visite guidée.** « Avant
+// de chiffrer » lui demande « Quelle longueur ? » pour sa haie ; il répond 25 ml.
+// La réponse se rangeait dans les mesures (`longueurMl`), jamais dans la
+// quantité : son tarif « Taille de haie, 12 € le ml » sortait « 1 × 12 € ».
+cas("la longueur qu'il a répondue à l'arrêt est la quantité de sa haie", () => {
+  const q = quantiteCommerciale([{ nature: "haie", quantite: null, unite: null, caracteristiques: { longueurMl: 25 } }]);
+  assert.deepEqual(q, { quantite: "25", unite: "ml", origine: "prestation" });
+});
+
+cas("le tonnage répondu est la quantité de ses grumes", () => {
+  const q = quantiteCommerciale([{ nature: "grumes", caracteristiques: { tonnageT: 6 } }]);
+  assert.deepEqual(q, { quantite: "6", unite: "tonne", origine: "prestation" });
+});
+
+cas("sa réponse passe avant la quantité dictée, comme pour le prix (`mesuresResolues`)", () => {
+  const q = quantiteCommerciale([{ nature: "haie", quantite: "20", unite: "ml", caracteristiques: { longueurMl: 25 } }]);
+  assert.deepEqual(q, { quantite: "25", unite: "ml", origine: "prestation" });
+});
+
+cas("une mesure qui n'est pas l'unité de la nature ne devient pas une quantité", () => {
+  // Le diamètre d'un arbre fait son prix, il ne se vend pas au centimètre.
+  const q = quantiteCommerciale([{ nature: "abattage", caracteristiques: { diametreCm: 60 } }]);
+  assert.deepEqual(q, { quantite: "1", unite: null, origine: "forfait" });
+});
+
+cas("une longueur répondue sur une ligne qui réunit plusieurs travaux reste un forfait", () => {
+  const q = quantiteCommerciale([
+    { nature: "haie", caracteristiques: { longueurMl: 25 } },
+    { nature: "evacuation", quantite: "1", unite: "forfait" },
+  ]);
+  assert.deepEqual(q, { quantite: "1", unite: null, origine: "forfait" });
+});
+
+cas("la mesure du travail : une haie et son ramassage se multiplient par les 25 ml de la haie", () => {
+  const q = mesureDuTravail([
+    { nature: "haie", caracteristiques: { longueurMl: 25 } },
+    { nature: "evacuation", quantite: "1", unite: "forfait" },
+  ]);
+  assert.deepEqual(q, { quantite: "25", unite: "ml", origine: "prestation" });
+});
+
+cas("la mesure du travail : deux travaux, ou des accessoires seuls, restent un forfait", () => {
+  const forfait = { quantite: "1", unite: null, origine: "forfait" };
+  assert.deepEqual(mesureDuTravail([{ nature: "haie", caracteristiques: { longueurMl: 25 } }, { nature: "elagage", quantite: "1", unite: "u" }]), forfait);
+  assert.deepEqual(mesureDuTravail([{ nature: "evacuation", quantite: "3", unite: "t" }, { nature: "broyage", quantite: "2", unite: "m³" }]), forfait);
+});
+
+cas("la mesure du travail : un accessoire seul garde la sienne", () => {
+  assert.deepEqual(mesureDuTravail([{ nature: "evacuation", quantite: "3", unite: "t" }]), { quantite: "3", unite: "t", origine: "prestation" });
 });
 
 cas("une quantité ou un montant illisibles, nuls ou négatifs : aucune décomposition", () => {

@@ -4,6 +4,7 @@ import { rechercherCartes } from "../../repositories/mots-catalogue";
 
 export const rechercheSynonymes: Outil = {
   nom: "RechercheSynonymes",
+  libelle: "Vocabulaire",
   description:
     "Donne tous les mots connus pour un mot-clé : ceux de Cause et ceux de l'entreprise (ex. « sapin » -> " +
     "« conifère », « abattage », « démontage », rattachés à la prestation canonique « Élagage »).",

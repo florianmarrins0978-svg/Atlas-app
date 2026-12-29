@@ -159,7 +159,7 @@ export default function ListeChantiers({
 }: {
   chantiers: BrinChantier[];
   estRetire: (id: string) => boolean;
-  onRetirer: (id: string, libelle: string) => void;
+  onRetirer: (id: string, libelle: string, retrait: BrinChantier["retrait"]) => void;
 }) {
   // La mention « Adresse non renseignée » navigue par le routeur : elle vit
   // DANS le lien de la ligne et ne peut donc pas être une ancre elle-même.
@@ -272,7 +272,7 @@ export default function ListeChantiers({
           key={c.id}
           libelle={c.quoi}
           retiree={estRetire(c.id)}
-          onRetirer={() => onRetirer(c.id, c.quoi)}
+          onRetirer={() => onRetirer(c.id, c.quoi, c.retrait)}
           refus={c.refusRetrait}
           avant={<JourDuBrin jour={c.jour} mois={c.mois} />}
           // 21 px, et non 17 : sa demande du 2 septembre 2026. Le fil porte

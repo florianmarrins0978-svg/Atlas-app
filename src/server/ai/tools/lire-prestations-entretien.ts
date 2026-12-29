@@ -12,6 +12,7 @@ import { listerPrestations } from "../../repositories/prestations-entretien";
  */
 export const lirePrestationsEntretien: Outil = {
   nom: "LirePrestationsEntretien",
+  libelle: "Contrats d'entretien",
   description:
     "Les lignes de la fiche d'entretien (le modèle réutilisé à chaque passage), par famille, " +
     "avec leur identifiant. À employer avant de proposer d'en retirer une.",

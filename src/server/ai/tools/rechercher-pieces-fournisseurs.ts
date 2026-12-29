@@ -14,6 +14,7 @@ const LIMITE = 15;
  */
 export const rechercherPiecesFournisseurs: Outil = {
   nom: "RechercherPiecesFournisseurs",
+  libelle: "Pièces des fournisseurs",
   description:
     "Cherche les factures et devis REÇUS des fournisseurs et partenaires : société, nom, montant, date, et la " +
     "pièce à ouvrir. Filtre par un mot du nom de la société ou du document, et par genre (facture ou devis).",

@@ -43,15 +43,14 @@ export default function UneIdee({ idees }: { idees: IdeeAffichee[] }) {
   const [niveau, setNiveau] = useState(0);
 
   // Ce qui attend la fermeture du tiroir : l'identifiant ne vit que sur cet
-  // écran, le texte part avec lui.
-  const textes = useRef(new Map<string, string>());
+  // écran, le texte part avec lui (`charge`), jusque sur la page suivante.
   const [enAttente, setEnAttente] = useState<{ id: string; texte: string }[]>([]);
   const ecrites = useRef(new Set<string>());
 
   const envois = useRetraits({
-    valider: async (id) => {
-      const aEnvoyer = textes.current.get(id);
-      if (!aEnvoyer) return { succes: true };
+    nom: "idees",
+    valider: async (id, aEnvoyer) => {
+      if (typeof aEnvoyer !== "string") return { succes: false, erreur: "Le texte de l'idée ne s'est pas gardé. Redites-la." };
       // Le crochet parle de « retrait » quand l'appel lève : ici, c'est une
       // idée qui n'est pas partie, et elle le dit.
       try {
@@ -85,16 +84,14 @@ export default function UneIdee({ idees }: { idees: IdeeAffichee[] }) {
 
   function poser(contenu: string) {
     const id = crypto.randomUUID();
-    textes.current.set(id, contenu);
     setEnAttente((liste) => [{ id, texte: contenu }, ...liste]);
-    envois.retirer(id, contenu);
+    envois.retirer(id, contenu, contenu);
   }
 
   function annuler() {
     const dernier = envois.dernier;
     envois.annuler();
     if (!dernier) return;
-    textes.current.delete(dernier.id);
     setEnAttente((liste) => liste.filter((i) => i.id !== dernier.id));
   }
 

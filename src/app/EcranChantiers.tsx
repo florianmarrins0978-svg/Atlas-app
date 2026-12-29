@@ -139,14 +139,17 @@ export default function EcranChantiers({
   // ne l'avait pas (12 septembre 2026).
   // Chaque ligne dit ce que son glissement fait (`BrinChantier.retrait`) :
   // un devis ou un contrat chez le client se retire sans rien effacer, son
-  // lien reste ouvert.
-  const retraitDe = new Map(chantiers.map((c) => [c.id, c.retrait]));
+  // lien reste ouvert. **Cette sorte part avec le geste** (`charge`) : la page
+  // suivante, qui rejoue un retrait laissé en partant, n'a peut-être plus la
+  // ligne, et supprimer faute de mieux effacerait un chantier qu'il ne voulait
+  // que retirer de la liste.
   const retraits = useRetraits({
-    valider: (id) => {
-      const retrait = retraitDe.get(id);
+    nom: "chantiers",
+    valider: async (id, retrait) => {
       if (retrait === "contrat") return retirerContratDeLaListeAction(id);
       if (retrait === "retirer") return retirerChantierDeLaListeAction(id);
-      return supprimerChantierAction(id);
+      if (retrait === "supprimer") return supprimerChantierAction(id);
+      return { succes: false, erreur: "Ce retrait ne dit plus ce qu'il retire. Glissez la ligne à nouveau." };
     },
   });
 

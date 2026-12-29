@@ -46,6 +46,7 @@ export default function FichesEnCours({ brouillons }: { brouillons: PassageListe
   const [effacees, setEffacees] = useState<string[]>([]);
 
   const retraits = useRetraits({
+    nom: "fiches",
     valider: async (id) => {
       const r = await supprimerFicheAction(id);
       if (!r.ok) {

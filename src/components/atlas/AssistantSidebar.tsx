@@ -481,7 +481,7 @@ export default function AssistantSidebar() {
                         Sources :
                         <ul>
                           {m.sources.map((s, j) => (
-                            <li key={j}>• {libelleSource(s)}</li>
+                            <li key={j}>• {s}</li>
                           ))}
                         </ul>
                       </div>
@@ -647,21 +647,3 @@ export default function AssistantSidebar() {
   );
 }
 
-function libelleSource(nomOutil: string): string {
-  const libelles: Record<string, string> = {
-    LireInformationsChantier: "Informations chantier",
-    LirePrestations: "Prestations",
-    LireMateriels: "Matériel",
-    LireTranscription: "Transcription",
-    LireNotes: "Notes vocales",
-    LireDevis: "Devis",
-    LireTarifs: "Tarifs",
-    RechercherModeEmploi: "Mode d'emploi",
-    RechercherLignesDevis: "Devis des autres clients",
-    RechercherTickets: "Tickets",
-    LireBilans: "Bilans",
-    LireReleve: "Banque",
-    LirePhotos: "Photos",
-  };
-  return libelles[nomOutil] ?? nomOutil;
-}

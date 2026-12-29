@@ -295,12 +295,15 @@ export default function TravauxSupplementairesClient({
    * (`DevisCompletClient.tsx`). L'identifiant réel vit donc ici, en référence.
    */
   const ecritureDeLaLigneOuverte = useRef<Promise<string> | null>(null);
+  /** Son identifiant une fois rendu, lié à SON écriture : une ligne ouverte rendue puis rouverte ne le reprend pas. */
+  const ligneOuverteNee = useRef<{ envoi: Promise<string>; id: string } | null>(null);
 
   async function idEnBase(l: LigneEcran): Promise<string> {
     if (!estLigneOuverte(l.id)) return l.id;
     if (!ecritureDeLaLigneOuverte.current) {
       const envoi = ajouterLigneDeFactureAction(factureId, l.tauxTva ?? null).then((r) => {
         if (!r.succes) throw new Error(r.erreur);
+        ligneOuverteNee.current = { envoi, id: r.ligneId };
         return r.ligneId;
       });
       envoi.catch(() => {
@@ -346,6 +349,15 @@ export default function TravauxSupplementairesClient({
    * la ramène, avec ses mots.
    */
   const retraits = useRetraits({
+    nom: "lignes",
+    // La ligne ouverte d'avance se rejoue sous son identifiant en base : la page
+    // suivante donne son nom d'écran à une autre ligne. Pas encore née, il n'y a
+    // rien à rejouer.
+    idDurable: (id) => {
+      if (!estLigneOuverte(id)) return id;
+      const nee = ligneOuverteNee.current;
+      return nee && nee.envoi === ecritureDeLaLigneOuverte.current ? nee.id : null;
+    },
     valider: async (id) => {
       const ligne = lignes.find((l) => l.id === id);
       // La ligne ouverte jamais écrite n'a rien à retirer ; écrite, on attend
