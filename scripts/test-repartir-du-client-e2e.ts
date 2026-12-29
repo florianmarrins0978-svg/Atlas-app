@@ -402,6 +402,22 @@ async function main() {
     assert.equal(await civiliteEnBase(id, "entreprise"), "entreprise", "la création n'a pas écrit la pastille sur sa fiche");
   });
 
+  // **Le vide se juge à l'écran** (sa règle du 29 décembre 2026, « si il écrit
+  // sarl ») : « SARL » tapée allume « Entreprise », et la fiche reconnue,
+  // enregistrée en « Mr » comme la sienne l'était, ne la remplace pas.
+  await cas("tapée, une SARL enregistrée en « Mr » reste sur « Entreprise », et « Mr » touché la remet", async () => {
+    const nom = `SARL Leroy ${Date.now()}`;
+    await ficheEnBase(nom, "mr", { siret: null });
+    await page.goto(`${BASE}/chantiers/nouveau`, { waitUntil: "networkidle" });
+    await page.fill('input[placeholder="Bernard"]', nom);
+    await page.locator('[data-atlas="client-reconnu"]').waitFor({ state: "visible", timeout: 15_000 });
+    await page.waitForTimeout(500);
+    assert.equal(await page.locator('[data-atlas="civilite-mr"]').getAttribute("aria-pressed"), "false", "la fiche reconnue a remis « Mr »");
+    assert.ok(await pastilleAllumee("entreprise"), "« Entreprise » n'est pas allumée");
+    await page.locator('[data-atlas="civilite-mr"]').click();
+    assert.ok(await pastilleAllumee("mr"), "« Mr » touché ne prend pas");
+  });
+
   await cas("tapée, une mairie sans pastille reconnue allume « Public »", async () => {
     const nom = `Mairie de Rezé ${Date.now()}`;
     await ficheEnBase(nom, null, { siret: null });
@@ -444,6 +460,21 @@ async function main() {
     await page.goto(`${BASE}/chantiers/nouveau?client=${id}`, { waitUntil: "networkidle" });
     assert.equal(await page.locator('[data-atlas="civilite-mr"]').getAttribute("aria-pressed"), "true", "« Mr » n'est pas allumée");
     assert.equal(await page.inputValue('input[placeholder="Bernard"]'), `Lefort ${suffixe}`, "la case du nom garde la civilité");
+  });
+
+  // **Sur sa fiche aussi, ce que le nom dit s'allume pendant qu'il tape** (sa
+  // règle du 29 décembre 2026), et Mme touchée reste.
+  await cas("sur sa fiche, écrire « SARL » allume « Entreprise », et « Mme » touchée s'enregistre", async () => {
+    const id = await ficheEnBase(`Petit ${Date.now()}`, null, { siret: null });
+    await page.goto(`${BASE}/clients/${id}/coordonnees`, { waitUntil: "networkidle" });
+    await page.getByLabel("Nom du client", { exact: true }).fill(`SARL Petit ${Date.now()}`);
+    assert.ok(await pastilleAllumee("entreprise"), "« Entreprise » ne s'allume pas sur « SARL »");
+    await page.locator('[data-atlas="civilite-mme"]').click();
+    assert.ok(await pastilleAllumee("mme"), "« Mme » touchée ne prend pas");
+    await page.getByRole("button", { name: /Enregistrer/ }).click();
+    // Ouverte par son adresse, la fiche rend la main à l'écran d'avant.
+    await page.waitForURL((u) => !u.pathname.endsWith("/coordonnees"), { timeout: 30_000 });
+    assert.equal(await civiliteEnBase(id, "mme"), "mme", "« Mme » touchée n'est pas enregistrée");
   });
 
   await contexte.close();

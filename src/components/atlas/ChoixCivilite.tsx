@@ -44,11 +44,16 @@ import { PASTILLES_CIVILITE, type CiviliteClient, type CiviliteChoisie } from "@
  *   justement de retirer. Le composant allume ce que l'écran lui passe, et
  *   l'écran ne passe que ce que le nom dit déjà : « M. Lefort » sur « Mr »,
  *   « SARL Les Tilleuls » sur « Entreprise » (`ficheAOuvrir`, sa réponse A du
- *   27 décembre 2026). Un nom de particulier nu n'allume rien.
+ *   27 décembre 2026), à l'ouverture comme pendant la frappe (sa règle du
+ *   29 décembre 2026, `pastilleVue`) ; Mr ou Mme touché reste. Un nom de
+ *   particulier nu n'allume rien.
  * - **Un second appui DÉSÉLECTIONNE.** Sans cela, une pastille touchée par
  *   erreur ne se reprend plus : il n'existe aucun troisième bouton « ni l'un ni
  *   l'autre » — ce serait trois pastilles là où il en a demandé deux — et la
- *   société est très exactement ce cas-là.
+ *   société est très exactement ce cas-là. **Sauf celle que le nom allume** :
+ *   « SARL Leroy » sans pastille est une entreprise sur ses pièces
+ *   (`categorieDuClient`), l'éteindre n'en ferait pas autre chose ; Mr ou Mme
+ *   la remplace (sa règle du 29 décembre 2026).
  * - **La capsule, comme partout ailleurs** (`ARCHITECTURE.md` §67). Ce sont des
  *   boutons : ils prennent la forme des boutons, sans quoi le contrôle
  *   `test-boutons-arrondis` les refuserait — et il aurait raison.

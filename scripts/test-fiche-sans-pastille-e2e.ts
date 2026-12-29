@@ -170,11 +170,16 @@ async function main() {
     await cas("« Compléter » le SIRET du client ouvre sa fiche sur Entreprise, et « Enregistrer » ramène à la facture", async () => {
       const nom = `SARL Les Platanes ${marque}`;
       const chantierId = await factureNeuve(page, nom, { adresse: "4 rue des Platanes, 44000 Nantes" });
+      // **Une fiche d'avant le 29 décembre 2026** : tapée « SARL », elle naît
+      // désormais sur « Entreprise » (`pastilleVue`). Celles qui n'ont pas de
+      // pastille sont plus anciennes ; la base la retire pour la refaire.
       const { rows } = await pool.query<{ id: string; civilite: string | null }>(
-        `SELECT c.id, c.civilite FROM chantiers ch JOIN clients c ON c.id = ch.client_id WHERE ch.id = $1`,
+        `UPDATE clients SET civilite = NULL
+          WHERE id = (SELECT client_id FROM chantiers WHERE id = $1)
+          RETURNING id, civilite`,
         [chantierId]
       );
-      assert.equal(rows[0]?.civilite, null, "la création a posé une pastille : le cas ne se pose plus");
+      assert.equal(rows[0]?.civilite, null, "la fiche d'avant n'a pas pu être refaite");
       await page.locator('[data-atlas="envoyer-la-facture"]').click();
       const completer = page.locator('[data-atlas="completer-client-siret"]');
       await completer.waitFor({ timeout: 30_000 });

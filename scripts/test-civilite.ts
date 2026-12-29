@@ -7,6 +7,7 @@ import {
   categorieDuClient,
   detacherCivilite,
   ficheAOuvrir,
+  pastilleVue,
   porteDejaSonAppellation,
   CIVILITE_PAR_DEFAUT,
   CIVILITES,
@@ -357,6 +358,31 @@ cas("son choix d'abord, puis le titre resté dans le nom ; un particulier reste 
   assert.deepEqual(ficheAOuvrir({ nom: "Madame Roux", civilite: "entreprise" }), { nom: "Roux", civilite: "entreprise" });
   assert.deepEqual(ficheAOuvrir({ nom: "Jean Morel", civilite: null }), { nom: "Jean Morel", civilite: null });
   assert.deepEqual(ficheAOuvrir({ nom: null, civilite: null }), { nom: "", civilite: null });
+});
+
+// ─── Pendant qu'il tape le nom ──────────────────────────────────────────────
+//
+// Sa règle du 29 décembre 2026 : « si il écrit sarl que la pastille s'allume
+// en entreprise mais s'il veut la passer sur mr ou mme qu'il puisse ».
+
+cas("tapé, « SARL » allume « Entreprise » ; Mr ou Mme touché reste", () => {
+  assert.equal(pastilleVue({ nom: "SARL Leroy", civilite: null }, true), "entreprise");
+  assert.equal(pastilleVue({ nom: "SARL ", civilite: null }, true), "entreprise");
+  assert.equal(pastilleVue({ nom: "Mairie de Rezé", civilite: null }, false), "public");
+  assert.equal(pastilleVue({ nom: "SARL Leroy", civilite: "mr" }, true), "mr");
+  assert.equal(pastilleVue({ nom: "SARL Leroy", civilite: "mme" }, false), "mme");
+  assert.equal(pastilleVue({ nom: "Bernard", civilite: null }, false), null);
+});
+
+cas("le mot qu'il est en train d'écrire ne compte pas, la case quittée il compte", () => {
+  for (const debut of ["M", "Sa", "Ville", "Asso", "SARL", "Leroy SARL"]) {
+    assert.equal(pastilleVue({ nom: debut, civilite: null }, true), null, `« ${debut} » allume une pastille sous ses doigts`);
+  }
+  assert.equal(pastilleVue({ nom: "Sabatier", civilite: null }, false), null);
+  assert.equal(pastilleVue({ nom: "Villeneuve", civilite: null }, false), null);
+  assert.equal(pastilleVue({ nom: "SARL", civilite: null }, false), "entreprise");
+  assert.equal(pastilleVue({ nom: "Leroy SARL", civilite: null }, false), "entreprise");
+  assert.equal(pastilleVue({ nom: "M. ", civilite: null }, true), "mr");
 });
 
 cas("écrire la pastille allumée ne change ni sa catégorie, ni son nom sur les pièces", () => {

@@ -580,7 +580,8 @@ export function detacherCivilite(nom: string | null | undefined): {
 }
 
 /**
- * Le nom et la pastille que sa fiche montre en s'ouvrant (« Ses coordonnées »).
+ * Le nom et la pastille que sa fiche montre en s'ouvrant (« Ses coordonnées »),
+ * et pendant qu'il tape le nom (`pastilleVue`).
  *
  * **Son choix d'abord**, puis le titre resté dans le nom des fiches d'avant la
  * colonne (« M. Bernard » s'ouvre sur « Mr », nom « Bernard » :
@@ -603,4 +604,26 @@ export function ficheAOuvrir(client: { nom: string | null | undefined; civilite:
   if (client.civilite) return { nom: lu.nom, civilite: client.civilite };
   if (lu.civilite) return lu;
   return { nom: lu.nom, civilite: pastilleDeLaCategorie(categorieDuClient(lu.nom, null)) };
+}
+
+/**
+ * LA PASTILLE QUE L'ÉCRAN MONTRE PENDANT QU'IL TAPE LE NOM : sa règle du
+ * 29 décembre 2026, *« si il écrit sarl que la pastille s'allume en entreprise
+ * mais s'il veut la passer sur mr ou mme qu'il puisse »*.
+ *
+ * C'est celle que sa fiche ouvrirait (`ficheAOuvrir`) : la sienne d'abord,
+ * touchée ou enregistrée, sinon ce que le nom dit.
+ *
+ * **Pendant la frappe, le dernier mot ne compte qu'une fois fermé** (un espace,
+ * une ponctuation, ou la case quittée) : « M » commence « Martin » avant d'être
+ * un « M. », « Sa » commence « Sabatier », « Ville » « Villeneuve ». Lue à
+ * chaque lettre, la pastille et la rangée du SIRET s'allumaient puis
+ * s'éteignaient sous ses doigts (la revue du 29 décembre 2026).
+ */
+export function pastilleVue(
+  client: { nom: string; civilite: CiviliteChoisie },
+  enFrappe: boolean
+): CiviliteClient | null {
+  const nom = enFrappe ? client.nom.replace(/[^\s.,;:()'’-]+$/u, "") : client.nom;
+  return ficheAOuvrir({ nom, civilite: client.civilite }).civilite;
 }

@@ -108,8 +108,8 @@ async function main() {
 
     await cas("« Entreprise » allumée par son nom, puis le SIRET du client, dans Ses coordonnées", async () => {
       await page.goto(`${BASE}/clients/${facture.client_id}/coordonnees`, { waitUntil: "networkidle" });
-      // « SARL… » sans pastille s'ouvre sur « Entreprise » (sa A du 27 décembre
-      // 2026, `ficheAOuvrir`) : l'appuyer l'éteindrait.
+      // « SARL… » tapée naît sur « Entreprise » (sa règle du 29 décembre 2026,
+      // `pastilleVue`), et sa fiche s'ouvre dessus.
       assert.equal(await page.locator('[data-atlas="civilite-entreprise"]').getAttribute("aria-pressed"), "true");
       await page.locator('[data-atlas="siret-client"]').fill("987 654 321 00014");
       await page.getByRole("button", { name: "Enregistrer" }).click();

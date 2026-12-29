@@ -6268,11 +6268,14 @@ n'a sa place sur cet écran.**
 Deux décisions de dessin qui se paieraient si on les défaisait :
 
 - **Rien n'est présélectionné.** Cocher « Mr » d'avance remettrait en base la
-  supposition qu'on vient de retirer.
+  supposition qu'on vient de retirer. Seul ce que le nom dit s'allume :
+  « SARL » sur « Entreprise », dès le mot écrit (sa règle du 29 décembre 2026,
+  `pastilleVue`) ; Mr ou Mme touché reste.
 - **Un second appui DÉSÉLECTIONNE.** Il n'y a que deux pastilles — il en a
   demandé deux — donc pas de troisième bouton « ni l'un ni l'autre » ; sans le
   second appui, une pastille touchée par erreur ne se reprendrait plus, et la
-  société est très exactement ce cas-là.
+  société est très exactement ce cas-là. Celle que le nom allume ne s'éteint
+  pas : une « SARL » sans pastille reste une entreprise sur ses pièces.
 
 ### Le document en garde une COPIE
 

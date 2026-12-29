@@ -228,6 +228,58 @@ async function main() {
     if (c[0]?.civilite !== null) throw new Error(`la base a inventé « ${c[0]?.civilite} »`);
   });
 
+  // --- Ce que le nom dit s'allume pendant qu'il tape ----------------------
+  // Sa règle du 29 décembre 2026 : *« si il écrit sarl que la pastille
+  // s'allume en entreprise mais s'il veut la passer sur mr ou mme qu'il
+  // puisse »*.
+  const pressee = async (cle: string) =>
+    (await page.locator(`[data-atlas="civilite-${cle}"]`).getAttribute("aria-pressed")) === "true";
+
+  await cas("écrire « SARL » allume « Entreprise » et ouvre le SIRET, l'effacer l'éteint", async () => {
+    await page.goto(`${BASE}/chantiers/nouveau`, { waitUntil: "networkidle" });
+    const nom = page.locator('input[placeholder="Bernard"]');
+    await nom.fill(`SARL Petit ${Date.now()}`);
+    if (!(await pressee("entreprise"))) throw new Error("« Entreprise » ne s'allume pas sur « SARL »");
+    if (!(await page.getByLabel("SIRET", { exact: true }).isVisible())) throw new Error("la case SIRET ne s'ouvre pas");
+    await nom.fill(`Petit ${Date.now()}`);
+    if (await pressee("entreprise")) throw new Error("« Entreprise » reste allumée sans « SARL »");
+  });
+
+  await cas("lettre à lettre, « Sabatier » ou « Martin » n'allume rien, « SARL » oui une fois écrit", async () => {
+    await page.goto(`${BASE}/chantiers/nouveau`, { waitUntil: "networkidle" });
+    const nom = page.locator('input[placeholder="Bernard"]');
+    await nom.pressSequentially("Sa", { delay: 30 });
+    if (await pressee("entreprise")) throw new Error("« Sa » allume « Entreprise » sous ses doigts");
+    await nom.fill("");
+    await nom.pressSequentially("M", { delay: 30 });
+    if (await pressee("mr")) throw new Error("« M » allume « Mr » sous ses doigts");
+    await nom.fill("");
+    await nom.pressSequentially("SARL", { delay: 30 });
+    if (await pressee("entreprise")) throw new Error("« SARL » pas encore fini allume déjà « Entreprise »");
+    await nom.pressSequentially(" Dubois", { delay: 30 });
+    if (!(await pressee("entreprise"))) throw new Error("« SARL » écrit n'allume pas « Entreprise »");
+  });
+
+  await cas("sans toucher, la SARL créée est enregistrée en « Entreprise »", async () => {
+    const sarl = `SARL Lemoine ${Date.now()}`;
+    await page.goto(`${BASE}/chantiers/nouveau`, { waitUntil: "networkidle" });
+    await page.locator('input[placeholder="Bernard"]').fill(sarl);
+    await creerPuisFiche(page);
+    const { rows } = await pool.query(`SELECT civilite FROM clients WHERE nom = $1`, [sarl]);
+    if (rows[0]?.civilite !== "entreprise") throw new Error(`la base garde « ${rows[0]?.civilite} » au lieu de « entreprise »`);
+  });
+
+  await cas("« Mr » touché sur une SARL reste, et s'enregistre", async () => {
+    const sarl = `SARL Girard ${Date.now()}`;
+    await page.goto(`${BASE}/chantiers/nouveau`, { waitUntil: "networkidle" });
+    await page.locator('input[placeholder="Bernard"]').fill(sarl);
+    await page.locator('[data-atlas="civilite-mr"]').click();
+    if (!(await pressee("mr")) || (await pressee("entreprise"))) throw new Error("« Mr » touché ne prend pas la place d'« Entreprise »");
+    await creerPuisFiche(page);
+    const { rows } = await pool.query(`SELECT civilite FROM clients WHERE nom = $1`, [sarl]);
+    if (rows[0]?.civilite !== "mr") throw new Error(`la base garde « ${rows[0]?.civilite} » au lieu de « mr »`);
+  });
+
   await navigateur.close();
   await pool.end();
 

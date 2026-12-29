@@ -8,6 +8,8 @@ Format : le plus récent en tête.
 ---
 ## 2026-12-29
 
+- **« SARL » écrit allume « Entreprise », Mr ou Mme touché reste** (sa réponse : *« Enfaite oui à condition que si il écrit sarl que la pastille s'allume en entreprise mais s'il veut la passer sur mr ou mme qu'il puissent »* ; `docs/lot-sarl-a-la-frappe.md`). Au nouveau chantier et sur sa fiche, le nom qu'il écrit allume sa pastille (`pastilleVue`) et ouvre la case SIRET ; Mr ou Mme touché la remplace et s'enregistre. La fiche reconnue ou la dictée ne remplacent plus ce que l'écran montre, « Reprendre » le registre garde « Entreprise », et le mot en train de s'écrire ne compte pas : « Sa » de Sabatier ou « M » de Martin n'allument plus rien. Évite : sa SARL reconnue qui repassait sur « Mr », et une case SIRET qui s'ouvrait et se fermait sous ses doigts. Une fiche déjà enregistrée en « Mr » le reste quand elle s'ouvre.
+
 - **Un client reconnu en tapant s'ouvre comme sa fiche** (sa capture : « SARL leroy » reconnue, « Repris de sa fiche », sans « Entreprise » ; `docs/lot-sarl-reconnue.md`). La reconnaissance du nouveau chantier lisait la pastille et le nom bruts de la fiche, quand « Nouveau devis » et sa fiche les ouvrent par `ficheAOuvrir` : une SARL sans pastille arrive maintenant sur « Entreprise » avec sa case SIRET, une mairie sur « Public », « M. Lefort » sur « Mr » et « Lefort ». Évite : une SARL dont le chantier part sans pastille et sans son SIRET. Un « Mr » enregistré sur la fiche reste, son choix passant avant le nom.
 
 ## 2026-12-28

@@ -13,7 +13,7 @@ import PrimaryButton from "@/components/atlas/PrimaryButton";
 import CocheRonde from "@/components/atlas/reglages/CocheRonde";
 import type React from "react";
 import { colors, libelleCaps, partDuSiret } from "@/lib/design-tokens";
-import { casesDuClient, type CiviliteClient } from "@/lib/civilite";
+import { casesDuClient, pastilleVue, type CiviliteClient } from "@/lib/civilite";
 import { DEBUT_NUMERO_TVA } from "@/lib/autoliquidation";
 import { repriseDuRegistre, type FicheDuClientProposee, type RepriseDuRegistre } from "@/lib/reprise-du-registre";
 import { enregistrerSesCoordonneesAction } from "./actions";
@@ -63,6 +63,7 @@ export default function SesCoordonnees({
   const router = useRouter();
   const precedente = usePagePrecedente();
   const [nom, setNom] = useState(depart.nom);
+  const [nomEnFrappe, setNomEnFrappe] = useState(false);
   const [civilite, setCivilite] = useState<CiviliteClient | null>(depart.civilite);
   const [telephone, setTelephone] = useState(depart.telephone);
   const [email, setEmail] = useState(depart.email);
@@ -82,7 +83,13 @@ export default function SesCoordonnees({
   // qu'une acceptation défaite n'aurait plus retiré.
   const [arrosage, setArrosage] = useState<boolean | null>(depart.arrosageAutomatique);
   const [hivernage, setHivernage] = useState<boolean | null>(depart.hivernageParNous);
-  const cases = casesDuClient(civilite, aLEtranger);
+  // **Ce que le nom dit s'allume pendant qu'il tape**, comme au nouveau
+  // chantier (sa règle du 29 décembre 2026 : « SARL » sur « Entreprise », Mr ou
+  // Mme touché reste) : `pastilleVue`, sans le mot qu'il est en train d'écrire ;
+  // ce qui s'enregistre lit le nom entier.
+  const civiliteVue = pastilleVue({ nom, civilite }, nomEnFrappe);
+  const civiliteDeLaFiche = pastilleVue({ nom, civilite }, false);
+  const cases = casesDuClient(civiliteVue, aLEtranger);
   const [refus, setRefus] = useState<string | null>(null);
 
   /**
@@ -97,7 +104,7 @@ export default function SesCoordonnees({
     registre.demander(v);
   }
   function reprendreDuRegistre(fiche: FicheDuClientProposee) {
-    const reprise = repriseDuRegistre(fiche, { numeroTva, civilite });
+    const reprise = repriseDuRegistre(fiche, { numeroTva, civilite: civiliteVue });
     if (reprise.nom) setNom(reprise.nom);
     if (reprise.adresse) setAdresse(reprise.adresse);
     if (reprise.numeroTva) setNumeroTva(reprise.numeroTva);
@@ -111,7 +118,7 @@ export default function SesCoordonnees({
     demarrer(async () => {
       const r = await enregistrerSesCoordonneesAction(clientId, {
         nom,
-        civilite,
+        civilite: civiliteDeLaFiche,
         telephone,
         email,
         adresse,
@@ -155,7 +162,7 @@ export default function SesCoordonnees({
           enregistrer();
         }}
       >
-        <ChoixCivilite valeur={civilite} onChange={setCivilite} sansLegende />
+        <ChoixCivilite valeur={civiliteVue} onChange={setCivilite} sansLegende />
 
         <div>
           <div aria-hidden="true" className={`mb-1 flex items-end gap-[9px] ${libelleCaps}`} style={{ color: colors.muted }}>
@@ -164,7 +171,7 @@ export default function SesCoordonnees({
           </div>
           <div className="flex gap-[9px]">
             <div className="min-w-0 flex-1">
-              <Case libelle="Nom du client" valeur={nom} onChange={setNom} placeholder="Bernard" />
+              <Case libelle="Nom du client" valeur={nom} onChange={setNom} enFrappe={setNomEnFrappe} placeholder="Bernard" />
             </div>
             {/* Le numéro à largeur FIXE, le nom prend ce qui reste : un nom
                 trop long se tronque sans rien coûter, un numéro tronqué ne se
@@ -215,7 +222,7 @@ export default function SesCoordonnees({
                 « Le mettre » est son geste (`AvisNumeroTva`). */}
             {cases.siret && cases.numeroTva && <AvisNumeroTva siret={siret} numeroTva={numeroTva} onMettre={setNumeroTva} />}
             {/* Le registre se lit par le SIRET : sans sa case, à l'étranger, rien à lire. */}
-            {cases.siret && <RegistreSousLeSiret etat={registre.pour(siret)} civilite={civilite} onReprendre={reprendreDuRegistre} />}
+            {cases.siret && <RegistreSousLeSiret etat={registre.pour(siret)} civilite={civiliteVue} onReprendre={reprendreDuRegistre} />}
           </div>
         )}
         {/* **« À l'étranger », sous les numéros** (sa planche
@@ -307,6 +314,7 @@ function Case({
   type = "text",
   repere,
   aDroite = false,
+  enFrappe,
 }: {
   libelle: string;
   valeur: string;
@@ -315,6 +323,8 @@ function Case({
   type?: "text" | "tel" | "email";
   repere?: string;
   aDroite?: boolean;
+  /** Dit quand la case est sous ses doigts, et quand il la quitte. */
+  enFrappe?: (dedans: boolean) => void;
 }) {
   return (
     <input
@@ -323,6 +333,8 @@ function Case({
       placeholder={placeholder}
       aria-label={libelle}
       onChange={(e) => onChange(e.target.value)}
+      onFocus={enFrappe && (() => enFrappe(true))}
+      onBlur={enFrappe && (() => enFrappe(false))}
       data-atlas={repere}
       className="atlas-case"
       style={{

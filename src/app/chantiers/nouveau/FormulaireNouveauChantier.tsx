@@ -31,7 +31,7 @@ import ChoixCivilite from "@/components/atlas/ChoixCivilite";
 import Pellicule, { type VignettePhoto } from "../[id]/Pellicule";
 import AnneauNoteVocale from "../[id]/AnneauNoteVocale";
 import DevisDepuisDictee from "../[id]/DevisDepuisDictee";
-import { casesDuClient, type CiviliteClient } from "@/lib/civilite";
+import { casesDuClient, pastilleVue, type CiviliteClient } from "@/lib/civilite";
 import { espacerNumero, numeroEnregistre, telephoneLu } from "@/lib/numero-telephone";
 import { siretLu } from "@/lib/siren";
 import { DEBUT_NUMERO_TVA, numeroTvaLu, numeroTvaVide } from "@/lib/autoliquidation";
@@ -228,6 +228,9 @@ export default function FormulaireNouveauChantier({
    */
   const pourLeDevis = pour === "devis";
   const [nomClient, setNomClient] = useState(depart?.nomClient ?? "");
+  // La case du nom tenue sous ses doigts : son dernier mot n'est pas fini
+  // (`pastilleVue`).
+  const [nomEnFrappe, setNomEnFrappe] = useState(false);
   const [civilite, setCivilite] = useState<CiviliteClient | null>(depart?.civilite ?? null);
   const [telephone, setTelephone] = useState(depart?.telephone ?? "");
   const [email, setEmail] = useState(depart?.email ?? "");
@@ -351,7 +354,7 @@ export default function FormulaireNouveauChantier({
    * `ouVaLAdresseDuRegistre`.
    */
   function reprendreDuRegistre(fiche: FicheDuClientProposee) {
-    const reprise = repriseDuRegistre(fiche, { numeroTva, civilite });
+    const reprise = repriseDuRegistre(fiche, { numeroTva, civilite: civiliteVue });
     const poses = posesParAtlas.current;
     if (reprise.nom) setNomClient(reprise.nom);
     if (reprise.adresse) {
@@ -397,7 +400,16 @@ export default function FormulaireNouveauChantier({
   // **Et « À l'étranger » de sa fiche, venu d'elle ou reconnu ici** : une case
   // que l'écran montrerait, le serveur la jetterait sans un mot
   // (`completerSaFicheDeLaSaisie` lit la même règle, sur la fiche).
-  const cases = reprise ? { siret: false, numeroTva: false, codeService: false } : casesDuClient(civilite, (depuisClient ?? reconnu)?.aLEtranger);
+  //
+  // **Ce que le nom dit s'allume pendant qu'il tape** (sa règle du 29 décembre
+  // 2026 : *« si il écrit sarl que la pastille s'allume en entreprise mais s'il
+  // veut la passer sur mr ou mme qu'il puisse »*) : `pastilleVue`, son choix
+  // d'abord, sinon ce que le nom dit, sans le mot qu'il est en train d'écrire.
+  // Ce qui s'enregistre lit le nom entier : un clic sur « Créer » quitte la
+  // case avant que l'écran ne se redessine.
+  const civiliteVue = pastilleVue({ nom: nomClient, civilite }, nomEnFrappe);
+  const civiliteDeLaFiche = pastilleVue({ nom: nomClient, civilite }, false);
+  const cases = reprise ? { siret: false, numeroTva: false, codeService: false } : casesDuClient(civiliteVue, (depuisClient ?? reconnu)?.aLEtranger);
   const saisieFausse =
     telephoneLu(telephone) === null
       ? "Le téléphone a 10 chiffres."
@@ -436,7 +448,19 @@ export default function FormulaireNouveauChantier({
       // est vide. Une seconde façon de « compléter sans écraser » finirait par
       // diverger (`CLAUDE.md` §3).
       const aRemplir = champsARemplir(
-        { nom: nomClient, civilite, telephone, email, adresse: adresseChantier, siret, numeroTva, codeService },
+        // **Le vide se juge à l'écran** : « Entreprise » allumée par le nom n'est
+        // pas une case vide, la pastille d'une fiche reconnue ne la remplace pas
+        // (sa règle du 29 décembre 2026, « si il écrit sarl »).
+        {
+          nom: nomClient,
+          civilite: pastilleVue({ nom: nomClient, civilite }, nomEnFrappe),
+          telephone,
+          email,
+          adresse: adresseChantier,
+          siret,
+          numeroTva,
+          codeService,
+        },
         {
           nom: null,
           civilite: lui.civilite,
@@ -461,7 +485,7 @@ export default function FormulaireNouveauChantier({
       if (aRemplir.numeroTva !== undefined) { setNumeroTva(aRemplir.numeroTva); poses.add("numeroTva"); }
       if (aRemplir.codeService !== undefined) { setCodeService(aRemplir.codeService); poses.add("codeService"); }
     },
-    [nomClient, civilite, telephone, email, adresseChantier, siret, numeroTva, codeService]
+    [nomClient, civilite, nomEnFrappe, telephone, email, adresseChantier, siret, numeroTva, codeService]
   );
 
   /**
@@ -547,7 +571,7 @@ export default function FormulaireNouveauChantier({
 
   function appliquerDictee(c: CoordonneesDictees) {
     const aRemplir = champsARemplir(
-      { nom: nomClient, civilite, telephone, email, adresse: adresseChantier, siret, numeroTva, codeService },
+      { nom: nomClient, civilite: civiliteVue, telephone, email, adresse: adresseChantier, siret, numeroTva, codeService },
       c
     );
     if (aRemplir.nom !== undefined) setNomClient(aRemplir.nom);
@@ -642,7 +666,7 @@ export default function FormulaireNouveauChantier({
    */
   const saisieDeLaFiche = {
     nomClient,
-    civilite: civilite ?? undefined,
+    civilite: civiliteDeLaFiche ?? undefined,
     // Espacé à l'écran, en chiffres en base : voir `numeroEnregistre`.
     telephone: numeroEnregistre(telephone),
     email,
@@ -777,7 +801,7 @@ export default function FormulaireNouveauChantier({
     },
     {
       nomClient,
-      civilite,
+      civilite: civiliteDeLaFiche,
       telephone,
       email,
       canal: canalChoisi,
@@ -1157,8 +1181,9 @@ export default function FormulaireNouveauChantier({
               étiquette, pas une donnée sur le chantier. */}
           {/* **La civilité se choisit AU-DESSUS du nom**, comme il l'a demandé
               le 13 août 2026. Seul ce que le nom dit s'allume d'office, à la
-              fiche, à « Nouveau devis », au client reconnu et aux coordonnées
-              d'un chantier (`ficheAOuvrir`) : son silence ne devient jamais « Mr »
+              fiche, à « Nouveau devis », au client reconnu, aux coordonnées
+              d'un chantier (`ficheAOuvrir`) et pendant qu'il tape le nom
+              (`pastilleVue`) : son silence ne devient jamais « Mr »
               (`src/components/atlas/ChoixCivilite.tsx`).
 
               **Son intitulé part le 21 août 2026** : *« enlève civilité »*,
@@ -1174,7 +1199,7 @@ export default function FormulaireNouveauChantier({
               par-dessus sans la lire. */}
           {reconnu && <FicheReprise lui={reconnu} onRefuser={ceNestPasLui} />}
 
-          <ChoixCivilite valeur={civilite} onChange={(v) => { retouche("civilite"); setCivilite(v); }} sansLegende />
+          <ChoixCivilite valeur={civiliteVue} onChange={(v) => { retouche("civilite"); setCivilite(v); }} sansLegende />
 
           {/* **Le nom et le numéro sur la MÊME ligne** — sa demande du 21 août
               2026, qu'il avait déjà essayée lui-même en tapant le numéro dans
@@ -1228,6 +1253,7 @@ export default function FormulaireNouveauChantier({
                 placeholder="Bernard"
                 value={nomClient}
                 onChange={setNomClient}
+                enFrappe={setNomEnFrappe}
                 sansLibelle
               />
             </div>
@@ -1308,7 +1334,7 @@ export default function FormulaireNouveauChantier({
                 )}
               </div>
               {cases.numeroTva && <AvisNumeroTva siret={siret} numeroTva={numeroTva} onMettre={(v) => { retouche("numeroTva"); setNumeroTva(v); }} />}
-              <RegistreSousLeSiret etat={registre.pour(siret)} civilite={civilite} onReprendre={reprendreDuRegistre} />
+              <RegistreSousLeSiret etat={registre.pour(siret)} civilite={civiliteVue} onReprendre={reprendreDuRegistre} />
             </div>
           )}
           {saisieFausse && (
@@ -1827,6 +1853,7 @@ function Field({
   aLaFrappe,
   aDroite = false,
   sansLibelle = false,
+  enFrappe,
 }: {
   label: string;
   placeholder: string;
@@ -1864,6 +1891,8 @@ function Field({
    * qu'elle attend un numéro.
    */
   sansLibelle?: boolean;
+  /** Dit quand la case est sous ses doigts, et quand il la quitte. */
+  enFrappe?: (dedans: boolean) => void;
 }) {
   const champ = useRef<HTMLInputElement>(null);
 
@@ -1894,6 +1923,8 @@ function Field({
         placeholder={placeholder}
         value={value}
         onChange={onChange ? saisie : undefined}
+        onFocus={enFrappe && (() => enFrappe(true))}
+        onBlur={enFrappe && (() => enFrappe(false))}
         aria-label={sansLibelle ? label : undefined}
         aria-required={required || undefined}
         // La case vient de `.atlas-case` (`globals.css`) — « la carte douce »,
