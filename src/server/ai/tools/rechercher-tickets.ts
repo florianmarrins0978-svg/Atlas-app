@@ -21,6 +21,7 @@ const LIMITE = 15;
  */
 export const rechercherTickets: Outil = {
   nom: "RechercherTickets",
+  libelle: "Tickets",
   description:
     "Cherche les tickets de caisse et achats enregistrés (carburant, repas, matériel, hôtel, transport) : " +
     "commerçant, date, montant, et la photo du ticket. Filtre par nature, par un mot du nom du commerçant, " +

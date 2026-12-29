@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { colors, font, surPlein } from "@/lib/design-tokens";
 import {
   dateDeLIdee,
@@ -12,6 +12,7 @@ import {
   quiAEnvoye,
   REPONSE_IDEE_MAX,
   tonEtatIdee,
+  estTriIdee,
   trisPossibles,
   type EtatIdee,
   type OngletIdees,
@@ -45,14 +46,15 @@ export type IdeeRecueAffichee = {
  */
 export default function IdeesRecues({ idees }: { idees: IdeeRecueAffichee[] }) {
   const [onglet, setOnglet] = useState<OngletIdees>("nouvelles");
-  const tris = useRef(new Map<string, TriIdee>());
   const [enCours, setEnCours] = useState<Record<string, TriIdee>>({});
   const [repondreA, setRepondreA] = useState<IdeeRecueAffichee | null>(null);
 
+  // Le tri part avec le geste (`charge`) : la page suivante peut avoir à
+  // l'écrire.
   const rangements = useRetraits({
-    valider: async (id) => {
-      const tri = tris.current.get(id);
-      if (!tri) return { succes: true };
+    nom: "rangements",
+    valider: async (id, tri) => {
+      if (!estTriIdee(tri)) return { succes: false, erreur: "Ce rangement ne s'est pas gardé. Refaites-le." };
       try {
         return await rangerIdeeAction(id, tri);
       } catch {
@@ -65,16 +67,14 @@ export default function IdeesRecues({ idees }: { idees: IdeeRecueAffichee[] }) {
   const etatVu = (i: IdeeRecueAffichee): EtatIdee => (rangements.estRetire(i.id) ? (enCours[i.id] ?? i.etat) : i.etat);
 
   function ranger(i: IdeeRecueAffichee, tri: TriIdee) {
-    tris.current.set(i.id, tri);
     setEnCours((cur) => ({ ...cur, [i.id]: tri }));
-    rangements.retirer(i.id, ditApresTri(tri));
+    rangements.retirer(i.id, ditApresTri(tri), tri);
   }
 
   function annuler() {
     const dernier = rangements.dernier;
     rangements.annuler();
     if (!dernier) return;
-    tris.current.delete(dernier.id);
     setEnCours((cur) => {
       const suite = { ...cur };
       delete suite[dernier.id];

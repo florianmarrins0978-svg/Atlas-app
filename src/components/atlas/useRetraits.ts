@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { ANNULER_PENDANT_MS } from "@/lib/delai-annuler";
 
 /**
@@ -26,10 +26,32 @@ import { ANNULER_PENDANT_MS } from "@/lib/delai-annuler";
  * et non une recréation — l'ancienne mécanique effaçait puis réinsérait une
  * ligne neuve, avec un identifiant neuf, ce qui n'est pas la même chose.
  *
- * **Trois sorties, et il en faut trois.** Le minuteur, le départ de la page
- * (`pagehide`), et le démontage. Sans les deux dernières, quitter l'écran
- * pendant le délai annulerait le retrait en silence : le patron reviendrait
- * sur une ligne qu'il croit supprimée.
+ * **Trois sorties, et il en faut trois.** Le minuteur, le démontage, et la page
+ * quittée. Sans les deux dernières, quitter l'écran pendant le délai annulerait
+ * le retrait en silence : le patron reviendrait sur une ligne qu'il croit
+ * supprimée.
+ *
+ * **La page quittée ne peut plus rien écrire — 28 décembre 2026.** Le départ de
+ * la page (`pagehide`) appelait le serveur ; le navigateur abandonne une requête
+ * partie d'une page qui se décharge. La remise d'un devis retirée par sa croix,
+ * la page rechargée dans les six secondes : la remise revenait (relevé en
+ * refigeant la visite guidée, `test-retrait-survit-au-depart-e2e.ts`). Ce qui
+ * attend s'inscrit donc dans le téléphone AU GESTE (`localStorage`, rangé par
+ * l'adresse de l'écran et le nom du tiroir), et la page suivante du même écran
+ * l'écrit en s'ouvrant. `localStorage` et non `sessionStorage` : l'appli fermée
+ * d'un geste, c'est le cas du téléphone, et l'onglet meurt avec elle. Chaque
+ * trace est reprise (lue PUIS effacée) avant d'être écrite : rien ne s'écrit
+ * deux fois. Deux onglets ouverts sur le même écran, l'un qui se recharge
+ * pendant que l'autre attend, écriraient la même trace deux fois : un retrait
+ * n'y perd rien, une hausse non plus (elle remplace ses prix, et ses anciens
+ * identifiants ne visent plus rien).
+ *
+ * **Ce qu'une trace doit porter.** Une page neuve n'a ni l'état ni les
+ * références de celle qui a posé le retrait : ce que son écriture lit ailleurs
+ * que dans l'identifiant voyage avec lui (`charge` : le texte d'une idée, le
+ * taux d'une hausse, la sorte de retrait d'un chantier). Une ligne qui n'a qu'un
+ * nom d'écran (la ligne ouverte d'avance, `LIGNE_OUVERTE`) se rejoue sous son
+ * identifiant en base (`idDurable`), ou pas du tout s'il n'est pas encore né.
  *
  * ───────────────────────────────────────────────────────────────────────────
  * **CE QUE LE SERVEUR A EFFACÉ NE REVIENT PLUS — 12 septembre 2026.**
@@ -67,7 +89,40 @@ import { ANNULER_PENDANT_MS } from "@/lib/delai-annuler";
  * 27 décembre 2026). Plusieurs d'un coup reviennent d'un seul « Annuler » :
  * les rendre une à une démentirait le geste qui les a ôtées ensemble.
  */
-export type Retrait = { id: string; libelle: string; membres?: readonly string[] };
+export type Retrait = { id: string; libelle: string; membres?: readonly string[]; charge?: Charge };
+
+/** Ce qu'un retrait emporte en plus de son identifiant : ce que le téléphone sait garder. */
+export type Charge = string | number | boolean | null | readonly Charge[] | { readonly [cle: string]: Charge };
+
+/** Une ligne qui attend d'être écrite, telle que le téléphone la garde. */
+type Trace = { id: string; charge?: Charge };
+
+const PREFIXE_DES_TRACES = "atlas-retraits|";
+
+function inscrireLesTraces(cle: string, traces: readonly Trace[]): void {
+  try {
+    if (traces.length === 0) window.localStorage.removeItem(cle);
+    else window.localStorage.setItem(cle, JSON.stringify(traces));
+  } catch (erreur) {
+    // Un téléphone qui ne garde rien (navigation privée, mémoire pleine) : le
+    // tiroir écrit toujours à sa fermeture, seule la page quittée le perd.
+    console.warn("[retraits] le téléphone ne garde pas ce qui attend d'être écrit :", erreur);
+  }
+}
+
+/** Ce qu'une page précédente du même écran a laissé sans l'écrire, effacé à la lecture. */
+function reprendreLesTraces(cle: string): Trace[] {
+  try {
+    const brut = window.localStorage.getItem(cle);
+    if (brut === null) return [];
+    window.localStorage.removeItem(cle);
+    const lu: unknown = JSON.parse(brut);
+    return Array.isArray(lu) ? lu.filter((t): t is Trace => typeof (t as Trace | null)?.id === "string") : [];
+  } catch (erreur) {
+    console.warn("[retraits] ce qui attendait d'être écrit n'a pas pu être relu :", erreur);
+    return [];
+  }
+}
 
 /** Les lignes qu'un retrait emporte : la sienne, ou celles qu'il a ôtées ensemble. */
 const lignesDu = (r: Retrait): readonly string[] => r.membres ?? [r.id];
@@ -83,15 +138,22 @@ export type ResultatValidation = { succes: boolean; erreur?: string } | void;
 export type CompteARebours = { depuis: number; dureeMs: number };
 
 export function useRetraits({
+  nom,
   valider,
+  idDurable,
   delaiMs = ANNULER_PENDANT_MS,
 }: {
+  /** Le nom de ce tiroir, unique sur son écran : avec l'adresse, il range ses traces. */
+  nom: string;
   /**
    * L'écriture destructrice, appelée une fois par élément à la fermeture du
-   * tiroir. Peut refuser — un chantier facturé le fait —, et le refus ramène
-   * la ligne avec son motif plutôt que de la laisser disparaître à tort.
+   * tiroir, ou à l'ouverture de la page suivante. Peut refuser (un chantier
+   * facturé le fait), et le refus ramène la ligne avec son motif plutôt que de
+   * la laisser disparaître à tort. `charge` : ce que le geste lui a confié.
    */
-  valider: (id: string) => Promise<ResultatValidation>;
+  valider: (id: string, charge: Charge | undefined) => Promise<ResultatValidation>;
+  /** L'identifiant sous lequel une ligne se rejoue sur une page neuve, `null` : nulle part. Par défaut, le sien. */
+  idDurable?: (id: string) => string | null;
   delaiMs?: number;
 }) {
   const [enAttente, setEnAttente] = useState<Retrait[]>([]);
@@ -153,21 +215,37 @@ export function useRetraits({
     setEnEcriture(ids);
   }, []);
   const validerRef = useRef(valider);
+  const idDurableRef = useRef(idDurable);
+  const cleDesTraces = `${PREFIXE_DES_TRACES}${usePathname()}|${nom}`;
+  const cleRef = useRef(cleDesTraces);
   useEffect(() => {
     validerRef.current = valider;
+    idDurableRef.current = idDurable;
+    cleRef.current = cleDesTraces;
   });
 
   const poserLaPile = useCallback((pile: Retrait[]) => {
     enAttenteRef.current = pile;
     setEnAttente(pile);
+    // Au geste, dans le même tour : une page rechargée l'instant d'après doit
+    // trouver la trace (`reprendreLesTraces`).
+    inscrireLesTraces(
+      cleRef.current,
+      pile.flatMap((r) =>
+        lignesDu(r).flatMap((id) => {
+          const durable = idDurableRef.current ? idDurableRef.current(id) : id;
+          return durable === null ? [] : [{ id: durable, ...(r.charge === undefined ? {} : { charge: r.charge }) }];
+        })
+      )
+    );
   }, []);
 
   const ecrire = useCallback(
-    async (aEcrire: readonly string[]) => {
+    async (aEcrire: readonly Trace[]) => {
       let auMoinsUn = false;
-      for (const id of aEcrire) {
+      for (const { id, charge } of aEcrire) {
         try {
-          const resultat = await validerRef.current(id);
+          const resultat = await validerRef.current(id, charge);
           if (resultat && resultat.succes === false) {
             // Le serveur a refusé : la ligne revient. Ne pas la laisser
             // disparaître de l'écran alors qu'elle existe toujours en base
@@ -211,9 +289,11 @@ export function useRetraits({
       minuteur.current = null;
     }
     setCompteARebours(null);
-    const aEcrire = enAttenteRef.current.flatMap(lignesDu);
+    const aEcrire = enAttenteRef.current.flatMap((r) =>
+      lignesDu(r).map((id) => ({ id, ...(r.charge === undefined ? {} : { charge: r.charge }) }))
+    );
     if (aEcrire.length === 0) return;
-    poserEnEcriture([...enEcritureRef.current, ...aEcrire]);
+    poserEnEcriture([...enEcritureRef.current, ...aEcrire.map((t) => t.id)]);
     poserLaPile([]);
     await ecrire(aEcrire);
   }, [ecrire, poserLaPile, poserEnEcriture]);
@@ -239,10 +319,14 @@ export function useRetraits({
     },
     [armer, poserLaPile]
   );
-  const retirer = useCallback((id: string, libelle: string) => poser({ id, libelle }), [poser]);
+  const retirer = useCallback(
+    (id: string, libelle: string, charge?: Charge) => poser({ id, libelle, ...(charge === undefined ? {} : { charge }) }),
+    [poser]
+  );
   /** Plusieurs lignes d'un même geste : un seul « Annuler » les rend toutes. */
   const retirerEnsemble = useCallback(
-    (ids: readonly string[], libelle: string) => poser({ id: ids.join(" "), libelle, membres: [...ids] }),
+    (ids: readonly string[], libelle: string, charge?: Charge) =>
+      poser({ id: ids.join(" "), libelle, membres: [...ids], ...(charge === undefined ? {} : { charge }) }),
     [poser]
   );
 
@@ -273,16 +357,20 @@ export function useRetraits({
 
   // Quitter l'écran vaut fermeture du tiroir. Sans cela, un retrait suivi d'un
   // départ immédiat ne s'écrirait jamais — et le patron retrouverait la ligne.
-  // `pagehide` plutôt que `beforeunload` : c'est le seul que Safari mobile
-  // déclenche vraiment quand l'application passe en arrière-plan.
+  // Le démontage, l'écran quitté sans quitter la page : elle vit encore, et
+  // l'écriture part. La page quittée, elle, n'écrit rien : ses traces attendent
+  // la page suivante (ci-dessous), et l'appli passée en arrière-plan reprend son
+  // minuteur au retour.
+  useEffect(() => () => void fermer(), [fermer]);
+
+  // Ce que la page précédente du même écran a laissé : il ne l'a pas annulé, il
+  // est parti. Masqué dès la première peinture, écrit aussitôt.
   useEffect(() => {
-    const partir = () => void fermer();
-    window.addEventListener("pagehide", partir);
-    return () => {
-      window.removeEventListener("pagehide", partir);
-      void fermer();
-    };
-  }, [fermer]);
+    const traces = reprendreLesTraces(cleDesTraces);
+    if (traces.length === 0) return;
+    poserEnEcriture([...enEcritureRef.current, ...traces.map((t) => t.id)]);
+    void ecrire(traces);
+  }, [cleDesTraces, ecrire, poserEnEcriture]);
 
   const dernier = enAttente.length > 0 ? enAttente[enAttente.length - 1] : null;
 

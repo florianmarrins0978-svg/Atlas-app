@@ -27,7 +27,8 @@ import {
   seCompteEnHommes,
 } from "../src/lib/feuille-main-oeuvre";
 import { ecrireChoix, lireChoix, questionDeLaMainOeuvre } from "../src/lib/main-oeuvre-dictee";
-import type { PrixAchatCandidat } from "../src/lib/prix-achat";
+import { type PrixAchatCandidat } from "../src/lib/prix-achat";
+import { enAchat } from "./_en-achat";
 import { uniteAdmise } from "../src/lib/unite-de-ligne";
 import { mainDoeuvreApresUnAjout, mainDoeuvreDesLignes } from "../src/lib/main-doeuvre-devis";
 
@@ -42,18 +43,23 @@ function cas(nom: string, fn: () => void) {
   }
 }
 
-const candidat = (c: Partial<PrixAchatCandidat>): PrixAchatCandidat => ({
-  id: "p1",
-  nom: "Pose de faïence",
-  reference: null,
-  unite: "journée",
-  prixHt: "380",
-  releveLe: "12/10/2026",
-  societeNom: "Carrelage Morin",
-  rubrique: "partenaire",
-  margePropre: null,
-  ...c,
-});
+const candidat = (c: Partial<Omit<PrixAchatCandidat, "cout">>, regime: "assujettie" | "franchise" = "assujettie"): PrixAchatCandidat =>
+  enAchat(
+    {
+      id: "p1",
+      nom: "Pose de faïence",
+      reference: null,
+      unite: "journée",
+      prixHt: "380",
+      tauxTva: "20.00",
+      releveLe: "12/10/2026",
+      societeNom: "Carrelage Morin",
+      rubrique: "partenaire",
+      margePropre: null,
+      ...c,
+    },
+    regime
+  );
 
 console.log("La feuille de la main d'œuvre");
 
@@ -124,6 +130,29 @@ cas("sans aucune marge, le prix du partenaire n'est pas recopié : à chiffrer",
   const [p] = prixDesPartenaires([candidat({})], { materiel: null, mainOeuvre: null });
   assert.equal(p.venteHt, null);
   assert.equal(ligneDeSonPartenaire(p, 2).prixUnitaire, null);
+});
+
+// Sa question du 28 décembre 2026 : en franchise, ce qu'il paie à son
+// partenaire, TVA comprise, est ce qui lui coûte (`coutDAchat`).
+cas("en franchise, le partenaire se chiffre sur ce qu'il paie, TVA comprise", () => {
+  const sp = (t: string) => t.replace(/[\u00a0\u202f]/g, " ");
+  const [p] = prixDesPartenaires([candidat({}, "franchise")], { materiel: null, mainOeuvre: "1.20" });
+  assert.equal(p.venteHt, "547.20");
+  assert.equal(sp(prixEnMots(p)), "456 € TTC la journée");
+  assert.equal(avecLaMarge(p, "1.10").venteHt, "501.60");
+  assert.match(sp(mainOeuvreDUnPartenaire(p, 2).calcul), /^2 jours × 456 € TTC, plus 20 %/);
+  // Soumis à la TVA : la phrase d'avant, sans un mot de plus.
+  assert.equal(sp(prixEnMots(prixDesPartenaires([candidat({})], { materiel: null, mainOeuvre: "1.20" })[0])), "380 € la journée");
+});
+
+cas("en franchise, un partenaire dont la TVA est à donner laisse la ligne à chiffrer, et le dit", () => {
+  const sp = (t: string) => t.replace(/[\u00a0\u202f]/g, " ");
+  const [p] = prixDesPartenaires([candidat({ tauxTva: null }, "franchise")], { materiel: null, mainOeuvre: "1.20" });
+  assert.equal(p.venteHt, null);
+  assert.equal(avecLaMarge(p, "1.10").venteHt, null);
+  assert.equal(sp(prixEnMots(p)), "380 € HT la journée, TVA à donner");
+  assert.equal(mainOeuvreDUnPartenaire(p, 2).calcul, "TVA de ce prix à donner : la ligne arrivera à chiffrer.");
+  assert.equal(mainOeuvreDUnPartenaire(p, 2).montant, null);
 });
 
 cas("un fournisseur de matériel n'est pas un partenaire de main d'œuvre", () => {

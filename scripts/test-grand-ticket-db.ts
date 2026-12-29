@@ -230,6 +230,7 @@ async function main() {
     fd.set("fichier", new File([new Uint8Array(await pdf.save())], "facture.pdf", { type: "application/pdf" }));
     const r = await deposerDevisRecuAction(fd);
     assert.ok(r.ok, r.ok ? "" : r.raison);
+    assert.ok("lecture" in r, "la facture a été prise pour une étiquette");
     assert.ok(r.lecture.ok, r.lecture.ok ? "" : `la facture n'a pas été lue : ${r.lecture.raison}`);
     const lu = r.lecture.devis;
     assert.deepEqual([lu.lignes.length, lu.totalHt, lu.totalTtc], [300, "3000.00", "3600.00"]);

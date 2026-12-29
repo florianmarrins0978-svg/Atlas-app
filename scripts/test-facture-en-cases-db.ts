@@ -7,7 +7,7 @@ import { creerEntreprise } from "../src/server/repositories/entreprises";
 import { creerChantier } from "../src/server/repositories/chantiers";
 import { creerClient } from "../src/server/repositories/clients";
 import { ajouterLignePrix, listerLignesPrix, modifierLignePrix, reprendreLesLignesPrix } from "../src/server/repositories/lignes-prix";
-import { ajouterPrixAchat, creerSociete, prixAchatCandidats } from "../src/server/repositories/fournisseurs-partenaires";
+import { ajouterPrixAchat, creerSociete, reglerMarge } from "../src/server/repositories/fournisseurs-partenaires";
 import { envoyerDevis, getOuCreerDevisBrouillon } from "../src/server/repositories/devis";
 import {
   delierLeForfaitDeLaFacture,
@@ -22,7 +22,8 @@ import {
 import { poserReglementRecu } from "../src/server/repositories/paiements-facture";
 import { formeQuiSImprime, reglerUnDocument, reprendreLeDevis, sesAllures, validerLesAllures } from "../src/server/repositories/allures-documents";
 import { lireObjet } from "../src/server/storage";
-import { ceQueLAchatLaisse, REFERENCE_AU_PLUS } from "../src/lib/prix-achat";
+import { REFERENCE_AU_PLUS } from "../src/lib/prix-achat";
+import { choisirUnPrix } from "./_prix-choisi";
 import { avecLaForme, avecLaFormeDuDevis } from "../src/lib/reglages-du-papier";
 import { formeDeLAppli, formeDeLaFacture, formeLue, lireForme, situationOrdinaire, type FormeEnCases } from "../src/lib/tableau-en-cases";
 import { fermerLimiteur } from "../src/server/rate-limit";
@@ -150,21 +151,18 @@ async function main() {
     l = await modifierLignePrix(ctx, ligne.id, { reference: "X".repeat(REFERENCE_AU_PLUS + 1) });
     assert.equal(l?.reference, "X".repeat(REFERENCE_AU_PLUS), "une référence plus longue que la case ne s'est pas bornée");
     // Celle d'un fournisseur vient avec son prix, et tombe avec lui.
+    await reglerMarge(ctx, "materiel", "1.30");
     const societe = await creerSociete(ctx, "fournisseur", "Négoce du Valois");
-    await ajouterPrixAchat(ctx, societe.id, { nom: "Goutteur", reference: "CL-25R", unite: "u", prixHt: "1.10", source: "Tapé" });
-    const goutteur = (await prixAchatCandidats(ctx)).find((c) => c.nom === "Goutteur")!;
-    l = await modifierLignePrix(ctx, ligne.id, { prixUnitaire: "1.50" }, ceQueLAchatLaisse(goutteur));
-    assert.equal(l?.reference, "CL-25R");
+    await ajouterPrixAchat(ctx, societe.id, { nom: "Goutteur", reference: "CL-25R", unite: "u", prixHt: "1.10", tauxTva: null, source: "Tapé" });
+    assert.equal((await choisirUnPrix(ctx, ligne.id, "Goutteur")).reference, "CL-25R");
     // Il la retouche sous le fournisseur, puis retape le prix : la mention tombe, sa référence reste.
     l = await modifierLignePrix(ctx, ligne.id, { reference: "CL-25R-B" });
     l = await modifierLignePrix(ctx, ligne.id, { prixUnitaire: "1.80" });
     assert.equal(l?.achatRetenu, null, "la mention du fournisseur est restée sous un prix retapé");
     assert.equal(l?.reference, "CL-25R-B", "un prix retapé a effacé la référence qu'il avait retouchée");
     // Un autre article choisi pose la sienne, ou aucune.
-    await ajouterPrixAchat(ctx, societe.id, { nom: "Bouchon", reference: null, unite: "u", prixHt: "0.20", source: "Tapé" });
-    const bouchon = (await prixAchatCandidats(ctx)).find((c) => c.nom === "Bouchon")!;
-    l = await modifierLignePrix(ctx, ligne.id, { prixUnitaire: "0.30" }, ceQueLAchatLaisse(bouchon));
-    assert.equal(l?.reference, null, "un article sans référence a gardé celle du précédent");
+    await ajouterPrixAchat(ctx, societe.id, { nom: "Bouchon", reference: null, unite: "u", prixHt: "0.20", tauxTva: null, source: "Tapé" });
+    assert.equal((await choisirUnPrix(ctx, ligne.id, "Bouchon")).reference, null, "un article sans référence a gardé celle du précédent");
   });
 
   // La seconde revue du 28 décembre 2026 : l'action des retouches dictées
@@ -197,10 +195,11 @@ async function main() {
     const vers = await creerChantier(ctx, { nom: "Cette année" });
     const tapee = await ajouterLignePrix(ctx, depuis.id, "Programmateur", "120.00");
     await modifierLignePrix(ctx, tapee.id, { reference: "PROG-6" });
+    await reglerMarge(ctx, "materiel", "1.30");
     const societe = await creerSociete(ctx, "fournisseur", "Négoce du Valois");
-    await ajouterPrixAchat(ctx, societe.id, { nom: "Goutteur", reference: "CL-25R", unite: "u", prixHt: "1.10", source: "Tapé" });
+    await ajouterPrixAchat(ctx, societe.id, { nom: "Goutteur", reference: "CL-25R", unite: "u", prixHt: "1.10", tauxTva: null, source: "Tapé" });
     const achetee = await ajouterLignePrix(ctx, depuis.id, "Goutteur", "0.00");
-    await modifierLignePrix(ctx, achetee.id, { prixUnitaire: "1.50" }, ceQueLAchatLaisse((await prixAchatCandidats(ctx)).find((c) => c.nom === "Goutteur")!));
+    await choisirUnPrix(ctx, achetee.id, "Goutteur");
     await reprendreLesLignesPrix(ctx, depuis.id, vers.id);
     const reprises = await listerLignesPrix(ctx, vers.id);
     assert.deepEqual(

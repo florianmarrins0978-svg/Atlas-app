@@ -4,6 +4,7 @@ import { listerHistoriquePrix } from "../../repositories/historique-prix";
 
 export const rechercherHistoriquePrix: Outil = {
   nom: "RechercherHistoriquePrix",
+  libelle: "Vos anciens prix",
   description:
     "Lit l'historique des prix réellement pratiqués par l'entreprise pour une prestation du catalogue " +
     "(jamais un prix inventé, jamais celui d'une autre société).",

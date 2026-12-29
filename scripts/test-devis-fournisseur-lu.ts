@@ -14,6 +14,7 @@ import {
   type DevisLu,
   typeDuFichierRecu,
 } from "../src/lib/devis-fournisseur-lu";
+import { tvaDuPrixEnMots, tvaQuiDemeure } from "../src/lib/prix-achat";
 import { lireTableau } from "../src/lib/import-tarifs";
 import { enEuros } from "../src/lib/euros";
 
@@ -42,12 +43,13 @@ test("les lignes lues, leur unité, et la remise de la ligne déduite", () => {
   assert.deepEqual(lu, {
     emetteur: null,
     lignes: [
-      { designation: "Turbine 3504", reference: "RA3504", quantite: "9", unite: "pièce", prixHt: "11.16" },
-      { designation: "Sac de ciment 35 kg", reference: null, quantite: "3", unite: "sac", prixHt: "8.00" },
+      { designation: "Turbine 3504", reference: "RA3504", quantite: "9", unite: "pièce", prixHt: "11.16", tauxTva: null },
+      { designation: "Sac de ciment 35 kg", reference: null, quantite: "3", unite: "sac", prixHt: "8.00", tauxTva: null },
     ],
     ecartees: 0,
     totalHt: null,
     totalTtc: null,
+    estUneEtiquette: false,
   });
 });
 
@@ -56,7 +58,7 @@ test("une ligne sans prix ou sans désignation est écartée, jamais complétée
     '{"lignes":[{"designation":"Coude","prix_unitaire_ht":null},{"designation":null,"prix_unitaire_ht":"3"},{"designation":"Té","prix_unitaire_ht":"abc"}]}',
     "fournisseur"
   );
-  assert.deepEqual(lu, { emetteur: null, lignes: [], ecartees: 3, totalHt: null, totalTtc: null });
+  assert.deepEqual(lu, { emetteur: null, lignes: [], ecartees: 3, totalHt: null, totalTtc: null, estUneEtiquette: false });
 });
 
 test("un devis lu « ml » garde ml, « m » garde m (sa demande du 20 novembre 2026)", () => {
@@ -102,17 +104,17 @@ test("un fichier Excel ou CSV donne ses lignes par la règle des tarifs", () => 
     "fournisseur"
   );
   assert.deepEqual(lu.lignes, [
-    { designation: "Ciment CEM II 35 kg", reference: null, quantite: null, unite: "sac", prixHt: "9.85" },
-    { designation: "Gravier 6/10", reference: null, quantite: null, unite: "palette", prixHt: "52.00" },
+    { designation: "Ciment CEM II 35 kg", reference: null, quantite: null, unite: "sac", prixHt: "9.85", tauxTva: null },
+    { designation: "Gravier 6/10", reference: null, quantite: null, unite: "palette", prixHt: "52.00", tauxTva: null },
   ]);
   assert.equal(lu.ecartees, 1, "la ligne de total, sans montant, est écartée et comptée");
   assert.deepEqual([lu.totalHt, lu.totalTtc], [null, null], "un tableur n'a pas de total qu'on sache désigner");
 });
 
 const connus = [
-  { id: "1", nom: "Sable 0/4 lavé", reference: "SAB04", unite: "sac", prixHt: "38.50" },
-  { id: "2", nom: "Bordure P1 grise", reference: null, unite: "pièce", prixHt: "4.20" },
-  { id: "3", nom: "Gravier", reference: null, unite: "palette", prixHt: "50.00" },
+  { id: "1", nom: "Sable 0/4 lavé", reference: "SAB04", unite: "sac", prixHt: "38.50", tauxTva: "20.00" },
+  { id: "2", nom: "Bordure P1 grise", reference: null, unite: "pièce", prixHt: "4.20", tauxTva: null },
+  { id: "3", nom: "Gravier", reference: null, unite: "palette", prixHt: "50.00", tauxTva: null },
 ];
 
 test("une ligne de facture retrouve son prix par la référence d'abord", () => {
@@ -128,6 +130,19 @@ test("sans référence, le même nom sans accents ni casse, dans la même unité
   assert.equal(detailDeLaLigneLue(null, r, "fournisseur"), "Prix inchangé");
   const moins = rapprocherDuPrix({ designation: "Gravier", reference: null, unite: "palette", prixHt: "48" }, connus);
   assert.equal(moins.etat, "moins cher");
+});
+
+// Sa question du 28 décembre 2026 : la TVA que l'appui écrira se lit avant lui,
+// sur la feuille du devis lu (`tvaQuiDemeure`, la règle de `quiRemplace`).
+test("la feuille du devis lu dit la TVA qu'il écrira : celle du devis, sinon celle du prix qu'il remplace", () => {
+  const tvaLue = (ligne: { designation: string; reference: string | null; unite: string; prixHt: string; tauxTva: string | null }) => {
+    const r = rapprocherDuPrix(ligne, connus);
+    return tvaDuPrixEnMots({ prixHt: ligne.prixHt, tauxTva: tvaQuiDemeure(ligne.tauxTva, r.etat === "nouveau" ? null : r.ancien.tauxTva) });
+  };
+  assert.equal(tvaLue({ designation: "Sable", reference: "SAB04", unite: "sac", prixHt: "41.20", tauxTva: null }), `${enEuros("49.44")} TTC`);
+  assert.equal(tvaLue({ designation: "Sable", reference: "SAB04", unite: "sac", prixHt: "41.20", tauxTva: "5.50" }), `${enEuros("43.47")} TTC`);
+  assert.equal(tvaLue({ designation: "Gravier", reference: null, unite: "palette", prixHt: "48", tauxTva: null }), "TVA à donner");
+  assert.equal(tvaLue({ designation: "Terreau", reference: null, unite: "sac", prixHt: "9", tauxTva: null }), "TVA à donner");
 });
 
 test("un sac et une palette du même produit sont deux prix", () => {
@@ -277,15 +292,36 @@ test("un devis en photo et le même en Excel donnent les mêmes prix", () => {
 });
 
 test("un devis de plusieurs pages se réunit : l'en-tête de la première, les totaux de la dernière", () => {
-  const page = (o: Partial<DevisLu>): DevisLu => ({ emetteur: null, lignes: [], ecartees: 0, totalHt: null, totalTtc: null, ...o });
-  const ligne = (designation: string) => ({ designation, reference: null, quantite: null, unite: "pièce", prixHt: "1.00" });
+  const page = (o: Partial<DevisLu>): DevisLu => ({ emetteur: null, lignes: [], ecartees: 0, totalHt: null, totalTtc: null, estUneEtiquette: false, ...o });
+  const ligne = (designation: string) => ({ designation, reference: null, quantite: null, unite: "pièce", prixHt: "1.00", tauxTva: null });
   const garnier = { nom: "Garnier", email: null, telephone: null };
   const r = reunirLesPages([
     page({ emetteur: garnier, lignes: [ligne("a")], totalHt: "100.00" }), // un report de bas de page
     page({ emetteur: { nom: "Garnier SAS", email: null, telephone: null }, lignes: [ligne("b")], ecartees: 2, totalHt: "300.00", totalTtc: "360.00" }),
     page({ ecartees: 1 }), // les conditions générales
   ]);
-  assert.deepEqual(r, { emetteur: garnier, lignes: [ligne("a"), ligne("b")], ecartees: 3, totalHt: "300.00", totalTtc: "360.00" });
+  assert.deepEqual(r, { emetteur: garnier, lignes: [ligne("a"), ligne("b")], ecartees: 3, totalHt: "300.00", totalTtc: "360.00", estUneEtiquette: false });
+});
+
+// Sa capture du 28 décembre 2026 : l'étiquette du photinia, importée depuis
+// sa photothèque, lue comme un devis et gardée sous « Devis » avec « 1 ligne
+// laissée de côté ». La lecture dit désormais qu'elle a vu une étiquette ; le
+// dépôt la passe au lecteur d'étiquette (`test-gestes-des-prix-db.ts`).
+test("une étiquette se dit étiquette, et seul un vrai « oui » du modèle le dit", () => {
+  const photinia = { designation: "Photinia x fraseri 'Red Robin' C10L 080/100", reference: "3760187452319", prix_unitaire_ht: null };
+  const lue = (o: Record<string, unknown>) => lireReponseDevisFournisseur(JSON.stringify({ lignes: [photinia], ...o }), "fournisseur");
+  assert.equal(lue({ etiquette: true })?.estUneEtiquette, true, "l'étiquette n'est pas reconnue");
+  // Une ligne de l'étiquette reste comptée comme avant : le plan d'arrosage,
+  // qui lit par la même règle, dit toujours ce qu'il a laissé.
+  assert.equal(lue({ etiquette: true })?.ecartees, 1);
+  for (const autre of [{}, { etiquette: false }, { etiquette: "true" }, { etiquette: 1 }, { etiquette: null }]) {
+    assert.equal(lue(autre)?.estUneEtiquette, false, `${JSON.stringify(autre)} fait d'un devis une étiquette`);
+  }
+  const page = (estUneEtiquette: boolean): DevisLu => ({ emetteur: null, lignes: [], ecartees: 1, totalHt: null, totalTtc: null, estUneEtiquette });
+  assert.equal(reunirLesPages([page(true)]).estUneEtiquette, true);
+  assert.equal(reunirLesPages([page(true), page(false)]).estUneEtiquette, false, "un devis dont une page ressemble à une étiquette ne se garderait pas");
+  assert.equal(reunirLesPages([]).estUneEtiquette, false, "aucune page lue passe pour une étiquette");
+  assert.equal(lignesDuTableau(lireTableau([["Désignation", "Prix"], ["Photinia", "24"]]), "fournisseur").estUneEtiquette, false);
 });
 
 // Sa capture du 26 décembre 2026 : l'étiquette d'un photinia, « PV Public
@@ -328,6 +364,30 @@ test("les lignes laissées de côté se disent avec toutes leurs causes, le doub
   assert.equal(tableur.ecartees, 3);
   assert.equal(ecarteesEnMots(tableur.ecartees, tableur.lignes.length), "3 lignes laissées de côté : sans nom, sans prix hors taxes ou en double.");
   assert.equal(ecarteesEnMots(1, 0), "1 ligne laissée de côté : sans nom ou sans prix hors taxes.");
+});
+
+// Sa question du 28 décembre 2026 : la TVA de chaque ligne est imprimée sur
+// son devis (5,5 % sur les sapins, 20 % sur les bûches). Elle se lit avec la
+// ligne ; un taux hors de ses taux, ou absent, ne se garde pas (`tauxDAchat`).
+test("le taux de chaque ligne se lit, et un taux qui n'est pas des siens reste à donner", () => {
+  const lu = lireReponseDevisFournisseur(
+    '{"lignes":[{"designation":"Nordmann 150/175","prix_unitaire_ht":"18,00","taux_tva":"5,5"},' +
+      '{"designation":"Bûches de chêne","prix_unitaire_ht":"2,50","taux_tva":"20 %"},' +
+      '{"designation":"Livraison","prix_unitaire_ht":"15","taux_tva":0},' +
+      '{"designation":"Pot","prix_unitaire_ht":"3","taux_tva":"55"},' +
+      '{"designation":"Sapin","prix_unitaire_ht":"26","taux_tva":null},' +
+      '{"designation":"Houx","prix_unitaire_ht":"4"}]}',
+    "fournisseur"
+  );
+  assert.deepEqual(
+    lu?.lignes.map((l) => l.tauxTva),
+    ["5.50", "20.00", "0.00", null, null, null]
+  );
+});
+
+test("un tableur ne porte pas de taux qu'on sache désigner : aucun n'est inventé", () => {
+  const lu = lignesDuTableau(lireTableau([["Désignation", "Prix"], ["Terreau", "9,80"]]), "fournisseur");
+  assert.deepEqual(lu.lignes.map((l) => l.tauxTva), [null]);
 });
 
 console.log(`\n${passed} test(s) réussi(s), ${failed} échoué(s).`);

@@ -75,6 +75,7 @@ export default function GrillesPrixClient({ initiales, grilles }: { initiales: C
   const [partis, setPartis] = useState<Set<string>>(new Set());
 
   const retraits = useRetraits({
+    nom: "cases",
     valider: async (id) => {
       const [quoi, axe, cle] = id.split(":");
       if (quoi === "travail") await retirerNatureAction(axe);

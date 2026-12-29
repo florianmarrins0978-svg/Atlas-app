@@ -1,5 +1,6 @@
 import { Decimal } from "decimal.js";
 import { chiffreCanonique } from "./chiffre-saisi";
+import { ttcAuTaux } from "./reduction-devis";
 import { lireUnMontantAuCentime } from "./montant-ecrivable";
 import { enEuros } from "./euros";
 import { duJourAuJourEnEntier, jourDeLettre, jourIso, jourLisible, MOIS_LONGS } from "./jour";
@@ -242,9 +243,7 @@ export function ligneDuPassage(
 export function ttcDuPassage(prestations: readonly PrestationContrat[], cle: string, tauxTva: string): string | null {
   const ligne = ligneDuPassage(prestations, cle, null);
   if (!ligne) return null;
-  const ht = new Decimal(ligne.prixUnitaireHt);
-  const tva = ht.times(new Decimal(chiffreCanonique(tauxTva) ?? "0")).dividedBy(100).toDecimalPlaces(2);
-  return ht.plus(tva).toFixed(2);
+  return ttcAuTaux(ligne.prixUnitaireHt, chiffreCanonique(tauxTva) ?? "0").toFixed(2);
 }
 
 /** Un passage à poser : sa prestation, son mois, et son rang dans le mois. */

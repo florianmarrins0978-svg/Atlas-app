@@ -16,6 +16,7 @@ import { jourIso } from "@/lib/jour";
  */
 export const lireRappels: Outil = {
   nom: "LireRappels",
+  libelle: "Rappels",
   description:
     "Lit ce qui attend un geste du patron : chantiers sans devis, devis sans réponse, chantiers terminés non " +
     "facturés, factures impayées (avec le reste dû en centimes). À utiliser pour « qu'est-ce que j'ai à " +

@@ -93,6 +93,7 @@ export default function ReglagesClient({
   // retrouve pas : c'est une valeur que le patron a saisie à la main, et rien
   // ne la reconstitue.
   const retraits = useRetraits({
+    nom: "tarifs",
     valider: async (id) => {
       await supprimerTarifAction(id);
       setTarifs((cur) => cur.filter((t) => t.id !== id));

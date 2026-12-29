@@ -45,7 +45,7 @@
 import type { Caracteristiques } from "./prestation-structuree";
 import { diametreLu, futLu, longueurHaieLue, tonnageLu } from "./mesures-arbre";
 import { lireCaracteristiques } from "./prestation-structuree";
-import { caracteristiqueDeLaQuantite } from "./natures-prestation";
+import { caracteristiqueDeLaQuantite, caracteristiqueDeLUnite, nature } from "./natures-prestation";
 
 export type MesureResolue =
   /** Une valeur sûre, et d'où elle vient. */
@@ -131,6 +131,30 @@ function lireSource(brut: unknown): { mesures: Caracteristiques; faitFoi: boolea
     ...lireCaracteristiques(s.caracteristiques),
   };
   return { mesures, faitFoi: s.corrigeParHumain === true };
+}
+
+/**
+ * La mesure qu'il a répondue à l'arrêt, dans l'unité de sa nature, devenue la
+ * quantité du travail : 25 ml de haie, 6 tonnes de grumes. `null` sans elle.
+ *
+ * **Le sens inverse de `caracteristiqueDeLaQuantite`, qui manquait** (vu le
+ * 28 décembre 2026, en refigeant la visite guidée). « Avant de chiffrer » lui
+ * demande « Quelle longueur ? » ; sa réponse se rangeait dans les mesures et
+ * n'atteignait que la grille. Son tarif « Taille de haie, 12 € le ml » se
+ * multipliait alors par 1 : la question posée, sa réponse jetée.
+ *
+ * Même priorité que pour le prix (`lireSource`) : sa réponse passe avant la
+ * quantité dictée. Une mesure qui n'est pas l'unité de la nature (le diamètre
+ * d'un arbre) fait un prix, jamais une quantité.
+ */
+export function quantiteDeLaMesure(
+  cleNature: string | null | undefined,
+  caracteristiques: unknown
+): { quantite: string; unite: string } | null {
+  const unite = nature(cleNature)?.uniteDeMesure;
+  const cle = unite ? caracteristiqueDeLUnite(unite) : null;
+  const valeur = cle ? lireCaracteristiques(caracteristiques)[cle] : undefined;
+  return unite && valeur !== undefined ? { quantite: String(valeur), unite } : null;
 }
 
 export type MesuresResolues = {

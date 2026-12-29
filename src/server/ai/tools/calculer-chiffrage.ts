@@ -4,6 +4,7 @@ import { chiffrerChantier } from "../../chiffrage/service";
 
 export const calculerChiffrage: Outil = {
   nom: "CalculerChiffrage",
+  libelle: "Chiffrage",
   description:
     "Calcule un chiffrage (coût estimé, marge, prix conseillé HT/TTC, avec variantes prudent/standard/premium) " +
     "pour le chantier courant, à partir de sa durée, de son équipe, des paramètres de l'entreprise et de " +

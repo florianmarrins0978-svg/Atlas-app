@@ -1,7 +1,7 @@
 import { and, asc, desc, eq, gt, inArray, isNotNull, isNull, or, sql } from "drizzle-orm";
 import Decimal from "decimal.js";
 import { withEntreprise } from "../db/with-entreprise";
-import { allureDesDocuments, attestationLue, formatNumeroDe, habillageDesReglages, reconfirmerLeSiret } from "./entreprises";
+import { allureDesDocuments, attestationLue, formatNumeroDe, habillageDesReglages, reconfirmerLeSiret, regimeDuCompte } from "./entreprises";
 import { reglagesARegler } from "./allures-documents";
 import type { TraceDocument } from "../pdf/document-commun";
 import { ecrireNumero, numeroDuDevisSurLePapier, repartChaqueAnnee } from "@/lib/numero-documents";
@@ -2005,12 +2005,7 @@ export async function majAutoliquidationFacture(
     }
 
     if (active) {
-      const [e] = await tx
-        .select({ regimeTva: entreprises.regimeTva })
-        .from(entreprises)
-        .where(eq(entreprises.id, ctx.entrepriseId))
-        .limit(1);
-      if (e?.regimeTva === "franchise") {
+      if ((await regimeDuCompte(tx, ctx.entrepriseId)) === "franchise") {
         return { ok: false, raison: "En franchise de TVA, vos factures sont déjà sans TVA." };
       }
       if (!estUneEntreprise(f.clientNom, f.clientCivilite)) {

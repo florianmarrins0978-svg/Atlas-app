@@ -4,6 +4,7 @@ import { rechercherCartes } from "../../repositories/mots-catalogue";
 
 export const rechercherPrestation: Outil = {
   nom: "RechercherPrestation",
+  libelle: "Catalogue des prestations",
   description:
     "Recherche les prestations correspondant à un mot-clé dans le vocabulaire partagé de Cause ET dans les mots " +
     "ajoutés par l'entreprise (ex. « sapin » peut correspondre à « Élagage »).",

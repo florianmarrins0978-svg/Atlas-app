@@ -87,7 +87,7 @@ async function retirer(devisId: string) {
 }
 
 async function taper(ctx: Ctx, societeId: string, nom: string, unite: string, prixHt: string) {
-  return (await ajouterPrixAchat(ctx, societeId, { nom, unite, prixHt, source: "Tapé le 27/12/2026" })).id;
+  return (await ajouterPrixAchat(ctx, societeId, { nom, unite, prixHt, tauxTva: null, source: "Tapé le 27/12/2026" })).id;
 }
 
 async function prixEnBase(ctx: Ctx, societeId: string): Promise<PrixEnBase[]> {

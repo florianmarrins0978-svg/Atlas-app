@@ -124,9 +124,9 @@ async function main() {
     // retrouvait plus ses sapins. Le mot de l'article seul, jamais sa taille ;
     // et rien de la main d'œuvre d'un partenaire.
     const gaec = await creerSociete(ctx, "fournisseur", "GAEC de la FONTAINE");
-    await ajouterPrixAchat(ctx, gaec.id, { nom: "NORDMAN COUPE 150/175", unite: "u", prixHt: "21.00", source: "Tapé" });
+    await ajouterPrixAchat(ctx, gaec.id, { nom: "NORDMAN COUPE 150/175", unite: "u", prixHt: "21.00", tauxTva: null, source: "Tapé" });
     const pilou = await creerSociete(ctx, "partenaire", "Pilou");
-    await ajouterPrixAchat(ctx, pilou.id, { nom: "Grutage lourd", unite: "h", prixHt: "90.00", source: "Tapé" });
+    await ajouterPrixAchat(ctx, pilou.id, { nom: "Grutage lourd", unite: "h", prixHt: "90.00", tauxTva: null, source: "Tapé" });
     const avecSesAchats = await indicePourDictee(ctx);
     assert.match(avecSesAchats, /\bNordman\b/, "l'article de son fournisseur n'arrive pas au transcripteur");
     assert.doesNotMatch(avecSesAchats, /150\/175|COUPE/, "la taille de l'article prend la place de ses mots");

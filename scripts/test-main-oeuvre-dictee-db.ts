@@ -413,8 +413,8 @@ async function main() {
     const durand = await creerSociete(A, "partenaire", "Élagage Durand");
     await reglerMargeSociete(A, durand.id, "1.35");
     const morel = await creerSociete(A, "partenaire", "Terrassement Morel");
-    const journee = await ajouterPrixAchat(A, durand.id, { nom: "Démontage sur corde", unite: "journée", prixHt: "450", source: "essai" });
-    const heure = await ajouterPrixAchat(A, morel.id, { nom: "Mini-pelle avec chauffeur", unite: "heure", prixHt: "60", source: "essai" });
+    const journee = await ajouterPrixAchat(A, durand.id, { nom: "Démontage sur corde", unite: "journée", prixHt: "450", tauxTva: null, source: "essai" });
+    const heure = await ajouterPrixAchat(A, morel.id, { nom: "Mini-pelle avec chauffeur", unite: "heure", prixHt: "60", tauxTva: null, source: "essai" });
     return { journee, heure };
   };
 
@@ -529,7 +529,7 @@ async function main() {
   await test("son cas par la dictée : 350 € la journée, 2 jours, 2 hommes, 20 % tapés font 4 jours à 420 €", async () => {
     const A = await sonEntreprise("partenaire-gars-marge");
     const societe = await creerSociete(A, "partenaire", "Paysages Leroy");
-    const journee = await ajouterPrixAchat(A, societe.id, { nom: "Ouvrier paysagiste", unite: "journée", prixHt: "350", source: "essai" });
+    const journee = await ajouterPrixAchat(A, societe.id, { nom: "Ouvrier paysagiste", unite: "journée", prixHt: "350", tauxTva: null, source: "essai" });
     const c = await chantierDicte(A, {
       prestations: [{ ...base, libelle: "Taille de haie de laurier", nature: "haie", quantite: "20", unite: "ml" }],
       dureePrevue: "2 jours",
@@ -757,7 +757,7 @@ async function main() {
     const A = await sonEntreprise("quantite");
     await reglerMarge(A, "materiel", "1.20");
     const fournisseur = await creerSociete(A, "fournisseur", "Terres du Val");
-    await ajouterPrixAchat(A, fournisseur.id, { nom: "Terre végétale", unite: "m3", prixHt: "30", source: "essai" });
+    await ajouterPrixAchat(A, fournisseur.id, { nom: "Terre végétale", unite: "m3", prixHt: "30", tauxTva: null, source: "essai" });
     const c = await chantierDicte(A, {
       prestations: [{ ...base, libelle: "Terre végétale", quantite: "2,5", unite: "m3" }],
     });
@@ -804,7 +804,7 @@ async function main() {
     const A = await sonEntreprise("quatre-sacs");
     await reglerMarge(A, "materiel", "1.25");
     const fournisseur = await creerSociete(A, "fournisseur", "Négoce du Val");
-    await ajouterPrixAchat(A, fournisseur.id, { nom: "Sac de ciment", unite: "u", prixHt: "8", source: "essai" });
+    await ajouterPrixAchat(A, fournisseur.id, { nom: "Sac de ciment", unite: "u", prixHt: "8", tauxTva: null, source: "essai" });
     // Dans le matériel, là où la dictée le range : son libellé est sa seule
     // quantité (`completerParSesAchats`). Une ligne de travail porte la sienne.
     const c = await chantierDicte(A, { materiel: [{ ...base, libelle: "Quatre sacs de ciment" }] });

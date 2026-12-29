@@ -7,7 +7,8 @@ import { tarifAvecSonHomme } from "./main-oeuvre-dictee";
 import { enEuros, memeValeur } from "./euros";
 import { nombreDicte } from "./prestation-structuree";
 import { jourNumerique } from "./jour";
-import { tauxLisible } from "./reduction-devis";
+import { tauxLisible, tauxTvaValide, ttcAuTaux, TAUX_USUELS } from "./reduction-devis";
+import { TAUX_SANS_TVA } from "./autoliquidation";
 import { champDuModele } from "./json-du-modele";
 import { enCapitale } from "./capitale";
 
@@ -116,6 +117,15 @@ export function nomDuPrix(brut: unknown): string | null {
 export const REFERENCE_AU_PLUS = 60;
 
 /**
+ * Le nom d'une société (fournisseur, partenaire) ou d'un document reçu, tel
+ * qu'il se range : une ligne, 120 signes au plus, par la même règle. `null` :
+ * rien d'écrit. Tapé sur la fiche, relu d'une étiquette ou d'un ticket.
+ */
+export function nomDeLaSociete(brut: unknown): string | null {
+  return champDuModele(brut, 120);
+}
+
+/**
  * Sa référence (le code de l'article, ou le code-barres), par la même règle :
  * 60 signes au plus, `null` si rien n'est écrit. Lue sur un devis, sur une
  * étiquette, renvoyée par l'écran, ou tapée dans la case « Réf. » d'une ligne
@@ -151,10 +161,159 @@ export function prixDAchatEnMots(p: { prixHt: string; unite: string }): string {
  * « Matériaux Garnier, 8,90 € HT le sac » : ce qui reste écrit sous une ligne
  * chiffrée depuis un prix d'achat, pour lui seul (sa planche du 20 novembre
  * 2026, `appli/le-prix-d-une-piece.html`). L'écran l'écrit au toucher, le
- * serveur le recopie en base : la même phrase des deux côtés.
+ * serveur le recopie en base : la même phrase des deux côtés. **Elle dit ce
+ * qui a chiffré la ligne** (`coutDAchat`) : « 18,99 € TTC » en franchise.
  */
-export function achatRetenuEnMots(c: { societeNom: string; prixHt: string; unite: string }): string {
-  return `${c.societeNom}, ${prixDAchatEnMots(c)}`;
+export function achatRetenuEnMots(c: { societeNom: string; cout: CoutDAchat; unite: string }): string {
+  return `${c.societeNom}, ${coutEnMots(c.cout)} ${ARTICLE_DE_L_UNITE[c.unite] ?? `le ${c.unite}`}`;
+}
+
+// ── La TVA d'un prix d'achat : sa question du 28 décembre 2026 ──────────────
+//
+// *« je me demande si on peux pas noter aussi la tva que je vais payer qlq
+// part ? »*, puis *« il faut noter prendre le prix ttc lappli prend le prix
+// ht »*. Sa planche (`appli/soignee/tva-du-prix-d-achat.html`), qu'il a fait
+// coder : le hors taxes, puis ce qu'il paie TVA comprise ; la TVA de chaque
+// ligne se lit sur le devis, et se donne d'un toucher quand rien ne l'imprime.
+
+/**
+ * Les taux d'un prix d'achat, dans l'ordre de ses pastilles : 5,5, 10 et 20 %,
+ * puis « Sans TVA » (un fournisseur en franchise, une sous-traitance
+ * autoliquidée). Les taux français usuels du devis (`TAUX_USUELS`), du plus bas
+ * au plus haut : une seule liste.
+ */
+export const TAUX_D_ACHAT: readonly string[] = [
+  ...TAUX_USUELS.filter((t) => t !== TAUX_SANS_TVA).sort((a, b) => new Decimal(a).comparedTo(b)),
+  TAUX_SANS_TVA,
+];
+
+/**
+ * Le taux d'un prix d'achat, lu sur un devis ou touché sur une pastille, ou
+ * `null`. **Un taux hors de la liste ne se garde pas** : un « 55 » lu pour
+ * « 5,5 » ferait payer dix fois sa TVA, et la ligne dit alors « TVA à
+ * donner ». Le signe « % » et les espaces d'un taux imprimé ne comptent pas.
+ */
+export function tauxDAchat(brut: unknown): string | null {
+  const t = brut === null || brut === undefined ? null : tauxTvaValide(String(brut).replace(/[\s%]/g, ""));
+  return t !== null && TAUX_D_ACHAT.includes(t) ? t : null;
+}
+
+/** Ce qu'une pastille de TVA dit : « 5,5 % », « Sans TVA ». */
+export function pastilleDeTva(taux: string): string {
+  return new Decimal(taux).isZero() ? "Sans TVA" : `${tauxLisible(taux)} %`;
+}
+
+/** Le refus d'un taux qui n'est pas l'une de ses pastilles (une requête forgée). */
+export const TVA_A_CHOISIR = "Choisissez sa TVA : 5,5, 10 ou 20 %, ou sans TVA.";
+
+/** Ce que l'achat coûte, et ce que ce montant comprend. */
+export type CoutDAchat = { montant: string; taxe: "HT" | "TTC" | "sans TVA" };
+
+/**
+ * CE QUE L'ACHAT LUI COÛTE, À L'UNITÉ : ce qui se multiplie par sa marge.
+ *
+ * **Selon son réglage « Votre TVA »** (Mon entreprise), jamais selon son cas
+ * (`CLAUDE.md` §3). Une entreprise soumise à la TVA récupère celle qu'elle
+ * paie : son coût est le hors taxes. En franchise, elle ne la récupère pas :
+ * c'est le TTC qu'elle paie et qui lui coûte.
+ *
+ * **En franchise, un prix dont la TVA n'est pas connue ne coûte rien de
+ * connu** (`null`) : sa réponse « La À » du 28 décembre 2026, la ligne de son
+ * devis reste à chiffrer jusqu'à ce qu'il la donne. Le hors taxes la
+ * chiffrerait trop bas, sans le dire.
+ */
+export function coutDAchat(
+  p: { prixHt: string; tauxTva: string | null },
+  regimeTva: "assujettie" | "franchise"
+): CoutDAchat | null {
+  if (regimeTva !== "franchise") return { montant: new Decimal(p.prixHt).toFixed(2), taxe: "HT" };
+  if (p.tauxTva === null) return null;
+  if (new Decimal(p.tauxTva).isZero()) return { montant: new Decimal(p.prixHt).toFixed(2), taxe: "sans TVA" };
+  return { montant: ttcAuTaux(p.prixHt, p.tauxTva).toFixed(2), taxe: "TTC" };
+}
+
+/**
+ * LE MONTANT QU'UN PRIX D'ACHAT DIT : ce qu'il lui coûte (`coutDAchat`) ; en
+ * franchise, sa TVA à donner, le hors taxes pour ce qu'il est, qui ne chiffre
+ * rien. La seule règle de ce qu'un prix d'achat montre, en mots sous la ligne
+ * comme dans une phrase de chiffrage (la revue de la batterie commune du
+ * 29 décembre 2026 : l'écran du devis l'écrivait aussi, à côté).
+ */
+export function montantQuIlDit(c: { prixHt: string; cout: CoutDAchat | null }): CoutDAchat {
+  return c.cout === null ? { montant: c.prixHt, taxe: "HT" } : c.cout;
+}
+
+/** « 18,99 € TTC », « 8,00 € HT », « 24,00 € sans TVA ». */
+export function coutEnMots(cout: CoutDAchat): string {
+  return `${enEuros(cout.montant)} ${cout.taxe}`;
+}
+
+/**
+ * Le montant d'un achat dans une phrase de chiffrage, et le mot qui le suit :
+ * rien après le hors taxes de qui récupère la TVA (la phrase d'avant, telle
+ * quelle), « TTC » ou « sans TVA » en franchise, et « HT » quand la TVA est à
+ * donner.
+ */
+export function montantDAchat(c: { prixHt: string; cout: CoutDAchat | null }): { montant: string; apres: string } {
+  const { montant, taxe } = montantQuIlDit(c);
+  return { montant, apres: c.cout !== null && c.cout.taxe === "HT" ? "" : ` ${taxe}` };
+}
+
+/** Ce qu'un prix sans taux connu dit, partout où il se montre. */
+export const TVA_A_DONNER = "TVA à donner";
+
+/**
+ * Sous le prix d'une fiche, à côté de son hors taxes : ce qu'il paie, quel que
+ * soit son réglage (sa planche : *« le prix ht puis le prix avec la tva que je
+ * vais payer »*).
+ */
+export function tvaDuPrixEnMots(p: { prixHt: string; tauxTva: string | null }): string {
+  if (p.tauxTva === null) return TVA_A_DONNER;
+  if (new Decimal(p.tauxTva).isZero()) return "sans TVA";
+  return `${enEuros(ttcAuTaux(p.prixHt, p.tauxTva).toFixed(2))} TTC`;
+}
+
+/**
+ * **Un geste qui ne dit pas la TVA ne la défait pas** : un devis qui ne
+ * l'imprime pas, une étiquette ou un prix touché sans pastille. Elle est celle
+ * de la pièce chez ce fournisseur, donnée une fois (sa planche du 28 décembre
+ * 2026). Le serveur l'écrit (`quiRemplace`), la feuille du devis lu la montre
+ * avant son appui.
+ */
+export function tvaQuiDemeure(dite: string | null, celleDuPrix: string | null): string | null {
+  return dite ?? celleDuPrix;
+}
+
+/** « , TVA 5,5 % » : ce que la source d'un prix ajoute quand il en a une. */
+export function tvaDeLaSource(tauxTva: string | null): string {
+  return tauxTva === null || new Decimal(tauxTva).isZero() ? "" : `, TVA ${tauxLisible(tauxTva)} %`;
+}
+
+/**
+ * Sous la case d'une feuille de prix, ce qu'il paiera : *« Vous payez
+ * 25,32 € TTC, TVA 5,5 % comprise. »* ; sans taux choisi, ce qu'il reste à
+ * faire. `prixHt` : ce que la case lit, `null` quand elle ne lit rien.
+ */
+export function ceQuIlPaieraEnMots(prixHt: string | null, tauxTva: string | null): string {
+  if (tauxTva === null) return "Sa TVA, imprimée sur la facture : un toucher.";
+  if (prixHt === null) return "";
+  if (new Decimal(tauxTva).isZero()) return `Sans TVA : vous payez ${enEuros(prixHt)}.`;
+  return `Vous payez ${enEuros(ttcAuTaux(prixHt, tauxTva).toFixed(2))} TTC, TVA ${tauxLisible(tauxTva)} % comprise.`;
+}
+
+/** Ce qui empêche un prix d'achat de chiffrer une ligne : sa marge, ou en franchise sa TVA. */
+export type CeQuiManque = "marge" | "tva";
+
+/**
+ * Le refus d'un prix d'achat choisi sous une ligne qu'il ne peut pas chiffrer.
+ * Écrit une fois pour l'écran qui le pose tout de suite et le serveur qui le
+ * relit : les deux le recopiaient chacun.
+ */
+export function ceQuiManqueEnMots(manque: CeQuiManque, rubrique: RubriqueAchat): string {
+  if (manque === "tva") return "La TVA de ce prix est à donner, dans Ce que je paie.";
+  return rubrique === "partenaire"
+    ? "Votre marge sur la main d’œuvre est à donner, dans Ce que je paie."
+    : "Votre marge sur le matériel est à donner, dans Ce que je paie.";
 }
 
 /**
@@ -164,9 +323,11 @@ export function achatRetenuEnMots(c: { societeNom: string; prixHt: string; unite
  * un prix retapé ôte la mention du fournisseur et garde la référence, qui nomme
  * l'article et non d'où vient son prix (`lignes-prix.ts`, depuis le
  * 28 décembre 2026). Une référence vide ne se recopie pas : la case reste
- * vide.
+ * vide. Les mots disent ce qu'il paie (`coutDAchat`) : un prix dont la TVA
+ * est à donner, en franchise, ne chiffre rien et ne laisse rien
+ * (`prixDepuisAchat`, seul à l'appeler pour une ligne).
  */
-export function ceQueLAchatLaisse(c: { societeNom: string; prixHt: string; unite: string; reference: string | null }): {
+export function ceQueLAchatLaisse(c: { societeNom: string; cout: CoutDAchat; unite: string; reference: string | null }): {
   achatRetenu: string;
   reference: string | null;
 } {
@@ -310,6 +471,14 @@ export type PrixAchatCandidat = {
   reference: string | null;
   unite: string;
   prixHt: string;
+  /** Sa TVA (« 5.50 », « 0.00 » sans TVA) ; `null`, elle est à donner (migration 0276). */
+  tauxTva: string | null;
+  /**
+   * Ce qu'il lui coûte, selon son réglage de TVA (`coutDAchat`), posé par qui
+   * lit ses prix en base : le chiffrage ne lit que lui. `null` : en franchise,
+   * sa TVA est à donner.
+   */
+  cout: CoutDAchat | null;
   /** « 12/10/2026 ». */
   releveLe: string;
   societeNom: string;
@@ -386,19 +555,30 @@ export function prixAchatsProposes<T extends PrixAchatCandidat>(texte: string, c
     const article = articleDuPrix(c.nom);
     return article !== null && dictes.has(motsDe(article)[0]);
   });
+  // Le moins cher selon ce qu'il paie (`coutDAchat`) : en franchise, 9,80 € à
+  // 5,5 % coûte moins que 8,90 € à 20 %. Un prix dont la TVA est à donner ne
+  // se compare pas : il passe après, toujours proposé, jamais choisi d'office.
+  const cout = (c: T) => (c.cout === null ? null : new Decimal(c.cout.montant));
   return lesMieuxNommees(texte, nommes, (c) => `${c.nom} ${c.societeNom}`)
-    .map((c, rang) => ({ c, rang }))
-    .sort((a, b) => new Decimal(a.c.prixHt).comparedTo(b.c.prixHt) || a.rang - b.rang)
+    .map((c, rang) => ({ c, rang, cout: cout(c) }))
+    .sort((a, b) => {
+      if (a.cout === null || b.cout === null) return (a.cout === null ? 1 : 0) - (b.cout === null ? 1 : 0) || a.rang - b.rang;
+      return a.cout.comparedTo(b.cout) || a.rang - b.rang;
+    })
     .map((x) => x.c);
 }
 
-export type PrixDepuisAchat = {
-  /** `null` : pas de marge donnée, la ligne reste à chiffrer. */
-  venteHt: string | null;
-  achatHt: string;
-  quantite: number;
-  source: string;
-};
+export type PrixDepuisAchat = { quantite: number; source: string } & (
+  | {
+      venteHt: string;
+      manque: null;
+      /** Ce qui reste écrit sous la ligne qu'il chiffre, et la référence de l'article (`ceQueLAchatLaisse`). */
+      achatRetenu: string;
+      reference: string | null;
+    }
+  /** La marge ou, en franchise, la TVA du prix est à donner : la ligne reste à chiffrer, jamais à zéro. */
+  | { venteHt: null; manque: CeQuiManque; achatRetenu: null; reference: null }
+);
 
 /**
  * Prix d'achat × quantité × marge, et la phrase qui dit d'où il vient. Sans
@@ -421,9 +601,12 @@ export function prixDepuisAchat(
 ): PrixDepuisAchat {
   const generale = c.rubrique === "partenaire" ? marges.mainOeuvre : marges.materiel;
   const marge = margeQuiVaut(c.margePropre, generale);
-  const achat = new Decimal(c.prixHt).times(quantite);
-  const vente = marge === null ? null : venteAvecMarge(achat, marge);
-  const euros = (d: Decimal) => `${virgule(d.toFixed(2))} €`;
+  // Ce qu'il paie (`coutDAchat`) ; sans TVA connue en franchise, le hors
+  // taxes se dit pour ce qu'il est, et ne chiffre rien (`montantDAchat`).
+  const cout = c.cout;
+  const { montant, apres } = montantDAchat(c);
+  const achat = new Decimal(montant).times(quantite);
+  const euros = (d: Decimal) => `${virgule(d.toFixed(2))} €${apres}`;
   const debut =
     c.rubrique === "partenaire"
       ? `Main d’œuvre de ${c.societeNom} : ${euros(achat)} le ${c.releveLe}`
@@ -433,12 +616,17 @@ export function prixDepuisAchat(
       ? c.rubrique === "partenaire"
         ? ". Donnez votre marge sur la main d’œuvre."
         : ". Donnez votre marge sur le matériel."
-      : margeEnMots(marge) === "sans marge"
-        ? ", sans marge."
-        : `, plus ${margeEnMots(marge)}${
-            c.margePropre !== null ? ", sa marge à part." : c.rubrique === "partenaire" ? ", votre marge sur la main d’œuvre." : ", votre marge sur le matériel."
-          }`;
-  return { venteHt: vente, achatHt: achat.toFixed(2), quantite, source: debut + fin };
+      : cout === null
+        ? ". Donnez la TVA de ce prix, dans Ce que je paie."
+        : margeEnMots(marge) === "sans marge"
+          ? ", sans marge."
+          : `, plus ${margeEnMots(marge)}${
+              c.margePropre !== null ? ", sa marge à part." : c.rubrique === "partenaire" ? ", votre marge sur la main d’œuvre." : ", votre marge sur le matériel."
+            }`;
+  const source = debut + fin;
+  if (marge === null) return { venteHt: null, quantite, source, manque: "marge", achatRetenu: null, reference: null };
+  if (cout === null) return { venteHt: null, quantite, source, manque: "tva", achatRetenu: null, reference: null };
+  return { venteHt: venteAvecMarge(achat, marge), quantite, source, manque: null, ...ceQueLAchatLaisse({ ...c, cout }) };
 }
 
 // ── L'ordre des prix d'une ligne dictée : « le A », 19 octobre 2026 ──────────
@@ -561,7 +749,7 @@ export function prixDUneLigneDictee(
     unite: achat.unite,
     prixUnitaire: p.venteHt === null ? "0" : new Decimal(p.venteHt).div(q).toDecimalPlaces(2).toFixed(2),
     detail: `${achat.nom} : ${p.source}`,
-    ...(p.venteHt === null ? {} : ceQueLAchatLaisse(achat)),
+    ...(p.venteHt === null ? {} : { achatRetenu: p.achatRetenu, reference: p.reference }),
   };
 }
 
@@ -616,6 +804,33 @@ function premierPrixGarde(remplaceId: string | null, maillons: ReadonlyMap<strin
 export function prixQuiRevient(remplaceId: string | null, maillons: ReadonlyMap<string, MaillonDePrix>): string | null {
   const m = premierPrixGarde(remplaceId, maillons);
   return m && m.retire ? m.id : null;
+}
+
+/**
+ * Le prix qui tient aujourd'hui la place d'un autre : lui-même s'il est encore
+ * là, sinon le prix encore là de sa famille, celle des remplacements où il
+ * entre (ce qu'il a remplacé, ce qui l'a remplacé, de proche en proche).
+ * `null` : plus aucun, il a été retiré à la main.
+ *
+ * Trouvé le 28 décembre 2026 : un devis pris pendant une hausse lisait le prix
+ * d'avant la hausse, le trouvait remplacé, et s'ajoutait à côté du prix
+ * augmenté ; deux prix pour la pièce. La famille entière, pas seulement ses
+ * descendants : un devis retiré entre-temps rend un prix plus ancien
+ * (`prixQuiRevient`), et c'est lui qui tient la place.
+ */
+export function prixQuiTientSaPlace(id: string, maillons: ReadonlyMap<string, MaillonDePrix>): string | null {
+  const proches = new Map<string, string[]>();
+  for (const m of maillons.values()) {
+    if (!m.remplaceId || !maillons.has(m.remplaceId)) continue;
+    proches.set(m.id, [...(proches.get(m.id) ?? []), m.remplaceId]);
+    proches.set(m.remplaceId, [...(proches.get(m.remplaceId) ?? []), m.id]);
+  }
+  const vus = new Set<string>([id]);
+  for (const cible of vus) {
+    if (maillons.get(cible)?.retire === false) return cible;
+    for (const voisin of proches.get(cible) ?? []) vus.add(voisin);
+  }
+  return null;
 }
 
 /**

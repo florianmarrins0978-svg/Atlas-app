@@ -85,3 +85,20 @@ export const outilsDisponibles: Outil[] = [
 export function getOutil(nom: string): Outil | undefined {
   return outilsDisponibles.find((o) => o.nom === nom);
 }
+
+/**
+ * Ce que le patron lit sous « Sources » : le libellé de chaque outil servi, une
+ * fois. La réponse garde les noms (les suites les lisent) ; l'écran reçoit ceci.
+ * Un nom hors du registre ne peut pas venir de l'assistant, qui n'appelle que lui.
+ */
+export function libellesDesSources(noms: string[]): string[] {
+  return [
+    ...new Set(
+      noms.map((nom) => {
+        const outil = getOutil(nom);
+        if (!outil) throw new Error(`Source hors du registre des outils : ${nom}`);
+        return outil.libelle;
+      })
+    ),
+  ];
+}

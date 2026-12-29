@@ -36,10 +36,18 @@ import { chiffreLisible } from "@/lib/chiffre-saisi";
  * fournisseur) : toucher une ligne ouvre la même grande case, en euros
  * (`signe`), et augmenter tous ses prix, la même case en pour cent. Une
  * seconde feuille pour le même geste aurait divergé au premier ajustement.
+ *
+ * **Et la TVA de ce prix** (sa planche du 28 décembre 2026,
+ * `appli/soignee/tva-du-prix-d-achat.html`) : ses pastilles sous la case, et
+ * ce qu'il paiera dessous. La feuille garde le taux touché et le rend au geste
+ * (`onValider`) ; ce que chaque pastille dit et ce que le prix coûtera, c'est
+ * l'écran qui le lui donne (`tva`).
  */
 
 type Props = {
   ouverte: boolean;
+  /** Une ligne au-dessus du titre, quand le geste a besoin d'être situé (« Chez Ferme des Coteaux »). */
+  surtitre?: string;
   titre: string;
   /** Une ligne sous le titre, quand le chiffre a besoin d'être situé (« Son prix hors taxes, par sac »). */
   sousTitre?: string | null;
@@ -71,9 +79,20 @@ type Props = {
    * Un second geste avec le même chiffre, sous le premier : l'étiquette lue en
    * pépinière s'ajoute pour viser la suivante, ou s'ajoute et la tournée finit.
    */
-  autre?: { bouton: string; repere: string; onValider: (taux: string) => void };
+  autre?: { bouton: string; repere: string; onValider: (taux: string, tva: string | null) => void };
+  /**
+   * La TVA d'un prix, à toucher sous sa case. `initiale` : celle du prix
+   * touché, ou la dernière choisie pour une étiquette ; `null`, aucune.
+   */
+  tva?: {
+    initiale: string | null;
+    pastilles: readonly string[];
+    enMots: (taux: string) => string;
+    /** Ce qu'il paiera, d'après la case (`null` quand elle ne lit rien) et la pastille touchée. */
+    ceQuIlPaiera: (prix: string | null, tva: string | null) => string;
+  };
   repere: string;
-  onValider: (taux: string, mot: string | null) => void;
+  onValider: (taux: string, mot: string | null, tva: string | null) => void;
   onFermer: () => void;
 };
 
@@ -100,6 +119,7 @@ function ContenuDeLaFeuille(props: Props) {
   const [motManque, setMotManque] = useState(false);
   const motRef = useRef<HTMLInputElement>(null);
   const motLu = props.mot ? props.mot.lire(motSaisi) : null;
+  const [tva, setTva] = useState<string | null>(props.tva?.initiale ?? null);
 
   const lecture = props.lire(saisie);
   const taux = "valeur" in lecture ? lecture.valeur : null;
@@ -108,6 +128,11 @@ function ContenuDeLaFeuille(props: Props) {
 
   return (
     <div data-atlas={props.repere}>
+      {props.surtitre && (
+        <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.24em]" style={{ color: colors.orTexte }} data-atlas={`${props.repere}-chez`}>
+          {props.surtitre}
+        </p>
+      )}
       <p
         className={`${props.sousTitre ? "" : "mb-4 "}text-[26px] leading-tight`}
         style={{ fontFamily: font.display, color: colors.ink }}
@@ -164,6 +189,45 @@ function ContenuDeLaFeuille(props: Props) {
         >
           {refus}
         </p>
+      )}
+
+      {props.tva && (
+        <div data-atlas={`${props.repere}-tva`}>
+          <p className="mt-4 text-[14.5px]" style={{ color: colors.inkSoft }}>
+            Sa TVA
+          </p>
+          <div className="mt-1.5 flex flex-wrap gap-2.5">
+            {props.tva.pastilles.map((t) => {
+              const choisi = tva !== null && Number(tva) === Number(t);
+              return (
+                <button
+                  key={t}
+                  type="button"
+                  aria-pressed={choisi}
+                  onClick={() => {
+                    setTva(t);
+                    caseRef.current?.blur();
+                  }}
+                  data-atlas="pastille-tva"
+                  className="min-h-[44px] rounded-full px-4 text-[15px] font-semibold"
+                  style={{
+                    color: colors.ink,
+                    boxShadow: `inset 0 0 0 ${choisi ? 2 : 1.5}px ${choisi ? colors.ink : colors.line}`,
+                  }}
+                >
+                  {props.tva?.enMots(t)}
+                </button>
+              );
+            })}
+          </div>
+          <p
+            className="mt-3 text-[15.5px] font-semibold"
+            style={{ color: tva === null ? colors.orTexte : colors.ink, fontVariantNumeric: "tabular-nums lining-nums" }}
+            data-atlas={`${props.repere}-ttc`}
+          >
+            {props.tva.ceQuIlPaiera(taux, tva)}
+          </p>
+        </div>
       )}
 
       {props.raccourcis.length > 0 && (
@@ -280,7 +344,7 @@ function ContenuDeLaFeuille(props: Props) {
               motRef.current?.focus();
               return;
             }
-            props.onValider(taux, motLu);
+            props.onValider(taux, motLu, tva);
           }}
           repere={`${props.repere}-valider`}
           pleineLargeur
@@ -293,7 +357,7 @@ function ContenuDeLaFeuille(props: Props) {
               secondaire
               disabled={taux === null}
               onClick={() => {
-                if (taux !== null) props.autre?.onValider(taux);
+                if (taux !== null) props.autre?.onValider(taux, tva);
               }}
               repere={props.autre.repere}
               pleineLargeur

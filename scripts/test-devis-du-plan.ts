@@ -18,7 +18,7 @@ function test(nom: string, fn: () => void) {
   }
 }
 
-const lu = (designation: string, reference: string | null, quantite: string | null, unite = "pièce") => ({ designation, reference, quantite, unite, prixHt: "1.00" });
+const lu = (designation: string, reference: string | null, quantite: string | null, unite = "pièce") => ({ designation, reference, quantite, unite, prixHt: "1.00", tauxTva: null });
 
 test("par référence, sinon une ligne « pas dans le catalogue », jamais devinée", () => {
   const r = reconnaitreLeDevis([

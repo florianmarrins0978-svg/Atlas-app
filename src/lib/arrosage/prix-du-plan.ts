@@ -1,5 +1,5 @@
 import { normaliserPourRecherche } from "../recherche-client";
-import { auMetreLineaire } from "../prix-achat";
+import { auMetreLineaire, type CoutDAchat } from "../prix-achat";
 import type { TableDePrix } from "./prix-de-la-liste";
 import { jourNumerique } from "../jour";
 
@@ -28,7 +28,12 @@ export type PrixAchatDuFournisseur = {
   societeNom: string;
   reference: string | null;
   nom: string;
-  prixHt: string;
+  /**
+   * Ce que la pièce lui coûte (`coutDAchat`) : le hors taxes s'il récupère la
+   * TVA, en franchise ce qu'il paie ; `null`, en franchise, quand la TVA du
+   * prix est à donner.
+   */
+  cout: CoutDAchat | null;
   /** « m » : un prix au mètre, qui ne vaut que pour une longueur. */
   unite: string;
   /** AAAA-MM-JJ. */
@@ -41,7 +46,7 @@ export type FournisseurDuPlan = {
   id: string;
   nom: string;
   /** Le prix unitaire de chaque pièce du plan qu'il vend, par clé du catalogue. */
-  prix: Record<string, { prixHt: string; releveLe: string }>;
+  prix: Record<string, { cout: CoutDAchat | null; releveLe: string }>;
 };
 
 const refPropre = (r: string | null | undefined) => (r ?? "").toUpperCase().replace(/[\s.\-_/]/g, "");
@@ -66,7 +71,7 @@ export function prixDesFournisseurs(
           (parRef && refPropre(a.reference) ? refPropre(a.reference) === parRef : normaliserPourRecherche(a.nom) === nom)
       );
       const recent = trouves.reduce<PrixAchatDuFournisseur | null>((m, a) => (m === null || a.releveLe > m.releveLe ? a : m), null);
-      if (recent) prix[p.ref] = { prixHt: recent.prixHt, releveLe: recent.releveLe };
+      if (recent) prix[p.ref] = { cout: recent.cout, releveLe: recent.releveLe };
     }
     return { id: f.id, nom: f.nom, prix };
   });
@@ -82,18 +87,36 @@ export function prixDesFournisseurs(
 export function lesPrixDe(f: FournisseurDuPlan): TableDePrix {
   const table: TableDePrix = {};
   for (const [ref, x] of Object.entries(f.prix)) {
-    const p = Number(x.prixHt);
+    // Sa TVA à donner, en franchise : ce qu'il paiera n'est pas connu, la
+    // pièce ne compte pas au total, et sa ligne le dit (`sansPrixEnMots`).
+    if (x.cout === null) continue;
+    const p = Number(x.cout.montant);
     if (Number.isFinite(p)) table[ref] = p;
   }
   return table;
 }
 
-const unitaire = (prixHt: string) =>
-  `${Number(prixHt).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
+const unitaire = (montant: string) =>
+  `${Number(montant).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
 
 /** « Aqua Plus, 12,40 € pièce, devis du 12/10/2026 » : sous le prix d'une ligne. */
-export function sousLePrix(fournisseur: string, prixHt: string, u: string, releveLe: string): string {
-  return `${fournisseur}, ${unitaire(prixHt)} ${u === "ml" ? "le m" : "pièce"}, devis du ${jourNumerique(releveLe)}`;
+export function sousLePrix(fournisseur: string, montant: string, u: string, releveLe: string): string {
+  return `${fournisseur}, ${unitaire(montant)} ${u === "ml" ? "le m" : "pièce"}, devis du ${jourNumerique(releveLe)}`;
+}
+
+/** À droite d'une pièce qu'il ne chiffre pas : pas de prix chez lui, ou sa TVA à donner. */
+export function sansPrixEnMots(fournisseur: string, unitaire: { cout: CoutDAchat | null } | undefined): string {
+  return unitaire && unitaire.cout === null ? `TVA à donner chez ${fournisseur}` : `pas de prix chez ${fournisseur}`;
+}
+
+/**
+ * Au-dessus du total : sur quoi il est compté. Ses prix disent ce qu'il paie
+ * (`coutDAchat`) : le hors taxes s'il récupère la TVA, sinon TVA comprise.
+ * Sans prix, rien n'est compté, et « hors taxes » reste.
+ */
+export function baseDuTotal(f: FournisseurDuPlan | undefined): string {
+  const enFranchise = f !== undefined && Object.values(f.prix).some((x) => x.cout !== null && x.cout.taxe !== "HT");
+  return enFranchise ? "Total indicatif, TVA comprise" : "Total indicatif, hors taxes";
 }
 
 /**

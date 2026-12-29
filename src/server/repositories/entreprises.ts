@@ -159,6 +159,25 @@ export async function lireLEntreprise(tx: DbOrTx, id: string) {
 }
 
 /**
+ * Son réglage « Votre TVA », dans une transaction dont l'entreprise est DÉJÀ
+ * posée : la seule lecture du régime de ce qui en décide (un prix d'achat, un
+ * contrat qui naît, la sous-traitance refusée en franchise, un achat
+ * autoliquidé, le compte de la franchise). **Introuvable, l'entreprise ne se
+ * lit pas « assujettie »** : chacune de ces lectures la supposait telle, et
+ * aurait chiffré, ou refusé, au mauvais régime sans le dire (revue du
+ * 28 décembre 2026). Sous `withEntreprise`, la sienne se voit toujours : son
+ * absence est une panne, qui se journalise avant de lever (`HANDOVER.md`, 0 ter).
+ */
+export async function regimeDuCompte(tx: DbOrTx, entrepriseId: string): Promise<"assujettie" | "franchise"> {
+  const [e] = await tx.select({ regimeTva: entreprises.regimeTva }).from(entreprises).where(eq(entreprises.id, entrepriseId)).limit(1);
+  if (!e) {
+    logger.error("Entreprise introuvable : son régime de TVA ne se lit pas", { entrepriseId });
+    throw new Error("Son entreprise est introuvable : son régime de TVA ne se lit pas.");
+  }
+  return e.regimeTva;
+}
+
+/**
  * Met à jour les réglages de l'entreprise.
  *
  * Le nombre d'équipes est borné ici en plus de la contrainte de base (migration
@@ -467,21 +486,14 @@ export async function mettreAJourEntreprise(
     // transaction (6 décembre 2026, `suivreLeRegime`). Sans cela, choisir la
     // franchise laissait ses factures en préparation à 20 %, et une TVA écrite
     // sur une facture est due, même en franchise.
-    const [regimeAvant] =
-      data.regimeTva !== undefined
-        ? await tx
-            .select({ regimeTva: entreprises.regimeTva })
-            .from(entreprises)
-            .where(eq(entreprises.id, ctx.entrepriseId))
-            .limit(1)
-        : [];
+    const regimeAvant = data.regimeTva !== undefined ? await regimeDuCompte(tx, ctx.entrepriseId) : undefined;
     const [e] = await tx
       .update(entreprises)
       .set(valeurs)
       .where(eq(entreprises.id, ctx.entrepriseId))
       .returning();
     if (data.regimeTva !== undefined) {
-      await suivreLeRegime(tx, ctx.entrepriseId, regimeAvant?.regimeTva, data.regimeTva);
+      await suivreLeRegime(tx, ctx.entrepriseId, regimeAvant, data.regimeTva);
     }
     // **Un essai par entreprise, reconnue à son SIREN** (migration 0195, sa
     // décision du 23 novembre 2026). Le SIRET tapé plus tard, dans Réglages ou

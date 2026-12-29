@@ -339,7 +339,7 @@ Les lots de la comptable (recherche, zip, « Nouveau depuis votre passage », va
 - **la découpe ne touche jamais le fichier gardé** : `bandesDeLaCapture` ne sert qu'à l'affichage. Ses seuils (uniforme, plus sombre que le papier, 2 % minimum, un quart maximum) sont tenus par `test-bandes-d-une-capture.ts` ;
 - **un prix passe par `montantLu`, et par rien d'autre** : lu par l'IA, lu sur un tableur, revalidé au serveur (`prendreLesLignes`), tapé sur la fiche (`ajouterPrixAction`), total d'une facture lue. `lirePrixHt`, la seconde règle qui prenait 0,00 €, est supprimée : n'en recréer aucune ;
 - **un devis ou une facture REMPLACE le prix qu'il change** (`prendreLesLignes`, `rapprocherDuPrix`), l'ancien barré à l'écran avant son appui : sur la fiche, et dans le dépôt depuis la liste chez un fournisseur qu'il a déjà (`prixDe`). Sa réponse du 16 décembre ;
-- **un prix ne se change jamais sur place** : le nouveau s'écrit par `quiRemplace` (un devis, une facture, une étiquette par `remplacerPrixAchat`, un prix touché par `changerPrixAchat`, une hausse par `augmenterLesPrix`), qui pose `remplace_id`. Retirer un devis retire ses prix et rend ceux qu'ils remplaçaient (`retirerDevisRecu`, un retrait à la fois par société) ; un prix changé sur place garderait le `devis_recu_id` de son devis et partirait avec lui (27 décembre 2026) ;
+- **un montant ne se change jamais sur place** : le nouveau s'écrit par `quiRemplace` (un devis, une facture, une étiquette par `remplacerPrixAchat`, un prix touché par `changerPrixAchat`, une hausse par `augmenterLesPrix`), qui pose `remplace_id`. Retirer un devis retire ses prix et rend ceux qu'ils remplaçaient (`retirerDevisRecu`, un retrait à la fois par société) ; un montant changé sur place garderait le `devis_recu_id` de son devis et partirait avec lui (27 décembre 2026). **Seule la TVA s'écrit sur place** (`changerPrixAchat`, même montant, autre taux) : le montant reste celui du devis, et le prix part avec lui, sa TVA comprise (`ARCHITECTURE.md` §791, 28 décembre 2026) ;
 - **un geste qui écrit des prix attend d'abord les retraits du tiroir** (`await retraits.fermer()`) : l'écran rapproche sans les prix masqués, le serveur avec la base (27 décembre 2026) ;
 - **`refusDuPdfDepose` n'a plus de plafond d'office** : un dépôt neuf dit le sien (`null` pour un document qui ne se mesure pas en pages). Le plafond de l'attestation, valeur d'office, faisait refuser un devis de cinq pages ;
 - **la fiche ouverte s'écrit dans l'adresse par `retoucherLAdresse`**, jamais par `replaceState(null)` : la marque de provenance doit survivre, sinon la flèche ne recule plus ;
@@ -469,7 +469,7 @@ L'apprentissage : `src/server/services/apprendre-de-la-ligne.ts`, appelé par `m
 - **un canal se lit dans `src/lib/canal-client.ts`, jamais en dur** : `CANAUX` pour les capsules, `coordonneeDuCanal` pour le destinataire, `parTelephone` pour ce qui prend un numéro. Un `canal === "sms" ? téléphone : e-mail` envoie un WhatsApp à l'adresse e-mail ;
 - **une action serveur qui reçoit un canal le revérifie** (`estUnCanal`, refus `CANAL_INCONNU` en valeur) ;
 - **le lien est `whatsapp://send`**, construit par `lienTransmission` (`message-client.ts`) avec `numeroInternational` ; `wa.me` remplacerait la page de Cause ;
-- **les suites navigateur interceptent `whatsapp:`** comme `sms:` (`RETENIR_LE_SAUT`, `scripts/e2e-browser.ts`) : sans quoi la navigation coupe la suite.
+- **les suites navigateur interceptent `whatsapp:`** comme `sms:` (`RETENIR_LE_SAUT_VERS_LA_MESSAGERIE`, `scripts/_navigateur.mjs`, posé par `scripts/e2e-browser.ts` et la visite guidée) : sans quoi la navigation coupe la suite.
 
 ## UNE TÂCHE INCONNUE DEVIENT UN TARIF (15 décembre 2026) : SUR `main`, AVEC LES HAIES
 
@@ -10778,7 +10778,9 @@ promesses, pas des détails :**
    vocale mettent leur fichier en file de purge dans la MÊME transaction que la
    suppression : appeler le serveur au moment du geste rendrait « Annuler »
    menteur — la ligne reviendrait, le fichier non. `useRetraits` masque la
-   ligne et n'écrit qu'à la fermeture (minuteur, `pagehide`, démontage).
+   ligne et n'écrit qu'à la fermeture (minuteur, démontage), ou, la page
+   quittée, par la page suivante du même écran, qui reprend la trace inscrite
+   au geste (`useRetraits.ts`, 28 décembre 2026).
 2. **Le fond ne glisse jamais.** Seule la colonne du texte bouge ; la date, le
    fil et la plage restent en place (`avant`, `plage`). Laisser la carte partir
    avec son fond la tire hors de l'écran, bordure tranchée — vu en capture sur

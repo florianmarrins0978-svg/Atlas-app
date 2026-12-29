@@ -578,6 +578,8 @@ export const QUESTIONS_PAR_ZONE: Record<string, [string, string][]> = {
     ["comment ajouter un fournisseur", "fournisseur-ajouter"],
     ["ajouter mon sous-traitant comme partenaire", "fournisseur-ajouter"],
     ["noter le prix d'achat d'une pièce chez mon fournisseur", "fournisseur-prix"],
+    ["noter la tva que je vais payer sur un prix d'achat", "fournisseur-tva-du-prix"],
+    ["je suis en franchise, prendre le prix ttc de mes achats", "fournisseur-tva-du-prix"],
     ["comment régler ma marge sur le matériel", "fournisseur-marge"],
     ["vendre les pièces sans marge", "fournisseur-marge"],
     // Équipe

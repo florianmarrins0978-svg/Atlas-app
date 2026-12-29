@@ -8,15 +8,15 @@
 //
 // Ce que chaque contrôle tient, et la remarque qui l'a fait naître :
 //   visite    chaque étape mène à la suivante ; la cible n'est jamais sous le
-//             guide ni hors de l'écran ; rien ne déborde ; les 19 rubriques des
+//             guide ni hors de l'écran ; rien ne déborde ; les rubriques des
 //             Réglages s'ouvrent et reviennent ; faire défiler replie le guide
 //             (« la petite barre noire cache les informations », 21 novembre) ;
 //             l'anneau vit dans le plan de son bouton (« la zone n'est pas vraiment
 //             centrée par rapport au bouton », 22 novembre, sur Safari)
 //   essais    les boutons à essayer s'enchaînent sans Retour, et Suivant fait
-//             avancer (« on est obligé de faire retour », 21 novembre) ; ceux des
-//             travaux en plus de la facture s'essaient aussi (« je peux pas
-//             ajouter un travail ou un règlement reçu », 22 novembre)
+//             avancer (« on est obligé de faire retour », 21 novembre) ; ceux de
+//             « Modifier la facture » s'essaient aussi (« je peux pas ajouter un
+//             travail ou un règlement reçu », 22 novembre)
 //   portes    dans les Réglages libres, chaque porte s'ouvre et sa flèche ramène
 //             (« n'importe quelle porte dans la page réglage », 21 novembre)
 //   muets     chaque bouton des écrans d'essai répond (CLAUDE.md §3 bis, 2 quater)
@@ -49,6 +49,8 @@ const page = async (options) => {
   return { p, ctx, erreurs };
 };
 const suivant = (p) => p.evaluate(() => (visite.plie() ? document.querySelector(".g-suivant-plie") : document.querySelector(".g-droite")).click());
+/** Le titre de l'essai qui modifie la facture (« Travaux en plus » jusqu'au 17 décembre 2026). */
+const MODIFIER = "Modifier la facture";
 const toucherLeDoigt = async (p) => {
   const d = await p.evaluate(() => { const r = document.querySelector(".v-doigt").getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
   await p.mouse.click(d.x, d.y);
@@ -116,7 +118,9 @@ async function parcourirLaVisite(largeur, hauteur) {
     }
     dire(cas, await p.evaluate(() => visite.libre()), `la rubrique ${h} ne ramène pas au sommaire`);
   }
-  dire(cas, ouvertes === 19, `${ouvertes} rubriques ouvertes sur 19`);
+  // Chaque porte du sommaire, et non un nombre écrit ici : une rubrique neuve des
+  // Réglages (« Mes comptes », décembre 2026) s'y ajoute d'elle-même.
+  dire(cas, liens.length > 0 && ouvertes === liens.length, `${ouvertes} rubriques ouvertes sur ${liens.length}`);
   // Faire défiler replie le guide (sur ordinateur il se tient à côté, et ne se replie pas).
   await p.evaluate(() => document.querySelector(".g-gauche").click()); await p.waitForTimeout(400);
   await p.evaluate(() => document.querySelector(".g-droite").click()); await p.waitForTimeout(400);
@@ -146,7 +150,8 @@ async function parcourirLaVisite(largeur, hauteur) {
     const croix = await q.evaluate(() => { const b = [...document.querySelectorAll(".g-quitter")].find((x) => x.getBoundingClientRect().width > 0); if (b) b.click(); return !!b; });
     dire(cas, croix, `étape ${rang + 1}, rien ne permet de quitter la visite`);
     if (!croix) continue;
-    dire(cas, (await q.evaluate(() => document.querySelector(".g h2").textContent)) === "Quitter la visite ?", `étape ${rang + 1}, quitter ne demande pas`);
+    // Le guide lie le « ? » à son mot par une espace qui ne coupe pas (`lie`) : on lit la question, pas l'espace.
+    dire(cas, (await q.evaluate(() => document.querySelector(".g h2").textContent.replace(/\u00a0/g, " "))) === "Quitter la visite ?", `étape ${rang + 1}, quitter ne demande pas`);
     await q.click(".g-gauche");
     dire(cas, (await q.evaluate(() => [visite.etape(), document.querySelector(".g h2").textContent])).join() === [rang, avant].join(), `étape ${rang + 1}, « Rester » ne ramène pas à l'étape`);
   }
@@ -221,12 +226,16 @@ async function enchainerLesEssais(largeur, hauteur) {
   dire(cas, (await p.evaluate(() => document.querySelector(".g h2").textContent)).startsWith("Revenez"), "l'aperçu du PDF ne dit pas de revenir");
   await toucherLeDoigt(p); await p.waitForTimeout(400);
   dire(cas, !(await essai()) && (await p.evaluate(() => visite.etape())) === facture, "la flèche du PDF ne ramène pas à la facture");
+  // Acquittée, son moyen se touche dans sa feuille (sa réponse du 20 décembre 2026).
   await toucher('[data-atlas="facture-acquittee"]');
+  dire(cas, (await essai()) === "Facture acquittée feuille", `Facture acquittée n'ouvre pas la feuille de son moyen (${await essai()})`);
+  await toucherLeDoigt(p); await p.waitForTimeout(400);
+  dire(cas, (await essai()) === "Facture acquittée pose", `le moyen touché ne pose pas la facture acquittée (${await essai()})`);
   await toucher('[data-atlas="ajouter-travaux-supplementaires"]');
-  dire(cas, (await essai()).startsWith("Des travaux"), "Travaux en plus ne s'ouvre pas depuis la facture acquittée");
+  dire(cas, (await essai()).startsWith(MODIFIER), "Modifier la facture ne s'ouvre pas depuis la facture acquittée");
   // Ses boutons s'essaient à leur tour (« je peux pas ajouter un travail ou un règlement
   // reçu », 22 novembre : ils faisaient seulement trembler le guide), et ce qu'ils posent
-  // se retire, ou leur feuille s'annule, pour revenir aux travaux en plus.
+  // se retire, ou leur feuille s'annule, pour revenir à la facture modifiée.
   // Ce qu'un essai posé doit montrer (`voir`) est à l'écran en arrivant, hors du guide :
   // la visite arrivait tout en bas des travaux en plus, sous la ligne ajoutée.
   const montre = async () => {
@@ -246,20 +255,27 @@ async function enchainerLesEssais(largeur, hauteur) {
     dire(cas, !r, `${await essai()} : ${r} n'est pas à l'écran en arrivant`);
   };
   await montre();
-  const enPlus = async (sel, attendu, retour) => {
+  // `feuille` : l'essai naît dans sa feuille, et le doigt y touche ce qui le pose.
+  const enPlus = async (sel, attendu, retour, { feuille = false } = {}) => {
     await toucher(sel);
-    dire(cas, (await essai()).startsWith(attendu), `${sel} ne s'essaie pas depuis les travaux en plus (${await essai()})`);
+    dire(cas, (await essai()).startsWith(attendu), `${sel} ne s'essaie pas depuis la facture modifiée (${await essai()})`);
+    if (feuille) {
+      await toucherLeDoigt(p); await p.waitForTimeout(400);
+      dire(cas, (await essai()) === `${attendu} pose`, `${sel} ne se pose pas depuis sa feuille (${await essai()})`);
+    }
     await montre();
     await toucher(...retour);
-    dire(cas, (await essai()).startsWith("Des travaux"), `${retour.join(" ")} ne ramène pas aux travaux en plus (${await essai()})`);
+    dire(cas, (await essai()).startsWith(MODIFIER), `${retour.join(" ")} ne ramène pas à la facture modifiée (${await essai()})`);
   };
   await enPlus('[data-atlas="ajouter-ligne-supplement"]', "Un travail en plus", ['[data-atlas="retirer-supplement"]']);
-  await enPlus('[data-atlas="poser-main-doeuvre"]', "La main d'œuvre feuille", ["button", "Annuler"]);
-  await enPlus('[data-atlas="ajouter-tva-supplement"]', "Un autre taux feuille", ["button", "Annuler"]);
-  await enPlus('[data-atlas="poser-reglement"]', "Un règlement reçu", ['[data-atlas="retirer-reglement"]']);
+  // L'« Annuler » de la feuille, pas celui du tiroir des retraits, fermé plus haut dans la page.
+  await enPlus('[data-atlas="poser-main-doeuvre"]', "La main d'œuvre feuille", [".atlas-feuille button", "Annuler"]);
+  await enPlus('[data-atlas="ajouter-tva-supplement"]', "Un autre taux feuille", [".atlas-feuille button", "Annuler"]);
+  // Le règlement naît par la tuile de son moyen (sa règle du 22 décembre 2026).
+  await enPlus('[data-atlas="poser-reglement"]', "Un règlement reçu", ['[data-atlas="retirer-reglement"]'], { feuille: true });
   await toucher('[data-atlas="poser-main-doeuvre"]');
   await toucherLeDoigt(p); await p.waitForTimeout(400);
-  dire(cas, (await essai()) === "La main d'œuvre pose", "Ajouter la main d'œuvre ne se pose pas sur les travaux en plus");
+  dire(cas, (await essai()) === "La main d'œuvre pose", "Ajouter la main d'œuvre ne se pose pas sur la facture modifiée");
   await montre();
   await suivant(p); await p.waitForTimeout(400);
   dire(cas, (await p.evaluate(() => visite.etape())) === facture + 1, "Suivant ne fait pas avancer après les essais de la facture");
@@ -278,7 +294,7 @@ async function aucunBoutonMuet() {
       while (visite.etape() !== r) document.querySelector(visite.etape() < r ? ".g-droite" : ".g-gauche").click();
       const trouver = (sel) => { const m = sel.match(/^(.*):has-text\("(.*)"\)$/); return [...document.querySelectorAll(".visite-ecran:not([hidden]) " + (m ? m[1] : sel))].find((e) => e.getBoundingClientRect().width && (!m || e.textContent.includes(m[2]))); };
       const x = visite.essais[g][k];
-      // Un essai qui s'ouvre depuis l'écran d'un autre (les travaux en plus) : celui-là d'abord.
+      // Un essai qui s'ouvre depuis l'écran d'un autre (la facture modifiée) : celui-là d'abord.
       if (x.depuis) trouver(visite.essais[g].find((z) => z.pose === x.depuis).ouvre).click();
       trouver(x.ouvre).click();
       if (visite.essai()?.phase === "feuille") trouver(x.applique).click();

@@ -2,11 +2,13 @@ import { and, asc, desc, eq, inArray, isNull, type SQL } from "drizzle-orm";
 import { withEntreprise } from "../db/with-entreprise";
 import { demandesEnvoyees, devisRecus, margesAchat, prixAchat, societesAchat, type LigneDemandeEnvoyee } from "../db/schema";
 import type { Ctx } from "./context";
-import { prixAvantApresRetrait, prixBarre, prixQuiRevient, type MaillonDePrix, type PrixAchatCandidat, type RubriqueAchat } from "@/lib/prix-achat";
+import { regimeDuCompte } from "./entreprises";
+import { coutDAchat, prixAvantApresRetrait, prixBarre, prixQuiRevient, prixQuiTientSaPlace, tvaQuiDemeure, type MaillonDePrix, type PrixAchatCandidat, type RubriqueAchat } from "@/lib/prix-achat";
 import { apresLaHausse } from "@/lib/feuilles-du-taux";
 import { memeValeur } from "@/lib/euros";
 import type { DbOrTx } from "../db/client";
 import { jourNumerique } from "@/lib/jour";
+import type { PrixAchatDuFournisseur } from "@/lib/arrosage/prix-du-plan";
 import { achatDeLaFacture, GENRE_QUI_SE_RETIRE } from "@/lib/achat-tva";
 import { entrerLaFactureAuxAchats } from "./achats-tva";
 import { completerLaFactureRecue } from "./pour-mon-comptable";
@@ -131,8 +133,20 @@ export async function reglerMarge(ctx: Ctx, laquelle: keyof MargesGenerales, mar
   });
 }
 
-/** Ce qu'un prix porte quand il s'écrit : ce que le geste dit de lui. */
-type LigneDePrix = { nom: string; reference?: string | null; unite: string; prixHt: string; source: string; releveLe?: string; devisRecuId?: string | null };
+/**
+ * Ce qu'un prix porte quand il s'écrit : ce que le geste dit de lui. Son taux
+ * (`tauxTva`, migration 0276) : `null` quand le geste n'en dit rien.
+ */
+type LigneDePrix = {
+  nom: string;
+  reference?: string | null;
+  unite: string;
+  prixHt: string;
+  tauxTva: string | null;
+  source: string;
+  releveLe?: string;
+  devisRecuId?: string | null;
+};
 
 export async function ajouterPrixAchat(ctx: Ctx, societeId: string, ligne: LigneDePrix): Promise<PrixAchatEnBase> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
@@ -213,24 +227,8 @@ export async function retirerDevisRecu(ctx: Ctx, id: string): Promise<boolean> {
       .set({ deletedAt: maintenant })
       .where(and(eq(prixAchat.devisRecuId, devis.id), isNull(prixAchat.deletedAt)))
       .returning({ remplaceId: prixAchat.remplaceId });
-    // Tous les prix de cette société, retirés compris : la chaîne des
-    // remplacements passe par eux. Le devis qu'on retire s'y lit retiré.
-    const lignes = await tx
-      .select({
-        id: prixAchat.id,
-        prixHt: prixAchat.prixHt,
-        prixAvant: prixAchat.prixAvant,
-        retireLe: prixAchat.deletedAt,
-        remplaceId: prixAchat.remplaceId,
-        devisRecuId: prixAchat.devisRecuId,
-        devisRetireLe: devisRecus.deletedAt,
-      })
-      .from(prixAchat)
-      .leftJoin(devisRecus, eq(devisRecus.id, prixAchat.devisRecuId))
-      .where(eq(prixAchat.societeId, devis.societeId));
-    const maillons = new Map<string, MaillonDePrix>(
-      lignes.map((l) => [l.id, { id: l.id, prixHt: l.prixHt, retire: l.retireLe !== null, remplaceId: l.remplaceId, devisRetire: l.devisRetireLe !== null }])
-    );
+    // Le devis qu'on retire s'y lit retiré.
+    const { lignes, maillons } = await chaineDesPrix(tx, devis.societeId);
     const rendus = [...new Set(poses.map((p) => prixQuiRevient(p.remplaceId, maillons)).filter((r): r is string => r !== null))];
     if (rendus.length > 0) await tx.update(prixAchat).set({ deletedAt: null }).where(inArray(prixAchat.id, rendus));
     const duDevis = new Set(lignes.filter((l) => l.devisRecuId === devis.id).map((l) => l.id));
@@ -241,6 +239,30 @@ export async function retirerDevisRecu(ctx: Ctx, id: string): Promise<boolean> {
     }
     return true;
   });
+}
+
+/**
+ * Tous les prix d'une société, retirés compris : la chaîne des remplacements
+ * passe par eux. Relue dans la transaction de celui qui va l'écrire.
+ */
+async function chaineDesPrix(tx: DbOrTx, societeId: string) {
+  const lignes = await tx
+    .select({
+      id: prixAchat.id,
+      prixHt: prixAchat.prixHt,
+      prixAvant: prixAchat.prixAvant,
+      retireLe: prixAchat.deletedAt,
+      remplaceId: prixAchat.remplaceId,
+      devisRecuId: prixAchat.devisRecuId,
+      devisRetireLe: devisRecus.deletedAt,
+    })
+    .from(prixAchat)
+    .leftJoin(devisRecus, eq(devisRecus.id, prixAchat.devisRecuId))
+    .where(eq(prixAchat.societeId, societeId));
+  const maillons = new Map<string, MaillonDePrix>(
+    lignes.map((l) => [l.id, { id: l.id, prixHt: l.prixHt, retire: l.retireLe !== null, remplaceId: l.remplaceId, devisRetire: l.devisRetireLe !== null }])
+  );
+  return { lignes, maillons };
 }
 
 export async function getDevisRecu(ctx: Ctx, id: string): Promise<DevisRecuEnBase | undefined> {
@@ -328,6 +350,7 @@ function quiRemplace(ctx: Ctx, ancien: PrixAchatEnBase, ligne: LigneDePrix): typ
     societeId: ancien.societeId,
     createdBy: ctx.utilisateurId,
     ...ligne,
+    tauxTva: tvaQuiDemeure(ligne.tauxTva, ancien.tauxTva),
     prixAvant: prixBarre(ancien.prixHt, ligne.prixHt),
     remplaceId: ancien.id,
   };
@@ -346,11 +369,25 @@ async function remplacerDans(tx: DbOrTx, ctx: Ctx, lesquels: SQL | undefined, li
   return tx.insert(prixAchat).values(anciens.map((a) => quiRemplace(ctx, a, ligneDe(a)))).returning();
 }
 
-/** Un prix qu'un devis ou une facture remplace : l'ancien se retire et le nouveau garde sa trace (`prixAvant`). */
+/**
+ * Un prix qu'un devis, une facture ou une étiquette remplace : l'ancien se
+ * retire et le nouveau garde sa trace (`prixAvant`). **L'ancien remplacé
+ * entre-temps** (une hausse, un prix touché, un autre document) : c'est celui
+ * qui a pris sa place qui se remplace (`prixQuiTientSaPlace`), sans quoi la
+ * ligne s'ajoutait à côté de lui. Retiré à la main, il n'y a plus rien à
+ * remplacer : `undefined`, et l'appelant ajoute.
+ */
 export async function remplacerPrixAchat(ctx: Ctx, ancienId: string, ligne: LigneDePrix): Promise<PrixAchatEnBase | undefined> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const [p] = await remplacerDans(tx, ctx, eq(prixAchat.id, ancienId), () => ligne);
-    return p;
+    const [ancien] = await tx.select({ societeId: prixAchat.societeId }).from(prixAchat).where(eq(prixAchat.id, ancienId));
+    if (!ancien) return undefined;
+    // Chaque tour suit un remplacement validé pendant le précédent : la
+    // relecture le voit, et la famille n'a qu'un prix encore là.
+    for (let cible: string | null = ancienId; cible !== null; cible = prixQuiTientSaPlace(ancienId, (await chaineDesPrix(tx, ancien.societeId)).maillons)) {
+      const [p] = await remplacerDans(tx, ctx, eq(prixAchat.id, cible), () => ligne);
+      if (p) return p;
+    }
+    return undefined;
   });
 }
 
@@ -363,11 +400,18 @@ export async function remplacerPrixAchat(ctx: Ctx, ancienId: string, ligne: Lign
  * Le prix devient le sien (`devisRecuId` vide) : retirer plus tard le devis
  * d'où venait l'ancien ne l'emporte pas, comme un prix qu'il a retiré à la main
  * ne fait rien revenir (sa décision du 27 décembre 2026).
+ *
+ * **Sa TVA se donne sur la même feuille** (sa planche du 28 décembre 2026).
+ * Le même montant à une autre TVA ne remplace pas le prix : seul son taux
+ * s'écrit, et le prix garde sa source et son devis. Un montant ne se change
+ * jamais sur place (`quiRemplace`) ; un taux, si, puisqu'il ne barre rien.
+ * `tauxTva` `null` : la feuille n'en a choisi aucun, celui du prix reste.
  */
 export async function changerPrixAchat(
   ctx: Ctx,
   id: string,
   prixHt: string,
+  tauxTva: string | null,
   source: string
 ): Promise<{ change: boolean } | undefined> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
@@ -377,8 +421,14 @@ export async function changerPrixAchat(
       .where(and(eq(prixAchat.id, id), isNull(prixAchat.deletedAt)))
       .for("update");
     if (!ancien) return undefined;
-    if (memeValeur(ancien.prixHt, prixHt)) return { change: false };
-    await remplacerDans(tx, ctx, eq(prixAchat.id, ancien.id), (a) => ({ nom: a.nom, reference: a.reference, unite: a.unite, prixHt, source, devisRecuId: null }));
+    const taux = tvaQuiDemeure(tauxTva, ancien.tauxTva);
+    const memeTaux = taux === null ? ancien.tauxTva === null : ancien.tauxTva !== null && memeValeur(ancien.tauxTva, taux);
+    if (memeValeur(ancien.prixHt, prixHt)) {
+      if (memeTaux) return { change: false };
+      await tx.update(prixAchat).set({ tauxTva: taux }).where(eq(prixAchat.id, ancien.id));
+      return { change: true };
+    }
+    await remplacerDans(tx, ctx, eq(prixAchat.id, ancien.id), (a) => ({ nom: a.nom, reference: a.reference, unite: a.unite, prixHt, tauxTva: taux, source, devisRecuId: null }));
     return { change: true };
   });
 }
@@ -407,7 +457,7 @@ export async function augmenterLesPrix(
     if (ids.length === 0) return 0;
     const poses = await remplacerDans(tx, ctx, and(eq(prixAchat.societeId, societeId), inArray(prixAchat.id, [...ids])), (a) => {
       const { prixHt, source } = apresLaHausse(a, taux, jour);
-      return { nom: a.nom, reference: a.reference, unite: a.unite, prixHt, source, devisRecuId: null };
+      return { nom: a.nom, reference: a.reference, unite: a.unite, prixHt, tauxTva: a.tauxTva, source, devisRecuId: null };
     });
     return poses.length;
   });
@@ -428,9 +478,15 @@ export async function enregistrerDemande(
   });
 }
 
-/** Tous ses prix d'achat, prêts à être rapprochés d'une ligne dictée. */
+/**
+ * Tous ses prix d'achat, prêts à être rapprochés d'une ligne dictée, **chacun
+ * avec ce qu'il lui coûte** selon son réglage de TVA (`coutDAchat`) : le
+ * chiffrage ne lit que ce coût, et le réglage se lit ici, une fois, dans la
+ * même transaction que les prix.
+ */
 export async function prixAchatCandidats(ctx: Ctx): Promise<PrixAchatCandidat[]> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const regimeTva = await regimeDuCompte(tx, ctx.entrepriseId);
     const lignes = await tx
       .select({ p: prixAchat, s: societesAchat })
       .from(prixAchat)
@@ -442,6 +498,8 @@ export async function prixAchatCandidats(ctx: Ctx): Promise<PrixAchatCandidat[]>
       reference: p.reference,
       unite: p.unite,
       prixHt: p.prixHt,
+      tauxTva: p.tauxTva,
+      cout: coutDAchat(p, regimeTva),
       releveLe: jourNumerique(p.releveLe),
       societeNom: s.nom,
       rubrique: s.rubrique,
@@ -454,10 +512,12 @@ export async function prixAchatCandidats(ctx: Ctx): Promise<PrixAchatCandidat[]>
  * Ses fournisseurs et tous leurs prix, avec la référence : de quoi chiffrer les
  * pièces d'un plan d'arrosage (`src/lib/arrosage/prix-du-plan.ts`). Les
  * partenaires n'y sont pas : ils vendent de la main d'œuvre, pas des pièces.
+ * **Chaque prix dit ce qu'il lui coûte** (`coutDAchat`), comme au devis : en
+ * franchise, le total du plan est ce qu'il paiera.
  */
 export async function prixDesFournisseursPourLePlan(ctx: Ctx): Promise<{
   fournisseurs: { id: string; nom: string; email: string | null; debut: string | null; fin: string | null }[];
-  achats: { societeId: string; societeNom: string; reference: string | null; nom: string; prixHt: string; unite: string; releveLe: string }[];
+  achats: PrixAchatDuFournisseur[];
 }> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const societes = await tx
@@ -466,6 +526,7 @@ export async function prixDesFournisseursPourLePlan(ctx: Ctx): Promise<{
       .where(and(eq(societesAchat.rubrique, "fournisseur"), isNull(societesAchat.deletedAt)))
       .orderBy(asc(societesAchat.nom));
     if (societes.length === 0) return { fournisseurs: [], achats: [] };
+    const regimeTva = await regimeDuCompte(tx, ctx.entrepriseId);
     const prix = await tx
       .select()
       .from(prixAchat)
@@ -478,7 +539,7 @@ export async function prixDesFournisseursPourLePlan(ctx: Ctx): Promise<{
         societeNom: nomDe.get(p.societeId) ?? "",
         reference: p.reference,
         nom: p.nom,
-        prixHt: p.prixHt,
+        cout: coutDAchat(p, regimeTva),
         unite: p.unite,
         releveLe: p.releveLe,
       })),

@@ -28,6 +28,7 @@ import { pieceDuDevis } from "@/lib/pieces-de-l-assistant";
  */
 export const lireDevis: Outil = {
   nom: "LireDevis",
+  libelle: "Devis",
   description:
     "Lit un devis d'un chantier, avec ses lignes et ses totaux, et dit quelles versions existent. " +
     "Sans chantierId, lit celui du chantier courant ; sans version, la plus récente. " +
@@ -76,7 +77,10 @@ export const lireDevis: Outil = {
       totalHt: devis.totalHt,
       totalTva: devis.totalTva,
       totalTtc: devis.totalTtc,
-      lignes: lignes.map((l) => ({ libelle: l.libelle, montant: l.montant })),
+      // **Le hors taxes se nomme** (28 décembre 2026, en refigeant la visite
+      // guidée) : à côté de `totalHt` et `totalTtc`, un `montant` nu se lisait
+      // TTC, et l'assistant annonçait « 495,00 € TTC » une ligne de 495 € HT.
+      lignes: lignes.map((l) => ({ libelle: l.libelle, montantHt: l.montant })),
     };
   },
 };

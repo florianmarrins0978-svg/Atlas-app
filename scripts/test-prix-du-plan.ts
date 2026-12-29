@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { datesDesPrix, lesPrixDe, prixDesFournisseurs, sousLePrix, type PieceDuPlan } from "../src/lib/arrosage/prix-du-plan";
+import { baseDuTotal, datesDesPrix, lesPrixDe, prixDesFournisseurs, sansPrixEnMots, sousLePrix, type PieceDuPlan } from "../src/lib/arrosage/prix-du-plan";
+import { coutDAchat } from "../src/lib/prix-achat";
 import { prixDeLigne, totalDeLaListe } from "../src/lib/arrosage/prix-de-la-liste";
 
 // Quel prix d'achat va à quelle pièce de la liste du plan (`prix-du-plan.ts`) :
@@ -30,8 +31,9 @@ const fournisseurs = [
   { id: "a", nom: "Aqua Plus" },
   { id: "f", nom: "France Bonhomme" },
 ];
+/** Un prix d'achat chez un assujetti, qui récupère la TVA : il lui coûte son hors taxes. */
 const achat = (societeId: string, nom: string, reference: string | null, prixHt: string, unite = "pièce") => ({
-  societeId, societeNom: societeId, reference, nom, prixHt, unite, releveLe: "2026-10-19",
+  societeId, societeNom: societeId, reference, nom, cout: coutDAchat({ prixHt, tauxTva: "20.00" }, "assujettie"), unite, releveLe: "2026-10-19",
 });
 const achats = [
   achat("a", "Turbine Rain Bird", "RA 3504", "12.40"),
@@ -88,6 +90,31 @@ test("la liste le compte : 13 × 12,40 + 83 × 0,80 chez Aqua Plus, la pièce sa
   assert.equal(t.total, 227.6);
   assert.equal(t.sansPrix, 1);
   assert.equal(prixDeLigne("RA3504", groupes[0].lignes.RA3504, table), 161.2);
+});
+
+// Ses demandes du 28 décembre 2026 : « il faut noter prendre le prix ttc lappli
+// prend le prix ht » ; puis « La À » : en franchise, un prix sans TVA connue ne
+// chiffre rien, et le dit.
+test("en franchise, le plan compte ce qu'il paie : TVA comprise, et un prix sans TVA ne compte pas", () => {
+  const enFranchise = (prixHt: string, tauxTva: string | null) => coutDAchat({ prixHt, tauxTva }, "franchise");
+  const sesAchats = [
+    { ...achat("a", "Turbine Rain Bird", "RA 3504", "12.40"), cout: enFranchise("12.40", "20.00") },
+    { ...achat("a", "pehd ø25", null, "0.80", "m"), cout: enFranchise("0.80", null) },
+  ];
+  const [a] = prixDesFournisseurs(pieces, sesAchats, fournisseurs);
+  assert.deepEqual(lesPrixDe(a), { RA3504: 14.88 });
+  assert.equal(baseDuTotal(a), "Total indicatif, TVA comprise");
+  assert.equal(sansPrixEnMots("Aqua Plus", a.prix.pe25), "TVA à donner chez Aqua Plus");
+  assert.equal(sansPrixEnMots("Aqua Plus", a.prix["te-taraude-25-34-25"]), "pas de prix chez Aqua Plus");
+  const groupes = [{ titre: "Réseau 1", lignes: Object.fromEntries(pieces.map((p) => [p.ref, { nom: p.nom, q: p.q, u: p.u }])), retirees: {}, barrees: {} }];
+  const t = totalDeLaListe(groupes, lesPrixDe(a));
+  assert.equal(t.total, 193.44);
+  assert.equal(t.sansPrix, 2);
+});
+
+test("assujetti, ou sans prix : le total reste hors taxes", () => {
+  assert.equal(baseDuTotal(prixDesFournisseurs(pieces, achats, fournisseurs)[0]), "Total indicatif, hors taxes");
+  assert.equal(baseDuTotal(undefined), "Total indicatif, hors taxes");
 });
 
 test("sans aucun prix d'achat, aucun prix : jamais un prix inventé", () => {

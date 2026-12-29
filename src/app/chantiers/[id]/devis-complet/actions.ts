@@ -8,7 +8,7 @@ import { SiretMalFormeError, mettreAJourEntreprise, reconfirmerLeSiret } from "@
 import { PreuveRecenteExigeeError } from "@/server/preuve-recente";
 import { exigerProprietaire } from "@/server/autorisation";
 import { lireMarges, prixAchatCandidats } from "@/server/repositories/fournisseurs-partenaires";
-import { ceQueLAchatLaisse, prixDepuisAchat } from "@/lib/prix-achat";
+import { ceQuiManqueEnMots, prixDepuisAchat } from "@/lib/prix-achat";
 import { seulement } from "@/lib/champs-permis";
 // La ligne ajoutée à la dictée se compte par la règle de toutes les lignes : sa
 // copie d'ici multipliait en nombres à virgule, et ENREGISTRAIT 216,62 € pour
@@ -235,12 +235,12 @@ export async function choisirUnPrixDAchatAction(
   const prix = candidats.find((c) => c.id === prixAchatId && c.rubrique === "fournisseur");
   if (!prix) return { ok: false, raison: "Ce prix d’achat n’existe plus. Rechargez l’écran." };
   const calcul = prixDepuisAchat(prix, 1, marges);
-  if (calcul.venteHt === null) return { ok: false, raison: "Votre marge sur le matériel est à donner, dans Ce que je paie." };
+  if (calcul.venteHt === null) return { ok: false, raison: ceQuiManqueEnMots(calcul.manque, prix.rubrique) };
   const ligne = await modifierLignePrix(
     ctx,
     id,
     { prixUnitaire: calcul.venteHt, unite: prix.unite },
-    ceQueLAchatLaisse(prix)
+    { achatRetenu: calcul.achatRetenu, reference: calcul.reference }
   );
   if (!ligne) return { ok: false, raison: "Cette ligne n’est plus sur le devis. Rechargez l’écran." };
   // Le prix choisi est le sien, comme un prix tapé : l'agent l'apprend pareil.
@@ -425,7 +425,7 @@ export async function glisserLigneAction(
   return posee;
 }
 
-/** La catégorie disparaît, ses lignes reviennent au taux du devis. */
+/** La catégorie disparaît, ses lignes écrites reviennent au taux du devis ; rend celles qui sont parties. */
 export async function retirerCategorieTvaAction(
   chantierId: string,
   taux: string,
@@ -433,8 +433,9 @@ export async function retirerCategorieTvaAction(
 ) {
   const ctx = await getCurrentCtx();
   await exigerGestionDevis(ctx, "retirer une TVA du devis");
-  await retirerCategorieTva(ctx, chantierId, taux, tauxDuDevis);
+  const parties = await retirerCategorieTva(ctx, chantierId, taux, tauxDuDevis);
   declarerLEcriture();
+  return parties;
 }
 
 /**

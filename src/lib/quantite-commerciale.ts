@@ -1,6 +1,8 @@
 import Decimal from "decimal.js";
 import { uniteAccordee } from "./accord";
 import { quantiteLisible } from "./lignes-du-papier";
+import { quantiteDeLaMesure } from "./mesures-prestation";
+import { nature } from "./natures-prestation";
 
 // **Deux quantités, et il ne faut jamais les confondre.**
 //
@@ -49,10 +51,15 @@ export type QuantiteCommerciale = {
 export type PrestationVendue = {
   quantite?: string | null;
   unite?: string | null;
+  /** Sa nature et ses mesures : la longueur répondue à l'arrêt est sa quantité (`quantiteDeLaMesure`). */
+  nature?: string | null;
+  caracteristiques?: unknown;
 };
 
 /**
- * La quantité commerciale d'une ligne, d'après les prestations qu'elle vend.
+ * La quantité commerciale d'une ligne, d'après les prestations qu'elle vend,
+ * accessoires compris. Le chiffrage la lit par `mesureDuTravail`, qui écarte
+ * d'abord les accessoires : c'est la seule porte vers une ligne.
  *
  * **Une seule règle, et elle est volontairement stricte :** la quantité se
  * dérive quand la ligne vend **exactement une** prestation qui porte une mesure
@@ -68,13 +75,36 @@ export function quantiteCommerciale(
   if (prestations.length !== 1) return forfait;
 
   const seule = prestations[0];
-  const unite = seule.unite?.trim();
-  if (!seule.quantite || !unite) return forfait;
+  const repondue = quantiteDeLaMesure(seule.nature, seule.caracteristiques);
+  const quantite = repondue?.quantite ?? seule.quantite;
+  const unite = repondue?.unite ?? seule.unite?.trim();
+  if (!quantite || !unite) return forfait;
 
-  const valeur = Number(String(seule.quantite).replace(",", "."));
+  const valeur = Number(String(quantite).replace(",", "."));
   if (!Number.isFinite(valeur) || valeur <= 0) return forfait;
 
   return { quantite: String(valeur), unite, origine: "prestation" };
+}
+
+/**
+ * La mesure que le tarif d'une ligne multiplie : celle de son TRAVAIL.
+ *
+ * **Vu le 28 décembre 2026, en refigeant la visite guidée.** « Taille de haie de
+ * thuyas » et « Ramassage des déchets verts » réunis sur une ligne (sa règle du
+ * 7 août : l'accessoire suit le travail qu'il sert), 25 ml répondus, son tarif à
+ * 12 € le ml : la ligne sortait à 1 × 12 €. Le tarif est celui du travail que la
+ * ligne nomme en premier ; la quantité, celle de la ligne entière, un forfait.
+ * Sa grille faisait déjà autrement (`prixDeLaHaie` : 25 ml × son prix au ml, la
+ * haie réunie ou non).
+ *
+ * Seul un travail porteur donne sa mesure : les accessoires le suivent sans
+ * compter. Deux travaux, ou aucun, restent la ligne au forfait
+ * (`quantiteCommerciale`), et l'unité du tarif garde le dernier mot : un forfait
+ * ne se multiplie jamais par des mètres (`prixDUneLigneDictee`).
+ */
+export function mesureDuTravail(prestations: readonly PrestationVendue[]): QuantiteCommerciale {
+  const travaux = prestations.filter((p) => !nature(p.nature)?.accessoire);
+  return quantiteCommerciale(travaux.length === 1 ? travaux : prestations);
 }
 
 const NOMBRE = /^\d+(\.\d+)?$/;

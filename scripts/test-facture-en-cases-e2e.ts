@@ -15,7 +15,7 @@ import { Pool } from "pg";
 import type { Page } from "playwright";
 import { lancerNavigateur } from "./e2e-browser";
 import { ADRESSE } from "./_adresse";
-import { sansAllure, valider } from "./_allures-e2e";
+import { sansAllure, sonDevisEnCases, valider } from "./_allures-e2e";
 import { factureNeuve } from "./_facture-neuve-e2e";
 import { serre, texteDuPdf } from "./_simulation-du-dossier";
 import { ajouterUneColonne, formeDeLAppli, situationOrdinaire, type FormeEnCases } from "../src/lib/tableau-en-cases";
@@ -47,7 +47,6 @@ async function attendre<T>(lire: () => Promise<T>, tient: (v: T) => boolean, quo
   return dernier;
 }
 
-const sonDevisEnCases = (forme: FormeEnCases | null) => pool.query(`UPDATE entreprises SET doc_forme = $1::jsonb WHERE id = ${SON_ENTREPRISE}`, [forme && JSON.stringify(forme)]);
 async function formeDuDevisValidee(): Promise<FormeEnCases | null> {
   const { rows } = await pool.query<{ forme: FormeEnCases | null }>(`SELECT doc_forme AS forme FROM entreprises WHERE id = ${SON_ENTREPRISE}`);
   return rows[0].forme;
@@ -117,11 +116,11 @@ async function main() {
     await cas("sur son devis, la case Réf. n'est là qu'en cases avec une colonne Réf. ; tapée, elle se range sur la ligne", async () => {
       chantierId = await factureNeuve(page, "Client Réf Cases", { surLeDevis: async (id) => {
         assert.equal(await casesRef(page).count(), 0, "la forme Cause montre une case Réf.");
-        await sonDevisEnCases(deLAppli);
+        await sonDevisEnCases(pool, deLAppli);
         await page.reload({ waitUntil: "networkidle" });
         await page.waitForSelector("text=Total TTC", { timeout: 60_000 });
         assert.equal(await casesRef(page).count(), 0, "un tableau sans colonne Réf. montre une case Réf.");
-        await sonDevisEnCases(avecRef);
+        await sonDevisEnCases(pool, avecRef);
         await page.reload({ waitUntil: "networkidle" });
         await page.waitForSelector("text=Total TTC", { timeout: 60_000 });
         const premiere = page.getByLabel("Référence 1");

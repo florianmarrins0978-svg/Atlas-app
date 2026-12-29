@@ -1,5 +1,5 @@
-import { chromium, devices } from "playwright";
-import { cheminDuNavigateur } from "./_navigateur.mjs";
+import { devices } from "playwright";
+import { lancerNavigateur } from "./e2e-browser";
 import { mkdirSync, writeFileSync } from "fs";
 import { creerPuisFiche } from "./_creer-chantier-e2e";
 import { fichierDemandeALaVisionneuse } from "../src/lib/visionneuse-pdf";
@@ -8,9 +8,8 @@ const OUT = "artifacts/screenshots/step-24-devis-reel";
 mkdirSync(OUT, { recursive: true });
 
 async function main() {
-  const browser = await chromium.launch({
-    executablePath: cheminDuNavigateur(),
-  });
+  // Il touche « Envoyer le devis » : le lanceur des suites retient le saut vers la messagerie.
+  const browser = await lancerNavigateur();
   const context = await browser.newContext({ ...devices["iPhone 13"], });
   const page = await context.newPage();
 

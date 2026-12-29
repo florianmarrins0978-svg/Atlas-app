@@ -876,8 +876,8 @@ export const FICHES_DEVIS: FicheModeEmploi[] = [
     source: "src/app/chantiers/[id]/devis-complet/PrixDAchatDeLaLigne.tsx",
     preuves: ['data-atlas="prix-d-achat-propose"', 'data-atlas="achat-retenu"', "PROPOSES_AU_PLUS = 4"],
     ailleurs: [
-      { source: DC, preuves: ["<PrixDAchatDeLaLigne", "Votre marge sur le matériel est à donner, dans Ce que je paie."] },
-      { source: "src/lib/prix-achat.ts", preuves: ["new Decimal(a.c.prixHt).comparedTo(b.c.prixHt)"] },
+      { source: DC, preuves: ["<PrixDAchatDeLaLigne", "ceQuiManqueEnMots(calcul.manque, c.rubrique)"] },
+      { source: "src/lib/prix-achat.ts", preuves: ["a.cout.comparedTo(b.cout)", "Votre marge sur le matériel est à donner, dans Ce que je paie."] },
       { source: "src/server/chiffrage/proposition-prix.ts", preuves: ["achatRetenu: p.achatRetenu"] },
       { source: "src/lib/rubriques-reglages.ts", preuves: ['nom: "Fournisseurs et partenaires"'] },
     ],

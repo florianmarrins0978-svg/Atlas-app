@@ -130,7 +130,7 @@ import {
   type LignesDuDevisApresLeForfait,
 } from "./actions";
 import PrixDAchatDeLaLigne from "./PrixDAchatDeLaLigne";
-import { ceQueLAchatLaisse, prixDepuisAchat, REFERENCE_AU_PLUS, type PrixAchatCandidat } from "@/lib/prix-achat";
+import { ceQuiManqueEnMots, prixDepuisAchat, REFERENCE_AU_PLUS, type PrixAchatCandidat } from "@/lib/prix-achat";
 import { uniteAdmise } from "@/lib/unite-de-ligne";
 import OuLeClientLiraLaNote, { IMAGE_NOTE_CHEZ_LE_CLIENT } from "./OuLeClientLiraLaNote";
 import CaseServicesALaPersonne from "@/components/atlas/CaseServicesALaPersonne";
@@ -739,6 +739,11 @@ export default function DevisCompletClient(props: Props) {
   // est direct : ces lignes SONT le devis que le client recevra, et une croix
   // nue sans retour possible est le geste le plus coûteux de l'application.
   const retraits = useRetraits({
+    nom: "lignes",
+    // La ligne ouverte d'avance se rejoue sous son identifiant en base : la page
+    // suivante donne son nom d'écran à une autre ligne. Pas encore née, il n'y a
+    // rien à rejouer.
+    idDurable: (id) => (estLigneOuverte(id) ? idOuverteEnBase : id),
     valider: async (id) => {
       // **Le prix accordé passe par LE MÊME tiroir que les lignes**, et c'est
       // délibéré : une seconde mécanique de retrait sur le même écran est
@@ -1102,18 +1107,19 @@ export default function DevisCompletClient(props: Props) {
    */
   async function choisirUnPrixDAchat(l: Ligne, c: PrixAchatCandidat) {
     if (!props.prixDAchat) return;
-    const vente = prixDepuisAchat(c, 1, props.prixDAchat.marges).venteHt;
-    if (vente === null) {
-      setRefusAchat({ id: l.id, raison: "Votre marge sur le matériel est à donner, dans Ce que je paie." });
+    const calcul = prixDepuisAchat(c, 1, props.prixDAchat.marges);
+    if (calcul.venteHt === null) {
+      setRefusAchat({ id: l.id, raison: ceQuiManqueEnMots(calcul.manque, c.rubrique) });
       return;
     }
+    const vente = calcul.venteHt;
     setRefusAchat(null);
     setAchatOuvert(null);
     const avant = l;
     setLignes((cur) =>
       cur.map((x) =>
         x.id === l.id
-          ? { ...x, prixUnitaire: prixEnCase(vente), unite: uniteAdmise(c.unite), aChiffrer: false, ...ceQueLAchatLaisse(c) }
+          ? { ...x, prixUnitaire: prixEnCase(vente), unite: uniteAdmise(c.unite), aChiffrer: false, achatRetenu: calcul.achatRetenu, reference: calcul.reference }
           : x
       )
     );
@@ -1352,10 +1358,15 @@ export default function DevisCompletClient(props: Props) {
   }
 
   /**
-   * Retirer une catégorie — SES LIGNES RESTENT, elles reviennent au taux du devis.
+   * Retirer une catégorie — SES LIGNES ÉCRITES RESTENT, elles reviennent au
+   * taux du devis.
    *
    * Les supprimer serait la faute : il retirerait une TVA posée par erreur et
-   * perdrait du même geste le travail qu'il venait de chiffrer.
+   * perdrait du même geste le travail qu'il venait de chiffrer. Celles où rien
+   * n'est écrit partent, comme la base le décide (`retirerCategorieTva`).
+   *
+   * **À la suite des écritures en cours** : la description qu'il vient de
+   * quitter doit être en base avant que la base juge la ligne vide.
    */
   async function retirerLaTva(taux: string) {
     setLignes((cur) =>
@@ -1363,7 +1374,8 @@ export default function DevisCompletClient(props: Props) {
         tauxDeLaLigne({ tauxTva: l.tauxTva }, tauxDuDevis) === taux ? { ...l, tauxTva: null } : l
       )
     );
-    await retirerCategorieTvaAction(props.chantierId, taux, tauxDuDevis);
+    const parties = await aLaSuite(() => retirerCategorieTvaAction(props.chantierId, taux, tauxDuDevis));
+    if (parties.length) setLignes((cur) => cur.filter((l) => !parties.includes(l.id)));
   }
 
 
@@ -1855,7 +1867,10 @@ export default function DevisCompletClient(props: Props) {
         )}
 
         {categorie.lignes.map((l) => {
-          const i = lignes.indexOf(l);
+          // Par son identifiant : sans TVA (franchise, sous-traitance), les
+          // catégories portent des copies sans taux (`lignesDeLaPiece`), et
+          // chaque ligne s'appelait « Description 0 » (trouvé le 28 décembre 2026).
+          const i = lignes.findIndex((x) => x.id === l.id);
           const nomDeLaLigne = l.libelle ? `« ${l.libelle.split("\n")[0]} »` : `la ligne ${i + 1}`;
           const enMain = glisse?.id === l.id;
           const tenue = enMain || ligneSaisie === l.id;
