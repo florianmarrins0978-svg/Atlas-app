@@ -135,7 +135,10 @@ export async function reglerMarge(ctx: Ctx, laquelle: keyof MargesGenerales, mar
 
 /**
  * Ce qu'un prix porte quand il s'écrit : ce que le geste dit de lui. Son taux
- * (`tauxTva`, migration 0276) : `null` quand le geste n'en dit rien.
+ * (`tauxTva`, migration 0276) : `null` quand le geste n'en dit rien. Son TTC
+ * (`prixTtc`, migration 0281) : celui qu'il a donné, d'où le hors taxes est
+ * tiré (`prixDonneTtc`) ; absent, le prix est donné hors taxes, et un prix qui
+ * en remplace un autre ne garde jamais le TTC de l'ancien.
  */
 type LigneDePrix = {
   nom: string;
@@ -143,6 +146,7 @@ type LigneDePrix = {
   unite: string;
   prixHt: string;
   tauxTva: string | null;
+  prixTtc?: string | null;
   source: string;
   releveLe?: string;
   devisRecuId?: string | null;
@@ -406,12 +410,19 @@ export async function remplacerPrixAchat(ctx: Ctx, ancienId: string, ligne: Lign
  * s'écrit, et le prix garde sa source et son devis. Un montant ne se change
  * jamais sur place (`quiRemplace`) ; un taux, si, puisqu'il ne barre rien.
  * `tauxTva` `null` : la feuille n'en a choisi aucun, celui du prix reste.
+ *
+ * **Son TTC suit ce que la feuille a tenu** (migration 0281) : le TTC d'une
+ * étiquette tant qu'il n'a rien tapé, sinon aucun. Le même hors taxes avec un
+ * autre TTC ne barre rien non plus : seuls le taux et le TTC s'écrivent. Et
+ * le même TTC à une autre TVA non plus : le prix qu'il a donné n'a pas changé,
+ * seul le hors taxes qui en découle s'écrit avec son taux, et la ligne garde
+ * sa source et son devis (« Changer seulement la TVA ne barre pas le prix »,
+ * sa planche du 28 décembre 2026).
  */
 export async function changerPrixAchat(
   ctx: Ctx,
   id: string,
-  prixHt: string,
-  tauxTva: string | null,
+  prix: { prixHt: string; tauxTva: string | null; prixTtc: string | null },
   source: string
 ): Promise<{ change: boolean } | undefined> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
@@ -421,14 +432,17 @@ export async function changerPrixAchat(
       .where(and(eq(prixAchat.id, id), isNull(prixAchat.deletedAt)))
       .for("update");
     if (!ancien) return undefined;
-    const taux = tvaQuiDemeure(tauxTva, ancien.tauxTva);
+    const { prixHt, prixTtc } = prix;
+    const taux = tvaQuiDemeure(prix.tauxTva, ancien.tauxTva);
     const memeTaux = taux === null ? ancien.tauxTva === null : ancien.tauxTva !== null && memeValeur(ancien.tauxTva, taux);
-    if (memeValeur(ancien.prixHt, prixHt)) {
-      if (memeTaux) return { change: false };
-      await tx.update(prixAchat).set({ tauxTva: taux }).where(eq(prixAchat.id, ancien.id));
+    const memeTtc = prixTtc === null ? ancien.prixTtc === null : ancien.prixTtc !== null && memeValeur(ancien.prixTtc, prixTtc);
+    const memeHt = memeValeur(ancien.prixHt, prixHt);
+    if (memeHt && memeTaux && memeTtc) return { change: false };
+    if (memeHt || (prixTtc !== null && memeTtc)) {
+      await tx.update(prixAchat).set({ prixHt, tauxTva: taux, prixTtc }).where(eq(prixAchat.id, ancien.id));
       return { change: true };
     }
-    await remplacerDans(tx, ctx, eq(prixAchat.id, ancien.id), (a) => ({ nom: a.nom, reference: a.reference, unite: a.unite, prixHt, tauxTva: taux, source, devisRecuId: null }));
+    await remplacerDans(tx, ctx, eq(prixAchat.id, ancien.id), (a) => ({ nom: a.nom, reference: a.reference, unite: a.unite, prixHt, tauxTva: taux, prixTtc, source, devisRecuId: null }));
     return { change: true };
   });
 }

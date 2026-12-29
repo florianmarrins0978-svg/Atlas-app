@@ -50,8 +50,8 @@ Rien : une planche ajoute une page à regarder, elle ne compense rien dans le co
 
 | Point | Qui |
 |---|---|
-| A (la case reste hors taxes, 35,90 ramené à sa TVA) ou B (la case passe en TTC) | toi |
-| Puis le code : le prix touché, « € HT » dans la case, 35,90 gardé exact au centime, ses suites | la session, une fois ton choix fait |
+| ~~A (la case reste hors taxes, 35,90 ramené à sa TVA) ou B (la case passe en TTC)~~ | tranché le 29 décembre 2026 : *« Il faut la A mais faut aussi que la case le dise explicitement que c'est HT »* |
+| ~~Puis le code : le prix touché, « € HT » dans la case, 35,90 gardé exact au centime, ses suites~~ | codé le 29 décembre 2026 : `docs/lot-prix-de-l-etiquette.md` |
 
 ## La mesure
 

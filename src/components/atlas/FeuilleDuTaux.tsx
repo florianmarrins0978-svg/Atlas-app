@@ -11,6 +11,8 @@ import type { ApercuDuTaux, LectureDeLaCase } from "@/lib/feuilles-du-taux";
 // une case : « 30.00 » se lit « 30 », et une case vide (le prix d'une
 // étiquette, à taper) reste vide, là où `tauxLisible` levait une erreur.
 import { chiffreLisible } from "@/lib/chiffre-saisi";
+import { prixDonneTtc } from "@/lib/prix-achat";
+import { memeValeur } from "@/lib/euros";
 
 /**
  * ─── UNE TVA, UN ACOMPTE, UNE REMISE : LE CHIFFRE QU'IL TAPE ─────────────────
@@ -42,6 +44,14 @@ import { chiffreLisible } from "@/lib/chiffre-saisi";
  * ce qu'il paiera dessous. La feuille garde le taux touché et le rend au geste
  * (`onValider`) ; ce que chaque pastille dit et ce que le prix coûtera, c'est
  * l'écran qui le lui donne (`tva`).
+ *
+ * **Et le TTC d'une étiquette, d'un toucher** (sa réponse « Il faut la A »
+ * du 29 décembre 2026, `appli/soignee/prix-de-l-etiquette.html`) : la case
+ * reste hors taxes, et le dit (« € HT ») ; le prix public touché s'y pose
+ * ramené à la TVA touchée, et se repose à chaque autre TVA. La feuille tient
+ * ce TTC tant qu'il ne tape rien, le dit sous la case tel quel, et le rend au
+ * geste : son hors taxes au centime ne le redonne pas toujours (`htAuTaux`).
+ * Le prix d'une étiquette déjà entré rouvre la feuille avec son TTC tenu.
  */
 
 type Props = {
@@ -51,8 +61,8 @@ type Props = {
   titre: string;
   /** Une ligne sous le titre, quand le chiffre a besoin d'être situé (« Son prix hors taxes, par sac »). */
   sousTitre?: string | null;
-  /** Ce que le chiffre compte : un pourcentage, ou un prix en euros. */
-  signe?: "%" | "€";
+  /** Ce que le chiffre compte : un pourcentage, un prix en euros, ou un prix hors taxes qui le dit. */
+  signe?: "%" | "€" | "€ HT";
   /** Le nom de la case pour un lecteur d'écran : ce que le chiffre veut dire. */
   nomDeLaCase: string;
   valeurInitiale: string;
@@ -79,20 +89,25 @@ type Props = {
    * Un second geste avec le même chiffre, sous le premier : l'étiquette lue en
    * pépinière s'ajoute pour viser la suivante, ou s'ajoute et la tournée finit.
    */
-  autre?: { bouton: string; repere: string; onValider: (taux: string, tva: string | null) => void };
+  autre?: { bouton: string; repere: string; onValider: (taux: string, tva: string | null, ttc: string | null) => void };
   /**
    * La TVA d'un prix, à toucher sous sa case. `initiale` : celle du prix
    * touché, ou la dernière choisie pour une étiquette ; `null`, aucune.
+   * `ttc` : le TTC que le prix touché a gardé (une étiquette), `null` sinon.
    */
   tva?: {
     initiale: string | null;
+    ttc: string | null;
     pastilles: readonly string[];
     enMots: (taux: string) => string;
-    /** Ce qu'il paiera, d'après la case (`null` quand elle ne lit rien) et la pastille touchée. */
-    ceQuIlPaiera: (prix: string | null, tva: string | null) => string;
+    /** Ce qu'il paiera, d'après la case (`null` quand elle ne lit rien), la pastille touchée et le TTC tenu. */
+    ceQuIlPaiera: (prix: string | null, tva: string | null, ttc: string | null) => string;
   };
+  /** Le prix public d'une étiquette, à toucher pour qu'il devienne le sien : son TTC, et ce que la boîte en dit. */
+  prixAPrendre?: { ttc: string; mot: string };
   repere: string;
-  onValider: (taux: string, mot: string | null, tva: string | null) => void;
+  /** `ttc` : le TTC que la feuille tient (le prix d'une étiquette), `null` quand la case a été tapée. */
+  onValider: (taux: string, mot: string | null, tva: string | null, ttc: string | null) => void;
   onFermer: () => void;
 };
 
@@ -120,6 +135,13 @@ function ContenuDeLaFeuille(props: Props) {
   const motRef = useRef<HTMLInputElement>(null);
   const motLu = props.mot ? props.mot.lire(motSaisi) : null;
   const [tva, setTva] = useState<string | null>(props.tva?.initiale ?? null);
+  // Le TTC tenu : celui que le prix a gardé, ou le prix de l'étiquette touché.
+  // Taper dans la case le lâche : le chiffre tapé est un hors taxes.
+  const [ttc, setTtc] = useState<string | null>(props.tva?.ttc ?? null);
+  const aPrendre = props.prixAPrendre;
+  const pris = ttc !== null && aPrendre !== undefined && memeValeur(ttc, aPrendre.ttc);
+  // La case montre le TTC tenu ramené à la TVA touchée ; sans TVA, rien encore.
+  const poserLeTtc = (tenu: string, taux: string | null) => setSaisie(taux === null ? "" : chiffreLisible(prixDonneTtc(tenu, taux).prixHt));
 
   const lecture = props.lire(saisie);
   const taux = "valeur" in lecture ? lecture.valeur : null;
@@ -160,6 +182,7 @@ function ContenuDeLaFeuille(props: Props) {
           onChange={(e) => {
             setSaisie(e.target.value);
             setTapee(true);
+            setTtc(null);
           }}
           aria-label={props.nomDeLaCase}
           aria-invalid={refus ? true : undefined}
@@ -206,6 +229,7 @@ function ContenuDeLaFeuille(props: Props) {
                   aria-pressed={choisi}
                   onClick={() => {
                     setTva(t);
+                    if (ttc !== null) poserLeTtc(ttc, t);
                     caseRef.current?.blur();
                   }}
                   data-atlas="pastille-tva"
@@ -225,7 +249,7 @@ function ContenuDeLaFeuille(props: Props) {
             style={{ color: tva === null ? colors.orTexte : colors.ink, fontVariantNumeric: "tabular-nums lining-nums" }}
             data-atlas={`${props.repere}-ttc`}
           >
-            {props.tva.ceQuIlPaiera(taux, tva)}
+            {props.tva.ceQuIlPaiera(taux, tva, ttc)}
           </p>
         </div>
       )}
@@ -254,6 +278,32 @@ function ContenuDeLaFeuille(props: Props) {
             );
           })}
         </div>
+      )}
+
+      {aPrendre && (
+        <button
+          type="button"
+          aria-pressed={pris}
+          onClick={() => {
+            setTtc(aPrendre.ttc);
+            setTapee(false);
+            poserLeTtc(aPrendre.ttc, tva);
+            caseRef.current?.blur();
+          }}
+          data-atlas={`${props.repere}-prendre`}
+          className="mt-4 block w-full rounded-[10px] px-4 py-3.5 text-left"
+          style={{
+            backgroundColor: voile(colors.or, 0.13),
+            boxShadow: pris ? `inset 0 0 0 2px ${colors.ink}` : undefined,
+          }}
+        >
+          <span className="block text-[14.5px]" style={{ color: colors.inkSoft }}>
+            {aPrendre.mot}
+          </span>
+          <span className="mt-1 block text-[14.5px] font-semibold" style={{ color: colors.orTexte }}>
+            {pris ? "Pris" : "Prendre ce prix"}
+          </span>
+        </button>
       )}
 
       {(props.precision || props.mot || apercu) && (
@@ -344,7 +394,7 @@ function ContenuDeLaFeuille(props: Props) {
               motRef.current?.focus();
               return;
             }
-            props.onValider(taux, motLu, tva);
+            props.onValider(taux, motLu, tva, ttc);
           }}
           repere={`${props.repere}-valider`}
           pleineLargeur
@@ -357,7 +407,7 @@ function ContenuDeLaFeuille(props: Props) {
               secondaire
               disabled={taux === null}
               onClick={() => {
-                if (taux !== null) props.autre?.onValider(taux, tva);
+                if (taux !== null) props.autre?.onValider(taux, tva, ttc);
               }}
               repere={props.autre.repere}
               pleineLargeur

@@ -1,6 +1,6 @@
 import Decimal from "decimal.js";
 import { enMinuscule } from "./capitale";
-import { tauxDeLaLigne, pourcentValide, ttcAuTaux } from "./reduction-devis";
+import { htAuTaux, tauxDeLaLigne, pourcentValide, ttcAuTaux } from "./reduction-devis";
 import { formatEuros } from "./termines-par-mois";
 import { lireUnMontantTape } from "./import-tarifs";
 
@@ -160,7 +160,7 @@ export function motifDeLAvoir(choix: ChoixDuMotif, ecrit: string): string {
  * centime ; la base le refuse d'ailleurs (`avoirs_ttc_somme_ck`).
  */
 export function ventilerTtc(ttc: Decimal, taux: string): { ht: Decimal; tva: Decimal } {
-  const ht = ttc.times(100).dividedBy(new Decimal(taux).plus(100)).toDecimalPlaces(2);
+  const ht = htAuTaux(ttc, taux);
   return { ht, tva: ttc.minus(ht) };
 }
 

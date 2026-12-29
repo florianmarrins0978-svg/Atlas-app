@@ -5231,6 +5231,8 @@ export const prixAchat = pgTable("prix_achat", {
   remplaceId: uuid("remplace_id"),
   /** Migration 0276 : sa TVA en pour cent (« 0.00 » : sans TVA) ; `null`, elle est à donner. */
   tauxTva: numeric("taux_tva", { precision: 5, scale: 2 }),
+  /** Migration 0281 : le TTC qu'il a donné (une étiquette), d'où son hors taxes est tiré ; `null`, il a été donné hors taxes. */
+  prixTtc: numeric("prix_ttc", { precision: 12, scale: 2 }),
   createdBy: uuid("created_by").references(() => users.id),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   deletedAt: timestamp("deleted_at", { withTimezone: true }),
