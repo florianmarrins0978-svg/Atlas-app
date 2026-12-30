@@ -86,13 +86,23 @@
 </tr>
 <tr>
 <td>chaque problème corrigé, puis revérifié</td>
-<td><strong>fait</strong> : 2 rouges des suites, 12 trouvailles de la revue, 1 rouge de la batterie</td>
+<td><strong>fait</strong> : 2 rouges des suites, 40 trouvailles des trois revues, 2 rouges de la batterie (le second, un vrai défaut de « me déconnecter partout », une fois sur mille)</td>
 <td>« La revue indépendante », « Ce que la batterie a trouvé »</td>
 </tr>
 <tr>
 <td>livré</td>
-<td><strong>sur <code>main</code></strong>, après une batterie dont le seul rouge a été corrigé, puis le rejeu que le dépôt exige dans ce cas : vert au commit <code>dec5f0d4e</code></td>
+<td><strong>sur <code>main</code></strong>, après une batterie dont le seul rouge a été corrigé, puis le rejeu que le dépôt exige dans ce cas : vert au commit <code>dec5f0d4e</code> ; puis le rapport tardif de la 9, après une sixième batterie verte au commit <code>8f617f979</code></td>
 <td><code>.atlas-dernier-verdict.json</code> : vert, niveau 3 ; « La mesure »</td>
+</tr>
+<tr>
+<td>le rapport tardif de la 9 (sa revue de la fusion, arrivée après la livraison)</td>
+<td><strong>fusionné, revu deux fois, corrigé</strong> : 14 trouvailles puis 14 : 25 corrigées, une regardée à l'écran, une faite autrement, une écartée ; deux points qu'elles n'avaient pu vérifier, écartés avec leur raison ; la pose d'un chantier lue une fois, son départ écrit une fois, vingt-sept jours décalés fondus en un</td>
+<td>« Le rapport tardif de la 9 » ; <code>ce99af5e9</code>, <code>60fb83dd6</code></td>
+</tr>
+<tr>
+<td>un vrai défaut trouvé en chemin</td>
+<td><strong>corrigé</strong> : un chantier posé lundi et jeudi se jugeait, pour les absences, sur lundi et mardi ; un congé le mardi grisait sa coche, un congé le jeudi ne la retirait pas</td>
+<td><code>src/lib/equipe-absente.ts</code> ; trois portes jouées en base</td>
 </tr>
 </tbody></table></div>
 <h2 id="la-demande">La demande</h2>
@@ -120,9 +130,9 @@
 </tr>
 <tr>
 <td>fabriquer la pièce d'une facture d'acompte : <code>main</code> l'avait enrichie (le client de la pièce, son SIRET, ce qu'il facture, la TVA sur les débits), la 9 l'avait sortie pour ses deux portes</td>
-<td>une seule fabrique, <code>faireSaFactureDans</code>, qui porte ce que <code>main</code> y avait mis, et les deux portes jugent les mêmes refus sur le même émetteur</td>
-<td>la seconde lecture de l'émetteur dans la fabrique</td>
-<td><code>src/server/repositories/factures-d-acompte.ts:182</code>, appelée aux lignes 121 et 177</td>
+<td>une seule fabrique, <code>faireSaFactureDans</code>, qui porte ce que <code>main</code> y avait mis ; depuis le rapport tardif de la 9, un seul juge aussi, <code>jugerLaFactureDAcompte</code>, pour les deux portes</td>
+<td>la seconde lecture de l'émetteur dans la fabrique ; puis le second juge (<code>clientDuRefus</code>, <code>git grep -n clientDuRefus -- src</code> : 0)</td>
+<td><code>src/server/repositories/factures-d-acompte.ts:157</code> (le juge, appelé aux lignes 94 et 135) et <code>:185</code> (la fabrique, appelée aux lignes 103 et 148)</td>
 </tr>
 <tr>
 <td>un ticket ventilé par deux calculs : sa TVA par <code>tvaDepuisTtc</code>, son hors taxes du seuil des repas par <code>htAuTaux</code></td>
@@ -145,6 +155,32 @@
 <li><strong>La correction</strong> : l'exception écrite à côté des autres cartes de choix de ce contrôle (les tuiles du moyen de paiement, les portes de Vos clients), avec sa planche et sa raison : une plage pleine largeur sur deux lignes, qu'une capsule rognerait. Le motif vise son seul repère (<code>data-atlas={</code>${props.repere}-prendre<code>}</code>) : un autre bouton carré du même fichier rougirait.</li>
 <li><strong>Ce qu'elle retire</strong> : rien dans l'écran, qui suit sa planche ; le contrôle cesse de réclamer une forme que tu n'as pas choisie.</li>
 <li><strong>Vu rouge, puis vert</strong> : rouge à la batterie (<code>1 bouton(s) rectangulaire(s) : src/components/atlas/FeuilleDuTaux.tsx:234</code>, ligne comptée sans les commentaires), vert deux fois seul (<code>npx tsx scripts/test-boutons-arrondis.ts</code> : « 0 échec »).</li>
+</ul>
+<p><strong>Le second rouge, à la cinquième batterie</strong> (<code>299b7ad7f</code>) : <code>test-compte-db.ts</code>, « la coupure devance la seconde en cours, sinon elle ne coupe rien ». Ni ce lot ni la revue n'y touchaient (<code>git log --oneline origin/main~30..HEAD -- src/server/repositories/compte.ts</code> : vide) ; la batterie l'a attrapé par hasard, une fois sur mille.</p>
+<ul>
+<li><strong>Le défaut</strong> : « Me déconnecter partout » posait sa coupure à <code>Math.ceil(maintenant / 1000)</code>. Un geste tombé pile sur une seconde ronde la posait SUR la seconde en cours, et le jeton de l'appareil qui appuie, émis dans cette seconde, passait (<code>sessionCoupee</code> compare strictement, <code>src/lib/identite-session.ts</code>). Son commentaire promettait pourtant « une seconde d'avance ».</li>
+<li><strong>La correction, à la racine</strong> : la règle descend dans <code>src/lib/identite-session.ts</code> (<code>coupureDeToutesLesSessions</code>, la seconde entière qui suit), à côté de celle qui la juge ; <code>compte.ts</code> l'appelle. Le mot de passe oublié garde la sienne à la seconde inférieure, exprès : la session qu'il ouvre juste après doit survivre (<code>mot-de-passe-oublie.ts:206</code>). <code>git grep -nE "Math\.ceil\([^)]*/ ?1000\)" -- src</code> : 1, une durée d'attente (<code>rate-limit/index.ts:151</code>).</li>
+<li><strong>Ce qu'elle retire</strong> : l'arrondi au-dessus, et l'explication recopiée dans <code>compte.ts</code>, qui renvoie maintenant à la règle.</li>
+<li><strong>Vu rouge, puis vert, sans dépendre de l'horloge</strong> : un cas pur joue le geste à 0, 1, 900 et 999 ms ; rouge sous l'ancien arrondi, vert ensuite.</li>
+</ul>
+<h2 id="le-rapport-tardif-de-la-9">Le rapport tardif de la 9</h2>
+<p>Après la livraison, la session 9 a envoyé la revue de sa propre fusion (<code>7abdbb3f2</code>, <code>e1c974bef</code>) : une seule lecture des demi-journées d'un chantier (<code>lireLesCreneaux</code>), un seul juge de la facture d'acompte (<code>jugerLaFactureDAcompte</code>), un cas de suite neuf (le numéro du chèque se tape encore dans « Remplir la facture »). Fusionnée en <code>d11a263c9</code>, douze conflits, puis une batterie entière : verte (« La mesure »). La revue indépendante de cette fusion a relevé quatorze points ; ceux du code sont corrigés en <code>ce99af5e9</code>, puis une batterie entière.</p>
+<p><strong>Ce que les corrections ont supprimé.</strong></p>
+<ul>
+<li><code>lirePose</code> (<code>chantiers.ts</code>) et trois lectures de la pose recopiées (<code>factures.ts</code>, l'écrivain, <code>joursOuLeChantierEstPose</code>) : une seule, <code>lireLaPose</code>, qui écarte le chantier supprimé ; <code>lireCeQuIlOccupe</code> remplace trois fois « la pose, puis la règle ». Deux de ces lectures lisaient encore un chantier supprimé : aucune porte ne le fait revenir (<code>git grep -n "deletedAt: null" -- src/server</code> ne touche que les fournisseurs), elles suivent la règle commune.</li>
+<li>La règle des demi-journées réécrite à la main dans <code>heures-d-intervention.ts</code> et <code>jours-travailles.ts</code>, et la lecture groupée recopiée dans <code>rappels.ts</code> : <code>creneauxOccupes</code> et <code>creneauxParChantier</code>.</li>
+<li>Cinq tris des « demi » inconnus et leurs conversions (<code>occupation-chantiers.ts</code> deux fois, <code>jours-travailles.ts</code>, <code>zones-deplacement.ts</code>, <code>rangerParDemi</code>) : la colonne est typée <code>Moment</code> dans <code>schema.ts</code>, comme la base la contraint depuis les migrations 0058 et 0085.</li>
+<li>Dix-sept décalages d'un jour écrits à la main (<code>lendemain</code> quatre fois, <code>veille</code> deux fois, <code>ajouterUnJour</code>, <code>plusDeJours</code>, <code>decaler</code>, et huit corps de fonction) : une seule écriture, <code>jourDecale</code> (<code>src/lib/jour.ts</code>). La dette des doublons perd <code>lendemain</code>, le compte des coupes en UTC de <code>test-jour-du-patron.ts</code> baisse de dix.</li>
+<li>Une phrase fausse : le refus d'un acompte facturé disait « il ne se retire ni ne se corrige plus » ; son nom et le numéro de son chèque se changent encore.</li>
+</ul>
+<p><strong>La troisième revue, et ce que ses corrections ont supprimé</strong> (<code>60fb83dd6</code>). Elle a trouvé le même défaut là où les recherches de la seconde ne regardaient pas : sous <code>src/app</code> et <code>src/components</code>, sous d'autres noms, et dans les suites.</p>
+<ul>
+<li>Dix décalages de jour de plus (<code>jourPlus</code> de l'Urssaf, le lendemain de mon année, la fin du délai de rétractation et son test, l'échéance la plus lointaine, l'échéance qui suit l'envoi et son plafond, le lundi du planning, le jour zéro d'Excel écrit deux fois) : <code>jourDecale</code> et <code>joursEntre</code>. Cinq copies dans les suites, et une dans la planche « Chantier fini » arrivée de <code>main</code> pendant ce lot. Le registre des coupes en UTC de <code>test-jour-du-patron.ts</code> perd sept lignes de plus.</li>
+<li>La règle du chantier sans créneau (« il part le matin ») écrite neuf fois : une seule, <code>departDuChantier</code> (<code>src/lib/disponibilites.ts</code>), et la colonne <code>creneau_debut</code> typée <code>Moment</code>, comme le CHECK de la migration 0019 la contraint. La copie morte de <code>planning-jour.ts</code> part, avec son cas « n'importe quoi », que la base refuse.</li>
+<li>Trois copies de <code>creneauxOccupes</code> (le planning, l'occupation, l'hivernage) : elles l'appellent.</li>
+<li>Deux lectures de la pose à la main dans <code>chantiers.ts</code> (poser une moitié, déplacer, qui la lisait deux fois) et celle des équipes : <code>lireLaPose</code>, qui porte maintenant la durée dictée.</li>
+<li>Un alias et un commentaire qui ne servaient qu'au tri retiré ; un import du même module en double.</li>
+<li><strong>Le défaut des absences.</strong> <code>joursDuChantier</code> (<code>equipe-absente.ts</code>) recalculait le bloc d'un chantier depuis son premier jour, sans lire ses morceaux. Posé lundi et jeudi (déplacé du mardi), il se jugeait sur lundi et mardi : au planning (la pastille, la coche grisée), au serveur (le refus de cocher, <code>basculerEquipeDuChantier</code>) et au congé qui retire une coche (<code>reconcilierLesChantiers</code>). Ses morceaux sont maintenant exigés par le type (<code>ChantierPourAbsence.creneaux</code>) et lus aux trois portes. Sa <code>DUREE_PAR_DEFAUT</code> à elle part : la règle commune a la sienne.</li>
 </ul>
 <h2 id="les-inventaires">Les inventaires</h2>
 <div class="tablewrap"><table><thead><tr>
@@ -185,7 +221,7 @@
 <tr>
 <td>renvois au paragraphe de la 9, renuméroté §783 puis §793</td>
 <td><code>git grep -n '§793' -- . ':!*.html' | wc -l</code></td>
-<td>12</td>
+<td>20 dans l'arbre : 14 ailleurs (ARCHITECTURE 6, CHANGELOG 3, TODO 2, le document de la 9 3) et 6 dans ce document, qui les cite ; 12 avant le rapport tardif de la 9</td>
 </tr>
 <tr>
 <td>appelants de la porte unique de la fiche</td>
@@ -221,6 +257,81 @@
 <td>les numéros de migration</td>
 <td><code>ls drizzle/*.sql | xargs -n1 basename | cut -c1-4 | sort | uniq -d</code></td>
 <td>0274 et 0281 n'en croisent aucun (les doublons anciens, 0035 à 0076, sont sur <code>main</code>)</td>
+</tr>
+<tr>
+<td>fichiers du rapport tardif de la 9 et de ses corrections</td>
+<td><code>git diff --name-only 7006f2a88..ce99af5e9 | wc -l</code></td>
+<td>67, dont 36 sous <code>src/</code> ; les corrections de la seconde revue (<code>d11a263c9..ce99af5e9</code>) : 49, dont 32 sous <code>src/</code>, 11 suites et <code>_doublons.mjs</code> ; celles de la troisième (<code>git diff --name-only ce99af5e9..60fb83dd6</code>) : 50, dont 27 sous <code>src/</code> et 17 suites</td>
+</tr>
+<tr>
+<td>les lectures de la pose d'UN chantier</td>
+<td><code>git grep -n 'lireLaPose(' -- src | grep -v 'export async'</code></td>
+<td>6 : <code>chantiers.ts</code> quatre fois (poser une moitié, déplacer, les équipes, <code>joursOuLeChantierEstPose</code>), <code>creneaux-poses.ts</code> (<code>lireCeQuIlOccupe</code>), <code>factures.ts</code> ; <code>lireCeQuIlOccupe</code> : 3 ; <code>lirePose</code> : 0</td>
+</tr>
+<tr>
+<td>les lectures directes des demi-journées</td>
+<td><code>git grep -n 'from(creneauxChantier)' -- src</code></td>
+<td>3 : <code>lireLesCreneaux</code>, la lecture groupée <code>creneauxParChantier</code>, l'export de l'entreprise</td>
+</tr>
+<tr>
+<td>les tris des « demi » inconnus</td>
+<td><code>git grep -nE 'demi !== "matin" &amp;&amp; [a-z.]*demi !== "apres_midi"|demi === "matin" || [a-z.]*demi === "apres_midi"' -- src</code></td>
+<td>1, <code>estUnDemiValide</code> (<code>src/lib/planning-jour.ts:429</code>), qui lit une saisie et non la base ; 6 à <code>d11a263c9</code> (la même commande, <code>d11a263c9 -- src</code>)</td>
+</tr>
+<tr>
+<td>les jours décalés écrits à la main, retirés</td>
+<td><code>git diff -U0 d11a263c9..ce99af5e9 -- src | grep -cE '^-.*(setUTCDate\(d\.getUTCDate\(\) [-+]|86_400_000\)|ajouterJours\(new Date)'</code></td>
+<td>14, plus trois autres formes (<code>ajouterJours(centre</code>, <code>ajouterJours(aMidi</code>, <code>Date.UTC(a, m - 1, j - 1)</code>) : 17</td>
+</tr>
+<tr>
+<td>les appelants de <code>lendemain</code>, <code>veille</code>, <code>jourDecale</code></td>
+<td><code>git grep -nE '\b(lendemain|veille|jourDecale)\(' -- src scripts | grep -v 'export function' | wc -l</code></td>
+<td>47, tous importés de <code>src/lib/jour.ts</code> ; <code>git grep -nE 'function (lendemain|veille|ajouterUnJour|plusDeJours)\b' -- src</code> : 2, ceux de <code>jour.ts</code></td>
+</tr>
+<tr>
+<td>les décalages de jour retirés par la troisième revue</td>
+<td><code>git diff -U0 ce99af5e9..60fb83dd6 -- src | grep -cE '^-.*(86_?400_?000|setUTCDate\(|Date\.UTC\(|ajouterJours\(|function jourPlus)'</code></td>
+<td>9 lignes, plus le lendemain de <code>mon-annee.ts</code> (par <code>UN_JOUR</code>) et l'échéance qui suit l'envoi (par l'écart de deux instants) : 10 ; avec les 17 de la seconde, vingt-sept</td>
+</tr>
+<tr>
+<td>ce qui reste en millisecondes d'un jour</td>
+<td><code>git grep -nE '86_?400_?000' -- src</code></td>
+<td>18 : quinze instants (l'expiration d'un lien, une purge, un seuil sur un instant, le jeu de démo), la règle elle-même (<code>jour.ts:92</code>), la boucle de <code>mon-annee.ts</code> sur un <code>Date</code>, la constante de <code>retention.ts</code></td>
+</tr>
+<tr>
+<td>les copies du décalage dans les suites et les planches</td>
+<td><code>git grep -nwE 'function (decaler|veilleDe|plusDesJours|jourPlus)|const (decaler|plusDesJours) =' -- src scripts appli</code></td>
+<td>6 : quatre décalent des mois ou des points (planches, <code>plan-dessine.ts</code>), une suite nomme « aujourd'hui plus n » par <code>jourDecale</code> (<code>test-assistant-lit-equipes-rappels-diagnostics-db.ts:55</code>) ; plus aucune n'écrit le calcul</td>
+</tr>
+<tr>
+<td>les appels de la règle du jour</td>
+<td><code>git grep -nE '\b(lendemain|veille|jourDecale|joursEntre)\(' -- src scripts appli | grep -v 'export function' | wc -l</code></td>
+<td>128</td>
+</tr>
+<tr>
+<td>la règle du chantier sans créneau, écrite à la main</td>
+<td><code>git grep -nE 'creneauDebut === "apres_midi" \?|moment === "apres_midi" \? "apres_midi"' -- src</code></td>
+<td>1, <code>periodeDuJour</code> (<code>absences-equipe.ts:240</code>), qui lit « journée » et non un vide ; 10 à <code>ce99af5e9</code> ; <code>departDuChantier</code> : 4 appels</td>
+</tr>
+<tr>
+<td>la règle des demi-journées occupées, recopiée</td>
+<td><code>git grep -n 'creneauxPoses(' -- src | grep -v 'export function'</code></td>
+<td>2, la règle (<code>creneaux-chantier.ts</code>) et l'occupation (<code>disponibilites.ts</code>) ; 5 à <code>ce99af5e9</code> ; <code>creneauxOccupes</code> : 15 appels</td>
+</tr>
+<tr>
+<td>les portes des absences sur un chantier</td>
+<td><code>git grep -nE '(joursPresentsSurLeChantier|absenteCeCreneau|cocheRefusee|joursDeLaPastille)\(' -- src | grep -v 'export function'</code></td>
+<td>5 hors du fichier : le planning (la coche grisée, la pastille), le refus de cocher et la coche d'un jour (<code>chantiers.ts</code>), le congé qui retire une coche (<code>absences-equipe.ts</code>)</td>
+</tr>
+<tr>
+<td>le nom <code>joursDuChantier</code>, deux calculs</td>
+<td><code>git grep -nE 'export function joursDuChantier' -- src</code></td>
+<td>2 (le nombre de jours, <code>disponibilites.ts</code> ; la liste des jours, <code>equipe-absente.ts</code>) : dette inscrite avant ce lot (<code>scripts/_doublons.mjs:108</code>), pas touchée</td>
+</tr>
+<tr>
+<td>les appelants du refus d'un acompte facturé</td>
+<td><code>git grep -n 'refusDeToucherUnAcompteFacture(' -- src | grep -v 'export function'</code></td>
+<td>3 (<code>paiements-facture.ts:624</code>, <code>:1342</code>, <code>:1661</code>)</td>
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
@@ -289,6 +400,90 @@
 <td><code>grep -c 'Prendre ce prix|tapez ce que le client vous verse' docs/assistant-questions-reponses.md</code> : 3</td>
 <td>engendrée (<code>scripts/engendrer-questions-reponses.ts</code>)</td>
 <td>599 questions ; <code>test-mode-emploi.ts</code> 39 sur 39</td>
+</tr>
+<tr>
+<td>la pose d'UN chantier lue une fois (<code>lireLaPose</code>, <code>lireCeQuIlOccupe</code>)</td>
+<td><code>git grep -n 'lirePose\b' -- src</code> : 0 ; <code>git grep -n 'creneauxOccupes(pose, await lireLesCreneaux' -- src</code> : 1, dans <code>lireCeQuIlOccupe</code></td>
+<td><code>git grep -n 'joursOuLeChantierEstPose(|creneauxDunChantier(' -- src</code> : l'envoi du devis (3), la pose à sa place, le planning ; <code>factures.ts</code> (la facture qui naît) ; l'écrivain (<code>ecrireLesCreneaux</code>, six appels)</td>
+<td><code>test-creneaux-planning.ts</code>, <code>test-pose-a-sa-place-db.ts</code>, <code>test-envoi-jours-pas-colles-db.ts</code>, <code>test-jours-du-client-db.ts</code>, <code>test-facture-avant-le-dernier-jour-db.ts</code>, <code>test-planning-e2e</code>, <code>test-poser-a-sa-place-e2e</code>, <code>test-supprimer-du-planning-e2e</code>, <code>test-deplacer-sur-le-calendrier-e2e</code> : dans la batterie</td>
+</tr>
+<tr>
+<td>la règle des demi-journées dans les heures d'intervention, les jours travaillés et les rappels</td>
+<td><code>git grep -n 'creneauxPoses(' -- src/server</code> : 0</td>
+<td><code>heuresDuRetour</code> (le retour du chantier), <code>moisDesSalaries</code> (les jours travaillés), <code>retoursPasRecusEnCours</code> (les rappels des retours)</td>
+<td><code>test-heures-d-intervention.ts</code>, <code>test-attestations-fiscales-db.ts</code>, <code>test-jours-travailles.ts</code>, <code>test-rappels-db.ts</code>, <code>test-rappels.ts</code>, <code>test-equipes-par-jour-e2e</code> : dans la batterie</td>
+</tr>
+<tr>
+<td>la colonne <code>demi</code> typée <code>Moment</code></td>
+<td><code>git grep -nE 'demi !== "matin" &amp;&amp; [a-z.]*demi !== "apres_midi"|demi === "matin" || [a-z.]*demi === "apres_midi"' -- src</code> : 1, une saisie</td>
+<td><code>npx tsc --noEmit</code> : chaque écrivain passait déjà un <code>Moment</code> (0 erreur) ; les suites qui fabriquaient des coches en <code>string</code> (<code>test-heures-d-intervention.ts</code>, <code>test-jours-travailles.ts</code>) les déclarent en <code>Coche</code></td>
+<td>types ; aucune migration : <code>$type</code> ne change rien en base</td>
+</tr>
+<tr>
+<td>le jour décalé écrit une fois (<code>jourDecale</code>)</td>
+<td><code>git grep -nE 'function (lendemain|veille|ajouterUnJour|plusDeJours)\b' -- src</code> : 2, ceux de <code>jour.ts</code></td>
+<td><code>git grep -nE '\b(lendemain|veille|jourDecale)\(' -- src scripts | grep -v 'export function'</code> : 47 appels, les absences, l'école, le dossier du comptable, les dates du mois, l'agenda, les fériés, le planning, la banque, les propositions de dates, les relances de Cause, l'envoi du devis</td>
+<td><code>test-jours-d-ecole.ts</code>, <code>test-absences-equipe-repo.ts</code>, <code>test-dossiers-comptables-db.ts</code>, <code>test-jours-feries.ts</code>, <code>test-agenda-externe.ts</code>, <code>test-relances-facture-cause.ts</code>, <code>test-relances-facture-cause-db.ts</code>, <code>test-onglet-chantier.ts</code>, <code>test-ma-banque-en-mots.ts</code>, <code>test-fenetre-lointaine.ts</code>, <code>test-envois-devis.ts</code>, <code>test-preparation-envoi.ts</code>, <code>test-dates-du-mois-db.ts</code>, <code>test-jour-du-patron.ts</code> : dans la batterie</td>
+</tr>
+<tr>
+<td>le refus d'un acompte facturé, son texte</td>
+<td><code>git grep -n 'ne se retire ni ne se corrige plus' -- src scripts</code> : 0</td>
+<td><code>git grep -n 'refusDeToucherUnAcompteFacture(' -- src | grep -v 'export function'</code> : 3, le retrait, la correction sur la facture, la correction au planning</td>
+<td><code>npx tsx scripts/test-facture-d-acompte-db.ts</code> : 51 cas verts (ses cas cherchent « facture d'acompte », pas la phrase)</td>
+</tr>
+<tr>
+<td>la facture d'acompte sans devis, en base jusqu'au dossier</td>
+<td><code>git grep -n 'composerLeDossier' -- scripts/test-facture-d-acompte-db.ts</code> : le cas avec devis, et le neuf</td>
+<td><code>lireLesFacturesDAcompte</code> : le dossier composé et la page de la comptable</td>
+<td><code>npx tsx scripts/test-facture-d-acompte-db.ts</code> : 51 verts ; les deux cas neufs rouges quand la lecture écarte les pièces sans devis</td>
+</tr>
+<tr>
+<td>les libellés et la planche</td>
+<td><code>git grep -n '« Facturer »' -- src HANDOVER.md</code> : 2, l'histoire de la capsule (« s'appelait « Facturer » jusqu'au 31 août »)</td>
+<td>des commentaires ; <code>appli/essais.html</code></td>
+<td><code>test-garde-tirets.ts</code>, <code>test-assembler-site.ts</code>, <code>test-pages-legales-uniques.ts</code> : verts</td>
+</tr>
+<tr>
+<td>les absences sur les jours où le chantier est posé (<code>joursDuChantier</code> d'<code>equipe-absente.ts</code> par <code>creneauxOccupes</code>)</td>
+<td><code>git grep -n 'creneauxDuChantier(' -- src/lib/equipe-absente.ts</code> : 0 ; le type exige les morceaux, <code>npx tsc --noEmit</code> : 0 erreur</td>
+<td>les cinq portes de l'inventaire : le planning, <code>basculerEquipeDuChantier</code>, <code>reconcilierLesChantiers</code></td>
+<td><code>npx tsx scripts/test-equipe-absente.ts</code> (trois cas neufs sur un chantier posé le 10 et le 14) ; <code>test-coche-equipe-absente.ts</code> en base, trois cas neufs (refus le jeudi, accord le mardi, congé le jeudi qui retire la coche) ; <code>test-jours-travailles-repo.ts</code>, un cas neuf. Rouges quand les morceaux sont <code>null</code> (trois cas)</td>
+</tr>
+<tr>
+<td>le départ d'un chantier écrit une fois (<code>departDuChantier</code>), <code>creneau_debut</code> typée <code>Moment</code></td>
+<td><code>git grep -nE 'creneauDebut === "apres_midi" \?|moment === "apres_midi" \? "apres_midi"' -- src</code> : 1, une autre règle (« journée »)</td>
+<td><code>npx tsc --noEmit</code> : les lecteurs de la colonne (le planning, l'hivernage, l'agenda Apple, l'occupation, l'onglet du chantier, la pose à sa place) passent de <code>string</code> à <code>Moment | null</code>, 0 erreur ; aucune migration, <code>$type</code> ne change rien en base</td>
+<td><code>test-planning-jour.ts</code>, <code>test-hivernage.ts</code>, <code>test-onglet-chantier.ts</code>, <code>test-portes-du-planning.ts</code>, <code>test-creneaux-chantier.ts</code>, <code>test-documents-en-regle.ts</code> (les décors déclarent leurs littéraux), <code>test-agenda-apple-base.ts</code> en base : verts</td>
+</tr>
+<tr>
+<td>les trois copies de <code>creneauxOccupes</code> (le planning, l'occupation, l'hivernage)</td>
+<td><code>git grep -n 'creneauxPoses(' -- src</code> : 2, la règle et l'occupation</td>
+<td><code>creneauxDe</code> (le planning), <code>useOccupation</code> (l'ajout au jour, le créneau libre), <code>cePlanningPorte</code> (la porte de l'hivernage)</td>
+<td><code>test-portes-du-planning.ts</code>, <code>test-hivernage.ts</code>, <code>test-creneaux-planning.ts</code> (un cas neuf : supprimé, un chantier n'occupe plus rien) ; dans la batterie, <code>test-planning-e2e</code>, <code>test-porte-de-l-hivernage-e2e</code>, <code>test-poser-une-date-e2e</code></td>
+</tr>
+<tr>
+<td>poser une moitié, déplacer et les équipes par <code>lireLaPose</code></td>
+<td><code>git grep -nE '(moment|creneauDebut): chantiers\.creneauDebut' -- src/server/repositories/chantiers.ts</code> : 3, des lectures de plusieurs chantiers</td>
+<td><code>poserDesMoities</code>, <code>deplacerChantier</code>, <code>basculerEquipeDuChantier</code></td>
+<td><code>test-jours-travailles-repo.ts</code> (le déplacement d'un jour, puis les deux équipes) ; rouge quand <code>lireLaPose</code> lit le supprimé ; dans la batterie, <code>test-poser-a-sa-place-e2e</code>, <code>test-equipes-par-jour-e2e</code>, <code>test-planning-e2e</code></td>
+</tr>
+<tr>
+<td>vingt-sept décalages de jour par <code>jourDecale</code> et <code>joursEntre</code> ; le jour zéro d'Excel écrit une fois</td>
+<td><code>git grep -nE '86_?400_?000' -- src</code> : 18, des instants et la règle ; <code>git grep -n 'Date.UTC(1899' -- src</code> : 0</td>
+<td><code>git grep -nE '\b(jourDecale|joursEntre|JOUR_ZERO_D_EXCEL)\b' -- src/lib/urssaf src/lib/mon-annee.ts src/lib/accord-avant-le-delai.ts src/lib/echeance-facture.ts src/lib/jour.ts src/lib/xlsx.ts src/lib/import-tableau.ts src/app/planning/PlanningClient.tsx 'src/app/chantiers/[id]/facture/FactureClient.tsx'</code> : l'Urssaf (le branchement), mon année, le délai de rétractation (le contrat, l'accord avant le délai), l'échéance de la facture (son plafond, l'échéance qui suit l'envoi), la semaine du planning, l'import et l'export Excel</td>
+<td><code>npx tsx scripts/test-jour-decale.ts</code> (neuf : fin d'année, bissextile 2028, changements d'heure de 2027, décalage négatif, l'inverse, les numéros d'Excel), rouge sous un décalage d'un jour ; <code>test-echeance-facture.ts</code>, <code>test-retractation.ts</code>, <code>test-dossier-trois-fichiers.ts</code> (l'Excel), <code>test-import-tableau.ts</code>, <code>test-import-tableau-db.ts</code>, <code>test-mon-annee.ts</code>, <code>test-urssaf-branchement.ts</code>, <code>test-accord-avant-le-delai.ts</code>, <code>test-accord-avant-le-delai-db.ts</code> : dans la batterie</td>
+</tr>
+<tr>
+<td>la phrase de l'assistant sur l'acompte facturé</td>
+<td><code>git grep -n 'ne se corrige ni ne se retire' -- src scripts docs</code> : 0</td>
+<td><code>git grep -ln "ne se retire plus, et son montant" -- src docs</code> : la fiche « Planning » du mode d'emploi, la page des questions engendrée, le refus lui-même</td>
+<td><code>test-mode-emploi.ts</code> 39 sur 39 ; 599 questions refaites</td>
+</tr>
+<tr>
+<td>la planche « Chantier fini », arrivée de <code>main</code> pendant le lot</td>
+<td><code>npx tsc --noEmit</code> : elle importait <code>lendemain</code> d'où il est parti</td>
+<td><code>git grep -ln 'chantier-fini/figer' -- scripts appli package.json</code> : 1, le script lui-même ; aucune suite ne l'appelle, il se joue à la main</td>
+<td><code>npx tsc --noEmit</code> : 0 erreur après l'import corrigé ; le figeage, pas vérifié (il refige une base de démonstration, la planche publiée ne change pas)</td>
 </tr>
 </tbody></table></div>
 <h2 id="la-revue-indépendante">La revue indépendante</h2>
@@ -364,6 +559,170 @@
 <td><strong>joué</strong> : les suites et les deux batteries (« La mesure ») ; le chemin d'erreur avait bien disparu à la fusion (<code>src/server/repositories/clients.ts:341</code> rendait sans rien dire), il est rendu à la porte unique et tenu par un cas neuf de <code>npx tsx scripts/test-siret-du-client-db.ts</code></td>
 </tr>
 </tbody></table></div>
+<p><strong>La seconde revue, sur le rapport tardif de la 9</strong> (<code>7006f2a88..d11a263c9</code>), par le même skill, avant toute poussée. Quatorze trouvailles, chacune relue dans le code.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>la règle des demi-journées réécrite : <code>git grep -n 'creneauxPoses(' -- src/server</code></td>
+<td>1. <code>heures-d-intervention.ts</code> et <code>jours-travailles.ts</code> réécrivaient <code>creneauxOccupes</code> ; la lecture de la pose des heures manquait à l'inventaire</td>
+<td><strong>corrigé</strong> : les deux passent par <code>creneauxOccupes</code> (0 appel de <code>creneauxPoses</code> sous <code>src/server</code>) ; la différence (sans date mais avec des morceaux, le premier morceau prenait la place de la date) ne se produit pas : la date est dérivée du premier créneau (<code>creneaux-poses.ts</code>, l'écrivain) et le retrait du planning efface les deux ensemble. La lecture des heures prend la pose avec le nom du chantier et son client, en une requête : elle n'est pas une copie de <code>lireLaPose</code></td>
+</tr>
+<tr>
+<td>la lecture groupée recopiée : <code>src/server/repositories/rappels.ts:405</code> contre <code>occupation-chantiers.ts:162</code></td>
+<td>2. <code>rappels.ts</code> recopiait <code>creneauxParChantier</code>, qu'il importait déjà</td>
+<td><strong>corrigé</strong> : il l'appelle (<code>git grep -n 'creneauxParChantier(' -- src/server/repositories/rappels.ts</code> : 2)</td>
+</tr>
+<tr>
+<td>les tris que la base rend inutiles : <code>git grep -nE 'demi !== "matin" &amp;&amp; [a-z.]*demi !== "apres_midi"|demi === "matin" || [a-z.]*demi === "apres_midi"' -- src</code></td>
+<td>3. le tri des « demi » inconnus restait cinq fois, dont les équipes (migration 0058)</td>
+<td><strong>corrigé</strong> à la racine : la colonne est typée <code>Moment</code> (<code>src/server/db/schema.ts</code>), les tris et les conversions partent</td>
+</tr>
+<tr>
+<td>les commentaires déplacés par la fusion : <code>src/server/repositories/creneaux-poses.ts:12-44</code>, <code>chantiers.ts:663</code></td>
+<td>4. « le SEUL écrivain » coiffait la lecture ; « Déplace un chantier posé » coiffait <code>lirePose</code></td>
+<td><strong>corrigé</strong> : chaque bloc revient sur sa fonction (<code>ecrireLesCreneaux</code>, <code>deplacerChantier</code>)</td>
+</tr>
+<tr>
+<td>la phrase « à côté de leur seule écriture » : <code>git grep -n 'delete(creneauxChantier)' -- src</code></td>
+<td>5. <code>deplanifierDansLaTransaction</code> efface aussi les demi-journées</td>
+<td><strong>corrigé</strong> dans le code et au §793 : l'écrivain (<code>creneaux-poses.ts:101</code>), et le retrait du planning qui les efface seul (<code>chantiers.ts:1100</code>)</td>
+</tr>
+<tr>
+<td>les cas sans devis : <code>grep -n 'composerLeDossier|piecesDeLExercice' scripts/test-facture-d-acompte-db.ts</code></td>
+<td>6. la pièce sans devis n'était jamais lue en base par le dossier, le registre, l'Excel ni la comptable</td>
+<td><strong>corrigé</strong> : deux cas en base, dont une situation neuve (faite après l'arrêt du jour, elle va au dossier suivant, <code>refusDArret</code>, <code>pour-mon-comptable.ts:866</code>) ; <code>npx tsx scripts/test-facture-d-acompte-db.ts</code> : 51 verts, et les deux neufs rouges quand la lecture écarte les pièces sans devis</td>
+</tr>
+<tr>
+<td>le rejeu sur l'arbre fusionné : <code>.atlas-dernier-verdict.json</code></td>
+<td>7. aucun rejeu après la fusion de la 9</td>
+<td><strong>écarté</strong> : la batterie entière a joué sur <code>d11a263c9</code> et a été verte (« La mesure ») ; la revue ne le savait pas</td>
+</tr>
+<tr>
+<td>les doublons remis à plus tard : <code>docs/doublons-et-rustines.md</code>, « Dates »</td>
+<td>8. la pose relue quatre fois et <code>lendemain</code> écrit quatre fois (cinq avec <code>ajouterUnJour</code>) attendaient « un lot à eux », contre ta règle du 21 décembre</td>
+<td><strong>corrigé</strong> : <code>lireLaPose</code>, <code>lireCeQuIlOccupe</code>, <code>jourDecale</code> ; dix-sept décalages et quatre lectures fondus (« Le rapport tardif de la 9 »)</td>
+</tr>
+<tr>
+<td>les citations de ce document : <code>git grep -n 'faireSaFactureDans|jugerLaFactureDAcompte' -- src</code></td>
+<td>9. la fabrique citée à la ligne 182, le juge non nommé ; « 12 » renvois au §793</td>
+<td><strong>corrigé</strong> : le juge (<code>:157</code>) et la fabrique (<code>:185</code>) avec leurs appels ; 17 renvois</td>
+</tr>
+<tr>
+<td><code>CHANGELOG.md</code></td>
+<td>10. aucune entrée pour le rapport tardif</td>
+<td><strong>corrigé</strong> : une entrée sous <code>## 2026-12-30</code></td>
+</tr>
+<tr>
+<td><code>src/lib/facture-d-acompte.ts:168</code></td>
+<td>11. « il ne se retire ni ne se corrige plus », faux depuis que son nom et son numéro de chèque se changent ; la même phrase en tête de <code>test-facture-d-acompte-db.ts</code></td>
+<td><strong>corrigé</strong> : « il ne se retire plus, et son montant, son jour et son moyen ne changent plus », et l'en-tête de la suite. La porte du planning garde son refus entier : elle ne corrige que le jour, le montant et le moyen (<code>paiements-facture.ts:1674-1682</code>)</td>
+</tr>
+<tr>
+<td><code>appli/essais.html:77</code></td>
+<td>12. la planche du prix de l'étiquette disait « à choisir » et « Rien n'est codé »</td>
+<td><strong>corrigé</strong>, et la même chose sur la planche du SIRET (ta A du 28, codée) : « codée » (<code>appli/essais.html:77</code> et <code>:81</code>) ; <code>npx tsx scripts/test-garde-tirets.ts</code> vert</td>
+</tr>
+<tr>
+<td><code>git grep -n '« Facturer »' -- src HANDOVER.md</code></td>
+<td>13. un libellé qui n'existe à aucun écran, dans cinq commentaires et le HANDOVER</td>
+<td><strong>corrigé</strong> : « Faire la facture » (le bouton, <code>FormulaireNouveauChantier.tsx:1749</code>), « À facturer » (la capsule) ; restent deux phrases d'histoire, vraies</td>
+</tr>
+<tr>
+<td>les écrans atteints par la lecture déplacée : <code>git grep -n 'joursOuLeChantierEstPose(|heuresDuRetour(' -- src</code></td>
+<td>14. ni regardés ni dits « pas vérifiable ici » : le retour du chantier, les relances du devis, l'ajout au jour, la fiche chantier en PDF</td>
+<td><strong>fait autrement</strong> : pas regardés un à un ; leurs suites navigateur et en base (<code>test-envoi-jours-pas-colles-db.ts</code>, <code>test-pose-a-sa-place-db.ts</code>, <code>test-heures-d-intervention.ts</code>, <code>test-attestations-fiscales-db.ts</code>, <code>test-planning-e2e</code>) jouent dans <code>npm run verifier:avant-livraison</code></td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas vérifié : <code>src/app/chantiers/[id]/coordonnees/actions.ts:119</code>, <code>src/app/chantiers/nouveau/actions.ts:133</code></td>
+<td>deux appels ignorent le <code>false</code> de <code>completerSaFicheDeLaSaisie</code></td>
+<td><strong>écarté</strong> : chacun vient de relire, d'écrire ou de créer cette même fiche dans la même action (<code>coordonnees/actions.ts:85</code> l'écrit ; <code>nouveau/actions.ts:82</code> la relit, <code>:102</code> la retrouve ou la crée) ; le seul appel qui part d'une fiche lue plus tôt, <code>garderSurSaFicheAction</code>, rend le refus</td>
+</tr>
+</tbody></table></div>
+<p><strong>La troisième revue, sur les corrections de la seconde</strong> (<code>d11a263c9..ce99af5e9</code>), par le même skill, avant toute poussée. Elle a fait arrêter la batterie en cours (règle des 19 et 21 décembre : pas de batterie tant qu'un défaut trouvé reste ouvert). Treize trouvailles, et un point qu'elle n'avait pu vérifier, qui s'est révélé un vrai défaut.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>un décalage de jour sous un autre nom : <code>git grep -nE 'Date\.UTC\([^)]*[jd] [-+] [0-9n]' -- src</code></td>
+<td>1. <code>jourPlus</code> (<code>src/lib/urssaf/branchement.ts:154</code>), c'est <code>jourDecale</code></td>
+<td><strong>corrigé</strong> : retiré, ses deux appels passent par <code>jourDecale</code> (<code>git grep -n jourPlus -- src</code> : 0)</td>
+</tr>
+<tr>
+<td>les lendemains de l'inventaire B11 : <code>docs/doublons-et-rustines/inventaire-B.md:70</code></td>
+<td>2. <code>src/lib/mon-annee.ts:315</code> écrivait son lendemain en millisecondes</td>
+<td><strong>corrigé</strong> : <code>lendemain(aujourdHui)</code></td>
+</tr>
+<tr>
+<td><code>git grep -nE '86_?400_?000' -- src</code></td>
+<td>3. quatre décalages à la main : la fin du délai de rétractation, l'échéance la plus lointaine (<code>FactureClient.tsx</code>), l'échéance qui suit l'envoi, le lundi du planning</td>
+<td><strong>corrigé</strong>, et quatre de plus que la même lecture a trouvés : le plafond de l'échéance (<code>echeance-facture.ts:55</code>), <code>dansDelaiRetractation</code> (<code>jour.ts</code>), le jour zéro d'Excel écrit deux fois (<code>import-tableau.ts</code>, <code>xlsx.ts</code>, une constante <code>JOUR_ZERO_D_EXCEL</code>). Les quinze restants sont des instants (l'inventaire)</td>
+</tr>
+<tr>
+<td><code>drizzle/0019_creneaux_et_equipes.sql:22-24</code> contre <code>src/server/db/schema.ts:1284</code></td>
+<td>4. <code>creneau_debut</code> contrainte en base, <code>text</code> dans le code : six conversions <code>=== "apres_midi" ? … : "matin"</code></td>
+<td><strong>corrigé</strong> à la racine : typée <code>Moment</code> ; la règle du vide écrite une fois, <code>departDuChantier</code> ; neuf copies parties (trois de plus que les six : l'agenda Apple, l'occupation, <code>creneaux-chantier.ts</code>)</td>
+</tr>
+<tr>
+<td><code>git grep -n 'creneauxPoses(' -- src</code> (la seconde revue s'arrêtait à <code>src/server</code>)</td>
+<td>5. trois copies de <code>creneauxOccupes</code> : <code>outils-du-planning.ts</code>, <code>useOccupation.ts</code>, <code>hivernage.ts</code></td>
+<td><strong>corrigé</strong> : elles l'appellent ; 2 appels de <code>creneauxPoses</code> restent, la règle et l'occupation</td>
+</tr>
+<tr>
+<td><code>git grep -nE '(moment|creneauDebut): chantiers\.creneauDebut' -- src/server</code></td>
+<td>6. <code>poserDesMoities</code> et <code>deplacerChantier</code> lisaient la pose à la main, le second deux fois dans la même transaction</td>
+<td><strong>corrigé</strong> : <code>lireLaPose</code>, qui porte la durée dictée ; les équipes aussi (<code>basculerEquipeDuChantier</code>)</td>
+</tr>
+<tr>
+<td><code>git grep -n 'ne se corrige ni ne se retire' -- src scripts</code></td>
+<td>7. la phrase fausse restait dans la fiche « Planning » de l'assistant et sa page engendrée</td>
+<td><strong>corrigé</strong> : « Un acompte qui a sa facture d'acompte ne se retire plus, et son montant, son jour et son moyen ne changent plus. » ; page refaite. Le commentaire d'<code>AcomptesDuChantier.tsx:152</code> reste : il parle de la porte du planning, qui refuse toute correction (<code>paiements-facture.ts:1674-1682</code>)</td>
+</tr>
+<tr>
+<td><code>ARCHITECTURE.md:45583</code>, <code>docs/doublons-et-rustines.md:158</code> contre <code>envois-devis.ts:32</code></td>
+<td>8. « la pose reste lue trois fois », faux ; les règles uniques nommées nulle part ; <code>envois-devis.ts</code> rangé parmi les lecteurs de <code>lireLesCreneaux</code></td>
+<td><strong>corrigé</strong> : quatre lignes au tableau d'ARCHITECTURE (la pose, son départ, les absences, le jour décalé), l'inventaire des doublons refait (<code>node scripts/md-en-page.mjs docs/doublons-et-rustines.md</code>)</td>
+</tr>
+<tr>
+<td><code>grep -c creneaux_chantier scripts/test-jours-travailles-repo.ts</code> : 0</td>
+<td>9. les jours travaillés et les heures d'intervention d'un chantier morcelé, et un chantier supprimé, jamais joués en base</td>
+<td><strong>corrigé</strong> : six cas neufs en base dans quatre suites, par les gestes du patron (créer, dicter « 2 jours », poser, déplacer un jour, cocher les équipes) : <code>test-jours-travailles-repo.ts</code>, <code>test-attestations-fiscales-db.ts</code>, <code>test-creneaux-planning.ts</code>, <code>test-coche-equipe-absente.ts</code> ; chacun rouge sur la lecture d'avant</td>
+</tr>
+<tr>
+<td>les nombres de ce document, leur commande rejouée : <code>git grep -n '§793' -- . ':!*.html' | wc -l</code>, <code>git grep -n 'lireLaPose(' -- src</code></td>
+<td>10. §793 : 19 et non 17 ; <code>lireLaPose</code> mal réparti ; 11 suites et non 12</td>
+<td><strong>corrigé</strong> dans « Les inventaires », chaque nombre recompté à son commit (<code>git diff --name-only d11a263c9..ce99af5e9 -- 'scripts/test-*' | wc -l</code> : 11)</td>
+</tr>
+<tr>
+<td><code>npm run niveau</code> contre <code>grep -n 'npm run voir' docs/lot-batterie-commune-29-decembre.md</code></td>
+<td>11. les écrans du jour décalé ni regardés ni dits « pas vérifiable ici »</td>
+<td><strong>regardés</strong> sur la démo de mon atelier (<code>npm run voir</code>, le serveur sous <code>atlas_app</code>) : <code>/planning</code> montre décembre 2026 commencé un mardi, le 25 férié, et « Du 30 décembre au 5 janvier » avec « Vendredi 1ᵉʳ janvier, Férié, Jour de l'an » ; <code>/reglages/banque</code> et <code>/termines/comptable</code> s'ouvrent, sans banque reliée, donc sans « hier » ni tickets ; <code>/reglages/factures-cause</code> rend 404 au compte de démo, par construction (réservé à l'éditeur, <code>page.tsx:32</code>). <strong>Pas vérifiable ici</strong> : <code>/contrat/dates</code> et l'échéance de la facture, la démo n'a ni envoi de dates ni facture en brouillon (lu en base) ; ouverts dans la batterie par <code>test-pages-publiques-sans-navigation-e2e</code>, <code>test-avoir-et-non-payee-e2e</code>, <code>test-facture-impayee-e2e</code></td>
+</tr>
+<tr>
+<td><code>git grep -nwE 'plusDesJours|decaler' -- scripts</code></td>
+<td>12. trois suites gardaient leur décalage, et le cas neuf de la facture d'acompte en écrivait un</td>
+<td><strong>corrigé</strong> pour cinq suites (<code>decaler</code> deux fois, <code>plusDesJours</code>, <code>veilleDe</code>, <code>laVeille</code>) ; <strong>écarté</strong> pour <code>test-facture-d-acompte-db.ts:615</code> : <code>demain</code> y est un instant passé à <code>maintenant</code>, pas un jour écrit</td>
+</tr>
+<tr>
+<td><code>sed -n 94,100p src/server/repositories/occupation-chantiers.ts</code></td>
+<td>13. un alias et un commentaire du tri retiré ; deux imports de <code>./jour</code> dans <code>creneaux-chantier.ts</code></td>
+<td><strong>corrigé</strong> : <code>git grep -n 'const demi = l.demi|rien à trier' -- src/server/repositories/occupation-chantiers.ts</code> : 0 ; <code>grep -c 'from "./jour"' src/lib/creneaux-chantier.ts</code> : 1</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier : <code>src/lib/equipe-absente.ts:84-90</code></td>
+<td>14. <code>joursDuChantier</code> recalcule le bloc sans lire les morceaux</td>
+<td><strong>un vrai défaut, corrigé</strong> (« Le rapport tardif de la 9 ») : lu à <code>src/lib/equipe-absente.ts:84-90</code> (<code>creneauxDuChantier({ jour, moment }, duree)</code>, aucun morceau) puis rejoué en base par <code>npx tsx scripts/test-coche-equipe-absente.ts</code> ; posé lundi et jeudi, un congé le mardi grisait la coche, au planning comme au serveur. Défaut d'avant le lot, sur la règle que le lot fondait</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier : <code>src/server/repositories/jours-travailles.ts:138</code></td>
+<td>la lecture de toutes les demi-journées de l'entreprise, au lieu des chantiers du mois</td>
+<td><strong>écarté</strong> : c'est la lecture des dix autres appelants de <code>creneauxParChantier</code> (<code>git grep -n 'creneauxParChantier(' -- src</code>), dont le planning à chaque ouverture (<code>chantiers.ts:174</code>) ; les jours travaillés ne coûtent pas plus que lui</td>
+</tr>
+</tbody></table></div>
 <h2 id="la-mesure">La mesure</h2>
 <div class="tablewrap"><table><thead><tr>
 <th>Contrôle</th>
@@ -420,10 +779,60 @@
 <td><code>npx tsx scripts/verifier-ce-qui-a-bouge.ts</code> (une seconde batterie, <code>npm run verifier:avant-livraison</code>, le refuse après un verdict rouge, et l'envoie là)</td>
 <td>verte au commit <code>dec5f0d4e</code> : types, lint, atelier, 822 suites en base sur 822. Les suites navigateur, vertes à la première batterie, ne se rejouent pas : la correction ne touche qu'un contrôle sans écran. Un premier rejeu a été coupé par ma propre limite de temps (25 minutes, code 124), à 735 suites sans rouge, et relancé sans limite</td>
 </tr>
+<tr>
+<td>la troisième batterie, sur le rapport tardif de la 9 fusionné (<code>d11a263c9</code>)</td>
+<td><code>npm run verifier:avant-livraison</code></td>
+<td>verte : 822 suites en base sur 822, 290 navigateur sur 290</td>
+</tr>
+<tr>
+<td>la quatrième, sur les corrections de la seconde revue (<code>ce99af5e9</code>)</td>
+<td><code>npm run verifier:avant-livraison</code></td>
+<td><strong>arrêtée</strong> par moi (mon propre groupe de processus), la troisième revue ayant trouvé des défauts ouverts ; aucun verdict</td>
+</tr>
+<tr>
+<td>les suites des corrections de la troisième revue, base montée</td>
+<td><code>source scripts/monter-base-locale.sh</code> puis chaque suite</td>
+<td>en base : <code>test-jours-travailles-repo.ts</code> 11 sur 11, <code>test-coche-equipe-absente.ts</code> 0 échec, <code>test-attestations-fiscales-db.ts</code> 17 sur 17, <code>test-creneaux-planning.ts</code> 10 sur 10, <code>test-agenda-apple-base.ts</code> vert ; sans base : <code>test-equipe-absente.ts</code>, <code>test-planning-jour.ts</code>, <code>test-creneaux-chantier.ts</code>, <code>test-hivernage.ts</code>, <code>test-onglet-chantier.ts</code>, <code>test-documents-en-regle.ts</code> (40), <code>test-portes-du-planning.ts</code>, <code>test-mode-emploi.ts</code> (39), <code>test-jour-decale.ts</code>, <code>test-agenda-externe.ts</code>, <code>test-preparation-envoi.ts</code> : verts</td>
+</tr>
+<tr>
+<td>chaque cas neuf vu rouge sur la lecture d'avant</td>
+<td>une mutation par fichier, copié puis rendu (<code>git diff</code> vide après)</td>
+<td>7 sur 7 rouges : les morceaux à <code>null</code> dans <code>equipe-absente.ts</code> (3 cas), à <code>[]</code> dans <code>jours-travailles.ts</code>, à <code>null</code> dans <code>chantiers.ts</code> et <code>absences-equipe.ts</code> (3 cas), à <code>[]</code> dans <code>heures-d-intervention.ts</code>, <code>lireLaPose</code> sans le filtre du supprimé, <code>jourDecale</code> décalé d'un jour</td>
+</tr>
+<tr>
+<td>les contrôles fixes du dépôt</td>
+<td><code>npx tsx scripts/test-pas-de-doublon.ts</code>, <code>test-pas-de-pansement.ts</code>, <code>test-pas-de-code-mort.ts</code>, <code>test-couches.ts</code>, <code>test-jour-du-patron.ts</code>, <code>test-chartes-lisibles.ts</code>, <code>test-garde-tirets.ts</code>, <code>test-assembler-site.ts</code>, <code>node scripts/garde-doublons.mjs</code>, et onze autres</td>
+<td>20 sur 20 verts ; <code>test-jour-du-patron.ts</code> d'abord rouge (sept coupes en UTC parties, son registre les comptait encore), registre corrigé</td>
+</tr>
+<tr>
+<td>types, lint, sur l'arbre fusionné avec <code>main</code></td>
+<td><code>npx tsc --noEmit</code>, <code>npx eslint</code> sur les fichiers changés</td>
+<td>0 erreur ; <code>tsc</code> d'abord rouge après la fusion (la planche « Chantier fini » importait <code>lendemain</code> d'où il est parti), corrigé à la fusion</td>
+</tr>
+<tr>
+<td>la cinquième batterie, sur l'arbre fusionné (<code>299b7ad7f</code>)</td>
+<td><code>npm run verifier:avant-livraison</code></td>
+<td>9 étapes vertes sur 10 ; 822 suites en base sur 823, 290 navigateur sur 290 ; son seul rouge, <code>test-compte-db.ts</code> (« la coupure (1798603356000) ne dépasse pas le jeton du moment (1798603356000) »), corrigé (« Ce que la batterie a trouvé »)</td>
+</tr>
+<tr>
+<td>la correction de la coupure, seule</td>
+<td><code>npx tsx scripts/test-identite-session.ts</code> (le cas neuf), puis base montée <code>test-compte-db.ts</code>, <code>test-cles-appareil-db.ts</code>, <code>test-mot-de-passe-oublie-db.ts</code>, <code>test-connexion-limite.ts</code> ; <code>npm run test:e2e -- --seulement "test-coupure-sessions-e2e,test-compte-connexion-e2e"</code></td>
+<td>le cas neuf rouge sous l'ancien arrondi (« le jeton du moment survit à un geste à 0 ms »), vert ensuite ; 5 suites sur 5 ; 2 suites navigateur sur 2</td>
+</tr>
+<tr>
+<td>le rattrapage après un verdict rouge</td>
+<td><code>npx tsx scripts/verifier-ce-qui-a-bouge.ts</code></td>
+<td>refusé : la correction touche la connexion, niveau 3 ; il renvoie à la batterie entière</td>
+</tr>
+<tr>
+<td>la sixième batterie, sur la correction (<code>8f617f979</code>)</td>
+<td><code>npm run verifier:avant-livraison</code></td>
+<td><strong>verte</strong> : 10 étapes sur 10 ; 823 suites en base sur 823, 290 navigateur sur 290 ; <code>.atlas-dernier-verdict.json</code> : vert, niveau 3, commit <code>8f617f979</code></td>
+</tr>
 </tbody></table></div>
 <ul>
-<li>trouvé par la revue : 12</li>
-<li>trouvé par la batterie : 1</li>
+<li>trouvé par la revue : 40 (12 à la première, 14 à la seconde, 14 à la troisième, dont le défaut des absences)</li>
+<li>trouvé par la batterie : 2</li>
 <li>trouvé par le patron après livraison : 0</li>
 </ul>
 <h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>

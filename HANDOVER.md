@@ -3399,7 +3399,7 @@ troncature qui viserait la dernière ligne ne couperait rien.
 | sa décision | *« fais celui-là, juste tu retires la journée. Il faut garder le bouton déplacer ; on clique sur matin ou aprem et le bouton disparaît »* |
 | la planche | `appli/deplacer-plus-simple.html`, proposition 2 |
 | ce que ça RETIRE | `QuandChantier`, `departEtDuree`, `quandDuChantier`, `poseOfferte`, `MOT_QUAND`, `estUnMomentValide` — six pièces qui n'existaient que pour rattraper un mot |
-| les pièces | `BasculeDemi` (`PlanningClient.tsx`), `departDuChantier` et `estUnDemiValide` (`src/lib/planning-jour.ts`) |
+| les pièces | `BasculeDemi` (`PlanningClient.tsx`), `estUnDemiValide` (`src/lib/planning-jour.ts`), `departDuChantier` (`src/lib/disponibilites.ts`, depuis le 30 décembre 2026 : la seule règle du chantier sans créneau) |
 | aucune migration | le vocabulaire retenu est celui que la base porte depuis 0019 |
 | le détail | `ARCHITECTURE.md` §313 |
 
