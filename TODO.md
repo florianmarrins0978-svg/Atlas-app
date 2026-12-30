@@ -73,7 +73,7 @@ Ce qui reste, mesuré et non corrigé (`docs/lot-visite-sur-main.md`, « Ce qui 
 - Ce qu'il a tapé reste, nom compris (la règle du vide, `champsARemplir`) : s'il veut que le nom du registre remplace le sien, c'est son choix, à dire.
 - Une pièce déjà émise avec « FRNaN… » ne change pas, figée comme la loi le veut : ses devis et factures (`entreprise_numero_tva`), un contrat d'entretien envoyé (`contrats_entretien.en_tete_fige`), et les factures de Cause à lui-même (`factures_atlas.acheteur_numero_tva`) ; combien il y en a, pas vérifiable ici ; à compter, entreprise par entreprise, par une session lancée sur son espace (`claude`). Une facture de Cause fausse se corrige par un avoir : à lui, comme éditeur de Cause.
 - Le code service d'une administration ne se remplit pas : aucun registre public ne le donne, il vient sur sa commande (la case le dit, « Sur la commande »).
-- La case du n° TVA coupe son dernier chiffre à 390 px (« FR4938456094 » visible sur FR49384560942, vu le 30 décembre 2026) : ce lot ne change aucune mise en page de la fiche (son diff : 0 ligne de `className` ou de `style`), le défaut vient donc de `main` ; une affaire d'apparence, à dessiner s'il le veut.
+- La case du n° TVA coupe son dernier chiffre à 390 px (« FR4938456094 » visible sur FR49384560942, vu le 30 décembre 2026) : ce lot ne change aucune mise en page de la fiche (son diff : 0 ligne de `className` ou de `style`), le défaut vient donc sans doute de `main`, pas vérifié sur `main` ; une affaire d'apparence, à dessiner s'il le veut.
 
 ## ⏳ LE SIRET REMPLIT LA FICHE CLIENT (28 décembre 2026) : SA A, LIVRÉE SUR `main` LE 28 DÉCEMBRE 2026 ; RESTE CE QUI SUIT
 

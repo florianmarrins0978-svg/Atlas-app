@@ -108,12 +108,17 @@
 <tr>
 <td>L'envoi d'une mairie</td>
 <td><strong>Corrigé</strong> : son standard est un fixe, l'envoi part par e-mail, plus par SMS</td>
-<td><code>canalDevine</code>, <code>src/lib/canal-client.ts</code></td>
+<td><code>canalDevine</code>, bâti sur <code>canalPourJoindre</code>, <code>src/lib/message-client.ts</code></td>
+</tr>
+<tr>
+<td>Jamais VIES pour une administration</td>
+<td><strong>Tenu au serveur</strong> : la page de confidentialité le promet ; seul l'écran le tenait</td>
+<td><code>numeroTvaConfirme</code>, <code>src/server/registre-entreprises.ts</code></td>
 </tr>
 <tr>
 <td>Le n° TVA tiré du SIREN dans Réglages</td>
-<td><strong>Corrigé</strong> : il s'écrivait « FRNaN384 560 942 » ; la migration 0282 répare ceux déjà écrits</td>
-<td><code>numeroTvaFrancais</code>, <code>src/lib/autoliquidation.ts</code> ; <code>drizzle/0282_tva_tiree_sans_nan.sql</code></td>
+<td><strong>Corrigé</strong> : il s'écrivait « FRNaN384 560 942 » ; la migration 0282 répare ceux déjà écrits ; celui d'un autre SIREN se récrit à « Reprendre », même un autre jour</td>
+<td><code>numeroTvaFrancais</code>, <code>numeroTvaAReecrire</code>, <code>src/lib/autoliquidation.ts</code> ; <code>drizzle/0282_tva_tiree_sans_nan.sql</code></td>
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-se-passait">Ce qui se passait</h2>
@@ -124,14 +129,19 @@
 <li>La fiche arrive sans le n° TVA, qui suit par une seconde question à la même route (<code>?tva</code>). Chacune écrit dans l'écran tel qu'il est à son arrivée.</li>
 <li>Les cases vides seules se remplissent. Deux corrections restent : une mairie passe sur Public, « Entreprise » allumée par le nom se fige.</li>
 <li>VIES : dix secondes en tout, redemandé tout de suite tant qu'il répond « occupé », quatre demandes au plus.</li>
-<li><code>canalDevine</code> et <code>genreDuNumero</code> remplacent quatre copies de « un téléphone, donc SMS » et la règle du portable de l'Urssaf.</li>
+<li>Le n° TVA ne se demande à VIES ni pour une administration ni pour un SIRET que le registre ne connaît pas : le serveur redemande le registre.</li>
+<li><code>canalDevine</code>, bâti sur la règle de l'envoi (<code>canalPourJoindre</code>), et <code>genreDuNumero</code> remplacent quatre copies de « un téléphone, donc SMS » et les deux copies de la règle du portable de l'Urssaf.</li>
+<li>Réglages : le n° TVA juste d'un autre SIREN se récrit à « Reprendre » (<code>numeroTvaAReecrire</code>), lu sur le numéro lui-même, plus sur une mémoire de l'écran ouvert.</li>
 <li><code>numeroTvaFrancais</code> lit les chiffres seuls ; la migration 0282 recalcule les « FRNaN » déjà en base, de leurs propres chiffres.</li>
 <li>La page de confidentialité nomme l'annuaire (version 0.3).</li>
 </ul>
 <h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
 <ul>
 <li>La carte « Reprendre ces informations » sous le SIRET d'un client, avec <code>repriseDuRegistre</code>, <code>ligneDeLaFiche</code>, <code>phraseDeLaReprise</code> et le type <code>RepriseDuRegistre</code> (<code>git diff 4b554e08a -- src | grep '^-export'</code>).</li>
-<li>Quatre copies de « un téléphone, donc SMS » (<code>git grep -n '? "sms" :' 4b554e08a -- src</code> : 4 ; aujourd'hui 1, dans <code>canalDevine</code>) et la règle du portable écrite dans <code>branchement.ts</code> (<code>git grep -nE '\[67\]' 4b554e08a -- src</code> : 1 ; aujourd'hui 0).</li>
+<li>Quatre copies de « un téléphone, donc SMS » (<code>git grep -n '? "sms" :' 4b554e08a -- src</code> : 4 ; aujourd'hui 0) et les deux copies de la règle du portable de l'Urssaf, <code>branchement.ts</code> et <code>avance-immediate.ts</code> (<code>git grep -nE '\[67\]|\[6-7\]' 4b554e08a -- src</code> : 2 ; aujourd'hui 0 hors du commentaire de <code>genreDuNumero</code>, qui cite le motif officiel).</li>
+<li>La seconde règle du canal que la première version du lot avait écrite dans <code>canal-client.ts</code> (<code>git diff 4b554e08a -- src/lib/canal-client.ts</code> : vide) : <code>canalDevine</code> ne calcule plus que le cas où <code>canalPourJoindre</code> laisse choisir.</li>
+<li>La décision « pas de VIES pour une administration » dans l'écran (<code>lireLaTvaDuClient</code>), et la mémoire de séance qui décidait, dans Réglages, quel n° TVA récrire.</li>
+<li>Des chiffres sans commande dans les commentaires (« 742 fiches relevées », « trois sur six », « deux sur trois ») : remplacés par ceux que donnent les commandes des inventaires.</li>
 <li>La fiche qui attendait VIES (<code>Promise.all</code> avec <code>tvaConfirmee</code>), la coupure de VIES à quatre secondes, et dans ce lot même l'attente d'une seconde entre deux demandes (un <code>setTimeout</code> que rien ne justifiait).</li>
 <li>Le remplacement du nom et de l'adresse tapés, que la première version du lot faisait encore.</li>
 </ul>
@@ -155,8 +165,8 @@
 </tr></thead><tbody>
 <tr>
 <td>fichiers du lot</td>
-<td><code>(git diff --name-only $(git merge-base origin/main HEAD); git ls-files --others --exclude-standard) | sort -u</code></td>
-<td>36</td>
+<td><code>git diff --name-only $(git merge-base origin/main HEAD) HEAD | wc -l</code>, après la fusion de <code>origin/main</code></td>
+<td>37</td>
 </tr>
 <tr>
 <td>écrans atteints</td>
@@ -175,13 +185,18 @@
 </tr>
 <tr>
 <td>les copies de « un téléphone, donc SMS »</td>
-<td><code>git grep -n '? "sms" :' 4b554e08a -- src</code></td>
-<td>4 sur <code>main</code>, 1 après (la règle elle-même)</td>
+<td><code>git grep -n '? "sms" :' 4b554e08a -- src</code>, puis sans <code>4b554e08a</code></td>
+<td>4 sur <code>main</code>, 0 après</td>
+</tr>
+<tr>
+<td>les règles qui devinent le canal des coordonnées</td>
+<td><code>git grep -nE 'canalPourJoindre\(|canalDevine\(' -- src | grep -v 'export function'</code></td>
+<td>2 fonctions dans <code>message-client.ts</code>, <code>canalDevine</code> appelle <code>canalPourJoindre</code> ; 6 écrans lisent la première, 3 la seconde</td>
 </tr>
 <tr>
 <td>la règle du portable écrite en dur</td>
-<td><code>git grep -nE '\[67\]' 4b554e08a -- src</code></td>
-<td>1 sur <code>main</code>, 0 après</td>
+<td><code>git grep -nE '\[67\]|\[6-7\]' 4b554e08a -- src</code>, puis sans <code>4b554e08a</code></td>
+<td>2 sur <code>main</code> (<code>branchement.ts:388</code>, <code>avance-immediate.ts:134</code>), 0 après hors du commentaire qui cite le motif officiel</td>
 </tr>
 <tr>
 <td>ceux qui calculent la clé du n° TVA</td>
@@ -190,13 +205,13 @@
 </tr>
 <tr>
 <td>la formule de la clé</td>
-<td><code>git grep -nE '12 \+ 3 \*' -- src</code> et <code>grep -n '12 + 3' drizzle/0282_tva_tiree_sans_nan.sql</code></td>
-<td>1 dans le code, 1 dans la migration (qui ne peut pas appeler le code ; sa suite les compare)</td>
+<td><code>git grep -nE '12 \+ 3' -- src drizzle</code></td>
+<td>4 lignes : le calcul dans le code (<code>autoliquidation.ts:160</code>) et dans la migration (ligne 45), chacun cité par un commentaire (<code>autoliquidation.ts:120</code>, migration ligne 14) ; la migration ne peut pas appeler le code, sa suite compare les deux</td>
 </tr>
 <tr>
-<td>les pièces qui figent le n° TVA de l'entreprise</td>
-<td><code>grep -n 'entreprise_numero_tva' src/server/db/schema.ts</code></td>
-<td>2 (<code>devis</code>, <code>factures</code>)</td>
+<td>les pièces qui figent un n° TVA tiré de la fiche de l'entreprise</td>
+<td><code>git grep -n 'entrepriseNumeroTva|acheteurNumeroTva' -- src/server/db/schema.ts src/server/repositories</code> et <code>grep -n numero_tva drizzle/0264*.sql</code></td>
+<td>4 : <code>devis</code> et <code>factures</code> (<code>entreprise_numero_tva</code>), l'en-tête figé du contrat d'entretien (<code>contrats_entretien.en_tete_fige</code>), les factures de Cause à l'artisan (<code>factures_atlas.acheteur_numero_tva</code>) ; la première version de ce document en comptait 2 (trouvé par la seconde revue)</td>
 </tr>
 <tr>
 <td>la table réparée, sous FORCE RLS</td>
@@ -206,7 +221,12 @@
 <tr>
 <td>ceux qui demandent à VIES</td>
 <td><code>git grep -n 'demanderAVies(' -- src | grep -v 'export async function'</code></td>
-<td>1 (<code>numeroTvaConfirme</code>)</td>
+<td>1 (<code>numeroTvaConfirme</code>, qui redemande d'abord le registre)</td>
+</tr>
+<tr>
+<td>les mairies de l'annuaire, avec SIRET, téléphone, e-mail</td>
+<td><code>U=https://api-lannuaire.service-public.fr/api/explore/v2.1/catalog/datasets/api-lannuaire-administration/records; M='pivot like "\"type_service_local\": \"mairie\""'; for w in "$M" "$M and siret is not null" "$M and telephone is not null" "$M and adresse_courriel is not null"; do curl -s -G "$U" --data-urlencode limit=0 --data-urlencode "where=$w"; done</code> (lire <code>total_count</code>)</td>
+<td>35 812 mairies ; 35 808 avec SIRET, 35 781 avec téléphone, 35 376 avec e-mail</td>
 </tr>
 <tr>
 <td>les SIRET que tapent les suites navigateur</td>
@@ -220,8 +240,8 @@
 </tr>
 <tr>
 <td>la règle du code contre le vrai VIES</td>
-<td><code>NODE_USE_ENV_PROXY=1 npx tsx &lt;script qui appelle demanderAVies 8 puis 10 fois&gt;</code></td>
-<td>une seule redemande : 7 sur 8 (l'échec : deux « occupé » en 0,5 s) ; quatre demandes au plus : 10 sur 10</td>
+<td>un script de quatre lignes : <code>import { demanderAVies } from "./src/server/tva-europeenne"</code> puis, N fois, <code>await demanderAVies(i % 2 ? "FR59542051180" : "FR49384560942")</code>, lancé par <code>NODE_USE_ENV_PROXY=1 npx tsx</code></td>
+<td>18 essais : une seule redemande, 7 « valide » sur 8 (l'échec : deux « occupé » en 0,5 s) ; quatre demandes au plus, 10 sur 10, en 3,9 à 5,0 s</td>
 </tr>
 <tr>
 <td>la durée de l'annuaire</td>
@@ -235,11 +255,11 @@
 </tr>
 <tr>
 <td>les écrans regardés</td>
-<td>ouverts par un script Playwright contre le vrai serveur et les vrais services (<code>voir-siret.mts</code>, <code>voir-reglages.mts</code>), puis l'image lue</td>
-<td>3 : la fiche de création (une mairie, une entreprise, « Annuler »), Réglages (SIRET A puis B), la page de confidentialité</td>
+<td><code>npx tsx voir-siret.mts</code>, <code>voir-reglages.mts</code>, <code>voir-ecrans.mts</code>, <code>voir-facture.mts</code> (scripts Playwright de la session, hors du dépôt : un serveur à elle, les vrais services), puis l'image lue</td>
+<td>6 : la fiche de création, Réglages, la page de confidentialité, « Ses coordonnées », la facture d'un chantier, la fiche d'un passage (le détail plus bas) ; la création de compte, pas jusqu'à sa question du n° TVA (la raison plus bas)</td>
 </tr>
 </tbody></table></div>
-<p>Les 90 écrans atteints le sont par le rayon de <code>src/lib/reprise-du-registre.ts</code>, <code>src/lib/tva-europeenne.ts</code> et <code>src/lib/annuaire-administration.ts</code> (188 points d'entrée) : ce qu'ils y lisent et qui change, c'est la fiche du registre (trois écrans), le canal deviné (la fiche de création, la facture, la fiche d'un passage) et le n° TVA tiré du SIREN (Réglages, la création de compte, l'autoliquidation). Les autres ne lisent rien de ce qui a bougé : pas regardés un à un.</p>
+<p>Les 90 écrans atteints le sont par le rayon de <code>src/lib/reprise-du-registre.ts</code>, <code>src/lib/tva-europeenne.ts</code> et <code>src/lib/annuaire-administration.ts</code> (188 points d'entrée) : ce qu'ils y lisent et qui change, c'est la fiche du registre (trois écrans), le canal deviné (la fiche de création, la facture, la fiche d'un passage) et le n° TVA tiré du SIREN (Réglages ; la création de compte lui passe déjà des chiffres seuls, <code>src/lib/creation-compte.ts:475</code>, son résultat ne change pas). Les six écrans qui lisent <code>canalPourJoindre</code> (le devis complet, l'export, l'acompte, l'avoir, le contrat, les dates du mois) ne changent pas : la fonction est la même qu'à <code>main</code> (<code>git diff 4b554e08a -- src/lib/message-client.ts</code> n'ajoute que <code>canalDevine</code>, son import et deux lignes de commentaire). Les autres ne lisent rien de ce qui a bougé : pas regardés un à un.</p>
 <h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
 <div class="tablewrap"><table><thead><tr>
 <th>Modification</th>
@@ -250,13 +270,13 @@
 <tr>
 <td>la fiche remplit sans geste, le vide seul (<code>remplirDepuisLeSiret</code>)</td>
 <td><code>git grep -n 'champsARemplir(' -- src</code> : 3, la même règle</td>
-<td>la fiche de création, sa feuille, « Ses coordonnées »</td>
+<td><code>git grep -n 'remplirDepuisLeSiret(' -- src</code> : la fiche de création, sa feuille, « Ses coordonnées »</td>
 <td><code>test-reprise-du-registre.ts</code> (29 cas) ; <code>test-registre-sous-le-siret-e2e.ts</code> (25 cas) ; <code>test-client-reconnu-e2e</code>, <code>test-fiche-sans-pastille-e2e</code>, <code>test-repartir-du-client-e2e</code>, <code>test-modifier-client-e2e</code></td>
 </tr>
 <tr>
-<td>le n° TVA suit la fiche (<code>numeroTvaConfirme</code>, <code>?tva</code>, <code>useFicheDuClient</code>)</td>
+<td>le n° TVA suit la fiche (<code>numeroTvaConfirme</code>, <code>?tva</code>, <code>useFicheDuClient</code>) ; le serveur refuse VIES à une administration et à un SIRET inconnu</td>
 <td><code>git grep -n 'useFicheDuRegistre' -- src</code> : Réglages n'a pas de suite, son chemin est inchangé (<code>complete</code> vrai d'office)</td>
-<td>les mêmes, et Réglages par le crochet commun</td>
+<td><code>git grep -n 'useFicheDuRegistre|useFicheDuClient|numeroTvaConfirme' -- src</code> : les mêmes, et Réglages par le crochet commun</td>
 <td>les deux suites ci-dessus ; Réglages joué contre le vrai registre et le vrai VIES (<code>voir-reglages.mts</code>) : la reprise, les mêmes chiffres retapés sans redemande, un autre SIRET</td>
 </tr>
 <tr>
@@ -266,20 +286,20 @@
 <td><code>test-reprise-du-registre.ts</code> : faux VIES valide, invalide, en panne, muet, occupé une fois, toujours occupé, occupé puis muet ; le vrai VIES, 10 sur 10</td>
 </tr>
 <tr>
-<td><code>canalDevine</code>, <code>genreDuNumero</code></td>
-<td><code>git grep -n '? "sms" :' -- src</code> : 1 (la règle)</td>
-<td>la fiche de création, la facture, la fiche d'un passage (deux endroits), l'Urssaf</td>
-<td><code>test-canal-client.ts</code>, <code>test-numero-telephone.ts</code>, <code>test-urssaf-branchement.ts</code> ; <code>test-envoyer-la-facture-e2e</code>, <code>test-facture-au-client-e2e</code>, <code>test-envoi-whatsapp-e2e</code>, <code>test-fiche-chantier-e2e</code>, <code>test-facture-x-de-l-ecran-e2e</code>, <code>test-facture-sans-devis-e2e</code>, <code>test-siret-facture-cause-e2e</code>, <code>test-ligne-planning-e2e</code>, <code>test-planning-memoire-e2e</code></td>
+<td><code>canalDevine</code>, bâti sur <code>canalPourJoindre</code> ; <code>genreDuNumero</code></td>
+<td><code>git grep -n '? "sms" :' -- src</code> : 0 ; <code>git grep -nE '\[67\]|\[6-7\]' -- src</code> : 0 hors commentaire</td>
+<td>la fiche de création, la facture, la fiche d'un passage (deux endroits), l'inscription à l'avance immédiate (<code>branchement.ts</code>, <code>avance-immediate.ts</code>) ; les six écrans de <code>canalPourJoindre</code>, inchangée</td>
+<td><code>test-canal-client.ts</code> (dont « deviner ne contredit jamais la règle de l'envoi », rouge sur un mutant), <code>test-numero-telephone.ts</code>, <code>test-urssaf-branchement.ts</code>, <code>test-urssaf-avance-immediate.ts</code>, <code>test-urssaf-client.ts</code>, <code>test-avance-immediate-db.ts</code> (16) ; <code>test-envoyer-la-facture-e2e</code>, <code>test-facture-au-client-e2e</code>, <code>test-envoi-whatsapp-e2e</code>, <code>test-fiche-chantier-e2e</code>, <code>test-facture-x-de-l-ecran-e2e</code>, <code>test-facture-sans-devis-e2e</code>, <code>test-siret-facture-cause-e2e</code>, <code>test-ligne-planning-e2e</code>, <code>test-planning-memoire-e2e</code></td>
 </tr>
 <tr>
-<td><code>numeroTvaFrancais</code> sur les chiffres seuls</td>
-<td><code>git grep -n 'numeroTvaFrancais(' -- src</code> : 5, un seul passait des espaces</td>
-<td>Réglages, la création de compte, l'autoliquidation, la fiche du registre</td>
-<td><code>test-documents-en-regle.ts</code> (41), <code>test-creation-compte.ts</code> (25), <code>test-creer-son-compte-e2e</code>, <code>test-entreprises-et-sous-traitance-e2e</code> ; Réglages vu : FR49384560942 puis FR78211802335</td>
+<td><code>numeroTvaFrancais</code> sur les chiffres seuls ; <code>numeroTvaAReecrire</code></td>
+<td><code>git grep -n 'numeroTvaFrancais(' -- src</code> : 5, un seul passait des espaces ; la création de compte lui passe déjà des chiffres (<code>creation-compte.ts:475</code>)</td>
+<td><code>git grep -n 'numeroTvaFrancais(|numeroTvaAReecrire(' -- src</code> : Réglages, la création de compte, l'autoliquidation, la fiche du registre</td>
+<td><code>test-documents-en-regle.ts</code> (42, dont la règle de récriture, rouge sur un mutant), <code>test-creation-compte.ts</code> (25), <code>test-creer-son-compte-e2e</code>, <code>test-entreprises-et-sous-traitance-e2e</code> ; Réglages joué : FR49384560942, l'écran rechargé, puis FR78211802335 (avec l'ancienne règle, FR49384560942 restait)</td>
 </tr>
 <tr>
 <td>la migration 0282</td>
-<td>sous FORCE RLS : boucle par entreprise, compte de chaque écriture</td>
+<td><code>grep -rn 'FORCE ROW LEVEL SECURITY' drizzle/ | grep -c entreprises</code> : 1 ; sous FORCE RLS, boucle par entreprise et compte de chaque écriture ; <code>git grep -n 'FRNaN' -- src</code> : un commentaire seul (<code>autoliquidation.ts:157</code>)</td>
 <td><code>entreprises.numero_tva</code>, lu par l'en-tête des pièces</td>
 <td><code>test-migration-0282-base-habitee.ts</code> (5 cas, rouge sans le contexte par entreprise) ; appliquée à la base locale sous le rôle propriétaire</td>
 </tr>
@@ -290,12 +310,16 @@
 <td><code>test-confidentialite-suit-le-registre</code>, <code>test-pages-legales-uniques</code> ; la page ouverte et la ligne de l'annuaire lue</td>
 </tr>
 </tbody></table></div>
-<p><code>npx tsc --noEmit</code> : vert. <code>npx eslint</code> sur les fichiers du lot : 0. Suites en base, sur la base montée : <code>test-siret-au-registre-db</code> (3), <code>test-factures-atlas-db</code> (22), <code>test-relances-facture-cause-db</code> (15), <code>test-facture-d-acompte-db</code> (51) : 0 rouge. Navigateur : 16 suites sur 16.</p>
+<p><code>npx tsc --noEmit</code> : vert. <code>npx eslint</code> sur les fichiers du lot : 0. Suites en base, sur la base montée : <code>test-siret-au-registre-db</code> (3), <code>test-factures-atlas-db</code> (22), <code>test-relances-facture-cause-db</code> (15), <code>test-facture-d-acompte-db</code> (51) : 0 rouge. Navigateur, sur l'état fusionné avec <code>origin/main</code> : 17 suites sur 17 (les seize du lot et <code>test-coordonnees-depuis-accueil-e2e</code>).</p>
 <h2 id="les-écrans-regardés">Les écrans regardés</h2>
 <ul>
 <li>La fiche de création, vraie, contre le vrai registre, le vrai annuaire et le vrai VIES : une mairie (<code>21180233500011</code>) passe sur Public avec « 02 48 54 02 61 » et son e-mail, l'envoi sur E-mail, « Annuler » rend tout ; une entreprise (<code>38456094200045</code>) : son nom et son adresse en 1,6 s, son n° TVA FR49384560942 à 6,6 s.</li>
 <li>Réglages, identité : le SIRET A puis le SIRET B, chacun repris, et le n° TVA tiré juste (FR49384560942, puis FR78211802335 : celui du second remplace celui du premier).</li>
 <li>La page de confidentialité : la ligne de l'annuaire, et la version 0.3.</li>
+<li>« Ses coordonnées », vraie, contre les vrais services : un client sous Entreprise sans téléphone ni e-mail, le SIRET d'une mairie tapé ; la ligne dit « Repris du SIRET : adresse, téléphone et e-mail. Client public. », le téléphone 02 48 54 02 61 et l'e-mail de la mairie posés, Public allumé ; « Annuler » rend les cases vides et Entreprise.</li>
+<li>La facture d'un chantier dont le client a un fixe et un e-mail, sans canal convenu : « E-mail » choisi, « À accueil@exemple.fr » (la base de la session, pas la sienne).</li>
+<li>La fiche d'un passage, ce même client nommé : « Envoyé par » sur E-mail.</li>
+<li>La création de compte : pas regardée jusqu'à sa question du n° TVA (une question par page, une dizaine avant elle) ; elle passe déjà des chiffres seuls à la clé (<code>src/lib/creation-compte.ts:475</code>), son résultat ne change donc pas ; <code>test-creation-compte.ts</code> (25) et <code>test-creer-son-compte-e2e</code> sont verts.</li>
 </ul>
 <h2 id="la-revue-indépendante">La revue indépendante</h2>
 <p>Deux revues, chacune par un agent qui ne voyait que la demande, le diff et les trois premières sections.</p>
@@ -306,89 +330,150 @@
 <th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
 </tr></thead><tbody>
 <tr>
-<td>ce que sa demande voulait</td>
+<td>ce que sa demande voulait : <code>git diff 4b554e08a -- src/lib/reprise-du-registre.ts</code></td>
 <td>1. le nom et l'adresse tapés étaient remplacés sans geste</td>
-<td>corrigé : le vide seul (<code>remplirDepuisLeSiret</code> appelle <code>champsARemplir</code>)</td>
+<td>corrigé : le vide seul (<code>grep -n champsARemplir src/lib/reprise-du-registre.ts</code>)</td>
 </tr>
 <tr>
-<td>un doublon</td>
+<td>un doublon, le nom et le calcul : <code>git grep -n 'champsARemplir' -- src</code></td>
 <td>2. une seconde règle « remplir le vide »</td>
 <td>corrigé : la règle de la dictée sert (<code>git grep -n 'champsARemplir(' -- src</code> : 3)</td>
 </tr>
 <tr>
-<td>le même défaut ailleurs</td>
+<td>le même défaut ailleurs : <code>git grep -n '? "sms" :' -- src</code></td>
 <td>3. le standard d'une mairie recevait les devis par SMS</td>
-<td>corrigé : <code>canalDevine</code> ; quatre copies remplacées</td>
+<td>corrigé : <code>canalDevine</code> ; <code>git grep -n '? "sms" :' -- src</code> : 0</td>
 </tr>
 <tr>
-<td>la mémoire du dépôt</td>
+<td>la mémoire du dépôt : <code>ls docs/lot-*.md</code></td>
 <td>4. pas de document de retour</td>
-<td>ce document</td>
+<td>ce document, <code>docs/lot-siret-remplit-tout.md</code></td>
 </tr>
 <tr>
-<td>la mémoire du dépôt</td>
+<td>la mémoire du dépôt : <code>grep -n AuRegistre HANDOVER.md</code></td>
 <td>5. <code>HANDOVER.md</code> disait encore la carte sous le SIRET d'un client</td>
-<td>corrigé (<code>HANDOVER.md</code>, la ligne de <code>AuRegistre</code>)</td>
+<td>corrigé : <code>HANDOVER.md:814</code> ne la dit plus qu'à l'inscription et dans Réglages</td>
 </tr>
 <tr>
-<td>les appelants non joués</td>
+<td>les appelants non joués : <code>scripts/test-registre-sous-le-siret-e2e.ts</code> lu</td>
 <td>6. aucun cas de frappe pendant l'attente, ni de réponse tardive</td>
-<td>corrigé : quatre cas à route retardée, rouges sans la garde</td>
+<td>corrigé : des cas à route retardée (<code>grep -n retardsDeTva scripts/test-registre-sous-le-siret-e2e.ts</code> : 10 lignes), rouges sans la garde</td>
 </tr>
 <tr>
-<td>les écrans non regardés</td>
+<td>les écrans non regardés : <code>npm run niveau</code></td>
 <td>7. Réglages n'a pas de suite, et les écrans vus n'étaient pas inventoriés</td>
-<td>joué à la main contre les vrais services (ci-dessus) ; la suite permanente reste dans <code>TODO.md</code></td>
+<td>Réglages joué contre les vrais services (<code>voir-reglages.mts</code>, script de la session) ; la suite permanente reste dans <code>TODO.md</code></td>
 </tr>
 <tr>
-<td>le même défaut ailleurs</td>
+<td>le même défaut ailleurs : <code>src/app/reglages/identite/IdentiteClient.tsx</code> lu</td>
 <td>8. Réglages gardait le n° TVA du premier SIREN</td>
-<td>corrigé : <code>tvaTiree</code>, <code>IdentiteClient.tsx</code></td>
+<td>corrigé, d'abord par <code>tvaTiree</code>, puis, sur la seconde revue, par <code>numeroTvaAReecrire</code> (<code>src/lib/autoliquidation.ts</code>)</td>
 </tr>
 <tr>
-<td>ce que le retour défait</td>
+<td>ce que le retour défait : <code>src/app/chantiers/nouveau/FormulaireNouveauChantier.tsx</code> lu</td>
 <td>9. « Annuler » perdait la marque d'une case posée par Cause</td>
 <td>corrigé : <code>marquesOteesParLeSiret</code> ; un cas navigateur, rouge sans</td>
 </tr>
 <tr>
-<td>ce que sa demande voulait</td>
+<td>ce que sa demande voulait : <code>src/lib/registre-entreprises.ts</code> lu</td>
 <td>10. le code service ne se remplit pas</td>
-<td>écarté : aucun registre ne le publie ; la case dit « Sur la commande »</td>
+<td>écarté : le registre n'en publie pas (<code>grep -c 'code_service|codeService' src/lib/registre-entreprises.ts</code> : 0) ; la case dit « Sur la commande »</td>
 </tr>
 <tr>
-<td>une rustine</td>
+<td>une rustine : <code>git grep -n setTimeout -- src/server/tva-europeenne.ts</code></td>
 <td>11. une attente d'une seconde entre deux demandes à VIES</td>
-<td>supprimée : redemande immédiate</td>
+<td>supprimée : redemande immédiate (<code>git grep -c setTimeout -- src/server/tva-europeenne.ts</code> : 0)</td>
 </tr>
 <tr>
-<td>la mémoire du dépôt</td>
+<td>la mémoire du dépôt : <code>src/app/clients/[id]/coordonnees/SesCoordonnees.tsx</code> lu</td>
 <td>12. un commentaire périmé dans « Ses coordonnées »</td>
-<td>corrigé</td>
+<td>corrigé (<code>SesCoordonnees.tsx</code>, le commentaire de <code>casesDuSiret</code>)</td>
 </tr>
 <tr>
-<td>une liste sans sa commande</td>
+<td>une liste sans sa commande : <code>docs/lot-siret-remplit-tout.md</code> lu</td>
 <td>13. des mesures sans leur commande</td>
-<td>les commandes sont dans « Les inventaires »</td>
+<td>les commandes sont dans « Les inventaires » de <code>docs/lot-siret-remplit-tout.md</code>, une par liste</td>
 </tr>
 </tbody></table></div>
 <p>En jouant Réglages, la session a trouvé de plus « FRNaN » (corrigé à la racine, et la migration 0282) ; en remesurant VIES pour ce document, que ses réponses allaient jusqu'à 6,2 s (coupées à 6) et qu'elles retenaient le nom et l'adresse : séparés, dix secondes en tout, quatre demandes au plus.</p>
-<p><strong>La seconde</strong> (sur l'état final) :</p>
+<p><strong>La seconde</strong> (sur l'état d'avant la fusion, n° TVA séparé compris) a rendu 13 trouvailles :</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce qu'elle a cherché</th>
 <th>Ce qu'elle a trouvé</th>
 <th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
 </tr></thead><tbody>
 <tr>
-<td>à remplir</td>
-<td></td>
-<td></td>
+<td>un doublon, le calcul et non le nom : <code>git grep -n 'canalPourJoindre|canalDevine' -- src</code></td>
+<td>1. <code>canalPourJoindre</code> (<code>message-client.ts</code>) devinait déjà le canal pour six écrans ; <code>canalDevine</code> était une seconde règle, et les deux divergeaient pour un portable et un e-mail</td>
+<td>corrigé : <code>canalDevine</code> vit à côté et appelle <code>canalPourJoindre</code>, ne tranchant que là où elle laisse choisir (<code>src/lib/message-client.ts</code>) ; un cas éprouve l'accord sur 15 couples (<code>scripts/test-canal-client.ts</code>), rouge sur un mutant</td>
+</tr>
+<tr>
+<td>une règle de <code>CLAUDE.md</code>, « un écran ne décide de rien » : <code>git show 4b554e08a:src/server/registre-entreprises.ts | grep -n administration</code></td>
+<td>2. « jamais VIES pour une administration » ne vivait plus que dans l'écran ; la route <code>?tva</code> demandait à VIES pour n'importe quel SIRET bien formé</td>
+<td>corrigé : <code>numeroTvaConfirme</code> redemande le registre et refuse une administration ou un SIRET inconnu ; la ligne de l'écran supprimée ; cas dans <code>scripts/test-reprise-du-registre.ts</code>, rouge sur un mutant</td>
+</tr>
+<tr>
+<td>une liste sans sa commande juste : <code>git grep -n 'entrepriseNumeroTva|acheteurNumeroTva' -- src/server</code></td>
+<td>3. les pièces qui figent un n° TVA : 4, pas 2 (le contrat d'entretien envoyé, les factures de Cause à l'artisan)</td>
+<td>corrigé : l'inventaire, l'en-tête de <code>drizzle/0282_tva_tiree_sans_nan.sql</code> et <code>TODO.md</code> les nomment toutes</td>
+</tr>
+<tr>
+<td>le même défaut ailleurs : <code>git grep -nE '\[6-7\]|\[67\]' -- src</code></td>
+<td>4. la règle du portable restait écrite dans <code>avance-immediate.ts</code> (<code>[6-7]</code>)</td>
+<td>corrigé : <code>particulierPourUrssaf</code> lit <code>genreDuNumero</code>, dont le commentaire cite le motif officiel de l'Urssaf qu'elle reproduit à l'identique ; <code>scripts/test-urssaf-avance-immediate.ts</code> vert</td>
+</tr>
+<tr>
+<td>le même défaut ailleurs : <code>grep -n tvaTiree src/app/reglages/identite/IdentiteClient.tsx</code></td>
+<td>5. la correction de Réglages (<code>tvaTiree</code>) ne tenait que l'écran ouvert : rouvert, le n° du premier SIREN restait</td>
+<td>corrigé : <code>numeroTvaAReecrire</code>, lu sur le numéro lui-même ; Réglages rejoué (<code>voir-reglages.mts</code>), écran rechargé entre les deux SIRET : FR78211802335 ; avec l'ancienne règle, FR49384560942 restait</td>
+</tr>
+<tr>
+<td>un écran touché non regardé : <code>npm run niveau</code> comparé à « Les écrans regardés »</td>
+<td>6. « Ses coordonnées », la facture, la fiche d'un passage, la création de compte</td>
+<td>trois regardés contre les vrais services (<code>voir-ecrans.mts</code>, <code>voir-facture.mts</code>, scripts de la session) ; la création de compte non : elle passe déjà des chiffres seuls (<code>src/lib/creation-compte.ts:475</code>)</td>
+</tr>
+<tr>
+<td>la mémoire du dépôt : <code>sed -n 100,106p 'src/app/clients/[id]/coordonnees/SesCoordonnees.tsx'</code></td>
+<td>7. un commentaire de « Ses coordonnées » disait que le registre remplace l'adresse</td>
+<td>corrigé (<code>SesCoordonnees.tsx</code>, le commentaire de <code>casesDuSiret</code>)</td>
+</tr>
+<tr>
+<td>la mémoire du dépôt : <code>grep -n 'remplirDepuisLeSiret|ficheDuRegistrePourUnClient' ARCHITECTURE.md</code></td>
+<td>8. <code>ARCHITECTURE.md</code> §783 disait encore « le nom et l'adresse remplacent », la carte, et VIES dans <code>ficheDuRegistrePourUnClient</code></td>
+<td>corrigé (<code>ARCHITECTURE.md</code> §783)</td>
+</tr>
+<tr>
+<td>une liste sans sa commande : <code>grep -n '12 + 3' drizzle/0282_tva_tiree_sans_nan.sql</code></td>
+<td>9. des chiffres sans commande (742 fiches, trois sur six, deux sur trois, cinq sur six) ; la formule de la clé mal comptée</td>
+<td>corrigé : remesurés par commande (l'annuaire, <code>src/lib/annuaire-administration.ts</code>) ou remplacés par ceux des inventaires (VIES, <code>src/server/tva-europeenne.ts</code>, <code>src/lib/tva-europeenne.ts</code>) ; la formule comptée ligne par ligne</td>
+</tr>
+<tr>
+<td>la mémoire du dépôt : <code>git status --porcelain</code></td>
+<td>10. la migration, sa suite et ce document hors de git ; <code>origin/main</code> avancé de deux commits</td>
+<td>corrigé : commités, <code>origin/main</code> refusionné (le conflit de <code>CHANGELOG.md</code> résolu en gardant les deux entrées), les suites rejouées sur l'état fusionné</td>
+</tr>
+<tr>
+<td>une rustine : <code>git grep -n 'canalDevine(' -- src/app</code></td>
+<td>11. <code>canalDevine(...) ?? "email"</code> dans trois lignes d'écran</td>
+<td>écarté : le défaut existait sur <code>main</code> (<code>telephone ? "sms" : "email"</code>, <code>git show 4b554e08a:src/app/chantiers/[id]/facture/FactureClient.tsx</code>) ; sans aucune coordonnée, la facture et la fiche d'un passage ouvrent la case de l'e-mail à remplir, la fiche de création n'en choisit aucune ; le changer change deux écrans qu'il n'a pas demandé de changer (§0.5)</td>
+</tr>
+<tr>
+<td>la mémoire du dépôt : <code>grep -n 'article 12|pas de suite navigateur' TODO.md</code></td>
+<td>12. <code>TODO.md</code> parlait encore de la version 0.2, et le point « Réglages sans suite navigateur » y était trois fois</td>
+<td>corrigé : 0.2 et 0.3 ; la ligne de ce lot retirée de <code>TODO.md</code>, celle du 28 décembre reste</td>
+</tr>
+<tr>
+<td>un doublon : <code>FormulaireNouveauChantier.tsx</code>, lignes 375 à 395 et 580 à 590, lues</td>
+<td>13. deux retours sur la fiche de création : <code>posesParAtlas</code> (« Ce n'est pas lui ») et le remplissage (« Annuler »), recollés par <code>marquesOteesParLeSiret</code></td>
+<td>écarté : deux sources, deux retours qui ne font pas la même chose (le premier vide ce que la reconnaissance a posé, le second rend ce qui était là avant le SIRET) ; les fondre réécrirait la reconnaissance, hors du lot ; la colle tient en trois lignes de <code>FormulaireNouveauChantier.tsx</code>, et un cas de <code>scripts/test-registre-sous-le-siret-e2e.ts</code> la tient</td>
 </tr>
 <tr>
 <td>ce qu'elle n'a pas pu vérifier</td>
-<td></td>
-<td></td>
+<td>le code service par l'annuaire de Chorus Pro ; la case du n° TVA coupée à 390 px sur <code>main</code> ; si les gardes attrapent le doublon 1 ; les pièces « FRNaN » chez lui ; la migration et sa suite ; la fusion</td>
+<td>le code service et la case à 390 px restent dans <code>TODO.md</code> ; les gardes n'ont pas attrapé le doublon 1 (<code>test-pas-de-doublon.ts</code> vert avant la correction : les deux fonctions n'avaient ni le même nom ni la même forme) ; les pièces chez lui restent à compter ; la migration et sa suite sont jouées (0282 appliquée, 5 cas verts, rouge sans le contexte par entreprise) ; la fusion est faite et rejouée</td>
 </tr>
 </tbody></table></div>
+<p>Pas de troisième revue : <code>CLAUDE.md</code> en demande une par lot, et celle-ci a été traitée trouvaille par trouvaille ; ses corrections sont tenues par des suites vues rouges sur leur mutant.</p>
 <h2 id="les-tests">Les tests</h2>
 <div class="tablewrap"><table><thead><tr>
 <th>Suite</th>
@@ -403,6 +488,10 @@
 <td>25 cas, 0 échec</td>
 </tr>
 <tr>
+<td><code>scripts/test-canal-client.ts</code></td>
+<td>0 échec, dont l'accord des deux règles du canal</td>
+</tr>
+<tr>
 <td><code>scripts/test-migration-0282-base-habitee.ts</code></td>
 <td>5 cas, 0 échec</td>
 </tr>
@@ -415,20 +504,20 @@
 <td>0 rouge</td>
 </tr>
 <tr>
-<td>16 suites navigateur des écrans touchés</td>
-<td>16 sur 16</td>
+<td>17 suites navigateur des écrans touchés, sur l'état fusionné</td>
+<td>17 sur 17</td>
 </tr>
 <tr>
 <td>les gardes du dépôt (code mort, doublons, couches, pansements, chartes, nom Cause, flèches, retour, recherche, chiffres, confidentialité, pages légales, TODO) et les deux crochets</td>
 <td>verts</td>
 </tr>
 </tbody></table></div>
-<p>Vus rouges avant d'être verts (chaque mutation remise ensuite) : un autre SIRET sans défaire le premier ; les mêmes chiffres redemandés ; la marque non rendue par « Annuler » ; la garde d'une réponse tardive ; la fiche sans sa suite redemandée ; les deux gardes d'un n° TVA tardif ; le délai de VIES recommencé à chaque demande ; deux demandes au lieu de quatre ; le canal d'un fixe ; la clé sur un SIREN espacé ; la migration sans le contexte par entreprise.</p>
+<p>Vus rouges avant d'être verts (chaque mutation remise ensuite) : un autre SIRET sans défaire le premier ; les mêmes chiffres redemandés ; la marque non rendue par « Annuler » ; la garde d'une réponse tardive ; la fiche sans sa suite redemandée ; les deux gardes d'un n° TVA tardif ; le délai de VIES recommencé à chaque demande ; deux demandes au lieu de quatre ; le canal d'un fixe ; la clé sur un SIREN espacé ; la migration sans le contexte par entreprise ; <code>canalDevine</code> sans sa garde (deux échecs) ; <code>numeroTvaConfirme</code> sans le registre ; <code>numeroTvaAReecrire</code> qui récrit aussi une faute de frappe ; et, à l'écran, l'ancienne règle de Réglages (le n° du premier SIREN resté).</p>
 <h2 id="la-batterie">La batterie</h2>
-<p>Niveau 3 (<code>npm run niveau</code> : une route d'API, l'argent, un rayon de 188 points d'entrée) : <code>npm run verifier:avant-livraison</code>, sur son « oui ». Pas jouée.</p>
+<p>Niveau 3 (<code>npm run niveau</code> : « une migration : son impact vit dans les données » ; 90 écrans atteints) : <code>npm run verifier:avant-livraison</code>, sur son « oui ». Pas jouée.</p>
 <h2 id="la-mesure">La mesure</h2>
 <ul>
-<li>trouvé par la revue : 13</li>
+<li>trouvé par la revue : 26 (deux revues de 13 : à la première, 12 corrigées et 1 écartée ; à la seconde, 11 corrigées et 2 écartées)</li>
 <li>trouvé par le patron après livraison : 0</li>
 </ul>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
@@ -445,15 +534,15 @@
 <td>lui</td>
 </tr>
 <tr>
-<td>les pièces déjà émises avec « FRNaN » : les compter sur son espace</td>
-<td>une session lancée sur son espace</td>
+<td>les pièces déjà émises avec « FRNaN » (devis, factures, contrats envoyés, factures de Cause) : les compter sur son espace ; une facture de Cause fausse se corrige par un avoir</td>
+<td>une session lancée sur son espace ; l'avoir, lui</td>
 </tr>
 <tr>
 <td>une suite navigateur pour Réglages (un faux registre servi par la batterie)</td>
 <td>une session</td>
 </tr>
 <tr>
-<td>la case du n° TVA coupe son dernier chiffre à 390 px, déjà sur <code>main</code></td>
+<td>la case du n° TVA coupe son dernier chiffre à 390 px : sans doute déjà sur <code>main</code> (ce lot ne touche aucune mise en page), pas vérifié sur <code>main</code></td>
 <td>lui, s'il veut le dessiner</td>
 </tr>
 </tbody></table></div>
