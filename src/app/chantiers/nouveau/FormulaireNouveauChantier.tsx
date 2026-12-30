@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { colors, font, libelleCaps, partDuSiret, smallCaps, surPlein } from "@/lib/design-tokens";
 import ChoixCanal from "@/components/atlas/ChoixCanal";
 import { CANAUX, NOM_DU_CANAL, parTelephone, type CanalClient } from "@/lib/canal-client";
+import { canalDevine } from "@/lib/message-client";
 import PrimaryButton from "@/components/atlas/PrimaryButton";
 import ChampAdresse from "@/components/atlas/ChampAdresse";
 import { BoutonDicter, PhraseDictee, useDicterCoordonnees } from "./DicterCoordonnees";
@@ -37,14 +38,12 @@ import { siretLu } from "@/lib/siren";
 import { DEBUT_NUMERO_TVA, numeroTvaLu, numeroTvaVide } from "@/lib/autoliquidation";
 import { saisieAEnregistrer } from "@/lib/saisie-fiche-client";
 import AvisNumeroTva from "@/components/atlas/AvisNumeroTva";
-import RegistreSousLeSiret, { lireLaFicheDuClient, useFicheDuRegistre } from "@/components/atlas/RegistreSousLeSiret";
+import RegistreSousLeSiret, { useFicheDuClient } from "@/components/atlas/RegistreSousLeSiret";
 import {
   annulerLeRemplissage,
   casesDuRemplissage,
   remplirDepuisLeSiret,
   type CasesDuSiret,
-  type FicheDuClientProposee,
-  type Remplissage,
 } from "@/lib/reprise-du-registre";
 
 // Intégration réelle : la création passe désormais par une Server Action
@@ -371,10 +370,17 @@ export default function FormulaireNouveauChantier({
     if (typeof cases.adresseClient === "string") setAdresseClient(cases.adresseClient);
     if (cases.numeroTva !== undefined) { setNumeroTva(cases.numeroTva); poses.delete("numeroTva"); }
   }
-  const registre = useFicheDuRegistre<FicheDuClientProposee, Remplissage>(lireLaFicheDuClient, {
+  // **« Annuler » rend aussi sa marque à une case que Cause avait posée** (la
+  // pastille d'un client reconnu, que le SIRET d'une mairie passe sur Public) :
+  // sans elle, « Ce n'est pas lui » ne la retirerait plus (relevé par la revue
+  // du 30 décembre 2026).
+  const marquesOteesParLeSiret = useRef<Set<string>>(new Set());
+  const registre = useFicheDuClient({
     aLArrivee: (fiche) => {
       const remplissage = remplirDepuisLeSiret(fiche, casesDuSiret(), civiliteVue);
-      ecrireLesCases(casesDuRemplissage(remplissage));
+      const ecrites = casesDuRemplissage(remplissage);
+      marquesOteesParLeSiret.current = new Set(Object.keys(ecrites).filter((k) => posesParAtlas.current.has(k)));
+      ecrireLesCases(ecrites);
       // L'adresse du client se montre quand le registre y écrit, et se replie
       // quand « Annuler » la rend vide : une case vide dépliée ne dit rien.
       if (remplissage.adresseClient) setAdresseClientVisible(true);
@@ -383,6 +389,7 @@ export default function FormulaireNouveauChantier({
     defaire: (remplissage) => {
       const rendu = annulerLeRemplissage(remplissage, casesDuSiret());
       ecrireLesCases(rendu);
+      for (const k of Object.keys(rendu)) if (marquesOteesParLeSiret.current.has(k)) posesParAtlas.current.add(k);
       if (rendu.adresseClient === "") setAdresseClientVisible(false);
     },
   });
@@ -436,12 +443,12 @@ export default function FormulaireNouveauChantier({
   // donné, et la date s'il n'y a rien (`src/lib/nom-chantier.ts`).
   const peutCreer = !enCours && saisieFausse === null;
 
-  // Le canal se devine dans la plupart des cas : une seule coordonnée renseignée
-  // ne laisse pas d'ambiguïté. Le choix explicite du patron prime toujours —
-  // c'est un accord passé avec son client, pas une déduction de l'application.
+  // Le canal se devine des coordonnées (`canalDevine`). Le choix explicite du
+  // patron prime toujours — c'est un accord passé avec son client, pas une
+  // déduction de l'application.
+  const canal = canalChoisi ?? canalDevine({ telephone, email });
   const aTelephone = telephone.trim().length > 0;
   const aEmail = email.trim().length > 0;
-  const canal = canalChoisi ?? (aTelephone ? "sms" : aEmail ? "email" : null);
 
   /**
    * CE QU'ATLAS POSE SUR LA FICHE D'UN CLIENT RETROUVÉ — les cases VIDES.

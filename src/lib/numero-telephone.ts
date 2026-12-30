@@ -107,6 +107,25 @@ export function telephoneLu(saisi: string | null | undefined): string | null {
 }
 
 /**
+ * **Un portable français, un fixe, ou un numéro qu'on ne sait pas classer** :
+ * 06 et 07 sont les portables (plan de numérotation de l'Arcep, outre-mer
+ * compris), 01 à 05, 08 et 09 ne reçoivent pas de SMS. Un numéro étranger ou
+ * mal formé est `autre` : rien n'y dit lequel il est.
+ *
+ * **Une seule lecture** : l'inscription à l'avance immédiate refuse un fixe
+ * (`feuillePreremplie`, `particulierPourUrssaf`), et l'envoi ne devine pas le SMS
+ * vers un fixe (`canalDevine`) ; chacun avait sa copie de la règle, ou n'en
+ * avait pas. Son portable est le motif de la description officielle de
+ * l'Urssaf, `^(0|\+33)[6-7]([0-9]{2}){4}$` une fois les espaces et les points
+ * ôtés : ne l'élargir qu'avec elle.
+ */
+export function genreDuNumero(numero: string | null | undefined): "portable" | "fixe" | "autre" {
+  const chiffre = /^(?:0|\+33)([1-9])\d{8}$/.exec((numero ?? "").replace(/[\s.]/g, ""))?.[1];
+  if (!chiffre) return "autre";
+  return chiffre === "6" || chiffre === "7" ? "portable" : "fixe";
+}
+
+/**
  * Les départements d'outre-mer ont leur propre indicatif, et leurs numéros
  * commencent par ces quatre chiffres (plan de numérotation de l'Arcep). Le
  * « 33 » de métropole collé devant un numéro de la Réunion compose un numéro

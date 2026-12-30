@@ -12,7 +12,7 @@ import { ficheDuRegistreAction, majIdentiteAction } from "./actions";
 import type { FicheLueAuRegistre } from "@/server/registre-entreprises";
 import AuRegistre, { ReprisDuRegistre } from "@/components/atlas/AuRegistre";
 import { useFicheDuRegistre } from "@/components/atlas/RegistreSousLeSiret";
-import { numeroTvaFrancais } from "@/lib/autoliquidation";
+import { numeroTvaAReecrire, numeroTvaFrancais } from "@/lib/autoliquidation";
 import { deposerAttestationAction, retirerAttestationAction } from "./attestation-actions";
 import { ATTESTATION_FORMATS, refusDeLAttestation } from "@/lib/attestation-decennale";
 import BarreEnregistrer from "@/components/atlas/BarreEnregistrer";
@@ -297,10 +297,12 @@ export default function IdentiteClient({
    * Le numéro de TVA se CALCULE à partir du SIREN (`numeroTvaFrancais`) : il
    * s'écrit seul, quand il n'y en a pas encore et que l'entreprise facture la
    * TVA, comme à la création de compte (« Tiré de votre SIRET. »). Un numéro
-   * déjà tapé n'est jamais remplacé.
+   * déjà tapé n'est jamais remplacé, **sauf celui, juste, d'un autre SIREN**
+   * (`numeroTvaAReecrire`) : repris sur un premier SIRET puis le SIRET corrigé,
+   * même un autre jour, il aurait gardé le numéro du premier.
    */
   function tvaDuSiren(regime: Identite["regimeTva"]): Partial<Identite> {
-    if (regime !== "assujettie" || valeurs.numeroTva.trim() !== "" || !siren) return {};
+    if (regime !== "assujettie" || !siren || !numeroTvaAReecrire(valeurs.siret, valeurs.numeroTva)) return {};
     const numero = numeroTvaFrancais(siren);
     setTvaTiree(numero);
     return { numeroTva: numero };

@@ -14,8 +14,9 @@ import { telephoneLu } from "./numero-telephone";
  * `results[]`, chacun avec `siret`, `telephone` et `adresse_courriel`. **Le
  * téléphone est une liste écrite en texte JSON dans le JSON** (`"[{\"valeur\":
  * \"02 48 54 02 61\", \"description\": \"\"}]"`) ; l'adresse électronique,
- * parfois deux séparées d'un point-virgule. Sur 742 fiches relevées, 739 ont
- * un téléphone et 667 une adresse électronique.
+ * parfois deux séparées d'un point-virgule. Sur ses 35 812 mairies, 35 781 ont
+ * un téléphone et 35 376 une adresse électronique (la commande :
+ * `docs/lot-siret-remplit-tout.md`, « Les inventaires »).
  *
  * **Le SIRET exact, ou rien** : un département a une fiche par établissement
  * (le conseil départemental, ses archives), chacune avec son numéro. Prendre

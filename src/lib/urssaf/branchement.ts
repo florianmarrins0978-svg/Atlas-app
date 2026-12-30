@@ -2,6 +2,7 @@ import Decimal from "decimal.js";
 import { avecCivilite, estUnePersonne, type CiviliteChoisie } from "../civilite";
 import { dureeLisible } from "../heures-d-intervention";
 import { enEuros } from "../euros";
+import { genreDuNumero } from "../numero-telephone";
 import { jourDecale, jourDeLettre, jourEtMois } from "../jour";
 import { pourcentValide, tauxDeLaLigne, totauxAvecReduction, ttcAuTaux } from "../reduction-devis";
 import { caseRetenue, creditDImpot, laCaseExiste, type SituationDeLaCase } from "../services-a-la-personne";
@@ -375,7 +376,6 @@ export type ClientAPreremplir = {
  * sien dans le cas courant, et la case se corrige.
  */
 export function feuillePreremplie(c: ClientAPreremplir): SaisieInscription {
-  const portable = (c.telephone ?? "").replace(/[\s.]/g, "");
   return {
     civilite: c.civilite === "mme" ? "Mme" : c.civilite === "mr" ? "M" : null,
     nomNaissance: c.nom.trim(),
@@ -385,7 +385,7 @@ export function feuillePreremplie(c: ClientAPreremplir): SaisieInscription {
     departementNaissance: "",
     communeNaissance: "",
     paysNaissance: "",
-    portable: /^(0|\+33)[67]\d{8}$/.test(portable) ? (c.telephone ?? "").trim() : "",
+    portable: genreDuNumero(c.telephone) === "portable" ? (c.telephone ?? "").trim() : "",
     email: (c.email ?? "").trim(),
     iban: "",
     bic: "",

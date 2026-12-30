@@ -7,6 +7,8 @@ import { lireLAnnuaire } from "../src/lib/annuaire-administration";
 import {
   annulerLeRemplissage,
   casesDuRemplissage,
+  fusionnerLesRemplissages,
+  laSuiteDeLaFiche,
   ouVaLAdresseDuRegistre,
   phraseDuRemplissage,
   remplirDepuisLeSiret,
@@ -15,7 +17,7 @@ import {
 } from "../src/lib/reprise-du-registre";
 import { demanderAVies } from "../src/server/tva-europeenne";
 import { AUCUN_CONTACT, contactALAnnuaire } from "../src/server/annuaire-administration";
-import { ficheDuRegistrePourUnClient } from "../src/server/registre-entreprises";
+import { ficheDuRegistrePourUnClient, numeroTvaConfirme } from "../src/server/registre-entreprises";
 import { numeroTvaFrancais } from "../src/lib/autoliquidation";
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -28,7 +30,8 @@ import { numeroTvaFrancais } from "../src/lib/autoliquidation";
 // se remplissent »*. Ce que la suite défend :
 //   · le registre dit lui-même qui est une administration ; sans le dire, personne ;
 //   · le nom et l'adresse se posent ; un n° TVA, un téléphone, un e-mail tapés restent ;
-//   · le n° TVA n'arrive que confirmé par VIES, et jamais pour une mairie ;
+//   · le n° TVA n'arrive que confirmé par VIES, et jamais pour une mairie ; il
+//     suit la fiche, qui ne l'attend pas, et « Annuler » défait les deux ;
 //   · une mairie tapée sous Entreprise passe sur Public, avec son téléphone et son
 //     e-mail lus à l'annuaire de l'administration, au SIRET exact ;
 //   · l'adresse du chantier déjà tapée reste : celle du registre va au client ;
@@ -117,10 +120,8 @@ async function main() {
     }
   });
 
-  await cas("une SARL : le nom, l'adresse et le n° TVA confirmé se posent, « Entreprise » allumée par le nom se fige", () => {
-    // « Entreprise » allumée par le nom tapé (« SARL Leroy ») s'éteindrait sous
-    // celui du registre (la revue du 29 décembre 2026).
-    const r = remplirDepuisLeSiret(SARL, vierge({ nom: "SARL Leroy" }), "entreprise");
+  await cas("une SARL, fiche vide : le nom, l'adresse et le n° TVA confirmé se posent", () => {
+    const r = remplirDepuisLeSiret(SARL, vierge(), "entreprise");
     assert.deepEqual(casesDuRemplissage(r), {
       nom: "LEROY ET FILS",
       adresse: "4 Rue des Tanneurs 44000 Nantes",
@@ -128,6 +129,17 @@ async function main() {
       numeroTva: "FR25812345678",
     });
     assert.equal(phraseDuRemplissage(r, "entreprise"), "Repris du SIRET : nom, adresse et n° TVA.");
+  });
+
+  // Sans geste, le vide seul (`champsARemplir`, la règle de la dictée et du
+  // client retrouvé) : la revue du lot du 30 décembre 2026 a relevé que le nom
+  // et l'adresse tapés se remplaçaient encore comme sous « Reprendre ».
+  await cas("le nom qu'il a tapé reste ; « Entreprise » allumée par le nom se fige", () => {
+    // « Entreprise » allumée par le nom tapé (« SARL Leroy ») s'éteindrait sous
+    // un nom repris (la revue du 29 décembre 2026).
+    const r = remplirDepuisLeSiret(SARL, vierge({ nom: "SARL Leroy" }), "entreprise");
+    assert.deepEqual(casesDuRemplissage(r), { civilite: "entreprise", adresse: SARL.adresse, numeroTva: "FR25812345678" });
+    assert.equal(phraseDuRemplissage(r, "entreprise"), "Repris du SIRET : adresse et n° TVA.");
   });
 
   await cas("un n° TVA, un téléphone et un e-mail déjà tapés ne sont jamais remplacés", () => {
@@ -197,18 +209,24 @@ async function main() {
     assert.deepEqual(r.adresseClient, { avant: "", mis: SARL.adresse });
   });
 
-  await cas("« Ses coordonnées », une seule adresse : celle du registre la remplace", () => {
-    const r = remplirDepuisLeSiret(SARL, vierge({ adresseClient: null, adresse: "12 rue des Lilas, Nantes" }), "entreprise");
-    assert.deepEqual(r.adresse, { avant: "12 rue des Lilas, Nantes", mis: SARL.adresse });
-    assert.equal(r.adresseClient, undefined);
+  await cas("« Ses coordonnées », une seule adresse : vide, celle du registre la remplit ; tapée, elle reste", () => {
+    const vide = remplirDepuisLeSiret(SARL, vierge({ adresseClient: null }), "entreprise");
+    assert.deepEqual(vide.adresse, { avant: "", mis: SARL.adresse });
+    assert.equal(vide.adresseClient, undefined);
+    const tapee = remplirDepuisLeSiret(SARL, vierge({ adresseClient: null, adresse: "12 rue des Lilas, Nantes" }), "entreprise");
+    assert.equal(tapee.adresse, undefined, "l'adresse tapée a été remplacée");
   });
-
+  await cas("la fiche de création, l'adresse du client déjà tapée : rien ne la remplace", () => {
+    const r = remplirDepuisLeSiret(SARL, vierge({ adresse: "12 rue des Lilas, Nantes", adresseClient: "8 rue Crébillon, Nantes" }), "entreprise");
+    assert.equal(r.adresse, undefined);
+    assert.equal(r.adresseClient, undefined, "l'adresse du client tapée a été remplacée");
+  });
   await cas("« Annuler » rend chaque case, sauf celle qu'il a retouchée", () => {
-    const avant = vierge({ nom: "SARL Leroy", civilite: null });
+    const avant = vierge({ civilite: null });
     const r = remplirDepuisLeSiret(VALCOURT, avant, "entreprise");
     const apres = { ...avant, ...casesDuRemplissage(r) };
     assert.deepEqual(annulerLeRemplissage(r, apres), {
-      nom: "SARL Leroy",
+      nom: "",
       adresse: "",
       civilite: null,
       telephone: "",
@@ -217,7 +235,37 @@ async function main() {
     // Il corrige l'adresse reprise, puis annule : sa correction reste.
     const rendu = annulerLeRemplissage(r, { ...apres, adresse: "1 place de la Mairie, Valcourt (annexe)" });
     assert.equal(rendu.adresse, undefined, "« Annuler » a effacé une adresse qu'il avait corrigée");
-    assert.equal(rendu.nom, "SARL Leroy");
+    assert.equal(rendu.nom, "");
+  });
+
+  // Le n° TVA arrive cinq à six secondes après le nom et l'adresse (VIES,
+  // relevé du 30 décembre 2026) : la fiche ne l'attend plus.
+  await cas("la suite : le n° TVA seul s'écrit, dans l'écran tel qu'il est, et « Annuler » défait les deux", () => {
+    const sansTva = { ...SARL, numeroTva: null };
+    const avant = vierge();
+    const premier = remplirDepuisLeSiret(sansTva, avant, "entreprise");
+    assert.equal(premier.numeroTva, undefined);
+    // Pendant l'attente, il vide le nom posé : la suite ne le remet pas.
+    const pendant = { ...avant, ...casesDuRemplissage(premier), nom: "" };
+    const suite = laSuiteDeLaFiche(sansTva, "FR25812345678")!;
+    assert.deepEqual(suite.fiche, SARL, "la fiche entière, à reposer");
+    const second = remplirDepuisLeSiret(suite.neuf, pendant, "entreprise");
+    assert.deepEqual(casesDuRemplissage(second), { numeroTva: "FR25812345678" });
+    const tout = fusionnerLesRemplissages(premier, second);
+    assert.equal(phraseDuRemplissage(tout, "entreprise"), "Repris du SIRET : nom, adresse et n° TVA.");
+    const apres = { ...pendant, ...casesDuRemplissage(second) };
+    assert.deepEqual(annulerLeRemplissage(tout, apres), { adresse: "", civilite: null, numeroTva: "FR" });
+    assert.equal(laSuiteDeLaFiche(sansTva, null), null, "sans « oui » de VIES, la suite n'a rien");
+  });
+  await cas("la suite : un n° TVA tapé pendant l'attente reste ; la pastille changée pour Mr, rien", () => {
+    const sansTva = { ...SARL, numeroTva: null };
+    const neuf = laSuiteDeLaFiche(sansTva, "FR25812345678")!.neuf;
+    assert.deepEqual(remplirDepuisLeSiret(neuf, vierge({ civilite: "entreprise", numeroTva: "FR11111111111" }), "entreprise"), {});
+    assert.deepEqual(remplirDepuisLeSiret(neuf, vierge({ civilite: "mr" }), "mr"), {});
+  });
+  await cas("deux remplissages d'une même case : elle garde ce qu'elle portait avant le premier", () => {
+    const tout = fusionnerLesRemplissages({ nom: { avant: "", mis: "A" } }, { nom: { avant: "A", mis: "B" }, email: { avant: "", mis: "x@y.fr" } });
+    assert.deepEqual(tout, { nom: { avant: "", mis: "B" }, email: { avant: "", mis: "x@y.fr" } });
   });
 
   await cas("l'annuaire : au SIRET exact, le premier numéro qui joint, la première adresse entière", () => {
@@ -264,7 +312,7 @@ async function main() {
     assert.equal(lireLaReponseDeVies({ isValid: false, userError: "INVALID" }), "invalide");
     assert.equal(lireLaReponseDeVies({ isValid: false }), "invalide");
     assert.equal(lireLaReponseDeVies({ isValid: false, userError: "MS_UNAVAILABLE" }), "occupe");
-    // La réponse relevée le 30 décembre 2026 sur le vrai service, cinq fois sur six.
+    // La réponse relevée le 30 décembre 2026 sur le vrai service, 13 fois sur 24.
     assert.equal(lireLaReponseDeVies({ isValid: false, userError: "MS_MAX_CONCURRENT_REQ", name: "---" }), "occupe");
     assert.equal(lireLaReponseDeVies({ isValid: false, userError: "VAT_BLOCKED" }), "illisible");
     for (const r of [null, "texte", {}, { isValid: "true" }]) assert.equal(lireLaReponseDeVies(r), "illisible", JSON.stringify(r));
@@ -272,11 +320,20 @@ async function main() {
 
   // Le vrai client, contre un faux VIES : il confirme, refuse, tombe, se tait,
   // ou répond « occupé » (une fois, puis confirme ; ou toujours).
-  let mode: "valide" | "invalide" | "panne" | "silence" | "occupe-une-fois" | "occupe" = "valide";
+  let mode: "valide" | "invalide" | "panne" | "silence" | "occupe-une-fois" | "occupe" | "occupe-puis-silence" = "valide";
   const vus: string[] = [];
   const vies = createServer((req, res) => {
     vus.push(req.url ?? "");
     if (mode === "silence") return;
+    // « Occupé » au bout de trois secondes (relevé jusqu'à 2,5 s), puis muet :
+    // une seconde demande qui recommencerait l'horloge attendrait treize secondes.
+    if (mode === "occupe-puis-silence") {
+      mode = "silence";
+      return void setTimeout(
+        () => res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify({ isValid: false, userError: "MS_MAX_CONCURRENT_REQ" })),
+        3_000
+      );
+    }
     if (mode === "panne") return void res.writeHead(503).end();
     const occupe = mode === "occupe" || (mode === "occupe-une-fois" && (mode = "valide") === "valide");
     res.writeHead(200, { "Content-Type": "application/json" }).end(
@@ -304,17 +361,30 @@ async function main() {
       mode = "silence";
       const debut = Date.now();
       assert.equal(await demanderAVies("FR25812345678", base), "injoignable");
-      assert.ok(Date.now() - debut < 8_000, "le délai de six secondes n'a pas tranché");
+      const attendu = Date.now() - debut;
+      // Une réponse « valide » arrive en 6,2 s au pire relevé : le délai ne la coupe pas.
+      assert.ok(attendu >= 9_000 && attendu < 12_000, `le délai de dix secondes n'a pas tranché : ${attendu} ms`);
     });
-    await cas("VIES occupé se redemande une fois : confirmé la seconde fois, il confirme ; occupé deux fois, rien", async () => {
+    await cas("VIES occupé puis muet : la seconde demande tient dans le même délai", async () => {
+      mode = "occupe-puis-silence";
+      const avant = vus.length;
+      const debut = Date.now();
+      assert.equal(await demanderAVies("FR25812345678", base), "injoignable");
+      assert.equal(vus.length - avant, 2, "VIES occupé n'a pas été redemandé");
+      assert.ok(Date.now() - debut < 11_500, `la seconde demande a recommencé l'horloge : ${Date.now() - debut} ms`);
+      mode = "valide";
+    });
+    await cas("VIES occupé se redemande tout de suite : confirmé ensuite, il confirme ; toujours occupé, quatre demandes, puis rien", async () => {
       mode = "occupe-une-fois";
       const avant = vus.length;
       assert.equal(await demanderAVies("FR25812345678", base), "valide");
       assert.equal(vus.length - avant, 2, "VIES occupé n'a pas été redemandé");
       mode = "occupe";
       const apres = vus.length;
+      const debut = Date.now();
       assert.equal(await demanderAVies("FR25812345678", base), "injoignable");
-      assert.equal(vus.length - apres, 2, "VIES occupé a été redemandé plus d'une fois");
+      assert.equal(vus.length - apres, 4, `VIES toujours occupé a reçu ${vus.length - apres} demandes`);
+      assert.ok(Date.now() - debut < 2_000, "des demandes ont attendu entre elles");
       mode = "valide";
     });
 
@@ -361,21 +431,34 @@ async function main() {
     process.env.ANNUAIRE_ADMINISTRATION_BASE = await ecouter(annuaire);
     process.env.ADRESSE_BASE_URL = "http://127.0.0.1:9"; // personne n'y répond
     try {
-      await cas("une entreprise confirmée par VIES reçoit son n° TVA, refusée aucun, et l'annuaire n'est jamais appelé", async () => {
-        mode = "valide";
-        const avant = demandesALAnnuaire.length;
-        const confirmee = await ficheDuRegistrePourUnClient("812 345 684 00011");
-        assert.deepEqual(confirmee, {
+      await cas("la fiche d'une entreprise n'attend pas VIES, et l'annuaire n'est jamais appelé", async () => {
+        mode = "silence";
+        const avantAnnuaire = demandesALAnnuaire.length;
+        const avantVies = vus.length;
+        const debut = Date.now();
+        assert.deepEqual(await ficheDuRegistrePourUnClient("812 345 684 00011"), {
           nom: "LEROY ET FILS",
           adresse: "4 RUE DES TANNEURS 44000 NANTES",
           administration: false,
-          numeroTva: numeroTvaFrancais("812345684"),
+          numeroTva: null,
           telephone: null,
           email: null,
         });
+        assert.equal(vus.length, avantVies, "la fiche a demandé à VIES");
+        assert.ok(Date.now() - debut < 5_000, "la fiche a attendu VIES");
+        assert.equal(demandesALAnnuaire.length, avantAnnuaire, "le SIRET d'une entreprise est parti à l'annuaire de l'administration");
+        mode = "valide";
+      });
+      await cas("son n° TVA : confirmé par VIES, il vient ; refusé, rien ; un SIRET impossible ne se demande pas", async () => {
+        mode = "valide";
+        assert.equal(await numeroTvaConfirme("812 345 684 00011"), numeroTvaFrancais("812345684"));
+        assert.equal(vus.at(-1), `/taxation_customs/vies/rest-api/ms/FR/vat/${numeroTvaFrancais("812345684").slice(2)}`);
         mode = "invalide";
-        assert.equal((await ficheDuRegistrePourUnClient(ENTREPRISE))?.numeroTva, null);
-        assert.equal(demandesALAnnuaire.length, avant, "le SIRET d'une entreprise est parti à l'annuaire de l'administration");
+        assert.equal(await numeroTvaConfirme(ENTREPRISE), null);
+        const avant = vus.length;
+        assert.equal(await numeroTvaConfirme("81234567800022"), null);
+        assert.equal(vus.length, avant, "un SIRET impossible est parti à VIES");
+        mode = "valide";
       });
       await cas("une mairie : jamais VIES, ni n° TVA ; son téléphone et son e-mail lus à l'annuaire, à son SIRET", async () => {
         mode = "valide";
@@ -384,6 +467,11 @@ async function main() {
         assert.equal(mairie?.administration, true);
         assert.equal(mairie?.numeroTva, null);
         assert.equal(vus.length, avant, "VIES a été appelé pour une mairie");
+        // Le n° TVA se demande à part : le serveur, pas l'écran, refuse VIES à
+        // une administration et à un SIRET que le registre ne connaît pas.
+        assert.equal(await numeroTvaConfirme(MAIRIE), null);
+        assert.equal(await numeroTvaConfirme("12345678200010"), null);
+        assert.equal(vus.length, avant, "VIES a été appelé pour une mairie ou un SIRET inconnu");
         assert.equal(mairie?.telephone, "0240123456");
         assert.equal(mairie?.email, "mairie@valcourt.fr");
         const demande = demandesALAnnuaire.at(-1)!;

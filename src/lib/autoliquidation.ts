@@ -138,8 +138,26 @@ export function avisSurLeNumeroTva(
   return null;
 }
 
+/**
+ * Le n° TVA de SA fiche que Cause peut récrire depuis son SIREN : vide, ou
+ * celui, juste, d'un autre SIREN. Une entreprise française n'a pour n° TVA que
+ * celui de son SIREN : celui d'un autre vient d'un premier SIRET repris puis
+ * corrigé, même enregistré la veille (relevé par la revue du 30 décembre 2026).
+ * Une faute de frappe, une clé en lettres, un numéro étranger sont les siens.
+ */
+export function numeroTvaAReecrire(siret: string | null | undefined, saisi: string | null | undefined): boolean {
+  const tva = numeroTvaBrut(saisi);
+  if (tva === "") return true;
+  const avis = avisSurLeNumeroTva(siret, saisi);
+  return avis !== null && avis.juste !== null && tva === numeroTvaFrancais(tva.slice(4));
+}
+
 export function numeroTvaFrancais(siren: string): string {
-  return `FR${String((12 + 3 * (Number(siren) % 97)) % 97).padStart(2, "0")}${siren}`;
+  // **Le SIREN se lit en chiffres seuls** : Réglages le passe tel qu'il le
+  // montre, « 384 560 942 », et `Number` en faisait « FRNaN384 560 942 »,
+  // écrit dans sa case TVA à chaque « Reprendre » (relevé le 30 décembre 2026).
+  const chiffres = siren.replace(/\D/g, "");
+  return `FR${String((12 + 3 * (Number(chiffres) % 97)) % 97).padStart(2, "0")}${chiffres}`;
 }
 
 function numeroTvaBrut(saisi: string | null | undefined): string {

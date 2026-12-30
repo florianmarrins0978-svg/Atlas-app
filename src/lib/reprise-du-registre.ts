@@ -1,4 +1,4 @@
-import { numeroTvaVide } from "./autoliquidation";
+import { champsARemplir } from "./coordonnees-dictees";
 import { espacerNumero } from "./numero-telephone";
 import { memeAdresse } from "./suggestions-adresse";
 import { casesDuClient, type CiviliteClient } from "./civilite";
@@ -11,17 +11,18 @@ import { casesDuClient, type CiviliteClient } from "./civilite";
  *
  * Elle remplace « Reprendre ces informations » de sa planche du 28 décembre
  * 2026 (*« La A. Et oui »*) : la fiche du registre se montrait sous le SIRET,
- * et rien ne s'écrivait sans son geste. **Ce que le geste écrivait, l'arrivée
- * de la fiche l'écrit**, par la même règle :
+ * et rien ne s'écrivait sans son geste ; le nom et l'adresse remplaçaient
+ * alors ce qui était tapé, parce qu'il l'avait demandé d'un doigt.
  *
- * - **le nom et l'adresse remplacent ce qui est tapé** (le registre dit le nom
- *   légal et l'adresse de l'établissement) ;
- * - **le n° TVA, le téléphone et l'e-mail ne remplissent que le vide** : un
- *   numéro tapé peut venir de sa facture, un téléphone ou un e-mail tapé est
- *   souvent celui de la personne qu'il connaît ;
- * - **une mairie tapée sous Entreprise passe sur Public**, et « Entreprise »
- *   allumée par le nom se fige (la revue du 29 décembre 2026) ;
- * - **chaque case seulement là où elle existe** (`casesDuClient`) : une
+ * - **Sans geste, le vide seul**, par la règle de toute fiche qui arrive
+ *   d'elle-même, la dictée et le client retrouvé (`champsARemplir`) : le nom
+ *   qu'il a tapé, son adresse, son n° TVA, son téléphone, son e-mail restent.
+ *   La variante B de la même planche, la seule sans geste, le promettait
+ *   déjà : *« B ne remplace jamais une case déjà tapée »*.
+ * - **Une mairie tapée sous Entreprise passe sur Public**, et « Entreprise »
+ *   allumée par le nom se fige (la revue du 29 décembre 2026) : le registre
+ *   dit ce qu'est le client, la pastille ne se remplit pas, elle se corrige.
+ * - **Chaque case seulement là où elle existe** (`casesDuClient`) : une
  *   entreprise tapée sous Public ne reçoit pas de n° TVA.
  *
  * **Sans geste, il faut un retour** (sa règle du 24 décembre 2026 : *« Il faut
@@ -35,7 +36,10 @@ export type FicheDuClientProposee = {
   nom: string | null;
   adresse: string | null;
   administration: boolean;
-  /** Confirmé par le registre européen de la TVA, sinon `null`. */
+  /**
+   * Confirmé par le registre européen de la TVA, sinon `null`. Il arrive après
+   * le reste (`laSuiteDeLaFiche`) : VIES met cinq à six secondes.
+   */
   numeroTva: string | null;
   /**
    * Ceux d'une administration, lus à l'annuaire de l'administration
@@ -86,29 +90,78 @@ export function remplirDepuisLeSiret(
     if (mis !== cases[k]) (r as Record<K, { avant: CasesDuSiret[K]; mis: CasesDuSiret[K] }>)[k] = { avant: cases[k], mis };
   };
 
-  if (fiche.nom) mettre("nom", fiche.nom);
-  if (fiche.adresse) {
-    if (cases.adresseClient === null) {
-      if (!memeAdresse(cases.adresse, fiche.adresse)) mettre("adresse", fiche.adresse);
-    } else {
-      const ou = ouVaLAdresseDuRegistre(cases.adresse, fiche.adresse);
-      if (ou === "chantier") mettre("adresse", fiche.adresse);
-      else if (ou === "client" && !memeAdresse(cases.adresseClient, fiche.adresse)) mettre("adresseClient", fiche.adresse);
-    }
-  }
   // Une mairie n'a pas de case TVA : la sienne, c'est le code service.
   if (fiche.administration && civiliteVue !== "public") mettre("civilite", "public");
   // **Sinon, « Entreprise » que l'écran montre se fige** : allumée par le nom
-  // (« SARL Leroy »), elle s'éteindrait sous le nom du registre, qui ne porte
-  // pas sa forme (« LEROY ET FILS »), et la case du SIRET avec elle.
+  // (« SARL Leroy »), elle s'éteindrait sous un nom repris, qui ne porte pas
+  // sa forme (« LEROY ET FILS »), et la case du SIRET avec elle.
   else if (!fiche.administration && civiliteVue === "entreprise") mettre("civilite", "entreprise");
   const civilite = r.civilite ? r.civilite.mis : civiliteVue;
 
-  if (fiche.numeroTva && casesDuClient(civilite).numeroTva && numeroTvaVide(cases.numeroTva)) mettre("numeroTva", fiche.numeroTva);
-  // **Le numéro s'écrit comme quand il le tape**, par la même fonction : la
-  // case le montre espacé, et « Annuler » le reconnaît à cette écriture.
-  if (fiche.telephone && !cases.telephone.trim()) mettre("telephone", espacerNumero(fiche.telephone).valeur);
-  if (fiche.email && !cases.email.trim()) mettre("email", fiche.email);
+  // L'adresse a deux cases sur la fiche de création (`ouVaLAdresseDuRegistre`),
+  // une sur « Ses coordonnées » ; dans l'une comme dans l'autre, le vide seul.
+  const ou = !fiche.adresse ? null : cases.adresseClient === null ? "chantier" : ouVaLAdresseDuRegistre(cases.adresse, fiche.adresse);
+  const caseDeLAdresse = ou === "client" ? "adresseClient" : "adresse";
+  const aRemplir = champsARemplir(
+    {
+      nom: cases.nom,
+      civilite: cases.civilite,
+      telephone: cases.telephone,
+      email: cases.email,
+      adresse: ou === "client" ? (cases.adresseClient ?? "") : cases.adresse,
+      siret: "",
+      numeroTva: cases.numeroTva,
+      codeService: "",
+    },
+    {
+      nom: fiche.nom,
+      civilite: null,
+      // **Le numéro s'écrit comme quand il le tape**, par la même fonction : la
+      // case le montre espacé, et « Annuler » le reconnaît à cette écriture.
+      telephone: fiche.telephone && espacerNumero(fiche.telephone).valeur,
+      email: fiche.email,
+      adresse: ou ? fiche.adresse : null,
+      numeroTva: casesDuClient(civilite).numeroTva ? fiche.numeroTva : null,
+    }
+  );
+  if (aRemplir.nom) mettre("nom", aRemplir.nom);
+  if (aRemplir.adresse) mettre(caseDeLAdresse, aRemplir.adresse);
+  if (aRemplir.numeroTva) mettre("numeroTva", aRemplir.numeroTva);
+  if (aRemplir.telephone) mettre("telephone", aRemplir.telephone);
+  if (aRemplir.email) mettre("email", aRemplir.email);
+  return r;
+}
+
+/**
+ * LA SUITE DE LA FICHE : le n° TVA confirmé, qui arrive après le nom et
+ * l'adresse. `neuf` ne porte que lui : écrit par `remplirDepuisLeSiret`, il ne
+ * remplit pas de nouveau un nom ou une adresse qu'il a vidés pendant
+ * l'attente. `fiche` est la fiche entière, qui se repose quand il retape les
+ * mêmes chiffres.
+ */
+export function laSuiteDeLaFiche(
+  fiche: FicheDuClientProposee,
+  numeroTva: string | null
+): { fiche: FicheDuClientProposee; neuf: FicheDuClientProposee } | null {
+  if (!numeroTva) return null;
+  return {
+    fiche: { ...fiche, numeroTva },
+    neuf: { ...fiche, nom: null, adresse: null, telephone: null, email: null, numeroTva },
+  };
+}
+
+/**
+ * Deux remplissages du même SIRET, la fiche puis sa suite, en un seul :
+ * « Annuler » défait les deux. Une case écrite deux fois garde ce qu'elle
+ * portait avant la première.
+ */
+export function fusionnerLesRemplissages(avant: Remplissage, apres: Remplissage): Remplissage {
+  const r: Remplissage = { ...avant };
+  for (const k of Object.keys(apres) as CaseDuSiret[]) {
+    const fait = apres[k];
+    const deja = avant[k];
+    if (fait) (r as Record<CaseDuSiret, unknown>)[k] = deja ? { avant: deja.avant, mis: fait.mis } : fait;
+  }
   return r;
 }
 

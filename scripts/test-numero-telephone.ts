@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { espacerNumero, numeroEnregistre, numeroInternational, telephoneLu } from "../src/lib/numero-telephone";
+import { espacerNumero, genreDuNumero, numeroEnregistre, numeroInternational, telephoneLu } from "../src/lib/numero-telephone";
 
 // **« Les dix chiffres à la suite, avec les bons espaces »** — sa demande du
 // 21 août 2026. Devant le client, on ne s'arrête pas toutes les deux touches.
@@ -172,6 +172,12 @@ cas("ce qui ne joint personne ne devient pas un numéro", () => {
   assert.equal(numeroInternational(null), null);
   assert.equal(numeroInternational("85 45"), null);
   assert.equal(numeroInternational("+33 85"), null);
+});
+
+cas("06 et 07 sont des portables ; 01 à 05, 08 et 09 des fixes ; le reste ne se classe pas", () => {
+  for (const n of ["06 12 34 56 78", "0712345678", "+33 6 12 34 56 78", "06.12.34.56.78", "0692123456"]) assert.equal(genreDuNumero(n), "portable", n);
+  for (const n of ["01 23 45 67 89", "02 48 54 02 61", "0512345678", "0800123456", "09 48 54 02 61", "+33248540261"]) assert.equal(genreDuNumero(n), "fixe", n);
+  for (const n of ["+44 7700 900123", "3949", "85 45", "", null, undefined, "00 12 34 56 78"]) assert.equal(genreDuNumero(n), "autre", String(n));
 });
 
 console.log(`\n${echecs === 0 ? "✅" : "❌"} ${echecs} échec(s).`);

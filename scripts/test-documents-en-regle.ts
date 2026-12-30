@@ -10,16 +10,18 @@ import {
 import { CROCHET_DECENNALE } from "../src/lib/conditions-generales";
 import {
   MENTION_AUTOLIQUIDATION,
+  numeroTvaFrancais,
   numeroTvaLu,
   numeroTvaVide,
   avisSurLeNumeroTva,
+  numeroTvaAReecrire,
   tauxRendus,
   tauxSousAutoliquidation,
 } from "../src/lib/autoliquidation";
 import { dateDesTravauxProposee } from "../src/lib/creneaux-chantier";
 import { totauxAvecReduction } from "../src/lib/reduction-devis";
 import { avecCivilite, estUneEntreprise } from "../src/lib/civilite";
-import { siretLu } from "../src/lib/siren";
+import { sirenDepuisSiret, siretLu } from "../src/lib/siren";
 import { TEXTE_ORIGINE_CONDITIONS_GENERALES } from "../src/lib/conditions-generales";
 import { lignesConditionsDevis, lireConditions } from "../src/lib/conditions-documents";
 import { contenuDecennale } from "../src/lib/mentions-obligatoires";
@@ -367,6 +369,29 @@ cas("l'attestation : un PDF, une photo JPEG ou PNG, de moins de 5 Mo", () => {
   assert.ok(refusDeLAttestation("image/gif", 200_000));
   assert.ok(refusDeLAttestation("application/pdf", 6 * 1024 * 1024));
   assert.ok(refusDeLAttestation("application/pdf", 0));
+});
+
+// Réglages tirait le n° TVA du SIREN tel qu'il le montre, espacé : « FRNaN384
+// 560 942 » s'écrivait dans sa case à chaque « Reprendre » (30 décembre 2026).
+cas("le n° TVA se tire du SIREN montré espacé comme du SIREN en chiffres", () => {
+  assert.equal(numeroTvaFrancais("384560942"), "FR49384560942");
+  assert.equal(numeroTvaFrancais(sirenDepuisSiret("384 560 942 00045") ?? ""), "FR49384560942");
+  assert.equal(numeroTvaFrancais("542 051 180"), "FR59542051180");
+});
+
+// Réglages gardait le n° TVA tiré d'un premier SIRET, une fois enregistré :
+// la mémoire de ce que Cause avait écrit ne survivait pas à l'écran fermé
+// (revue du 30 décembre 2026). La règle se lit donc sur le numéro lui-même.
+cas("sa fiche : le n° TVA vide ou juste d'un autre SIREN se récrit ; le sien, une faute, un étranger restent", () => {
+  const siretB = "21180233500011";
+  assert.equal(numeroTvaAReecrire(siretB, ""), true);
+  assert.equal(numeroTvaAReecrire(siretB, "  "), true);
+  assert.equal(numeroTvaAReecrire(siretB, "FR49384560942"), true, "celui du premier SIREN est resté");
+  assert.equal(numeroTvaAReecrire(siretB, "FR49 384 560 942"), true);
+  assert.equal(numeroTvaAReecrire(siretB, numeroTvaFrancais("211802335")), false);
+  assert.equal(numeroTvaAReecrire(siretB, "FR94384560942"), false, "une faute de frappe a été écrasée");
+  for (const sien of ["FR", "FRK7938483838", "BE0403170701"]) assert.equal(numeroTvaAReecrire(siretB, sien), false, sien);
+  assert.equal(numeroTvaAReecrire("", "FR49384560942"), false, "sans SIRET, on ne sait pas lequel est juste");
 });
 
 console.log(`\n${ok} vérifications vertes.`);

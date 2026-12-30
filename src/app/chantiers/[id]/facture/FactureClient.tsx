@@ -17,7 +17,7 @@ import { enEuros } from "@/lib/euros";
 import { detailDeLaLigne } from "@/lib/detail-de-ligne";
 import { LIBELLE_MAIN_DOEUVRE } from "@/lib/main-doeuvre-devis";
 import { visionneuseDeLaFacture } from "@/lib/visionneuse-pdf";
-import { composerMessageFacture, lienTransmission } from "@/lib/message-client";
+import { canalDevine, composerMessageFacture, lienTransmission } from "@/lib/message-client";
 import { CANAUX, NOM_DU_CANAL, coordonneeDuCanal, parTelephone, type CanalClient } from "@/lib/canal-client";
 import { useRetourDeMessagerie, marquerDepartMessagerie } from "@/lib/depart-messagerie";
 import { ouvrirAdresse } from "@/lib/ouvrir-messagerie";
@@ -466,11 +466,13 @@ export default function FactureClient({
     }
   }
 
-  // Le canal convenu avec le client ; à défaut, celui dont on a la coordonnée.
-  // Ce n'est qu'un DÉPART : depuis le 12 août, l'écran offre l'autre voie sans
-  // rien demander (`TransmettreLaFacture`). Auparavant ce choix était définitif,
-  // et un client sans portable ne pouvait pas être facturé du tout.
-  const canal: CanalClient = canalClient ?? (clientTelephone ? "sms" : "email");
+  // Le canal convenu avec le client ; à défaut, celui que ses coordonnées
+  // désignent (`canalDevine`), et l'e-mail quand il n'en a aucune : la case
+  // qui s'ouvre attend alors son adresse. Ce n'est qu'un DÉPART : depuis le
+  // 12 août, l'écran offre l'autre voie sans rien demander
+  // (`TransmettreLaFacture`). Auparavant ce choix était définitif, et un client
+  // sans portable ne pouvait pas être facturé du tout.
+  const canal: CanalClient = canalClient ?? canalDevine({ telephone: clientTelephone, email: clientEmail }) ?? "email";
 
   /**
    * Le canal de CET envoi — choisi sur l'écran, à côté du bouton.

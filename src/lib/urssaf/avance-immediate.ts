@@ -1,4 +1,5 @@
 import { ibanSansEspace } from "@/lib/modalites-paiement";
+import { genreDuNumero } from "@/lib/numero-telephone";
 
 /**
  * L'AVANCE IMMÉDIATE DU CRÉDIT D'IMPÔT : ce qu'Atlas envoie à l'Urssaf, et
@@ -131,7 +132,6 @@ export type Verdict<T> = { ok: true; valeur: T } | { ok: false; manques: Manque[
 const NOM = /^\p{L}(?:[\p{L}'\- ]*\p{L})?$/u;
 /** Des mots de lettres (apostrophe ou tiret DANS un mot), séparés d'un espace. */
 const PRENOMS = /^\p{L}+(?:['-]*\p{L}+)*(?: \p{L}+(?:['-]*\p{L}+)*)*$/u;
-const PORTABLE = /^(0|\+33)[6-7]([0-9]{2}){4}$/;
 const COURRIEL = /^[-A-Za-z0-9_]+(\.[-A-Za-z0-9_]+)*@[A-Za-z0-9]+((-|\.)[A-Za-z0-9]+)*\.[A-Za-z]+$/;
 const CODE_PAYS = /^[0-9]{5}$/;
 const DEPARTEMENT = /^[09][0-9][0-9abAB]$/;
@@ -208,7 +208,7 @@ export function particulierPourUrssaf(p: ParticulierAtlas): Verdict<ParticulierU
   }
 
   if (vide(p.portable)) manques.push({ champ: "portable", libelle: "Portable", raison: "absent" });
-  else if (!PORTABLE.test(portableNu(p.portable as string))) manques.push({ champ: "portable", libelle: "Portable", raison: "format" });
+  else if (genreDuNumero(p.portable) !== "portable") manques.push({ champ: "portable", libelle: "Portable", raison: "format" });
   exiger("email", "E-mail", p.email, COURRIEL);
 
   if (!p.adresse) {

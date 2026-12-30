@@ -8,7 +8,7 @@ import { oublierCetEcran } from "@/components/atlas/journal-navigateur";
 import ChoixCivilite from "@/components/atlas/ChoixCivilite";
 import ChampAdresse from "@/components/atlas/ChampAdresse";
 import AvisNumeroTva from "@/components/atlas/AvisNumeroTva";
-import RegistreSousLeSiret, { lireLaFicheDuClient, useFicheDuRegistre } from "@/components/atlas/RegistreSousLeSiret";
+import RegistreSousLeSiret, { useFicheDuClient } from "@/components/atlas/RegistreSousLeSiret";
 import PrimaryButton from "@/components/atlas/PrimaryButton";
 import CocheRonde from "@/components/atlas/reglages/CocheRonde";
 import type React from "react";
@@ -20,8 +20,6 @@ import {
   casesDuRemplissage,
   remplirDepuisLeSiret,
   type CasesDuSiret,
-  type FicheDuClientProposee,
-  type Remplissage,
 } from "@/lib/reprise-du-registre";
 import { enregistrerSesCoordonneesAction } from "./actions";
 
@@ -103,8 +101,8 @@ export default function SesCoordonnees({
    * LE SIRET QU'IL TAPE REMPLIT SA FICHE — sa demande du 30 décembre 2026
    * (`remplirDepuisLeSiret`, `RegistreSousLeSiret`). Le SIRET déjà sur sa fiche
    * ne la redemande pas : elle se rouvrirait à chaque correction d'un
-   * téléphone. Ici l'adresse est la sienne : le registre la remplace, rien ne
-   * s'enregistre avant « Enregistrer », et « Annuler » la rend.
+   * téléphone. Ici l'adresse est la sienne : le registre remplit la case vide,
+   * rien ne s'enregistre avant « Enregistrer », et « Annuler » la rend.
    */
   const casesDuSiret = (): CasesDuSiret => ({ nom, civilite, telephone, email, adresse, adresseClient: null, numeroTva });
   function ecrireLesCases(cases: Partial<CasesDuSiret>) {
@@ -115,7 +113,7 @@ export default function SesCoordonnees({
     if (cases.adresse !== undefined) setAdresse(cases.adresse);
     if (cases.numeroTva !== undefined) setNumeroTva(cases.numeroTva);
   }
-  const registre = useFicheDuRegistre<FicheDuClientProposee, Remplissage>(lireLaFicheDuClient, {
+  const registre = useFicheDuClient({
     aLArrivee: (fiche) => {
       const remplissage = remplirDepuisLeSiret(fiche, casesDuSiret(), civiliteVue);
       ecrireLesCases(casesDuRemplissage(remplissage));
@@ -234,8 +232,9 @@ export default function SesCoordonnees({
                 </div>
               )}
             </div>
-            {/* Le numéro tiré du SIRET se PROPOSE, il ne s'écrit jamais seul :
-                « Le mettre » est son geste (`AvisNumeroTva`). */}
+            {/* Le numéro CALCULÉ à partir du SIRET se propose : « Le mettre » est
+                son geste (`AvisNumeroTva`). Seul celui que VIES confirme s'écrit
+                seul, à l'arrivée de la fiche du registre (`remplirDepuisLeSiret`). */}
             {cases.siret && cases.numeroTva && <AvisNumeroTva siret={siret} numeroTva={numeroTva} onMettre={setNumeroTva} />}
             {/* Le registre se lit par le SIRET : sans sa case, à l'étranger, rien à lire. */}
             {cases.siret && <RegistreSousLeSiret etat={registre.pour(siret)} civilite={civiliteVue} onAnnuler={registre.annuler} />}

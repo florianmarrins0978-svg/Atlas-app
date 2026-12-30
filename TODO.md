@@ -69,7 +69,10 @@ Ce qui reste, mesuré et non corrigé (`docs/lot-visite-sur-main.md`, « Ce qui 
 
 - Sa demande : *« à partir du moment où je tape le siret, toutes les informations de la fiche qui peuvent être remplies automatiquement, qu'elles se remplissent. J'ai pas besoin de planche pour ça. »* Le détail : `docs/lot-siret-remplit-tout.md`, `ARCHITECTURE.md` §794.
 - Niveau 3 : `npm run verifier:avant-livraison` sur son oui, puis `main`.
-- À lui, sur son espace, une fois sur `main` : taper le SIRET d'une mairie (téléphone et e-mail), puis d'une SARL (n° TVA), et toucher « Annuler ».
+- À lui, sur son espace, une fois sur `main` : taper le SIRET d'une mairie (téléphone et e-mail, envoi par e-mail), puis d'une SARL (n° TVA), et toucher « Annuler » ; dans Réglages, regarder son n° TVA (la migration 0282 a réparé un « FRNaN… »).
+- Ce qu'il a tapé reste, nom compris (la règle du vide, `champsARemplir`) : s'il veut que le nom du registre remplace le sien, c'est son choix, à dire.
+- Une pièce déjà émise avec « FRNaN… » ne change pas, figée comme la loi le veut : ses devis et factures (`entreprise_numero_tva`), un contrat d'entretien envoyé (`contrats_entretien.en_tete_fige`), et les factures de Cause à lui-même (`factures_atlas.acheteur_numero_tva`) ; combien il y en a, pas vérifiable ici ; à compter, entreprise par entreprise, par une session lancée sur son espace (`claude`). Une facture de Cause fausse se corrige par un avoir : à lui, comme éditeur de Cause.
+- Le code service d'une administration ne se remplit pas : aucun registre public ne le donne, il vient sur sa commande (la case le dit, « Sur la commande »).
 - La case du n° TVA coupe son dernier chiffre à 390 px (« FR4938456094 » visible sur FR49384560942, vu le 30 décembre 2026) : ce lot ne change aucune mise en page de la fiche (son diff : 0 ligne de `className` ou de `style`), le défaut vient donc de `main` ; une affaire d'apparence, à dessiner s'il le veut.
 
 ## ⏳ LE SIRET REMPLIT LA FICHE CLIENT (28 décembre 2026) : SA A, LIVRÉE SUR `main` LE 28 DÉCEMBRE 2026 ; RESTE CE QUI SUIT
@@ -1393,7 +1396,7 @@ attend son « oui ». **Ce qu'elle ne règle pas, et qui bloque le lancement** :
 |---|---|
 | le contrat de sous-traitance (article 28 du RGPD), annexe des sous-traitants tirée du CODE (le relevé est dans le contre-audit, point B ; `docs/RGPD.md` §3 remis au code le 28 décembre 2026 et tenu par `scripts/test-confidentialite-suit-le-registre.ts`) | un juriste |
 | la politique de confidentialité réelle (page publique « Cause », version 0.2 du 28 décembre 2026, figée dans `versions.ts`) | un juriste |
-| l'article 12 de la politique de confidentialité promet trente jours de préavis « par un moyen durable » ; le préavis (`prevenirDesNouvellesVersions`) ne lit que les documents à accepter, et la version 0.2 est en vigueur le jour même (`versions.ts`, sa raison). Tenir la promesse ou la réécrire | lui, avec un juriste |
+| l'article 12 de la politique de confidentialité promet trente jours de préavis « par un moyen durable » ; le préavis (`prevenirDesNouvellesVersions`) ne lit que les documents à accepter, et les versions 0.2 et 0.3 sont en vigueur le jour même (`versions.ts`, leur raison). Tenir la promesse ou la réécrire | lui, avec un juriste |
 | le téléphone de Scaleway, sur une source officielle | lui |
 | l'option TVA envoyée et FR37133027037 valide dans VIES avant la première facture | lui |
 | les sauvegardes de production, et une restauration réelle | moi, une fois l'hébergement posé |

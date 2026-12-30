@@ -11,7 +11,7 @@ import Signature, { pngDeLaSignature, SignatureDuClient, type Trace } from "@/co
 import { TitreAvecRoue } from "@/components/atlas/FiltreDeDate";
 import { parFamilles } from "@/lib/prestations-entretien";
 import { MINUTES_MAX, PAS_MINUTES, constatDesCoches, empechementEnvoi } from "@/lib/passage-entretien";
-import { composerMessageEntretien, lienTransmission } from "@/lib/message-client";
+import { canalDevine, composerMessageEntretien, lienTransmission } from "@/lib/message-client";
 import { ouvrirAdresse } from "@/lib/ouvrir-messagerie";
 import { CANAUX, ENVOYER_PAR, NOM_DU_CANAL, coordonneeDuCanal, type CanalClient } from "@/lib/canal-client";
 import type { CiviliteChoisie } from "@/lib/civilite";
@@ -143,8 +143,10 @@ export default function FicheChantierClient({
    * client, pas un réglage de l'application. Il reste changeable ici — il
    * change d'avis au moment d'envoyer, pas au moment de créer la fiche.
    */
+  // À défaut de canal convenu, celui que ses coordonnées désignent
+  // (`canalDevine`), et l'e-mail quand il n'en a aucune, comme la facture.
   const [canal, setCanal] = useState<CanalClient>(
-    passage.clientCanal ?? (passage.clientTelephone ? "sms" : "email")
+    passage.clientCanal ?? canalDevine({ telephone: passage.clientTelephone, email: passage.clientEmail }) ?? "email"
   );
   const [recherche, setRecherche] = useState("");
 
@@ -225,7 +227,7 @@ export default function FicheChantierClient({
     setTelephone(c.telephone);
     setEmail(c.email);
     setCivilite(c.civilite);
-    setCanal(c.canal ?? (c.telephone ? "sms" : "email"));
+    setCanal(c.canal ?? canalDevine(c) ?? "email");
     // **Le serveur rend les lignes cochées, l'écran les affiche.** Refaire les
     // coches ici donnerait deux vérités sur une même liste.
     setLignes(r.lignes);

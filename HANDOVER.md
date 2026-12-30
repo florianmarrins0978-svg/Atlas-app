@@ -811,7 +811,7 @@ Sa demande : elle ne s'allume que dans Réglages, Double vérification ; plus au
 
 `ARCHITECTURE.md` §640. Avant d'y toucher :
 
-- **la carte est `AuRegistre`, commune à l'inscription, à Réglages et à la fiche d'un client** (depuis le 28 décembre 2026, `ARCHITECTURE.md` §783) : ne pas la redessiner dans un écran ; Réglages et la fiche d'un client demandent par la même mécanique (`useFicheDuRegistre`) ;
+- **la carte est `AuRegistre`, commune à l'inscription et à Réglages** : ne pas la redessiner dans un écran. La fiche d'un client n'a plus de carte depuis le 30 décembre 2026 (`ARCHITECTURE.md` §794) : le SIRET y remplit les cases vides sans geste, avec « Annuler ». Réglages et la fiche d'un client demandent par la même mécanique (`useFicheDuRegistre`) : un changement du crochet se rejoue dans Réglages ;
 - **rien ne s'écrit sans « Reprendre ces informations »**, sauf le numéro de TVA calculé quand la case est vide et l'entreprise assujettie ;
 - **non joués ici** : l'écran lui-même (aucun serveur lancé, sur sa consigne) et la batterie. Aucune suite navigateur ne l'ouvre : le serveur de la batterie interrogerait le vrai registre. Joués : `test-registre-entreprises.ts` et les contrôles de forme.
 

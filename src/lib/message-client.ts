@@ -20,7 +20,7 @@ import { avecCivilite, type CiviliteChoisie } from "./civilite";
 import { objetDeLaFactureDAcompte, type ObjetDeLAcompte } from "./facture-d-acompte";
 import { VALIDITE_LIEN_JOURS } from "./etat-envoi";
 import { jourLisible } from "./jour";
-import { numeroInternational } from "./numero-telephone";
+import { genreDuNumero, numeroInternational } from "./numero-telephone";
 import { parTelephone, type CanalClient } from "./canal-client";
 
 export type MessageClient = {
@@ -759,8 +759,8 @@ export function lienTransmission(params: {
  *      façon bloqué en amont tant qu'aucun canal n'est convenu
  *      (`preparerEnvoi`, blocage « canal_absent »).
  *
- * C'est la même règle que le formulaire de création de chantier applique déjà
- * pour proposer un canal ; l'écrire une fois évite qu'elles ne divergent.
+ * La création du chantier, la facture et la fiche d'un passage proposent un
+ * canal même quand les deux existent : `canalDevine`, bâti sur celle-ci.
  */
 export function canalPourJoindre(client: {
   canal?: CanalClient | null;
@@ -774,4 +774,19 @@ export function canalPourJoindre(client: {
   if (aTelephone && !aEmail) return "sms";
   if (aEmail && !aTelephone) return "email";
   return null;
+}
+
+/**
+ * Le canal à proposer d'office sur une fiche : celui de `canalPourJoindre`,
+ * et quand le client a un téléphone et un e-mail, le portable ; **un fixe ne
+ * reçoit pas de SMS** (`genreDuNumero`), l'e-mail passe devant. Depuis le
+ * 30 décembre 2026, le SIRET d'une mairie pose son standard et son e-mail
+ * (`contactALAnnuaire`), et « un téléphone, donc SMS » envoyait son devis
+ * vers le standard (`docs/lot-siret-remplit-tout.md`). La création du
+ * chantier, la facture et la fiche d'un passage en avaient chacune leur copie.
+ */
+export function canalDevine(client: { telephone?: string | null; email?: string | null }): CanalClient | null {
+  const joint = canalPourJoindre(client);
+  if (joint || !client.telephone?.trim()) return joint;
+  return genreDuNumero(client.telephone) === "fixe" ? "email" : "sms";
 }

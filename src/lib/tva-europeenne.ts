@@ -16,10 +16,11 @@
 export type ReponseDeVies = "valide" | "invalide" | "occupe" | "illisible";
 
 /**
- * **« Occupé » se redemande** (`demanderAVies`) : le 30 décembre 2026, cinq
- * demandes sur six au service français ont reçu `MS_MAX_CONCURRENT_REQ`, que
- * VIES documente comme « à soumettre de nouveau plus tard ». Une seconde
- * demande, une seconde après, a confirmé le numéro sept fois sur huit.
+ * **« Occupé » se redemande** (`demanderAVies`) : le 30 décembre 2026, 13
+ * demandes sur 24 au service français ont reçu `MS_MAX_CONCURRENT_REQ`, que
+ * VIES documente comme « à soumettre de nouveau plus tard » ; redemandé tout
+ * de suite, il a confirmé dix numéros sur dix (`docs/lot-siret-remplit-tout.md`,
+ * « Les inventaires », avec les commandes).
  */
 const OCCUPE = new Set(["MS_MAX_CONCURRENT_REQ", "GLOBAL_MAX_CONCURRENT_REQ", "MS_UNAVAILABLE", "SERVICE_UNAVAILABLE", "TIMEOUT"]);
 

@@ -16,39 +16,53 @@ import { logger } from "./logger";
  */
 const BASE_PAR_DEFAUT = "https://ec.europa.eu";
 /**
- * **Six secondes, pas quatre** : le 30 décembre 2026, chaque réponse « valide »
- * du vrai VIES est arrivée en 4,6 à 5,1 s ; les quatre secondes de départ les
- * coupaient toutes, et aucun n° TVA ne se posait.
+ * **Dix secondes pour le verdict, les deux demandes comprises.** Relevés du
+ * 30 décembre 2026 sur le vrai VIES : une réponse « valide » ou « invalide »
+ * arrive en 4,7 à 6,2 s, une réponse « occupé » en 0,35 à 2,5 s
+ * (`docs/lot-siret-remplit-tout.md`, « Les inventaires »). Les quatre secondes
+ * de départ coupaient chaque « valide », six en coupaient encore. « Occupé »
+ * puis « valide » tient en 8,7 s au pire relevé. Personne n'attend ce délai :
+ * le n° TVA suit la fiche du client, qui arrive sans lui
+ * (`numeroTvaConfirme`).
  */
-const DELAI_MS = 6_000;
-const AVANT_DE_REDEMANDER_MS = 1_000;
+const DELAI_MS = 10_000;
 
 export type VerdictDeVies = Exclude<ReponseDeVies, "occupe"> | "injoignable";
 
 /**
- * Le verdict de VIES, **redemandé une fois s'il répond « occupé »**
- * (`lireLaReponseDeVies`) : sa réponse « occupé » arrive en une demi-seconde,
- * la seconde demande tient donc dans le délai d'une seule. Occupé deux fois :
- * injoignable, et rien ne se pose.
+ * Quatre demandes au plus : trois « occupé » d'une seconde laissent à la
+ * quatrième les six secondes d'une réponse. Sans plafond, un VIES qui répond
+ * « occupé » à l'instant serait redemandé mille fois en dix secondes.
+ */
+const DEMANDES_AU_PLUS = 4;
+
+/**
+ * Le verdict de VIES, **redemandé tout de suite tant qu'il répond « occupé »**
+ * (`lireLaReponseDeVies`), **dans le même délai** : une demande ne recommence
+ * pas l'horloge. Le 30 décembre 2026, une seule redemande perdait un numéro
+ * sur huit : deux « occupé » rendus en une demi-seconde laissaient neuf
+ * secondes libres ; quatre demandes au plus en ont confirmé dix sur dix, sans
+ * rien attendre entre elles (`docs/lot-siret-remplit-tout.md`, « Les
+ * inventaires »). Toujours occupé : injoignable, et rien ne se pose.
  */
 export async function demanderAVies(
   numeroTva: string,
   base: string = process.env.TVA_EUROPEENNE_BASE || BASE_PAR_DEFAUT
 ): Promise<VerdictDeVies> {
-  const premier = await demanderUneFoisAVies(numeroTva, base);
-  if (premier !== "occupe") return premier;
-  await new Promise((fini) => setTimeout(fini, AVANT_DE_REDEMANDER_MS));
-  const second = await demanderUneFoisAVies(numeroTva, base);
-  if (second !== "occupe") return second;
-  logger.warn("Registre européen de la TVA occupé deux fois de suite");
+  const delai = AbortSignal.timeout(DELAI_MS);
+  for (let demande = 1; demande <= DEMANDES_AU_PLUS; demande++) {
+    const verdict = await demanderUneFoisAVies(numeroTva, base, delai);
+    if (verdict !== "occupe") return verdict;
+  }
+  logger.warn("Registre européen de la TVA toujours occupé", { demandes: DEMANDES_AU_PLUS });
   return "injoignable";
 }
 
-async function demanderUneFoisAVies(numeroTva: string, base: string): Promise<ReponseDeVies | "injoignable"> {
+async function demanderUneFoisAVies(numeroTva: string, base: string, delai: AbortSignal): Promise<ReponseDeVies | "injoignable"> {
   const sansPays = numeroTva.replace(/\s/g, "").toUpperCase().replace(/^FR/, "");
   const url = new URL(`/taxation_customs/vies/rest-api/ms/FR/vat/${encodeURIComponent(sansPays)}`, base);
   try {
-    const reponse = await fetch(url, { signal: AbortSignal.timeout(DELAI_MS), headers: { Accept: "application/json" } });
+    const reponse = await fetch(url, { signal: delai, headers: { Accept: "application/json" } });
     if (!reponse.ok) {
       logger.warn("Registre européen de la TVA : demande refusée", { statut: reponse.status });
       return "injoignable";
