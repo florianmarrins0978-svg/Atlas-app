@@ -4,6 +4,7 @@
 // DOM figé, dans un vrai navigateur, jamais en redessinant l'écran.
 import { writeFileSync } from "node:fs";
 import { lancer } from "./figer.mjs";
+import { aidesDeLaPage } from "./aides-de-la-page.mjs";
 
 const STYLE_PLANCHE = `
 .planche-tete { padding: 18px 22px 14px; border-bottom: 1px solid var(--atlas-line, rgba(28,28,26,0.12)); background: var(--atlas-cream, #f5f3ee); }
@@ -168,7 +169,8 @@ export function styleDeLaRacine(styleHtml) {
  * @param {{cle: string, mot: string, variantes: {va: string, mot: string, dit: string, sous?: string[]}[]}[]} [o.sujets]
  * @param {string} o.titre
  * @param {string} o.surtitre
- * @param {Function} o.retouches exécutée dans la page, reçoit `etat(nom)`
+ * @param {Function} o.retouches exécutée dans la page, reçoit `etat(nom)`, `o.donnees` et les
+ *   aides communes de la page (`aides-de-la-page.mjs`)
  * @param {string} o.sortie
  */
 export async function composer(o) {
@@ -191,8 +193,11 @@ ${blocs}
   const page = await (await nav.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: true })).newPage();
   await page.setContent(brut, { waitUntil: "load" });
   await page.evaluate(
-    ([source, donnees]) => (0, eval)(`(${source})`)((nom) => document.querySelector('[data-planche="' + nom + '"]'), donnees),
-    [o.retouches.toString(), o.donnees ?? {}]
+    ([source, donnees, aides]) => {
+      const etat = (nom) => document.querySelector('[data-planche="' + nom + '"]');
+      return (0, eval)(`(${source})`)(etat, donnees, (0, eval)(`(${aides})`)(etat));
+    },
+    [o.retouches.toString(), o.donnees ?? {}, aidesDeLaPage.toString()]
   );
   let html = await page.evaluate(() => document.documentElement.outerHTML);
   await nav.close();

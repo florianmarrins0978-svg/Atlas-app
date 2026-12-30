@@ -1,0 +1,49 @@
+nav[aria-label="Navigation principale"] a[href="/planning"]=>m1
+nav[aria-label="Navigation principale"] a[href="/termines"]=>m2
+[data-atlas="creer-une-facture"]=>m3
+input[placeholder="Bernard"]=>m4
+.chemin-retour=>m3
+input[placeholder="Bernard"]=>m4
+[data-atlas="action-facture-directe"]=>m5
+[aria-label="Retour"]=>m4
+[data-atlas="action-facture-directe"]=>m5
+[data-atlas="faire-une-facture-d-acompte"]=>m6
+[aria-label="Refermer"]=>m5
+[data-atlas="faire-une-facture-d-acompte"]=>m6
+[data-atlas="tuile-moyen"][data-moyen="virement"]=>m6
+input[aria-label="Montant reçu"]=>m7
+[data-atlas="tuile-moyen"][data-moyen="virement"]=>m8
+[data-atlas="facture-d-acompte-du-reglement"]=>m9
+.chemin-cible=>m10
+.chemin-retour=>m9
+.chemin-cible=>m10
+[data-atlas^="transmission-"]=>soir
+.chemin-choix [data-va="a1"]=>a1
+nav[aria-label="Navigation principale"] a[href="/termines"]=>a2
+[data-atlas="creer-une-facture"]=>a3
+input[placeholder="Bernard"]=>a4
+[data-atlas="action-facture-directe"]=>a5
+[data-atlas="chantier-fini"]=>a6
+[data-atlas="chantier-fini"]=>a5
+[data-atlas="chantier-fini"]=>a6
+nav[aria-label="Navigation principale"] a[href="/planning"]=>a7
+nav[aria-label="Navigation principale"] a[href="/termines"]=>a8
+[data-atlas="ligne-terminee"]=>a9
+[aria-label="Retour"]=>a8
+[data-atlas="ligne-terminee"]=>a9
+[data-atlas="chantier-fini"]=>a9
+[data-atlas="envoyer-la-facture"]=>a-fin
+.chemin-choix [data-va="b1"]=>b1
+button[aria-label^="Ouvrir le chantier"]=>b2
+[data-atlas="porte-devis"]=>b2
+[data-atlas="chantier-fini"]=>b3
+button[aria-label^="Ouvrir le chantier"]=>b-rouverte
+.chemin-retour=>b3
+button[aria-label^="Ouvrir le chantier"]=>b-rouverte
+[data-atlas="porte-facture"]=>b5
+.chemin-retour=>b-rouverte
+.chemin-retour=>b3
+nav[aria-label="Navigation principale"] a[href="/termines"]=>b4
+[data-atlas="ligne-terminee"]=>b5
+[data-atlas="envoyer-la-facture"]=>b-fin
+.chemin-choix [data-va="m1"]=>m1

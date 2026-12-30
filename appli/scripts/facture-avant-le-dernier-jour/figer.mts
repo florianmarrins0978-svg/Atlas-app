@@ -17,9 +17,9 @@
 // que la 2 les laisserait : le même chantier, sa date de fin effacée, ce que la
 // 2 écrirait (`CLAUDE.md` §3 bis : seul le changement s'ajoute).
 //
-// Le serveur sert la branche du lot de la facture d'acompte pour tous
-// (`claude/festive-fermi-ihaz9x`, sa A) : sur `main`, « Facture d'acompte »
-// n'existe pas encore, et le script s'arrête sur son attente.
+// La planche a été figée sur la branche du lot de la facture d'acompte pour
+// tous (sa A), avant sa 2. Les deux sont sur `main` depuis le 29 décembre
+// 2026 : figés là, les écrans « Aujourd'hui » montreraient déjà la 2.
 // Usage (aujourd'hui doit être un lundi ou un mardi : quatre jours sans
 // week-end) :
 //   ATLAS_ADRESSE=http://localhost:3000 DATABASE_URL=… DATABASE_ADMIN_URL=… npx tsx appli/scripts/facture-avant-le-dernier-jour/figer.mts <dossier>

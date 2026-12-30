@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Chantier fini : le chemin complet (30 décembre 2026)</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="chantier-fini--le-chemin-complet-30-décembre-2026">Chantier fini : le chemin complet (30 décembre 2026)</h1>
+<h2 id="la-demande">La demande</h2>
+<p>Devant la planche « Chantier fini » (<code>docs/lot-planche-chantier-fini.md</code>), qui montrait des états à choisir, ta réponse, mot pour mot :</p>
+<blockquote>Attends, mais fais-moi le chemin complet, le vrai chemin complet que je puisse essayer, parce que là je comprends rien.</blockquote>
+<h2 id="ce-qui-est-livré">Ce qui est livré</h2>
+<p>Rien dans <code>src/</code>.</p>
+<p><strong>La planche</strong> <code>appli/soignee/chantier-fini-chemin.html</code>, juste sous « Chantier fini » dans <code>appli/essais.html</code>. Tu pars du planning et tu touches toi même chaque vrai bouton, cerclé d'or et qui bat ; le bandeau noir du haut dit lequel. Un autre bouton redit ce qu'il faut toucher. « Retour », à chaque pas, ramène là d'où tu viens, et le vrai retour de l'écran (la flèche, « Refermer ») fait de même. Les écrans sont les vrais, figés sur un compte d'essai servi par <code>main</code> : Mme Sophie Garnier, son devis parti (3 000 € TTC), « Terrasse Garnier » posée du lundi 28 au jeudi 31 décembre ; aujourd'hui, mercredi 30.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Moment</th>
+<th>Les pas</th>
+<th>Ce qui les fonde</th>
+</tr></thead><tbody>
+<tr>
+<td>Le matin, la facture d'acompte (10 pas)</td>
+<td>le planning ; « Terminés » ; « Créer une facture » ; son nom (« Repris de sa fiche ») ; « Faire la facture » ; sa facture en brouillon ; « Facture d'acompte » ; le montant ; « Virement » ; sa facture, 700 € déduits, 2 300 € à payer ; son numéro ; sa pièce ; « Envoyer la facture d'acompte au client » ; « Lui envoyer par SMS »</td>
+<td>chaque écran figé après le geste joué pour de vrai (<code>appli/scripts/chantier-fini/figer.mts</code>, l'étape 1) ; les montants lus sur sa facture (<code>data-atlas="total-ttc-facture"</code>, <code>"net-a-payer"</code>), pas recopiés</td>
+</tr>
+<tr>
+<td>Le soir (1 pas)</td>
+<td>« la terrasse est finie, un jour plus tôt ; jeudi 31 est encore pris au planning » ; A ou B</td>
+<td>le planning figé avant tout bouton (<code>planning-avant</code>)</td>
+</tr>
+<tr>
+<td>A, sur sa facture (10 pas)</td>
+<td>« Terminés » ; « Créer une facture » ; son nom ; « Faire la facture » : sa facture se rouvre ; « Chantier fini », sous la date des travaux ; touché, elle dit mercredi 30 (touché encore, tout revient) ; « Planning » : jeudi libre ; « Terminés » : le chantier, à facturer ; sa ligne ; « Envoyer la facture »</td>
+<td>le soir, sa facture rouverte par son nom sur la même adresse (<code>parSonNom</code>, qui refuse une autre facture) ; l'interrupteur posé à la main (<code>appli/scripts/chantier-fini/aides.mjs</code>) ; les écrans d'après figés comme le bouton les laisserait (<code>commeApresLeBouton</code>)</td>
+</tr>
+<tr>
+<td>B, au planning (7 pas)</td>
+<td>Terrasse Garnier ; sa feuille, « Chantier fini » ; touché : jeudi libre ; rouverte, « La facture » et l'interrupteur allumé ; « Terminés » ; sa ligne ; « Envoyer la facture »</td>
+<td>les mêmes écrans d'après ; « La facture » posé à la place de « Créer la facture » (<code>portesDuPlanning</code> ne connaît que la facture envoyée, <code>src/lib/portes-du-planning.ts:69</code>)</td>
+</tr>
+</tbody></table></div>
+<p>Rien ne part pour de vrai : au dernier geste, la bulle dit ce que l'appli ferait (« elle s'arrête, et votre messagerie s'ouvre, le message prêt »), et l'écran reste celui d'avant l'envoi.</p>
+<p>Les scripts : <code>figer.mts</code> fige les écrans des deux planches en une fois ; <code>chemin.mjs</code> compose celle ci, <code>composer.mjs</code> la première ; les gestes joués, un par ligne : <code>gestes-chemin.txt</code>.</p>
+<h2 id="ce-que-la-planche-a-trouvé">Ce que la planche a trouvé</h2>
+<ul>
+<li><strong>L'envoi d'une facture d'acompte prend deux gestes.</strong> « Envoyer la facture d'acompte au client » ne fait que préparer le lien (<code>src/app/chantiers/[id]/facture/TransmettreLaFacture.tsx:239-256</code>, <code>envoyer</code>) ; « Lui envoyer par SMS » n'apparaît qu'ensuite (<code>:325-346</code>). La facture, elle, s'arrête et ouvre la messagerie d'un seul appui (<code>FactureClient.tsx:550-560</code>, ta demande du 22 août 2026 : <em>« ça fait beaucoup trop de clics »</em>), comme l'exemplaire acquitté (<code>TransmettreLaFacture.tsx:244-251</code>). La planche montre les deux gestes, tels qu'ils sont.</li>
+<li><strong>La page de la facture d'acompte n'affiche ses envois que sur une adresse du web.</strong> Sur l'adresse de la machine, elle montre l'avertissement à la place (<code>ouvrableParLeClient</code>, <code>src/lib/adresse-du-client.ts:66</code>). Le serveur du figeage tourne donc avec <code>ATLAS_URL_PUBLIQUE</code>, comme la visite guidée (<code>appli/scripts/visite-guidee/histoire.mjs:156-159</code>) ; la recette le dit.</li>
+</ul>
+<h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
+<ul>
+<li>Dans <code>chemin.mjs</code>, les montants écrits en dur (700, 3 000, 2 300) : ils sont lus sur sa facture au figeage et passent par <code>donnees.json</code>.</li>
+<li>Le « Lundi » écrit en dur dans le premier bandeau, que l'écran contredisait (le règlement y est daté du jour) : le bandeau dit « Ce mercredi », tiré du jour du figeage.</li>
+<li>Le <code>retour</code> fixe de chaque pas : « Retour » suit la pile des pas vus (<code>SCRIPT_RETOUR</code>, <code>chemin.mjs</code>), et ramène de sa facture à la feuille rouverte quand on en vient.</li>
+<li>Les douze drapeaux <code>defiler</code> posés pas à pas, dont l'oubli laissait « Lui envoyer par SMS » sous le bas de l'écran : une règle, toute cible hors d'une barre ou d'une feuille fixe s'ouvre au centre.</li>
+<li>Les sélecteurs de l'onglet, de l'interrupteur et des lignes du chantier, écrits dans <code>chemin.mjs</code> et dans <code>aides.mjs</code> : chacun n'est plus écrit qu'une fois, dans <code>aides.mjs</code> (<code>leFini</code>, <code>lignesDe</code>) ou dans le moteur (<code>onglet</code>) ; les quatre <code>'[data-atlas="chantier-fini"]'</code> de <code>composer.mjs</code> passent par <code>leFini</code>.</li>
+<li><code>un</code>, <code>tous</code>, <code>va</code>, <code>dit</code>, <code>onglet</code>, écrits dans <code>aides.mjs</code> : ils vivent dans le moteur des planches (<code>scripts/planche-figee/aides-de-la-page.mjs</code>), que <code>composer</code> passe à toute retouche.</li>
+<li>Dans <code>appli/scripts/facture-avant-le-dernier-jour/figer.mts</code>, la phrase « sur <code>main</code>, « Facture d'acompte » n'existe pas encore », fausse depuis le 29 décembre, comme sa jumelle retirée de <code>chantier-fini/figer.mts</code>.</li>
+<li>L'écran « Chantiers » du soir, figé d'abord : le chemin n'y passe pas, et ses animations ne se posaient jamais (le figeage tombait sur <code>auRepos</code>).</li>
+</ul>
+<h2 id="fait-autrement-ou-écarté">Fait autrement, ou écarté</h2>
+<ul>
+<li><strong>Les vingt trois composeurs qui recopient <code>un</code>, <code>va</code>, <code>dit</code> ou <code>tous</code></strong> restent : leurs écrans figés n'existent plus, et un composeur qu'on ne peut pas recomposer ne prouve pas qu'il rend la même planche. La place commune existe désormais ; chacun y vient quand sa planche se refige. Relevé dans <code>docs/doublons-et-rustines.md</code>.</li>
+<li><strong>Les recettes des autres planches qui forcent le port ou la base</strong> (94 et 19 lignes, 90 fichiers) : la racine est dans l'outil des planches, dont l'adresse par défaut est fixe (<code>scripts/planche-figee/figer.mjs:31</code>) et qui ne sait pas tirer celle de l'atelier. Réécrire 90 recettes d'autres lots sans cette racine déplacerait la faute. Relevé, et confié à une session des planches (<code>TODO.md</code>). <code>tournage/serveur.sh</code> tient le port 3000 exprès, et refuse de démarrer s'il est pris (<code>:29</code>).</li>
+<li><strong>La première planche n'est pas republiée</strong> : son composeur et le moteur ont changé, mais elle se recompose à l'octet près (commande 3) ; le fichier publié reste tel quel.</li>
+<li><strong>Le geste unique pour la facture d'acompte</strong> n'est pas dessiné : c'est un changement de l'appli, pas du chemin. À toi (plus bas).</li>
+</ul>
+<h2 id="les-inventaires">Les inventaires</h2>
+<p>Chaque commande rejouée dans le dossier du lot, parti de <code>origin/main</code> <code>4b554e08a</code>. Une commande qui porte un tube est écrite sous le tableau, numérotée.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>fichiers du lot</td>
+<td><code>git diff --name-only --cached origin/main</code></td>
+<td>15 : la planche, ses trois scripts neufs (<code>aides.mjs</code>, <code>chemin.mjs</code>, <code>gestes-chemin.txt</code>), <code>figer.mts</code> et <code>composer.mjs</code> de <code>chantier-fini</code>, le moteur (<code>composer.mjs</code>, <code>aides-de-la-page.mjs</code>), la phrase de <code>facture-avant-le-dernier-jour/figer.mts</code>, <code>appli/essais.html</code>, <code>TODO.md</code>, <code>CHANGELOG.md</code>, l'inventaire des doublons, ce document et sa page</td>
+</tr>
+<tr>
+<td>pas de la planche</td>
+<td><code>grep -o 'data-planche="[a-z0-9-]*"' appli/soignee/chantier-fini-chemin.html</code></td>
+<td>28</td>
+</tr>
+<tr>
+<td>gestes joués</td>
+<td><code>appli/scripts/chantier-fini/gestes-chemin.txt</code>, commande 2</td>
+<td>49 : chacun sur le pas attendu, dont huit « Retour » (trois vrais retours de l'écran, cinq du bandeau, celui de sa facture vers la feuille rouverte compris) et trois touchers hors cible, qui redisent le bouton à toucher ; « gestes sans mot ni réponse : 0 », « erreurs : aucune »</td>
+</tr>
+<tr>
+<td>boutons à toucher, cerclés</td>
+<td><code>grep -o chemin-cible appli/soignee/chantier-fini-chemin.html</code>, commande 4</td>
+<td>26 : un par pas, sauf « Le soir » et les deux fins (un choix dans le bandeau), et deux au premier pas de B, où le chantier a deux lignes au planning</td>
+</tr>
+<tr>
+<td>« Retour »</td>
+<td><code>grep -o 'data-retour=""' appli/soignee/chantier-fini-chemin.html</code></td>
+<td>47 : 27 dans le bandeau (tous les pas sauf le premier), 20 retours de l'écran (la flèche, « Retour aux chantiers terminés », « Refermer »)</td>
+</tr>
+<tr>
+<td>boutons grisés</td>
+<td><code>grep -oE '&lt;button[^&gt;]* disabled=""' appli/soignee/chantier-fini-chemin.html</code></td>
+<td>8, grisés dans l'appli aussi, figés tels quels</td>
+</tr>
+<tr>
+<td>montants lus sur sa facture</td>
+<td><code>grep -o "await lu(" appli/scripts/chantier-fini/figer.mts</code></td>
+<td>2 : le total et le net à payer ; l'acompte est ce qu'il tape (<code>ACOMPTE</code>)</td>
+</tr>
+<tr>
+<td>composeurs qui passent par le moteur touché</td>
+<td><code>git grep -l "planche-figee/composer.mjs" -- appli/scripts</code>, commande 7</td>
+<td>88</td>
+</tr>
+<tr>
+<td>leurs retouches qui attendent un troisième argument</td>
+<td><code>git grep -n "retouches: (etat, d, page)" -- appli/scripts</code>, puis les commandes 8 et 9</td>
+<td>2, les deux de ce lot ; aucune autre, et aucune ne lit <code>arguments</code></td>
+</tr>
+<tr>
+<td>composeurs qui recopient les aides de la page</td>
+<td><code>git grep -l -e 'const un = (' -e 'const va = (' -e 'const dit = (' -e 'const tous = (' -- appli/scripts</code></td>
+<td>23</td>
+</tr>
+<tr>
+<td>recettes qui forcent un port</td>
+<td><code>git grep -n -e ' -p 300[0-9]' -e '--port 300[0-9]' -e 'localhost:300[0-9]' -e 'port 300[0-9]' -- appli/scripts ':!appli/scripts/tournage'</code></td>
+<td>94 lignes hors <code>tournage/</code></td>
+</tr>
+<tr>
+<td>recettes qui forcent la base</td>
+<td><code>git grep -n "5432/atlas_test" -- appli/scripts</code></td>
+<td>19 lignes</td>
+</tr>
+<tr>
+<td>la phrase de branche périmée</td>
+<td><code>git grep -n "festive-fermi" -- appli/scripts</code></td>
+<td>0 (2 lignes avant)</td>
+</tr>
+</tbody></table></div>
+<p>Les commandes à tube, telles quelles :</p>
+<p>```bash</p>
+<h1 id="1">1</h1>
+<p>grep -o 'data-planche="[^"]*"' appli/soignee/chantier-fini-chemin.html | sort -u | wc -l</p>
+<h1 id="2">2</h1>
+<p>mapfile -t G &lt; appli/scripts/chantier-fini/gestes-chemin.txt node scripts/planche-figee/parcourir.mjs "$PWD/appli/soignee/chantier-fini-chemin.html" /tmp/parcours "${G[@]}"</p>
+<h1 id="3--lancien-moteur-et-lancien-composeur-de-main-contre-les-nouveaux-sur-le-même-figeage">3 : l'ancien moteur et l'ancien composeur de main, contre les nouveaux, sur le même figeage</h1>
+<p>node appli/scripts/chantier-fini/composer.mjs &lt;figé&gt; nouveau.html cmp ancien.html nouveau.html</p>
+<h1 id="4">4</h1>
+<p>grep -oE 'class="[^"]<em>chemin-cible[^"]</em>"' appli/soignee/chantier-fini-chemin.html | wc -l</p>
+<h1 id="5">5</h1>
+<p>grep -o 'data-retour=""' appli/soignee/chantier-fini-chemin.html | wc -l</p>
+<h1 id="6">6</h1>
+<p>grep -oE '&lt;button[^&gt;]<em> disabled=""[^&gt;]</em>&gt;' appli/soignee/chantier-fini-chemin.html | wc -l</p>
+<h1 id="7">7</h1>
+<p>git grep -l "planche-figee/composer.mjs" -- appli/scripts | wc -l</p>
+<h1 id="8">8</h1>
+<p>git grep -h -o -E "retouches: <em>(async </em>)?(\([^)]<em>\)|[a-zA-Z_]+) </em>=&gt;" -- appli/scripts | sed 's/ //g' | sort | uniq -c</p>
+<h1 id="9">9</h1>
+<p>git grep -h -o -E "(function retouches <em>\([^)]</em>\)|const retouches <em>= </em>(async <em>)?\([^)]</em>\))" -- appli/scripts | sort | uniq -c git grep -l 'arguments\[' -- appli/scripts | wc -l ```</p>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué</th>
+</tr></thead><tbody>
+<tr>
+<td>la planche neuve, <code>chemin.mjs</code>, <code>gestes-chemin.txt</code></td>
+<td><code>ls appli/scripts/chantier-fini/</code> : les fichiers de ce dossier seulement</td>
+<td><code>grep -c "soignee/chantier-fini-chemin.html" appli/essais.html</code> : 1 lien</td>
+<td><code>node scripts/planche-figee/parcourir.mjs</code>, commande 2 : 49 gestes sur le pas attendu, 0 muet, 0 erreur ; les captures de chaque pas regardées (le cercle, le bandeau, la feuille sous la tête)</td>
+</tr>
+<tr>
+<td><code>figer.mts</code> : le second geste d'envoi, les montants lus, <code>ACOMPTE</code>, la recette sans port forcé</td>
+<td><code>git grep -n -e ' -p 300[0-9]' -e '--port 300[0-9]' -e 'localhost:300[0-9]' -e 'port 300[0-9]' -- appli/scripts ':!appli/scripts/tournage'</code> et <code>git grep -n "5432/atlas_test" -- appli/scripts</code> : 94 et 19 lignes dans les autres recettes, relevées</td>
+<td><code>npx tsc --noEmit</code> (<code>**/*.mts</code>) ; les deux composeurs, qui lisent son dossier</td>
+<td><code>npx tsc --noEmit</code> : 0 erreur ; le figeage de bout en bout, 20 écrans, les montants <code>{"acompte":"700 €","total":"3 000 €","reste":"2 300 €"}</code></td>
+</tr>
+<tr>
+<td>le moteur passe <code>aidesDeLaPage</code> à toute retouche (<code>scripts/planche-figee/composer.mjs</code>)</td>
+<td><code>git grep -l -e 'const un = (' -e 'const va = (' -e 'const dit = (' -e 'const tous = (' -- appli/scripts</code> : 23 copies, relevées</td>
+<td><code>git grep -l "planche-figee/composer.mjs" -- appli/scripts</code> : 88 composeurs ; commandes 8 et 9 : aucun n'attend un troisième argument</td>
+<td>commande 3 : la première planche, ancien moteur et ancien composeur de <code>main</code> contre les nouveaux, sur le même figeage : identiques à l'octet</td>
+</tr>
+<tr>
+<td><code>aides.mjs</code> réduit à ce que les deux planches posent ; <code>composer.mjs</code> de <code>chantier-fini</code> sur <code>leFini</code></td>
+<td><code>grep -c 'data-atlas="chantier-fini"' appli/scripts/chantier-fini/composer.mjs</code> : 0</td>
+<td><code>grep -l 'from "./aides.mjs"' appli/scripts/chantier-fini/composer.mjs appli/scripts/chantier-fini/chemin.mjs</code> : les deux</td>
+<td><code>node appli/scripts/chantier-fini/composer.mjs</code> puis <code>cmp</code>, commande 3 : identiques ; <code>node appli/scripts/chantier-fini/chemin.mjs</code>, puis le parcours de la commande 2</td>
+</tr>
+<tr>
+<td>la phrase corrigée de <code>facture-avant-le-dernier-jour/figer.mts</code></td>
+<td><code>git grep -n "festive-fermi" -- appli/scripts</code> : 0</td>
+<td><code>git grep -l "facture-avant-le-dernier-jour/figer.mts"</code> : le script lui même et le document de son lot ; un commentaire seul</td>
+<td><code>npx tsc --noEmit</code> : 0 erreur</td>
+</tr>
+<tr>
+<td><code>appli/essais.html</code>, une entrée ; <code>TODO.md</code>, un renvoi et une ligne ; <code>CHANGELOG.md</code> ; <code>docs/doublons-et-rustines.md</code>, deux lignes</td>
+<td><code>grep -c "^## 2026-12-30" CHANGELOG.md</code> : 1</td>
+<td><code>pages.yml</code> publie <code>appli/</code> ; <code>node scripts/verifier-memoire.mjs</code> lit les renvois</td>
+<td><code>npx tsx scripts/test-aucun-tiret.ts</code>, <code>test-aucune-fleche.ts</code>, <code>test-toujours-un-retour.ts</code>, <code>test-nom-cause.ts</code>, <code>test-une-seule-recherche.ts</code>, <code>test-assembler-site.ts</code>, <code>test-pages-servies-reprise.ts</code>, <code>test-todo-sans-titre-menteur.ts</code>, <code>test-pas-de-doublon.ts</code>, <code>test-pas-de-code-mort.ts</code>, <code>test-pas-de-pansement.ts</code>, <code>test-chartes-lisibles.ts</code> : 12 verts</td>
+</tr>
+</tbody></table></div>
+<h2 id="les-chiffres">Les chiffres</h2>
+<ul>
+<li><code>npm run niveau</code> : niveau 2, <code>npm run verifier:avant-fusion</code>.</li>
+<li><code>npm run verifier:avant-fusion</code> : voir plus bas, rempli après la mesure.</li>
+<li><code>npx tsc --noEmit</code> : 0 erreur.</li>
+</ul>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<p>Le skill <code>revue-des-oublis</code>, une fois, sur le lot avant ces corrections et avant ce document.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait</th>
+</tr></thead><tbody>
+<tr>
+<td>la mémoire du dépôt, <code>node scripts/verifier-memoire.mjs</code></td>
+<td>1. le document de retour manquait, alors que <code>CHANGELOG.md</code> et <code>TODO.md</code> y renvoient</td>
+<td><strong>corrigé</strong> : ce document et sa page ; <code>node scripts/verifier-memoire.mjs</code> vert</td>
+</tr>
+<tr>
+<td>ce que sa demande voulait, contre <code>TransmettreLaFacture.tsx:239-256</code> et <code>:325-346</code></td>
+<td>2. le chemin sautait « Lui envoyer par SMS », et disait la pièce partie</td>
+<td><strong>corrigé</strong> : l'écran du second geste est figé (<code>piece-acompte-prete</code>) et joué ; aucune bulle ne dit plus « partie », elles disent ce que l'appli ferait</td>
+</tr>
+<tr>
+<td>les écrans figés, <code>grep</code> du règlement dans la planche</td>
+<td>3. « Lundi, Mme Garnier vous a versé » contre un règlement daté du jour, « Lundi » en dur</td>
+<td><strong>corrigé</strong> : « Ce mercredi », tiré du jour du figeage (<code>chemin.mjs</code>, le pas <code>m1</code>)</td>
+</tr>
+<tr>
+<td>l'en-tête de <code>figer.mts</code>, les identifiants des deux planches</td>
+<td>4. « les deux composés par <code>composer.mjs</code> » : faux ; rien ne montrait la première recomposée sur ce figeage</td>
+<td><strong>corrigé</strong> : l'en-tête nomme <code>composer.mjs</code> et <code>chemin.mjs</code> ; la recomposition prouvée, commande 3 ; la première n'est pas republiée (voir « Fait autrement »)</td>
+</tr>
+<tr>
+<td><code>scripts/_atelier.ts</code>, la recette de <code>figer.mts</code></td>
+<td>5. la recette forçait le port 3000, celui de la batterie</td>
+<td><strong>corrigé</strong> dans ce lot (« le port de son atelier ») ; <strong>le même défaut ailleurs</strong>, 94 et 19 lignes : relevé avec sa racine (<code>docs/doublons-et-rustines.md</code>, <code>TODO.md</code>), voir « Fait autrement »</td>
+</tr>
+<tr>
+<td>la phrase de branche retirée, cherchée ailleurs par <code>git grep -n "festive-fermi" -- appli/scripts</code></td>
+<td>6. <code>facture-avant-le-dernier-jour/figer.mts:20-22</code> la portait encore</td>
+<td><strong>corrigé</strong> : relue à <code>appli/scripts/facture-avant-le-dernier-jour/figer.mts:20-22</code>, réécrite ; <code>git grep -n "festive-fermi" -- appli/scripts</code> ne rend plus rien</td>
+</tr>
+<tr>
+<td>les aides mises en commun, cherchées ailleurs par <code>git grep -l -e 'const un = (' -e 'const va = (' -e 'const dit = (' -e 'const tous = (' -- appli/scripts</code></td>
+<td>7. les autres composeurs recopient <code>un</code>, <code>va</code>, <code>dit</code>, <code>tous</code></td>
+<td><strong>corrigé à la racine</strong> : le moteur les passe à toute retouche (<code>aides-de-la-page.mjs</code>) ; les 23 copies relevées, avec la raison de les laisser</td>
+</tr>
+<tr>
+<td><code>chemin.mjs</code> contre <code>aides.mjs</code></td>
+<td>8. trois sélecteurs écrits dans les deux</td>
+<td><strong>corrigé</strong> : chacun écrit une fois (<code>onglet</code>, <code>leFini</code>, <code>lignesDe</code>), et les quatre de <code>composer.mjs</code> aussi</td>
+</tr>
+<tr>
+<td>les chiffres de <code>chemin.mjs</code></td>
+<td>9. 700, 3 000, 2 300 en dur</td>
+<td><strong>corrigé</strong> : lus sur sa facture au figeage (<code>total-ttc-facture</code>, <code>net-a-payer</code>)</td>
+</tr>
+<tr>
+<td>les « Retour » de <code>chemin.mjs</code></td>
+<td>10. de sa facture ouverte depuis la feuille rouverte, « Retour » menait à Terminés</td>
+<td><strong>corrigé</strong> : « Retour » suit la pile des pas vus (<code>SCRIPT_RETOUR</code>, <code>appli/scripts/chantier-fini/chemin.mjs</code>) ; joué par <code>gestes-chemin.txt</code> : sa facture, la feuille rouverte, le planning</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>la recomposition à l'octet ; le parcours ; les feuilles m6, b2 et b-rouverte sous la tête ; <code>npx tsc --noEmit</code> ; l'adresse publiée</td>
+<td>rejoués : commande 3, identiques ; commande 2, 49 gestes ; les captures regardées, la tête n'est plus voilée (<code>.planche-tete</code>, <code>z-index</code> au dessus du voile) et le cercle se voit ; <code>npx tsc --noEmit</code> : 0 ; l'adresse, après la poussée</td>
+</tr>
+</tbody></table></div>
+<p>En corrigeant, trouvé de plus : « Lui envoyer par SMS » sous le bas de l'écran, d'où la règle qui remplace les drapeaux <code>defiler</code>.</p>
+<h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Qui</th>
+</tr></thead><tbody>
+<tr>
+<td>A, B, les deux, ou rien</td>
+<td>toi</td>
+</tr>
+<tr>
+<td>La facture d'acompte en un seul geste, comme la facture (« Envoyer » qui ouvre la messagerie)</td>
+<td>toi</td>
+</tr>
+<tr>
+<td>Les recettes des planches qui forcent le port ou la base : que l'outil des planches tire l'adresse de l'atelier</td>
+<td>une session des planches (<code>TODO.md</code>)</td>
+</tr>
+<tr>
+<td>Les 23 composeurs qui recopient les aides de la page : chacun quand sa planche se refige</td>
+<td>la session qui la refige</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-mesure">La mesure</h2>
+<ul>
+<li>trouvé par la revue : 10</li>
+<li>trouvé par le patron après livraison : 0</li>
+</ul>
+</main>
+</body>
+</html>

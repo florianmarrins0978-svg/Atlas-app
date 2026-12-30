@@ -3,7 +3,7 @@
 //
 // Sa demande du 30 décembre 2026 : *« Fait moi une planche avec le bouton
 // chantier fini »*. Seul s'ajoute le changement (`CLAUDE.md` §3 bis) :
-//   1. avec sa 2 (codée le 28 décembre sur sa branche), le troisième jour
+//   1. avec sa 2 (codée le 28 décembre, sur `main` le 29), le troisième jour
 //      d'un chantier de quatre, fini plus tôt, sa facture ouverte pour
 //      l'acompte : rien ne le dit fini ;
 //   2. le bouton, à deux places : sur sa facture, sous la date des travaux ;
@@ -15,6 +15,7 @@
 //   node appli/scripts/chantier-fini/composer.mjs <figé (figer.mts)> <sortie.html>
 import { readFileSync } from "node:fs";
 import { composer } from "../../../scripts/planche-figee/composer.mjs";
+import { aides } from "./aides.mjs";
 
 const [S, SORTIE] = process.argv.slice(2);
 const lire = (nom) => JSON.parse(readFileSync(`${S}/${nom}.json`, "utf8"));
@@ -80,28 +81,10 @@ await composer({
   surtitre: "Le bouton",
   sujets: SUJETS,
   etats,
-  donnees: { libere: `${dernier.courtCapitale} se libère au planning`, jour: dernier.capitale },
-  retouches: (etat, d) => {
-    const un = (racine, sel) => {
-      const e = racine.querySelector(sel);
-      if (!e) throw new Error(`${sel} absent de ${racine.dataset.planche}`);
-      return e;
-    };
-    const tous = (racine, sel) => {
-      const l = [...racine.querySelectorAll(sel)];
-      if (l.length === 0) throw new Error(`${sel} absent de ${racine.dataset.planche}`);
-      return l;
-    };
-    const va = (el, cible, phrase) => {
-      el.dataset.va = cible;
-      if (phrase) el.dataset.dit = phrase;
-      else delete el.dataset.dit;
-    };
-    const dit = (el, phrase) => {
-      delete el.dataset.va;
-      el.dataset.dit = phrase;
-    };
-    const onglet = (racine, href) => un(racine, `nav[aria-label="Navigation principale"] a[href="${href}"]`);
+  donnees: { libere: `${dernier.courtCapitale} se libère au planning`, jour: dernier.capitale, aides: aides.toString() },
+  retouches: (etat, d, page) => {
+    const { un, va, dit, onglet } = page;
+    const { leFini, lignesDe, finiSurLaFacture, finiSurLaFeuille, laFactureSurLaFeuille } = (0, eval)(`(${d.aides})`)(page, d);
     const onglets = (nom, planning, termines) => {
       if (planning) va(onglet(etat(nom), "/planning"), planning);
       if (termines) va(onglet(etat(nom), "/termines"), termines);
@@ -110,59 +93,11 @@ await composer({
       un(etat(nom), ".fixed.inset-0.z-40").dataset.plancheRetour = retour;
       va(un(etat(nom), 'button[aria-label="Refermer"]'), retour);
     };
-    const lignesDuChantier = (nom, cible) => tous(etat(nom), 'button[aria-label^="Ouvrir le chantier"]').forEach((b) => va(b, cible));
+    const lignesDuChantier = (nom, cible) => lignesDe(etat(nom)).forEach((b) => va(b, cible));
 
-    // ── L'interrupteur : celui de « Facture acquittée », le même dessin. ──
-    const interrupteur = (allume) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.setAttribute("role", "switch");
-      b.setAttribute("aria-checked", String(allume));
-      b.setAttribute("aria-label", "Chantier fini");
-      b.dataset.atlas = "chantier-fini";
-      b.className = "relative h-7 w-[46px] flex-none rounded-full";
-      b.style.backgroundColor = allume ? "var(--atlas-rust, #2f3b2f)" : "var(--atlas-line, rgba(28,28,26,0.12))";
-      const bouton = document.createElement("span");
-      bouton.className = "absolute top-[3px] h-[22px] w-[22px] rounded-full";
-      bouton.style.left = allume ? "21px" : "3px";
-      bouton.style.backgroundColor = "var(--atlas-card, #faf9f5)";
-      b.append(bouton);
-      return b;
-    };
-    const ligneFini = (allume, style) => {
-      const l = document.createElement("div");
-      l.className = "flex items-center justify-between gap-3 text-[15px]";
-      l.style.cssText = `${style};border-top:1px solid var(--atlas-lineSoft, rgba(28,28,26,0.07));color:var(--atlas-ink, #1c1c1a)`;
-      const mot = document.createElement("span");
-      mot.textContent = "Chantier fini";
-      if (!allume) {
-        const sous = document.createElement("small");
-        sous.className = "block text-[12.5px]";
-        sous.style.color = "var(--atlas-muted, #8a8578)";
-        sous.textContent = d.libere;
-        mot.append(sous);
-      }
-      l.append(mot, interrupteur(allume));
-      l.dataset.defiler = "";
-      return l;
-    };
-    // Sur sa facture : sous la date des travaux, dans le même cadre.
-    for (const [nom, allume] of [["a", false], ["a-fait", true]]) {
-      un(etat(nom), 'input[data-atlas="date-travaux-facture"]').closest("label").after(ligneFini(allume, "margin-top:14px;padding-top:12px"));
-    }
-    // Rouverte après le geste, sa feuille dit « La facture » : elle est ouverte,
-    // et la règle d'aujourd'hui ne connaît que la facture envoyée
-    // (`portesDuPlanning`), d'où « Créer la facture ».
-    for (const nom of ["a-portes", "b-portes"]) {
-      const porte = un(etat(nom), '[data-atlas="porte-facture"]');
-      const mots = [...porte.querySelectorAll("*"), porte].find((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim() === "Créer la facture"));
-      if (!mots) throw new Error(`« Créer la facture » absent de ${nom}`);
-      for (const n of mots.childNodes) if (n.nodeType === 3 && n.textContent.trim() === "Créer la facture") n.textContent = "La facture";
-    }
-    // Sur sa feuille au planning : sous ses portes, à leur pas.
-    for (const [nom, allume] of [["b", false], ["b-portes", true]]) {
-      un(etat(nom), '[data-atlas="porte-client"]').after(ligneFini(allume, "padding:16px 4px"));
-    }
+    for (const [nom, allume] of [["a", false], ["a-fait", true]]) finiSurLaFacture(nom, allume);
+    for (const nom of ["a-portes", "b-portes"]) laFactureSurLaFeuille(nom);
+    for (const [nom, allume] of [["b", false], ["b-portes", true]]) finiSurLaFeuille(nom, allume);
 
     // ── Aujourd'hui : rien ne le dit fini. ───────────────────────────────
     lignesDuChantier("aujourdhui", "aujourdhui-portes");
@@ -175,10 +110,10 @@ await composer({
     onglets("aujourdhui-facture", "aujourdhui", "aujourdhui-termines");
 
     // ── A : sur sa facture. ─────────────────────────────────────────────
-    va(un(etat("a"), '[data-atlas="chantier-fini"]'), "a-fait", `${d.jour} se libère, le chantier passe dans Terminés.`);
+    va(leFini(etat("a")), "a-fait", `${d.jour} se libère, le chantier passe dans Terminés.`);
     va(un(etat("a"), 'a[aria-label="Retour"]'), "aujourdhui-termines");
     onglets("a", "aujourdhui", "aujourdhui-termines");
-    va(un(etat("a-fait"), '[data-atlas="chantier-fini"]'), "a", `${d.jour} revient au planning, le chantier aussi.`);
+    va(leFini(etat("a-fait")), "a", `${d.jour} revient au planning, le chantier aussi.`);
     va(un(etat("a-fait"), 'a[aria-label="Retour"]'), "a-termines");
     onglets("a-fait", "a-planning", "a-termines");
     lignesDuChantier("a-planning", "a-portes");
@@ -192,14 +127,14 @@ await composer({
 
     // ── B : sur sa feuille au planning. ──────────────────────────────────
     feuille("b", "b-avant");
-    va(un(etat("b"), '[data-atlas="chantier-fini"]'), "b-fait", `La feuille se ferme : ${d.jour.toLowerCase()} se libère, le chantier passe dans Terminés.`);
+    va(leFini(etat("b")), "b-fait", `La feuille se ferme : ${d.jour.toLowerCase()} se libère, le chantier passe dans Terminés.`);
     onglets("b", null, "aujourdhui-termines");
     lignesDuChantier("b-avant", "b");
     onglets("b-avant", null, "aujourdhui-termines");
     lignesDuChantier("b-fait", "b-portes");
     onglets("b-fait", null, "b-termines");
     feuille("b-portes", "b-fait");
-    va(un(etat("b-portes"), '[data-atlas="chantier-fini"]'), "b-avant", `${d.jour} revient au planning, le chantier aussi.`);
+    va(leFini(etat("b-portes")), "b-avant", `${d.jour} revient au planning, le chantier aussi.`);
     va(un(etat("b-portes"), '[data-atlas="porte-facture"]'), "b-facture");
     onglets("b-portes", null, "b-termines");
     va(un(etat("b-termines"), '[data-atlas="ligne-terminee"]'), "b-facture");
