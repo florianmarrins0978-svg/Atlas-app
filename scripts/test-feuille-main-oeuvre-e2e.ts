@@ -152,6 +152,13 @@ async function main() {
         { libelle: l.libelle, quantite: Number(l.quantite), unite: l.unite, pu: Number(l.prix_unitaire), montant: Number(l.montant), aChiffrer: l.a_chiffrer },
         { libelle: "Main d’œuvre", quantite: 4, unite: "jour/homme", pu: 280, montant: 1120, aChiffrer: false }
       );
+      // **Sa capture du 30 décembre 2026** : sur un devis neuf, la première
+      // ligne ouverte, vide, s'efface ; elle ne reste pas au-dessus de la main
+      // d'œuvre, ni en base ni à l'écran.
+      const toutes = (await pool.query(`SELECT main_doeuvre AS mo FROM lignes_prix WHERE chantier_id = $1`, [chantierId])).rows;
+      assert.deepEqual(toutes, [{ mo: true }], `une ligne vide est restée en base : ${JSON.stringify(toutes)}`);
+      const aLEcran = await page.locator('[role="textbox"][aria-label^="Description"]').allInnerTexts();
+      assert.deepEqual(aLEcran.map((t) => t.trim()), ["Main d’œuvre"], `à l'écran : ${JSON.stringify(aLEcran)}`);
     });
 
     // **Sa demande du 25 décembre 2026** : *« si j'ajoute une main d'œuvre, je
@@ -454,6 +461,75 @@ async function main() {
         await pool.query(`SELECT a_chiffrer FROM lignes_prix WHERE chantier_id = $1 AND main_doeuvre`, [chantier2])
       ).rows as { a_chiffrer: boolean }[];
       assert.equal(aChiffrer?.a_chiffrer, true, "une main d'œuvre sans prix ne retient pas le devis");
+    });
+
+    // **Sa capture du 30 décembre 2026, par la première TVA d'un devis neuf** :
+    // « Ajouter une TVA » écrit d'abord sa première ligne, vide (`idEnBase`) ;
+    // la main d'œuvre posée dans la première TVA doit la remplir, puis la
+    // feuille rouverte doit la reconnaître comme SA ligne et s'y additionner.
+    await page.goto(`${BASE}/chantiers/nouveau`, { waitUntil: "networkidle" });
+    await page.fill('input[placeholder="Bernard"]', `Mme Neuve ${marque}`);
+    const url3 = `${BASE}/chantiers/${await creerPuisFiche(page)}`;
+    const chantier3 = url3.split("/").pop()!;
+    await page.goto(`${url3}/devis-complet`, { waitUntil: "networkidle" });
+    const lignes3 = async () =>
+      (
+        await pool.query(
+          `SELECT libelle, main_doeuvre AS mo, montant::text AS montant, taux_tva::text AS taux FROM lignes_prix WHERE chantier_id = $1 ORDER BY ordre, created_at`,
+          [chantier3]
+        )
+      ).rows as { libelle: string; mo: boolean; montant: string; taux: string | null }[];
+    const quand3 = async (vrai: (v: Awaited<ReturnType<typeof lignes3>>) => boolean) => {
+      let v = await lignes3();
+      for (const essai of [1, 2, 3, 4, 5, 6, 7]) {
+        if (vrai(v)) break;
+        await page.waitForTimeout(essai * 400);
+        v = await lignes3();
+      }
+      return v;
+    };
+
+    await cas("devis neuf, « Ajouter une TVA », puis « Main d’œuvre » dans la première TVA : sa ligne vide se remplit", async () => {
+      await page.getByRole("button", { name: "Ajouter une TVA" }).click();
+      const champ = page.locator('[data-atlas="feuille-tva"] input').first();
+      await champ.waitFor();
+      await champ.fill("10");
+      await page.getByRole("button", { name: /Ajouter la TVA à 10/ }).click();
+      await page.getByLabel("Taux de TVA de la catégorie 10 %").waitFor();
+      await page.locator('[data-atlas="poser-main-doeuvre"]').first().click();
+      await page.locator('[data-atlas="feuille-mo"]').waitFor();
+      await regler("mo-hommes", "1");
+      await regler("mo-duree", "1 journée");
+      await page.fill('[data-atlas="mo-tarif"]', "280");
+      await page.click('[data-atlas="mo-valider"]');
+      const l = await quand3((v) => v.some((x) => x.mo));
+      assert.deepEqual(
+        l.map((x) => ({ mo: x.mo, montant: Number(x.montant), dix: x.taux === "10.00" })),
+        [
+          { mo: true, montant: 280, dix: false },
+          { mo: false, montant: 0, dix: true },
+        ],
+        `la ligne vide de la première TVA est restée : ${JSON.stringify(l)}`
+      );
+      await page.locator('[data-atlas="feuille-mo"]').waitFor({ state: "hidden" });
+    });
+
+    await cas("rouverte, la feuille reconnaît cette ligne remplie comme la sienne, et s'y additionne", async () => {
+      await page.locator('[data-atlas="poser-main-doeuvre"]').first().click();
+      await page.locator('[data-atlas="feuille-mo"]').waitFor();
+      await regler("mo-hommes", "1");
+      await regler("mo-duree", "1 journée");
+      await page.fill('[data-atlas="mo-tarif"]', "280");
+      assert.ok((await texte('[data-atlas="mo-calcul"]')).includes("Déjà sur votre ligne"), "la feuille ne voit pas sa ligne remplie");
+      await page.click('[data-atlas="mo-valider"]');
+      const l = await quand3((v) => v.some((x) => x.mo && Number(x.montant) === 560));
+      assert.deepEqual(
+        l.filter((x) => x.mo).map((x) => Number(x.montant)),
+        [560],
+        `deux lignes de main d'œuvre, ou rien d'additionné : ${JSON.stringify(l)}`
+      );
+      const aLEcran = await page.locator('[role="textbox"][aria-label^="Description"]').allInnerTexts();
+      assert.equal(aLEcran.filter((t) => t.trim() === "Main d’œuvre").length, 1, `à l'écran : ${JSON.stringify(aLEcran)}`);
     });
   } finally {
     await contexte.close();

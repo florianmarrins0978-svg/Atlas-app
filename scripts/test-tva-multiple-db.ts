@@ -192,6 +192,23 @@ async function main() {
     assert.equal(retirees.length, 1, "l'écran n'apprend pas quelle ligne est partie");
   });
 
+  await essai("un forfait à la description effacée n'est pas une ligne vide : retirer sa TVA le garde, avec ses lignes", async () => {
+    const { ctx, chantierId } = await monterDevisMixte();
+    const liee = {
+      libelle: "Taille de haie", miseEnForme: null, quantite: "1", prixUnitaire: "300", unite: null, aChiffrer: false,
+      tauxTva: "5.50", prixAncien: null, prixGrille: null, mainDoeuvre: false, partMainDoeuvre: null, joursMainDoeuvre: null,
+      partAncienne: null, partGrille: null, hommesMainDoeuvre: null, achatRetenu: null, reference: null, lignesDuForfait: null,
+      prestations: [],
+    };
+    const forfait = await ajouterLignePrix(ctx, chantierId, "", "0.00", { tauxTva: "5.50", lignesDuForfait: [liee] });
+    const retirees = await retirerCategorieTva(ctx, chantierId, "5.50", "20.00");
+    assert.deepEqual(retirees, [], "le forfait est parti comme une ligne vide");
+    const garde = (await listerLignesPrix(ctx, chantierId)).find((l) => l.id === forfait.id);
+    assert.ok(garde, "le forfait n'est plus sur le devis");
+    assert.equal(garde.tauxTva, null);
+    assert.equal((garde.lignesDuForfait as unknown[] | null)?.length, 1, "ses lignes liées sont perdues");
+  });
+
   await essai("la catégorie d'accueil ne se retire pas — tout y retombe", async () => {
     const { ctx, chantierId } = await monterDevisMixte();
     await retirerCategorieTva(ctx, chantierId, "20.00", "20.00");

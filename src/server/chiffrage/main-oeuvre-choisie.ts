@@ -141,9 +141,11 @@ export async function poserLaMainDoeuvreDeLaFeuille(
   chantierId: string,
   tauxTva: string | null,
   choix: readonly ChoixDeMainOeuvre[],
-  saLigne: string | null
+  saLigne: string | null,
+  /** La ligne vide de cette TVA, remplie plutôt qu'une de plus (`ajouterALaLigneDeMainDoeuvre`). */
+  aRemplir: string | null = null
 ): ReturnType<typeof ajouterALaLigneDeMainDoeuvre> {
   const lignes = await lignesDesChoix(ctx, choix);
   if ("raison" in lignes) return { ok: false, raison: lignes.raison };
-  return ajouterALaLigneDeMainDoeuvre(ctx, chantierId, lignes, tauxTva, saLigne);
+  return ajouterALaLigneDeMainDoeuvre(ctx, chantierId, lignes, tauxTva, saLigne, aRemplir);
 }

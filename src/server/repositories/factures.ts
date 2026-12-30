@@ -41,7 +41,8 @@ import { datesDeLaFactureQuiPart, validerEcheance } from "../../lib/echeance-fac
 import { ALLURE_PAR_DEFAUT, allureDepuisColonnes } from "../../lib/allure-documents";
 import { lirePlaces } from "../../lib/places-du-papier";
 import { repriseDuDevis } from "../../lib/facture-face-au-devis";
-import { factureNeeSansDevis } from "../../lib/bloc-de-la-ligne";
+import { factureNeeSansDevis, ligneDuDevis } from "../../lib/bloc-de-la-ligne";
+import { estUneLigneARemplir } from "../../lib/ligne-ouverte-devis";
 import { ecrituresDuGlisse, poserLaLigneSurLaFacture, type PlaceDansLeDevis } from "../../lib/glisser-une-ligne";
 import { pourcentValide, tauxTvaValide, totauxAvecReduction } from "../../lib/reduction-devis";
 import { montantDeLaLigne } from "../../lib/montant-de-ligne";
@@ -1325,11 +1326,51 @@ async function poserUneLigne(
   factureId: string,
   garde: { devisId: string | null; sansTva: boolean },
   taux: string | null | undefined,
-  contenu: ContenuDeLigne
+  contenu: ContenuDeLigne,
+  /** La ligne vide de sa TVA, que l'écran désigne pour qu'elle soit remplie plutôt qu'une de plus (`laLigneVide`). */
+  aRemplir: string | null = null
 ): Promise<{ ok: true; ligne: LigneSupplementaire } | Refus> {
   const tauxLu = taux === null || taux === undefined ? null : tauxTvaValide(taux);
   if (taux !== null && taux !== undefined && tauxLu === null) {
     return { ok: false, raison: `« ${String(taux).trim()} » n'est pas un taux de TVA.` };
+  }
+  const tauxTva = garde.sansTva ? TAUX_SANS_TVA : tauxLu;
+
+  // Ce qu'une ligne neuve porte, posée ou remplie : une seule liste, sans
+  // quoi la ligne remplie garderait un jour un forfait ou une forme d'avant.
+  const valeurs = {
+    entrepriseId: ctx.entrepriseId,
+    factureId,
+    ...contenu,
+    miseEnForme: null,
+    reference: null,
+    lignesDuForfait: null,
+    // Une pièce sans TVA (sous-traitance ou franchise) : une ligne neuve naît
+    // sans TVA, quel que soit le taux de la catégorie où il l'ajoute (`sansTva`).
+    tauxTva,
+    // **Sur une facture directe, c'est une ligne ORDINAIRE** (migration
+    // 0085). La marquer « supplément » ferait imprimer au client le titre
+    // « TRAVAUX SUPPLÉMENTAIRES » au-dessus de la seule chose qu'on lui
+    // facture — supplémentaire à quoi ? La règle est celle de l'écran,
+    // appelée et non redite ici.
+    supplement: !factureNeeSansDevis(garde),
+  };
+
+  // **La ligne vide se remplit à sa place**, juste sous la bande de sa TVA
+  // (`laLigneVide`, sa capture du 30 décembre 2026). Relue ici : l'écran a pu
+  // vieillir, et une ligne où quelque chose s'est écrit entre-temps, un
+  // forfait ou une ligne du devis ne se réécrit pas ; la ligne neuve se pose
+  // alors après.
+  if (aRemplir !== null) {
+    const [vide] = await tx
+      .select()
+      .from(lignesFacture)
+      .where(and(eq(lignesFacture.id, aRemplir), eq(lignesFacture.factureId, factureId)))
+      .limit(1);
+    if (vide && !ligneDuDevis(garde, vide) && estUneLigneARemplir({ ...vide, forfait: vide.lignesDuForfait !== null })) {
+      const [remplie] = await tx.update(lignesFacture).set(valeurs).where(eq(lignesFacture.id, vide.id)).returning();
+      return { ok: true, ligne: remplie };
+    }
   }
 
   // Le rang se prend APRÈS la dernière ligne de la facture, suppléments
@@ -1344,21 +1385,7 @@ async function poserUneLigne(
 
   const [ligne] = await tx
     .insert(lignesFacture)
-    .values({
-      entrepriseId: ctx.entrepriseId,
-      factureId,
-      ...contenu,
-      // Une pièce sans TVA (sous-traitance ou franchise) : une ligne neuve naît
-      // sans TVA, quel que soit le taux de la catégorie où il l'ajoute (`sansTva`).
-      tauxTva: garde.sansTva ? TAUX_SANS_TVA : tauxLu,
-      ordre: (dernier?.ordre ?? 0) + 1,
-      // **Sur une facture directe, c'est une ligne ORDINAIRE** (migration
-      // 0085). La marquer « supplément » ferait imprimer au client le titre
-      // « TRAVAUX SUPPLÉMENTAIRES » au-dessus de la seule chose qu'on lui
-      // facture — supplémentaire à quoi ? La règle est celle de l'écran,
-      // appelée et non redite ici.
-      supplement: !factureNeeSansDevis(garde),
-    })
+    .values({ ...valeurs, ordre: (dernier?.ordre ?? 0) + 1 })
     .returning();
 
   return { ok: true, ligne };
@@ -1407,7 +1434,9 @@ export async function ajouterMainDoeuvreDeFacture(
   ctx: Ctx,
   factureId: string,
   taux: string | null,
-  mainOeuvre: LigneDeMainOeuvre
+  mainOeuvre: LigneDeMainOeuvre,
+  /** La ligne vide de cette TVA, remplie plutôt qu'une de plus (`poserUneLigne`). */
+  aRemplir: string | null = null
 ): Promise<{ ok: true; ligne: LigneSupplementaire; mainDoeuvreHt: string | null } | Refus> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const garde = await factureEncoreEnBrouillon(tx, factureId);
@@ -1419,7 +1448,7 @@ export async function ajouterMainDoeuvreDeFacture(
       prixUnitaire: mainOeuvre.prixUnitaire ?? "0",
       montant: montant ?? "0",
       unite: uniteAdmise(mainOeuvre.unite),
-    });
+    }, aRemplir);
     if (!pose.ok) return pose;
 
     const [f] = await tx

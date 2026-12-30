@@ -12,7 +12,7 @@ import { brouillonVide } from "../src/server/ai/schemas/extraction";
 import { ecrireChoix, repartirMainOeuvre, SUJET_MAIN_OEUVRE } from "../src/lib/main-oeuvre-dictee";
 import { appliquerPropositionPrix } from "../src/server/chiffrage/appliquer-proposition";
 import { poserLaMainDoeuvreDeLaFeuille } from "../src/server/chiffrage/main-oeuvre-choisie";
-import { listerLignesPrix, modifierLignePrix, poserLesPartsDeMainDoeuvre } from "../src/server/repositories/lignes-prix";
+import { ajouterLignePrix, listerLignesPrix, modifierLignePrix, poserLesPartsDeMainDoeuvre } from "../src/server/repositories/lignes-prix";
 import { ajouterPrixAchat, creerSociete, reglerMarge } from "../src/server/repositories/fournisseurs-partenaires";
 import { fermerLimiteur } from "../src/server/rate-limit";
 import { nettoyerBase } from "./_test-db";
@@ -243,6 +243,34 @@ async function main() {
       [["Main d’œuvre de l’équipe", 1720]],
       "deux lignes de main d'œuvre : la dictée a posé la sienne à côté"
     );
+  });
+
+  // **« Ajouter une TVA » puis « Main d'œuvre »** — sa capture du 30 décembre
+  // 2026 : la TVA naît avec une ligne vide (`ajouterCategorieTvaAction`), et la
+  // main d'œuvre se posait sous elle, la ligne vide restant entre les deux.
+  const c3 = await chantiersRepo.creerChantier(A, { nom: "Une TVA à 10 %" });
+  await test("la ligne vide de la TVA se remplit : une seule ligne, à sa place, Main d'œuvre à 10 %", async () => {
+    const tracee = await ajouterLignePrix(A, c3.id, "Abattage", "300");
+    const vide = await ajouterLignePrix(A, c3.id, "", "0.00", { tauxTva: "10.00" });
+    const r = await poserLaMainDoeuvreDeLaFeuille(A, c3.id, "10.00", [equipe(1, 1, "400")], null, vide.id);
+    assert.ok(r.ok, `la feuille refuse : ${JSON.stringify(r)}`);
+    assert.equal(r.ligne.id, vide.id, "la main d'œuvre s'est posée sous la ligne vide au lieu de la remplir");
+    const toutes = await listerLignesPrix(A, c3.id);
+    assert.deepEqual(
+      toutes.map((l) => ({ id: l.id, libelle: l.libelle, mo: l.mainDoeuvre, montant: Number(l.montant), taux: l.tauxTva, ordre: l.ordre })),
+      [
+        { id: tracee.id, libelle: "Abattage", mo: false, montant: 300, taux: null, ordre: tracee.ordre },
+        { id: vide.id, libelle: "Main d’œuvre", mo: true, montant: 400, taux: "10.00", ordre: vide.ordre },
+      ]
+    );
+  });
+
+  await test("une ligne où quelque chose est écrit ne se remplit pas : la main d'œuvre se pose après", async () => {
+    const [tracee] = await listerLignesPrix(A, c3.id);
+    const r = await poserLaMainDoeuvreDeLaFeuille(A, c3.id, null, [equipe(1, 1, "400")], null, tracee.id);
+    assert.ok(r.ok, `la feuille refuse : ${JSON.stringify(r)}`);
+    assert.notEqual(r.ligne.id, tracee.id);
+    assert.equal((await listerLignesPrix(A, c3.id)).find((l) => l.id === tracee.id)?.libelle, "Abattage");
   });
 
   console.log(`\n${passed} réussi(s), ${failed} échoué(s)`);

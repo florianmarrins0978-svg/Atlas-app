@@ -248,6 +248,25 @@ async function main() {
       assert.equal(f.remise, null, "la remise retirée dort en base");
       await page.locator('[data-atlas="poser-prix-accorde"]').waitFor();
     });
+
+    // ── LA TVA OUVERTE, PUIS SA MAIN D'ŒUVRE — sa capture du 30 décembre 2026 ─
+    await cas("« Main d’œuvre » dans la TVA à 5,5 % remplit sa ligne vide : aucune ligne de plus, en base comme à l'écran", async () => {
+      const avant = (await lignes()).length;
+      await page.locator('[data-atlas="poser-main-doeuvre"]').last().click();
+      await page.locator('[data-atlas="feuille-mo"]').waitFor();
+      await regler(page, "mo-hommes", "1");
+      await regler(page, "mo-duree", "1 journée");
+      await page.fill('[data-atlas="mo-tarif"]', "280");
+      await page.click('[data-atlas="mo-valider"]');
+      const l = await quandLaBase(lignes, (v) => v.some((x) => x.taux === "5.50" && x.libelle !== ""));
+      assert.equal(l.length, avant, `une ligne de plus est née : ${JSON.stringify(l.map((x) => x.libelle))}`);
+      assert.deepEqual(
+        l.filter((x) => x.taux === "5.50").map((x) => ({ libelle: x.libelle, montant: Number(x.montant) })),
+        [{ libelle: "Main d’œuvre", montant: 280 }]
+      );
+      const aCinq = await page.locator('[data-glisser-tva="5.50"] [role="textbox"][aria-label^="Description"]').allInnerTexts();
+      assert.deepEqual(aCinq.map((t) => t.trim()), ["Main d’œuvre"], `à l'écran, sous 5,5 % : ${JSON.stringify(aCinq)}`);
+    });
   } finally {
     await contexte.close();
     await navigateur.close();

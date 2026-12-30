@@ -20605,6 +20605,9 @@ que ces lignes.
 ligne.** Une catégorie vide n'a rien pour exister et s'évaporerait au premier
 rechargement. Créer la ligne dans la foulée, c'est exactement le geste suivant
 qu'il ferait.
+Cette ligne vide, la main d'œuvre la remplit à sa place au lieu de se poser
+sous elle (sa capture du 30 décembre 2026, `laLigneVide`,
+`docs/lot-main-d-oeuvre-remplit-la-ligne-vide.md`).
 
 ### NULLE veut dire « suit le document » — et c'est ce qui protège l'existant
 

@@ -8,6 +8,7 @@ import {
   CASES_DE_LA_LIGNE_OUVERTE,
   LIGNE_OUVERTE,
   estLigneOuverte,
+  laLigneVide,
   ligneOuverteAEcrire,
   refusDeLaLigneOuverte,
   ligneOuverteAPoser,
@@ -1172,15 +1173,19 @@ export default function DevisCompletClient(props: Props) {
    * au prix d'un partenaire. Avant, une ligne vide où taper un montant.
    */
   const [tauxDeLaMainOeuvre, setTauxDeLaMainOeuvre] = useState<string | null>(null);
+  // La ligne vide de la TVA où il a appuyé : la main d'œuvre la remplit, à sa
+  // place sous la bande, plutôt que de se poser après elle (`laLigneVide`).
+  const [ligneARemplir, setLigneARemplir] = useState<string | null>(null);
   const [refusMainOeuvre, setRefusMainOeuvre] = useState<string | null>(null);
   // **Sa ligne de main d'œuvre dans la TVA où il a appuyé** : ce que la
   // feuille ajoute s'y additionne (sa demande du 25 décembre 2026), son
   // équipe comme ses partenaires. La première, quand un devis d'avant en
   // porte deux.
+  // La ligne ouverte en est une quand la main d'œuvre l'a remplie : elle
+  // garde « ligne-ouverte » à l'écran (`idEnBase` donne son identifiant).
   const saLigneDeMainOeuvre = lignesVisibles.find(
     (l) =>
       l.mainDoeuvre === true &&
-      !estLigneOuverte(l.id) &&
       (tauxDeLaMainOeuvre === null || tauxDeLaLigne({ tauxTva: l.tauxTva }, tauxDuDevis) === tauxDeLaMainOeuvre)
   );
   // Les travaux de cette TVA qui ont leur prix : ceux qui peuvent recevoir sa
@@ -1222,11 +1227,30 @@ export default function DevisCompletClient(props: Props) {
   async function ajouterMainDoeuvre(choix: ChoixDeMainOeuvre[]) {
     setFeuille(null);
     setRefusMainOeuvre(null);
+    // Ajoutée à sa ligne de main d'œuvre, elle ne remplit rien.
+    const vide = saLigneDeMainOeuvre ? undefined : laLigneVide(lignesVisibles.filter((l) => l.id === ligneARemplir));
+    // **La ligne ouverte que rien n'a encore écrite n'existe qu'à l'écran** :
+    // elle s'efface, et la main d'œuvre, seule ligne du devis, prend sa place.
+    // L'écrire pour la remplir laisserait, au moindre refus, la ligne vide en
+    // base que `ligne-ouverte-devis.ts` existe pour ne pas écrire.
+    const ouverteQuiSEfface = vide !== undefined && estLigneOuverte(vide.id) && !ecritureDeLaLigneOuverte.current;
+    // La ligne que le serveur va réécrire, remplie ou additionnée : sous son
+    // identifiant d'écran, et en base. Déjà en base, la ligne ouverte garde
+    // « ligne-ouverte » à l'écran (`idEnBase`).
+    const viseeALEcran = ouverteQuiSEfface ? undefined : (vide ?? saLigneDeMainOeuvre);
+    const viseeEnBase = { id: null as string | null };
     // Comme pour « + Ajouter une ligne » : la ligne ouverte garde son rang.
-    const ouverte = lignes.find((l) => estLigneOuverte(l.id));
+    const ouverte = ouverteQuiSEfface ? undefined : lignes.find((l) => estLigneOuverte(l.id));
     const pose = await aLaSuite(async () => {
       if (ouverte) await idEnBase(ouverte);
-      return ajouterMainDoeuvreChoisieAction(props.chantierId, tauxDeLaMainOeuvre, choix, saLigneDeMainOeuvre?.id ?? null);
+      viseeEnBase.id = viseeALEcran ? await idEnBase(viseeALEcran) : null;
+      return ajouterMainDoeuvreChoisieAction(
+        props.chantierId,
+        tauxDeLaMainOeuvre,
+        choix,
+        saLigneDeMainOeuvre ? viseeEnBase.id : null,
+        vide && !ouverteQuiSEfface ? viseeEnBase.id : null
+      );
     });
     if (!pose) return;
     if (!pose.ok) {
@@ -1247,8 +1271,16 @@ export default function DevisCompletClient(props: Props) {
       mainDoeuvre: true,
       hommesMainDoeuvre: posee.hommesMainDoeuvre,
     };
-    setLignes((cur) => avecLaLigne(cur, aLEcran));
-    annoncer(`ligne:${posee.id}`);
+    // Réécrite (le serveur l'a relue vide, ou c'est sa ligne de main d'œuvre),
+    // la ligne garde sa place et son identifiant d'écran ; sinon elle s'ajoute.
+    const reecrite = viseeALEcran && viseeEnBase.id === posee.id ? viseeALEcran.id : null;
+    setLignes((cur) => {
+      const restent = ouverteQuiSEfface ? cur.filter((l) => !estLigneOuverte(l.id)) : cur;
+      return reecrite === null
+        ? avecLaLigne(restent, aLEcran)
+        : restent.map((l) => (l.id === reecrite ? { ...l, ...aLEcran, id: reecrite } : l));
+    });
+    annoncer(`ligne:${reecrite ?? posee.id}`);
   }
 
   /**
@@ -2177,6 +2209,7 @@ export default function DevisCompletClient(props: Props) {
               repere="poser-main-doeuvre"
               onClick={() => {
                 setTauxDeLaMainOeuvre(tauxNommes ? categorie.taux : null);
+                setLigneARemplir(laLigneVide(categorie.lignes.filter((l) => !retraits.estRetire(l.id)))?.id ?? null);
                 setFeuille("mo");
               }}
             />

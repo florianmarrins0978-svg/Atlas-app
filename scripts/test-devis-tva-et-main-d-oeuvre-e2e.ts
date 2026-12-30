@@ -412,6 +412,13 @@ async function main() {
       assert.ok(aCinq, `la main d'œuvre est partie à un autre taux : ${JSON.stringify(l.map((x) => x.taux))}`);
       assert.deepEqual({ aChiffrer: aCinq.aChiffrer, montant: Number(aCinq.montant) }, { aChiffrer: true, montant: 0 });
       assert.equal(Number(l.find((x) => x.taux !== "5.50")?.montant), 2967, "la ligne de 10 % a bougé");
+      // **Sa capture du 30 décembre 2026** : la ligne vide que « Ajouter une
+      // TVA » ouvre se remplit, elle ne reste pas entre la bande et la main
+      // d'œuvre. En base comme à l'écran, la TVA à 5,5 % porte UNE ligne.
+      const aCinqEnBase = (await lignesEnBase(chantierId)).filter((x) => x.taux === "5.50");
+      assert.deepEqual(aCinqEnBase.map((x) => x.mo), [true], `une ligne vide est restée à 5,5 % : ${JSON.stringify(aCinqEnBase)}`);
+      const aCinqALEcran = (await lignesALEcran(page)).filter((x) => x.tva === "5.50");
+      assert.deepEqual(aCinqALEcran.map((x) => x.libelle), ["Main d’œuvre"], `à l'écran, sous 5,5 % : ${JSON.stringify(aCinqALEcran)}`);
     });
 
     // ── III. SON CAS DU 16 DÉCEMBRE, À SES CHIFFRES ─────────────────────────

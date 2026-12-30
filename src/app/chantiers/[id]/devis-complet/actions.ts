@@ -287,7 +287,9 @@ export async function ajouterMainDoeuvreChoisieAction(
   /** Les morceaux de la feuille : son équipe, ses partenaires (sa demande du 25 décembre 2026). */
   choix: readonly ChoixDeMainOeuvre[],
   /** La ligne de main d'œuvre de cette TVA, où ils s'additionnent ; `null` : la ligne s'ajoute. */
-  saLigne: string | null = null
+  saLigne: string | null = null,
+  /** La ligne vide de cette TVA, que la main d'œuvre remplit (`laLigneVide`) ; `null` : elle s'ajoute. */
+  aRemplir: string | null = null
 ): ReturnType<typeof poserLaMainDoeuvreDeLaFeuille> {
   const ctx = await getCurrentCtx();
   await exigerGestionDevis(ctx, "ajouter une main d'œuvre au devis");
@@ -296,7 +298,8 @@ export async function ajouterMainDoeuvreChoisieAction(
     chantierId,
     tauxTva,
     desChoix(choix),
-    typeof saLigne === "string" ? saLigne : null
+    typeof saLigne === "string" ? saLigne : null,
+    typeof aRemplir === "string" ? aRemplir : null
   );
   declarerLEcriture();
   return posee;

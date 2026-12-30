@@ -686,7 +686,9 @@ export async function ajouterMainDoeuvreDeFactureAction(
   factureId: string,
   taux: string | null,
   /** Son équipe et ses partenaires, additionnés sur une ligne (sa demande du 25 décembre 2026). */
-  choix: readonly ChoixDeMainOeuvre[]
+  choix: readonly ChoixDeMainOeuvre[],
+  /** La ligne vide de cette TVA, que la main d'œuvre remplit (`laLigneVide`) ; `null` : elle s'ajoute. */
+  aRemplir: string | null = null
 ): Promise<ResultatMainDoeuvreAjoutee> {
   const ctx = await getCurrentCtx();
   await exigerFacturation(ctx, "ajouter une main d'œuvre à la facture");
@@ -695,7 +697,7 @@ export async function ajouterMainDoeuvreDeFactureAction(
     if ("raison" in lignes) return { succes: false, erreur: lignes.raison };
     const somme = mainDoeuvreAdditionnee(lignes);
     if (!somme.ok) return { succes: false, erreur: somme.raison };
-    const r = await ajouterMainDoeuvreDeFacture(ctx, factureId, taux, somme.ligne);
+    const r = await ajouterMainDoeuvreDeFacture(ctx, factureId, taux, somme.ligne, typeof aRemplir === "string" ? aRemplir : null);
     declarerLEcriture();
     if (!r.ok) return { succes: false, erreur: r.raison };
     const { id, libelle, quantite, unite, prixUnitaire, montant, tauxTva, supplement } = r.ligne;

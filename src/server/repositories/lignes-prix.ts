@@ -19,7 +19,7 @@ import type { LienDeLaLigne } from "../../lib/reponses-sous-le-travail";
 import { sousFranchise } from "../../lib/franchise-tva";
 import { ecrituresDuGlisse, poserLaLigneGlissee, type PlaceDansLeDevis } from "../../lib/glisser-une-ligne";
 import { tauxEnBase } from "../../lib/reduction-devis";
-import { ligneOuverteAEcrire } from "../../lib/ligne-ouverte-devis";
+import { estUneLigneARemplir } from "../../lib/ligne-ouverte-devis";
 import { formeDuLibelle } from "../../lib/mise-en-forme";
 import {
   forfaitDesLignes,
@@ -200,6 +200,12 @@ export async function ajouterLignePrix(
  * Le corps d'`ajouterLignePrix`, dans la transaction qu'on lui donne : la
  * feuille « Main d'œuvre » relit sa ligne et pose la somme dans la même
  * écriture (`ajouterALaLigneDeMainDoeuvre`), ou rien ne s'écrit.
+ *
+ * **`aRemplir` : une ligne vide qui devient cette ligne neuve**, à son rang et
+ * sous son identifiant (`laLigneVide`, sa capture du 30 décembre 2026). Tout
+ * ce qu'elle portait est remplacé par les MÊMES valeurs qu'une ligne neuve :
+ * une seconde liste de colonnes aurait laissé un jour un forfait ou une
+ * reprise sur la ligne remplie.
  */
 async function insererLigne(
   tx: DbOrTx,
@@ -207,7 +213,8 @@ async function insererLigne(
   chantierId: string,
   libelle: string,
   montant: string,
-  options?: OptionsDeLigneNeuve
+  options?: OptionsDeLigneNeuve,
+  aRemplir?: string
 ) {
   montant = nombreDeLigne(montant, "un montant");
   options = options && {
@@ -219,11 +226,8 @@ async function insererLigne(
     partAncienne: nombreDeLigne(options.partAncienne, "un prix"),
     partGrille: nombreDeLigne(options.partGrille, "un prix"),
   };
-  const existantes = await tx.select().from(lignesPrix).where(eq(lignesPrix.chantierId, chantierId));
   const sansTva = await sansTvaSurLeChantier(tx, chantierId);
-  const [row] = await tx
-    .insert(lignesPrix)
-    .values({
+  const valeurs = {
       entrepriseId: ctx.entrepriseId,
       chantierId,
       libelle,
@@ -245,8 +249,21 @@ async function insererLigne(
       reference: options?.reference ?? null,
       miseEnForme: options?.miseEnForme === undefined ? null : formeDuLibelle(libelle, options.miseEnForme),
       lignesDuForfait: options?.lignesDuForfait ?? null,
-      ordre: existantes.length,
-    })
+  };
+  if (aRemplir !== undefined) {
+    // Ses réponses dictées partent avec ce qu'elle portait : la ligne neuve n'en a pas.
+    await tx.delete(lignesPrixPrestations).where(eq(lignesPrixPrestations.lignePrixId, aRemplir));
+    const [remplie] = await tx
+      .update(lignesPrix)
+      .set({ ...valeurs, updatedAt: new Date() })
+      .where(and(eq(lignesPrix.id, aRemplir), eq(lignesPrix.chantierId, chantierId)))
+      .returning();
+    return remplie;
+  }
+  const existantes = await tx.select().from(lignesPrix).where(eq(lignesPrix.chantierId, chantierId));
+  const [row] = await tx
+    .insert(lignesPrix)
+    .values({ ...valeurs, ordre: existantes.length })
     .returning();
   return row;
 }
@@ -724,8 +741,9 @@ export async function changerTauxCategorie(
  * 2026 en rejouant la visite guidée) : « Ajouter une TVA » en crée une, vide
  * (`ajouterCategorieTvaAction`), et la ramener au taux du devis laissait une
  * ligne vide de plus sous le devis à chaque essai. Rien d'écrit se lit par la
- * question qui fait naître une ligne (`ligneOuverteAEcrire`) : une seule
- * règle dit ce qu'une ligne porte. Rend les lignes parties, que l'écran les
+ * même question que la main d'œuvre qui remplit une ligne vide
+ * (`estUneLigneARemplir`, sur `ligneOuverteAEcrire`) : une seule règle dit ce
+ * qu'une ligne porte. Rend les lignes parties, que l'écran les
  * quitte à son tour.
  */
 export async function retirerCategorieTva(
@@ -744,7 +762,9 @@ export async function retirerCategorieTva(
     const parties: string[] = [];
     for (const ligne of lignes) {
       if (ligne.tauxTva === null || new Decimal(ligne.tauxTva).toFixed(2) !== vise) continue;
-      if (!ligneOuverteAEcrire(ligne)) {
+      // Un forfait n'est jamais vide : sa description effacée, il porte encore
+      // ses lignes liées (`estUneLigneARemplir`), qui partiraient avec lui.
+      if (estUneLigneARemplir({ ...ligne, forfait: ligne.lignesDuForfait !== null })) {
         await tx.delete(lignesPrix).where(eq(lignesPrix.id, ligne.id));
         parties.push(ligne.id);
         continue;
@@ -1035,7 +1055,9 @@ export async function ajouterALaLigneDeMainDoeuvre(
   chantierId: string,
   morceaux: readonly LigneDeMainOeuvre[],
   tauxTva: string | null,
-  saLigne: string | null
+  saLigne: string | null,
+  /** La ligne vide de cette TVA, que l'écran désigne pour qu'elle soit remplie plutôt qu'une de plus (`laLigneVide`). */
+  aRemplir: string | null = null
 ): Promise<
   | { ok: true; ligne: typeof lignesPrix.$inferSelect; changee: boolean }
   | { ok: false; raison: string }
@@ -1067,16 +1089,37 @@ export async function ajouterALaLigneDeMainDoeuvre(
       );
       return { ok: true, ligne: changee, changee: true };
     }
-    const creee = await insererLigne(tx, ctx, chantierId, ligne.libelle, aChiffrer ? "0.00" : montantDeLaLigne(ligne.quantite, prixUnitaire), {
-      quantite: ligne.quantite,
-      prixUnitaire,
-      unite: ligne.unite,
-      aChiffrer,
-      tauxTva,
-      mainDoeuvre: true,
-      hommesMainDoeuvre: ligne.hommes ?? null,
-    });
-    return { ok: true, ligne: creee, changee: false };
+    // **La ligne vide se remplit à sa place**, juste sous la bande de sa TVA
+    // (`laLigneVide`, sa capture du 30 décembre 2026). Relue ici : l'écran a
+    // pu vieillir, et une ligne où quelque chose s'est écrit entre-temps ne
+    // se réécrit pas ; la main d'œuvre se pose alors après, comme avant.
+    const [vide] =
+      aRemplir === null
+        ? [undefined]
+        : await tx
+            .select()
+            .from(lignesPrix)
+            .where(and(eq(lignesPrix.chantierId, chantierId), eq(lignesPrix.id, aRemplir)))
+            .limit(1);
+    const remplie = vide && estUneLigneARemplir({ ...vide, forfait: vide.lignesDuForfait !== null }) ? vide.id : undefined;
+    const creee = await insererLigne(
+      tx,
+      ctx,
+      chantierId,
+      ligne.libelle,
+      aChiffrer ? "0.00" : montantDeLaLigne(ligne.quantite, prixUnitaire),
+      {
+        quantite: ligne.quantite,
+        prixUnitaire,
+        unite: ligne.unite,
+        aChiffrer,
+        tauxTva,
+        mainDoeuvre: true,
+        hommesMainDoeuvre: ligne.hommes ?? null,
+      },
+      remplie
+    );
+    return { ok: true, ligne: creee, changee: remplie !== undefined };
   });
 }
 

@@ -175,3 +175,37 @@ export function ligneOuverteAPoserSurLaFacture(facture: {
     dicteeAPreparer: false,
   });
 }
+
+/**
+ * La ligne vide qu'une main d'œuvre vient REMPLIR, parmi les lignes de sa TVA,
+ * plutôt que d'en poser une de plus sous elle.
+ *
+ * **Sa capture du 30 décembre 2026** : *« J'ai cliqué sur ajouter une TVA,
+ * ensuite ajouter une main d'œuvre, et en fait la main d'œuvre ne se met pas
+ * juste en dessous de la TVA. Il y a une ligne qui s'est créée. C'est pas bon
+ * ça. »* « Ajouter une TVA » ouvre sa catégorie avec une ligne vide (une
+ * catégorie n'existe que par ses lignes) ; la main d'œuvre s'ajoutait après
+ * elle, et la ligne vide restait entre la bande de la TVA et la main d'œuvre.
+ * La première ligne ouverte d'un devis ou d'une facture neufs, pareil.
+ *
+ * Vide se lit par la question qui fait naître une ligne
+ * (`ligneOuverteAEcrire`), comme le retrait d'une TVA le fait déjà
+ * (`retirerCategorieTva`) : une seule règle dit ce qu'une ligne porte.
+ */
+export function laLigneVide<L extends LigneQuiPeutEtreVide>(lignes: readonly L[]): L | undefined {
+  return lignes.find(estUneLigneARemplir);
+}
+
+type LigneQuiPeutEtreVide = Parameters<typeof ligneOuverteAEcrire>[0] & {
+  /** Un forfait (migration 0229) : ses lignes liées vivent en lui. */
+  forfait?: boolean;
+};
+
+/**
+ * La question de `laLigneVide`, que le serveur repose sur la ligne relue.
+ * **Un forfait n'est jamais vide** : sa description effacée, il porte encore
+ * ses lignes liées, que le remplir effacerait.
+ */
+export function estUneLigneARemplir(ligne: LigneQuiPeutEtreVide): boolean {
+  return ligne.forfait !== true && !ligneOuverteAEcrire(ligne);
+}

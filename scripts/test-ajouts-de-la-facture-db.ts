@@ -126,6 +126,31 @@ async function main() {
     assert.ok(!mo.ok, "une main d'œuvre a été posée sous un taux illisible");
   });
 
+  await essai("« Ajouter une TVA » puis « Main d'œuvre » : la ligne vide de la TVA se remplit, aucune de plus (sa capture du 30 décembre 2026)", async () => {
+    const vide = await ajouterLigneDeFacture(ctx, directe.id, "5.50");
+    assert.ok(vide.ok, vide.ok ? "" : vide.raison);
+    const avant = (await getFacturePourChantier(ctx, chantierDirect.id))?.lignes.length;
+    const pose = await ajouterMainDoeuvreDeFacture(ctx, directe.id, "5.50", await sonEquipe(ctx, 1, 1, "280"), vide.ligne.id);
+    assert.ok(pose.ok, pose.ok ? "" : pose.raison);
+    assert.equal(pose.ligne.id, vide.ligne.id, "la main d'œuvre s'est posée sous la ligne vide au lieu de la remplir");
+    const f = await getFacturePourChantier(ctx, chantierDirect.id);
+    assert.equal(f?.lignes.length, avant, "une ligne de plus est née");
+    const l = f?.lignes.find((x) => x.id === vide.ligne.id);
+    assert.deepEqual(
+      { libelle: l?.libelle, unite: l?.unite, montant: Number(l?.montant), taux: l?.tauxTva, ordre: l?.ordre },
+      { libelle: "Main d’œuvre", unite: "jour/homme", montant: 280, taux: "5.50", ordre: vide.ligne.ordre }
+    );
+    assert.equal(pose.mainDoeuvreHt, "1540.00", "« dont » n'a pas compté la ligne remplie");
+  });
+
+  await essai("une ligne où quelque chose est écrit ne se remplit pas : la main d'œuvre se pose à côté", async () => {
+    const pose = await ajouterMainDoeuvreDeFacture(ctx, directe.id, null, await sonEquipe(ctx, 1, 1, null), premiere.ligne.id);
+    assert.ok(pose.ok, pose.ok ? "" : pose.raison);
+    assert.notEqual(pose.ligne.id, premiere.ligne.id);
+    const f = await getFacturePourChantier(ctx, chantierDirect.id);
+    assert.equal(f?.lignes.find((x) => x.id === premiere.ligne.id)?.libelle, "Taille de la haie");
+  });
+
   console.log("\n=== La facture née d'un devis ===\n");
 
   const chantier = await chantiersRepo.creerChantier(ctx, {

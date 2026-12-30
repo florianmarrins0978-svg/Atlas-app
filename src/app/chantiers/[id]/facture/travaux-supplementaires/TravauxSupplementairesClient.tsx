@@ -25,6 +25,7 @@ import {
   CASES_DE_LA_LIGNE_OUVERTE,
   LIGNE_OUVERTE,
   estLigneOuverte,
+  laLigneVide,
   ligneOuverteAEcrire,
   ligneOuverteAPoserSurLaFacture,
   refusDeLaLigneOuverte,
@@ -496,6 +497,8 @@ export default function TravauxSupplementairesClient({
   const [feuille, setFeuille] = useState<null | "mo" | "tva" | "remise">(null);
   /** La TVA où il a touché « Main d'œuvre » : la ligne y naît, comme sur le devis. */
   const [tauxDeLaMainOeuvre, setTauxDeLaMainOeuvre] = useState<string | null>(null);
+  // La ligne vide de la TVA où il a appuyé, que la main d'œuvre remplit (`laLigneVide`).
+  const [ligneARemplir, setLigneARemplir] = useState<string | null>(null);
 
   const [reduction, setReduction] = useState(reductionPourcent ?? "");
   const [remiseOuverte, setRemiseOuverte] = useState(reductionPourcent !== null);
@@ -645,25 +648,36 @@ export default function TravauxSupplementairesClient({
   function ajouterMainDoeuvre(choix: ChoixDeMainOeuvre[]) {
     setFeuille(null);
     enTransition(async () => {
-      if (!(await laLigneOuverteDAbord())) return;
-      const r = await ajouterMainDoeuvreDeFactureAction(factureId, tauxDeLaMainOeuvre, choix);
+      const vide = laLigneVide(visibles.filter((l) => l.id === ligneARemplir));
+      // **La ligne ouverte que rien n'a encore écrite n'existe qu'à l'écran** :
+      // elle s'efface, et la main d'œuvre prend sa place. L'écrire pour la
+      // remplir laisserait, au moindre refus, une ligne vide en base.
+      const ouverteQuiSEfface = vide !== undefined && estLigneOuverte(vide.id) && !ecritureDeLaLigneOuverte.current;
+      if (!ouverteQuiSEfface && !(await laLigneOuverteDAbord())) return;
+      // Déjà en base, la ligne ouverte garde « ligne-ouverte » à l'écran (`idEnBase`).
+      const aRemplir = vide && !ouverteQuiSEfface ? await idEnBase(vide) : null;
+      const r = await ajouterMainDoeuvreDeFactureAction(factureId, tauxDeLaMainOeuvre, choix, aRemplir);
       if (!porter(r) || !r.succes) return;
       const posee = r.ligne;
-      setLignes((liste) => [
-        ...liste,
-        // Les cases de la ligne, comme au chargement : pas de zéro dans le
-        // prix d'une main d'œuvre arrivée à chiffrer.
-        ligneEnCases({
-          id: posee.id,
-          libelle: posee.libelle,
-          quantite: posee.quantite,
-          unite: posee.unite,
-          prixUnitaire: posee.prixUnitaire,
-          montant: posee.montant,
-          tauxTva: posee.tauxTva,
-          supplement: posee.supplement,
-        }),
-      ]);
+      // Les cases de la ligne, comme au chargement : pas de zéro dans le
+      // prix d'une main d'œuvre arrivée à chiffrer.
+      const enCases = ligneEnCases({
+        id: posee.id,
+        libelle: posee.libelle,
+        quantite: posee.quantite,
+        unite: posee.unite,
+        prixUnitaire: posee.prixUnitaire,
+        montant: posee.montant,
+        tauxTva: posee.tauxTva,
+        supplement: posee.supplement,
+      });
+      // Remplie (le serveur l'a relue vide), la ligne garde sa place et son
+      // identifiant d'écran ; sinon la main d'œuvre s'ajoute.
+      const remplie = vide && aRemplir !== null && aRemplir === posee.id ? vide.id : null;
+      setLignes((liste) => {
+        const restent = ouverteQuiSEfface ? liste.filter((l) => !estLigneOuverte(l.id)) : liste;
+        return remplie === null ? [...restent, enCases] : restent.map((l) => (l.id === remplie ? { ...l, ...enCases, id: remplie } : l));
+      });
       if (r.mainDoeuvreHt !== null) {
         setMainDoeuvre(chiffreLisible(r.mainDoeuvreHt));
         setMainDoeuvreOuverte(true);
@@ -1271,6 +1285,7 @@ export default function TravauxSupplementairesClient({
                   or
                   onClick={() => {
                     setTauxDeLaMainOeuvre(explicite ? categorie.taux : null);
+                    setLigneARemplir(laLigneVide(categorie.lignes)?.id ?? null);
                     setFeuille("mo");
                   }}
                   repere="poser-main-doeuvre"

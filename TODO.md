@@ -2,6 +2,15 @@
 
 Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont sorties, 363 réglées et 47 vieux essais sans trace retirés sur son « Oui » (ses phrases qui n'étaient écrites nulle part ailleurs sont recopiées dans ce document) ; 208 autres, que le tri croit réglées mais qui portent un reste possible, sont restées, marquées « [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ». Elles se relisent telles qu'elles étaient par `git show 553f026:TODO.md`, et un renvoi « `TODO.md` §… » d'un document plus ancien y trouve sa cible.
 
+## ⏳ LA MAIN D'ŒUVRE REMPLIT LA LIGNE VIDE DE SA TVA (30 décembre 2026) : SUR LA BRANCHE, PAS SUR `main`
+
+`docs/lot-main-d-oeuvre-remplit-la-ligne-vide.md`.
+
+| Qui | Quoi |
+|---|---|
+| lui | son « oui » pour la batterie (niveau 3 : devis et facture), puis son go pour `main` |
+| lui | une ligne DÉPLACÉE ou GLISSÉE dans une TVA qui vient d'être ajoutée se range encore sous sa ligne vide (`deplacerVers`, `poserLaLigne`). Doit-elle aussi prendre la place de la ligne vide ? |
+
 ## ⏳ L'INDEX DES PLANCHES DIT CE QUI EST CODÉ (30 décembre 2026) : 55 PHRASES CORRIGÉES, LE RESTE À RELIRE
 
 `docs/lot-planche-chantier-fini.md`, « Ce que la revue a fait corriger ». 55 entrées d'`appli/essais.html` disaient « Rien n’est codé » ou « pas encore livré » d'un travail sur `main` ; elles disent maintenant « Codé depuis », « En partie codé depuis », la lettre codée, ou la phrase sans « pas encore ».
