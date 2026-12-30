@@ -162,7 +162,7 @@ git grep -l 'arguments\[' -- appli/scripts | wc -l
 ## Les chiffres
 
 - `npm run niveau` : niveau 2, `npm run verifier:avant-fusion`.
-- `npm run verifier:avant-fusion` : voir plus bas, rempli après la mesure.
+- `npm run verifier:avant-fusion`, sur le commit du lot, `main` `4b554e08a` sous lui : 823 suites sur 823, « Niveau 2 au vert ».
 - `npx tsc --noEmit` : 0 erreur.
 
 ## La revue indépendante
