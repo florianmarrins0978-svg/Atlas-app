@@ -39,12 +39,50 @@ export async function ouvrir({ largeur = 390, hauteur = 844, densite = 1, args, 
   const nav = await lancer(args, env);
   const contexte = await nav.newContext({ viewport: { width: largeur, height: hauteur }, deviceScaleFactor: densite });
   const page = await contexte.newPage();
-  await page.goto(`${BASE}/login`);
-  await page.fill('input[name="email"]', "demo@atlas.local");
-  await page.fill('input[name="password"]', "demo1234");
-  await page.click('button[type="submit"]');
-  await page.waitForURL(`${BASE}/`, { timeout: 90000 });
+  await entrer(page, "demo@atlas.local", "demo1234");
   return { nav, contexte, page };
+}
+
+/** L'écran ne bouge plus : ses animations finies, ses polices posées. */
+export async function auRepos(page) {
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running"));
+}
+
+/**
+ * Connecté à un compte : celui de démonstration (`ouvrir`), ou le compte
+ * d'essai qu'une planche vient de créer, ses conditions acceptées en base
+ * (`enregistrerAcceptations`).
+ */
+export async function entrer(page, email, motDePasse) {
+  await page.goto(`${BASE}/login`, { waitUntil: "networkidle" });
+  await page.fill('input[name="email"]', email);
+  await page.fill('input[name="password"]', motDePasse);
+  await page.click('button[type="submit"]');
+  await page.waitForURL((u) => !u.pathname.startsWith("/login"), { timeout: 90000 });
+  await page.waitForLoadState("networkidle");
+}
+
+/**
+ * Un écran : son repère `attendre` peint, puis l'écran au repos. Absent,
+ * l'écran se garde dans `dossier` : il dit ce qui manquait. Un compte que
+ * l'appli arrête encore à ses conditions se refuse ici : l'accueil le laisse
+ * entrer, l'écran suivant l'y renvoie (`garde-etapes-du-compte.ts`), et la
+ * planche figerait les conditions à la place de son écran.
+ */
+export async function aller(page, adresse, attendre, dossier) {
+  await page.goto(adresse, { waitUntil: "networkidle", timeout: 180000 });
+  const ou = new URL(page.url()).pathname;
+  if (ou.startsWith("/documents-legaux") || ou.startsWith("/bienvenue")) {
+    throw new Error(`${adresse} : l'appli demande encore les conditions du compte (${ou}) ; acceptez-les en base (enregistrerAcceptations)`);
+  }
+  try {
+    await page.locator(attendre).first().waitFor({ timeout: 60000 });
+  } catch (e) {
+    await page.screenshot({ path: `${dossier}/attendu-absent.png`, fullPage: true });
+    throw e;
+  }
+  await auRepos(page);
 }
 
 const enDonnees = async (contexte, url) => {

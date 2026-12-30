@@ -91,6 +91,23 @@ export async function nettoyerBase() {
 }
 
 /**
+ * Le mot de passe d'un compte d'essai, posé sous le propriétaire : `atlas_app`
+ * n'a aucun droit sur le condensat (migration 0064). La preuve d'identité
+ * d'une suite et l'entrée d'une planche par l'écran le posent par ici ; dix
+ * scripts de planche et cinq suites le recopient encore
+ * (`docs/doublons-et-rustines.md`).
+ */
+export async function poserLeMotDePasse(utilisateurId: string, motDePasse: string): Promise<void> {
+  const client = new Client({ connectionString: process.env.DATABASE_ADMIN_URL ?? process.env.DATABASE_URL });
+  await client.connect();
+  try {
+    await client.query("UPDATE users SET password_hash = $1 WHERE id = $2", [await bcrypt(motDePasse, 4), utilisateurId]);
+  } finally {
+    await client.end();
+  }
+}
+
+/**
  * Une identité récemment prouvée, comme le patron qui vient de taper son mot de
  * passe : rend l'identifiant de session à mettre dans le contexte.
  *
@@ -103,13 +120,7 @@ export async function nettoyerBase() {
  */
 export async function prouverIdentite(utilisateurId: string): Promise<string> {
   const motDePasse = `preuve-${utilisateurId}`;
-  const client = new Client({ connectionString: process.env.DATABASE_ADMIN_URL ?? process.env.DATABASE_URL });
-  await client.connect();
-  try {
-    await client.query("UPDATE users SET password_hash = $1 WHERE id = $2", [await bcrypt(motDePasse, 4), utilisateurId]);
-  } finally {
-    await client.end();
-  }
+  await poserLeMotDePasse(utilisateurId, motDePasse);
   const sessionId = `session-prouvee-${utilisateurId}`;
   if (!(await poserPreuveParMotDePasse(utilisateurId, sessionId, motDePasse))) {
     throw new Error("prouverIdentite : la base a refusé la preuve, le montage ne vaut rien");

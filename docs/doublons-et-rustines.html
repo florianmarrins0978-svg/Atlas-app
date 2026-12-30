@@ -534,6 +534,11 @@
 <td>relevé</td>
 </tr>
 <tr>
+<td>vingt scripts de planche passent les conditions d'un compte neuf par l'écran au lieu de les accepter en base comme les suites (<code>enregistrerAcceptations</code>, <code>scripts/_entreprise-d-essai.ts</code>), avec des attentes d'une durée fixe ; dix scripts de planche et cinq suites posent le mot de passe d'un compte d'essai par leur propre <code>UPDATE</code></td>
+<td><code>git grep -l -e 'url()' --and -e documents-legaux -- appli/scripts ':!appli/scripts/parcours-inscription'</code> : 20 ; <code>git grep -l "UPDATE users SET password_hash" -- appli/scripts</code> : 10 ; dans <code>scripts/</code>, 7 fichiers, dont <code>_test-db.ts</code> (la fonction commune) et deux suites qui éprouvent le refus d'<code>atlas_app</code> (<code>test-secret-authentification-db.ts</code>, <code>test-mot-de-passe-oublie-db.ts:229</code>), donc 5 copies. Depuis le 30 décembre 2026, le moteur commun entre et attend sans durée fixe (<code>entrer</code>, <code>aller</code>, <code>auRepos</code>, <code>scripts/planche-figee/figer.mjs</code>) et <code>poserLeMotDePasse</code> (<code>scripts/_test-db.ts</code>) pose le mot de passe : une planche neuve les appelle. Les copies restent : chaque planche fige son écran un jour donné, sur un serveur donné, et sa conversion ne se rejouerait pas ; les suites se convertiront quand leur lot les touchera</td>
+<td>relevé le 30 décembre 2026</td>
+</tr>
+<tr>
 <td>deux mises en groupes du SIRET</td>
 <td><code>siretLu</code> (<code>src/lib/siren.ts:22</code>, la règle de toute pièce et de l'e-mail du registre) ; <code>siretLisible</code> (<code>src/lib/recapitulatif-compte.ts:67</code>), qui rend le texte tapé quand il n'a pas quatorze chiffres, là où <code>siretLu</code> rend <code>null</code>. Vu le 28 décembre 2026, au neuvième temps du lot « Ce que vous facturez », hors de son périmètre</td>
 <td>relevé</td>
