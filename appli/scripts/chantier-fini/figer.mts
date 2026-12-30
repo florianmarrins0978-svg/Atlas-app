@@ -3,10 +3,11 @@
 // Sa demande du 30 décembre 2026 : *« Fait moi une planche avec le bouton
 // chantier fini »*. Depuis sa 2 (la facture ouverte avant le dernier jour ne
 // termine plus le chantier, `claude/festive-fermi-ihaz9x`), un chantier fini
-// plus tôt ne se termine que par l'envoi de sa facture : sans elle, il garde
-// ses jours au planning jusqu'au dernier, et Terminés ne le montre pas.
+// plus tôt garde ses jours au planning, et reste hors de Terminés, jusqu'à son
+// dernier jour, à moins que sa facture ne parte.
 //
-// Un compte d'essai se crée (rien ne se vide) : « Atelier Démo », une cliente
+// Un compte d'essai se crée, ses conditions acceptées en base comme le font
+// les suites (rien ne se vide) : « Atelier Démo », une cliente
 // particulière, un devis parti, le chantier posé quatre jours dont aujourd'hui
 // est le troisième. Sa facture s'ouvre à l'écran, comme il le ferait :
 // « Créer une facture », son nom, « Facture d'acompte », 700 €, Virement. Puis
@@ -24,47 +25,57 @@ import { writeFileSync, mkdirSync } from "node:fs";
 import { and, eq, gt, sql } from "drizzle-orm";
 import type { Page, BrowserContext } from "playwright";
 import * as entreprisesRepo from "../../../src/server/repositories/entreprises";
+import { documentsAAccepter, enregistrerAcceptations } from "../../../src/server/repositories/documents-legaux";
 import { creerClient } from "../../../src/server/repositories/clients";
 import { creerChantier, planifierChantier } from "../../../src/server/repositories/chantiers";
 import { ajouterLignePrix } from "../../../src/server/repositories/lignes-prix";
 import { getOuCreerDevisBrouillon, envoyerDevis } from "../../../src/server/repositories/devis";
 import { withEntreprise } from "../../../src/server/db/with-entreprise";
 import { chantiers, creneauxChantier, factures } from "../../../src/server/db/schema";
-import { jourIso } from "../../../src/lib/jour";
+import { jourIso, jourDeLaSemaine, numeroDuJour } from "../../../src/lib/jour";
 import { lendemain } from "../../../src/lib/dates-du-mois";
+import { ajouterJours } from "../../../src/lib/disponibilites";
+import { enCapitale } from "../../../src/lib/capitale";
 import { pool } from "../../../src/server/db/client";
-import { Client } from "pg";
-import { hash } from "bcryptjs";
 import { mettreEnRegle } from "../../../scripts/_entreprise-en-regle";
+import { poserLeMotDePasse } from "../../../scripts/_test-db";
 import { lancer, feuilles, corps, BASE, entrer, aller, auRepos } from "../../../scripts/planche-figee/figer.mjs";
 
 const S = process.argv[2]!;
 mkdirSync(S, { recursive: true });
 
 const AUJOURDHUI = jourIso(new Date());
-const jourDeLaSemaine = new Date(`${AUJOURDHUI}T12:00:00Z`).getUTCDay();
-if (jourDeLaSemaine !== 3 && jourDeLaSemaine !== 4) {
+const rangDuJour = new Date(`${AUJOURDHUI}T12:00:00Z`).getUTCDay();
+if (rangDuJour !== 3 && rangDuJour !== 4) {
   throw new Error(`La planche raconte le troisième de quatre jours d'affilée (${AUJOURDHUI}) : à figer un mercredi ou un jeudi.`);
 }
-const avant = (jour: string, n: number) => {
-  const d = new Date(`${jour}T12:00:00Z`);
-  d.setUTCDate(d.getUTCDate() - n);
-  return jourIso(d);
-};
+const avant = (jour: string, n: number) => jourIso(ajouterJours(new Date(`${jour}T12:00:00Z`), -n));
 const PREMIER = avant(AUJOURDHUI, 2);
 const JOURS = [PREMIER, avant(AUJOURDHUI, 1), AUJOURDHUI, lendemain(AUJOURDHUI)];
+// Les mots des jours, écrits par `src/lib` : le composeur, en JavaScript seul,
+// les reçoit tout faits plutôt que de recopier la table des jours.
+const enMots = (jour: string) => ({ jour: jourDeLaSemaine(jour), court: `${jourDeLaSemaine(jour)} ${numeroDuJour(jour)}` });
+const MOTS = {
+  premier: enMots(JOURS[0]),
+  aujourdhui: { ...enMots(AUJOURDHUI), capitale: enCapitale(jourDeLaSemaine(AUJOURDHUI)) },
+  dernier: { ...enMots(JOURS[3]), capitale: enCapitale(jourDeLaSemaine(JOURS[3])), courtCapitale: enCapitale(enMots(JOURS[3]).court) },
+};
 
 // ─── Le compte d'essai ──────────────────────────────────────────────────────
-const proprietaire = new Client({ connectionString: process.env.DATABASE_ADMIN_URL });
-await proprietaire.connect();
+// Le chemin des suites (`creerEntreprise`), sans abonnement : la porte
+// d'inscription pose un essai, que la base d'essai peut juger fini.
 const email = `planche-chantier-fini-${Date.now()}@cause.test`;
+const motDePasse = "trois-mots-tres-courts";
 const { utilisateurId, entreprise } = await entreprisesRepo.creerEntreprise({ nom: "Atelier Démo" }, { email });
-const motDePasse = `planche-${utilisateurId}`;
-// Sous le propriétaire : `atlas_app` n'a aucun droit sur le condensat (migration 0064).
-await proprietaire.query("UPDATE users SET password_hash = $1 WHERE id = $2", [await hash(motDePasse, 4), utilisateurId]);
-await proprietaire.end();
+await poserLeMotDePasse(utilisateurId, motDePasse);
 const ctx = { utilisateurId, entrepriseId: entreprise.id };
 await entreprisesRepo.mettreAJourEntreprise(ctx, { regimeTva: "assujettie" });
+const aAccepter = await documentsAAccepter(ctx.utilisateurId);
+if (aAccepter.length) {
+  await enregistrerAcceptations(ctx.utilisateurId, aAccepter.map((d) => d.id), {
+    adresseIp: "127.0.0.1", agentUtilisateur: "planche", formuleAcceptee: null,
+  });
+}
 // Une mention obligatoire absente arrête la pièce, la facture d'acompte comprise.
 await mettreEnRegle(ctx);
 
@@ -87,11 +98,17 @@ await envoyerDevis(ctx, devis.id);
 await planifierChantier(ctx, chantier.id, PREMIER, { demi: "matin" });
 
 /**
- * Ce que le bouton écrirait : le chantier fini aujourd'hui, ses demi-journées
- * à venir rendues au planning (il a duré ce qu'il a occupé), sa facture datée
- * d'aujourd'hui.
+ * Les écrans qui suivraient le bouton, obtenus du code d'aujourd'hui : le
+ * chantier fini aujourd'hui et sa facture datée d'aujourd'hui, ce que
+ * `terminerChantier(…, { realise: true })` écrit déjà sur la branche de sa 2
+ * (« Le chantier est réalisé ? ») ; ce dossier part de `main`, qui ne l'a pas,
+ * d'où l'écriture à la main. Ses demi-journées à venir sont retirées et sa durée
+ * ramenée à ce qu'il a occupé, parce que le code d'aujourd'hui peint encore
+ * tous les jours d'un chantier commencé : le bouton codé ne les effacera pas,
+ * il cessera de les peindre et de les compter, pour que le geste se défasse
+ * (`docs/lot-planche-chantier-fini.md`).
  */
-const commeLeBouton = () =>
+const commeApresLeBouton = () =>
   withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const rendus = await tx
       .delete(creneauxChantier)
@@ -173,7 +190,7 @@ try {
   await figer("termines-avant");
 
   // 3. Ce que le bouton laisserait.
-  const fait = await commeLeBouton();
+  const fait = await commeApresLeBouton();
   if (fait.rendus !== 2 || fait.fini !== 1 || fait.datee !== 1) {
     throw new Error(`Le bouton simulé n'a pas touché ce qu'il devait (la RLS voit-elle les lignes ?) : ${JSON.stringify(fait)}`);
   }
@@ -191,5 +208,5 @@ try {
 await pool.end();
 writeFileSync(`${S}/css.txt`, [...css.keys()].join("\n"));
 console.log(`Feuilles distinctes : ${[...css.values()].join(", ")}`);
-writeFileSync(`${S}/donnees.json`, JSON.stringify({ jours: JOURS, chantier: "Terrasse Garnier", cliente: NOM_CLIENTE }));
+writeFileSync(`${S}/donnees.json`, JSON.stringify({ jours: JOURS, mots: MOTS, chantier: "Terrasse Garnier", cliente: NOM_CLIENTE }));
 console.log(`Figé : ${S} (${email})`);

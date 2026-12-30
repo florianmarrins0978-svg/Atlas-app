@@ -3,12 +3,14 @@
 //
 // Sa demande du 30 décembre 2026 : *« Fait moi une planche avec le bouton
 // chantier fini »*. Seul s'ajoute le changement (`CLAUDE.md` §3 bis) :
-//   1. aujourd'hui, le troisième jour d'un chantier de quatre, fini plus tôt,
-//      sa facture ouverte pour l'acompte : rien ne le dit fini ;
+//   1. avec sa 2 (codée le 28 décembre sur sa branche), le troisième jour
+//      d'un chantier de quatre, fini plus tôt, sa facture ouverte pour
+//      l'acompte : rien ne le dit fini ;
 //   2. le bouton, à deux places : sur sa facture, sous la date des travaux ;
 //      ou sur sa feuille au planning. Les écrans qui suivent le geste sont les
-//      vrais, figés après ce que le bouton écrirait (`figer.mts`,
-//      `commeLeBouton`) ; seul l'interrupteur est posé à la main.
+//      vrais, figés dans l'état où le bouton les laisserait (`figer.mts`,
+//      `commeApresLeBouton`) ; seuls l'interrupteur et le mot de la porte de
+//      sa facture, « La facture », sont posés à la main.
 // Usage :
 //   node appli/scripts/chantier-fini/composer.mjs <figé (figer.mts)> <sortie.html>
 import { readFileSync } from "node:fs";
@@ -17,21 +19,18 @@ import { composer } from "../../../scripts/planche-figee/composer.mjs";
 const [S, SORTIE] = process.argv.slice(2);
 const lire = (nom) => JSON.parse(readFileSync(`${S}/${nom}.json`, "utf8"));
 const donnees = lire("donnees");
-const capitale = (t) => t.charAt(0).toUpperCase() + t.slice(1);
-const jourSeul = (j) => new Date(`${j}T12:00:00Z`).toLocaleDateString("fr-FR", { weekday: "long", timeZone: "UTC" });
-const jourCourt = (j) => `${jourSeul(j)} ${Number(j.slice(8))}`;
-const aujourdhui = donnees.jours[2];
-const dernier = donnees.jours[3];
+// Les mots des jours viennent de `src/lib`, écrits par `figer.mts`.
+const { premier, aujourdhui, dernier } = donnees.mots;
 
 const SUJETS = [
   {
     cle: "aujourdhui",
-    mot: capitale(jourSeul(aujourdhui)),
+    mot: aujourdhui.capitale,
     variantes: [
       {
         va: "aujourdhui",
-        mot: "Aujourd’hui",
-        dit: `${donnees.chantier}, prévu du ${jourSeul(donnees.jours[0])} au ${jourSeul(dernier)}, est fini ce ${jourSeul(aujourdhui)}. Sa facture est ouverte, l’acompte de 700 € dessus. Rien ne le dit fini : ${jourSeul(dernier)} reste pris, Terminés est vide, sa facture dit ${jourCourt(dernier)}.`,
+        mot: "Avec votre 2",
+        dit: `Votre 2, codée le 28 décembre. ${donnees.chantier}, prévu du ${premier.jour} au ${dernier.jour}, est fini ce ${aujourdhui.jour}. Sa facture est ouverte, l’acompte de 700 € dessus. Rien ne le dit fini : ${dernier.jour} reste pris, Terminés est vide, sa facture dit ${dernier.court}.`,
         sous: ["aujourdhui-portes", "aujourdhui-termines", "aujourdhui-facture"],
       },
     ],
@@ -43,13 +42,13 @@ const SUJETS = [
       {
         va: "a",
         mot: "Sur sa facture",
-        dit: `Sous la date des travaux, « Chantier fini ». Touché : ${jourSeul(dernier)} se libère au planning, le chantier passe dans Terminés, sa facture dit ${jourCourt(aujourdhui)}. Touché encore, tout revient.`,
+        dit: `Sous la date des travaux, « Chantier fini ». Touché : ${dernier.jour} se libère au planning, le chantier passe dans Terminés, sa facture dit ${aujourdhui.court}. Touché encore, tout revient.`,
         sous: ["a-fait", "a-planning", "a-portes", "a-termines"],
       },
       {
         va: "b",
         mot: "Au planning",
-        dit: `Sur sa feuille au planning, « Chantier fini », sa facture ouverte ou non. Touché : la feuille se ferme, ${jourSeul(dernier)} se libère, le chantier passe dans Terminés. Touché encore, tout revient.`,
+        dit: `Sur sa feuille au planning, « Chantier fini ». Touché : la feuille se ferme, ${dernier.jour} se libère, le chantier passe dans Terminés. Touché encore, tout revient.`,
         sous: ["b-avant", "b-fait", "b-portes", "b-termines", "b-facture"],
       },
     ],
@@ -81,7 +80,7 @@ await composer({
   surtitre: "Le bouton",
   sujets: SUJETS,
   etats,
-  donnees: { libere: `${capitale(jourCourt(dernier))} se libère au planning`, jour: capitale(jourSeul(dernier)) },
+  donnees: { libere: `${dernier.courtCapitale} se libère au planning`, jour: dernier.capitale },
   retouches: (etat, d) => {
     const un = (racine, sel) => {
       const e = racine.querySelector(sel);
@@ -150,6 +149,15 @@ await composer({
     // Sur sa facture : sous la date des travaux, dans le même cadre.
     for (const [nom, allume] of [["a", false], ["a-fait", true]]) {
       un(etat(nom), 'input[data-atlas="date-travaux-facture"]').closest("label").after(ligneFini(allume, "margin-top:14px;padding-top:12px"));
+    }
+    // Rouverte après le geste, sa feuille dit « La facture » : elle est ouverte,
+    // et la règle d'aujourd'hui ne connaît que la facture envoyée
+    // (`portesDuPlanning`), d'où « Créer la facture ».
+    for (const nom of ["a-portes", "b-portes"]) {
+      const porte = un(etat(nom), '[data-atlas="porte-facture"]');
+      const mots = [...porte.querySelectorAll("*"), porte].find((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim() === "Créer la facture"));
+      if (!mots) throw new Error(`« Créer la facture » absent de ${nom}`);
+      for (const n of mots.childNodes) if (n.nodeType === 3 && n.textContent.trim() === "Créer la facture") n.textContent = "La facture";
     }
     // Sur sa feuille au planning : sous ses portes, à leur pas.
     for (const [nom, allume] of [["b", false], ["b-portes", true]]) {

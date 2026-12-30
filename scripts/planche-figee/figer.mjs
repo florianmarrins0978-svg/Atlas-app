@@ -39,11 +39,7 @@ export async function ouvrir({ largeur = 390, hauteur = 844, densite = 1, args, 
   const nav = await lancer(args, env);
   const contexte = await nav.newContext({ viewport: { width: largeur, height: hauteur }, deviceScaleFactor: densite });
   const page = await contexte.newPage();
-  await page.goto(`${BASE}/login`);
-  await page.fill('input[name="email"]', "demo@atlas.local");
-  await page.fill('input[name="password"]', "demo1234");
-  await page.click('button[type="submit"]');
-  await page.waitForURL(`${BASE}/`, { timeout: 90000 });
+  await entrer(page, "demo@atlas.local", "demo1234");
   return { nav, contexte, page };
 }
 
@@ -54,8 +50,9 @@ export async function auRepos(page) {
 }
 
 /**
- * Connecté au compte neuf d'une planche, celui que son script vient de créer
- * (`ouvrir` entre sur le compte de démonstration).
+ * Connecté à un compte : celui de démonstration (`ouvrir`), ou le compte
+ * d'essai qu'une planche vient de créer, ses conditions acceptées en base
+ * (`enregistrerAcceptations`).
  */
 export async function entrer(page, email, motDePasse) {
   await page.goto(`${BASE}/login`, { waitUntil: "networkidle" });
@@ -66,26 +63,18 @@ export async function entrer(page, email, motDePasse) {
   await page.waitForLoadState("networkidle");
 }
 
-const CONDITIONS = /documents-legaux|bienvenue/;
-
 /**
- * Un écran d'un compte neuf : ses conditions acceptées au passage, puis le
- * repère `attendre` peint et l'écran au repos. Absent, l'écran se garde dans
- * `dossier` : il dit ce qui manquait. Vingt scripts de planche recopiaient
- * cette boucle (`git grep -l "documents-legaux|bienvenue" -- appli/scripts`) ;
- * une planche neuve l'appelle.
+ * Un écran : son repère `attendre` peint, puis l'écran au repos. Absent,
+ * l'écran se garde dans `dossier` : il dit ce qui manquait. Un compte que
+ * l'appli arrête encore à ses conditions se refuse ici : l'accueil le laisse
+ * entrer, l'écran suivant l'y renvoie (`garde-etapes-du-compte.ts`), et la
+ * planche figerait les conditions à la place de son écran.
  */
 export async function aller(page, adresse, attendre, dossier) {
   await page.goto(adresse, { waitUntil: "networkidle", timeout: 180000 });
-  for (let essai = 0; essai < 3 && CONDITIONS.test(page.url()); essai++) {
-    const cases = page.locator('input[type="checkbox"]');
-    for (let i = 0; i < (await cases.count()); i++) await cases.nth(i).check();
-    await Promise.all([
-      page.waitForResponse((r) => r.request().method() === "POST"),
-      page.getByRole("button", { name: /^accepter$|continuer|j'accepte|commencer/i }).click(),
-    ]);
-    await page.waitForLoadState("networkidle");
-    await page.goto(adresse, { waitUntil: "networkidle", timeout: 180000 });
+  const ou = new URL(page.url()).pathname;
+  if (ou.startsWith("/documents-legaux") || ou.startsWith("/bienvenue")) {
+    throw new Error(`${adresse} : l'appli demande encore les conditions du compte (${ou}) ; acceptez-les en base (enregistrerAcceptations)`);
   }
   try {
     await page.locator(attendre).first().waitFor({ timeout: 60000 });
