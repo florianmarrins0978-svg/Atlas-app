@@ -32,7 +32,7 @@ import {
 import { absencesEquipe, equipes } from "../db/schema";
 import { absentsParCreneau } from "../../lib/absences-equipe";
 import { effectifDe, patronSeCoche, RANG_DU_PATRON } from "../../lib/equipes";
-import { absenteCeCreneau, cocheRefusee } from "../../lib/equipe-absente";
+import { absenteCeCreneau, cocheRefusee, type ChantierPourAbsence } from "../../lib/equipe-absente";
 import {
   basculerCeJour,
   rangerEquipes,
@@ -462,26 +462,21 @@ export async function basculerEquipeDuChantier(
   jour?: JourIso
 ): Promise<EquipesDuChantier | null> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    // Le chantier doit exister DANS cette entreprise. Sans ce contrôle, la
-    // seule barrière serait la FK composite — qui protège, mais rendrait une
-    // erreur de base là où une ligne ignorée suffit.
-    const [le] = await tx
-      .select({
-        id: chantiers.id,
-        datePlanifiee: chantiers.datePlanifiee,
-        creneauDebut: chantiers.creneauDebut,
-        dureeDemiJournees: chantiers.dureeDemiJournees,
-      })
-      .from(chantiers)
-      .where(
-        and(
-          eq(chantiers.id, chantierId),
-          eq(chantiers.entrepriseId, ctx.entrepriseId),
-          isNull(chantiers.deletedAt)
-        )
-      )
-      .limit(1);
-    if (!le) return null;
+    // Le chantier doit exister DANS cette entreprise (la RLS le borne). Sans ce
+    // contrôle, la seule barrière serait la FK composite — qui protège, mais
+    // rendrait une erreur de base là où une ligne ignorée suffit.
+    const pose = await lireLaPose(tx, chantierId);
+    if (!pose) return null;
+    // **Ses demi-journées écrites, pour les deux règles plus bas** : la bascule
+    // d'un jour et le refus d'un absent jugent les jours où il est posé, ceux
+    // que l'écran montre, et pas le bloc recalculé (`equipe-absente.ts`).
+    const sesDemis = await lireLesCreneaux(tx, chantierId);
+    const le: ChantierPourAbsence = {
+      datePlanifiee: pose.jour,
+      creneauDebut: pose.moment,
+      dureeDemiJournees: pose.dureeDemiJournees,
+      creneaux: sesDemis,
+    };
 
     // ─── LE PATRON, RANG 0 (migration 0216) ─────────────────────────────
     // Sa coche ne vise aucun salarié : `equipeId` reste NULL. **Le rang 0 se
@@ -518,11 +513,8 @@ export async function basculerEquipeDuChantier(
       );
 
     // ─── SUR UN JOUR : la règle du 15 septembre ─────────────────────────
-    if (jour !== undefined && le.datePlanifiee) {
-      const creneaux = creneauxOccupes(
-        { jour: le.datePlanifiee, moment: le.creneauDebut, dureeDemiJournees: le.dureeDemiJournees },
-        await lireLesCreneaux(tx, chantierId)
-      );
+    if (jour !== undefined && pose.jour) {
+      const creneaux = creneauxOccupes(pose, sesDemis);
       const lignes: LigneEquipe<string | null>[] = siennes.map((l) => ({ jour: l.jour, demi, equipe: equipeId }));
       const bascule = basculerCeJour(lignes, creneaux, jour, demi, equipeId);
 
@@ -699,29 +691,9 @@ export async function poserDesMoities(
   decision?: DecisionDAccord
 ): Promise<{ refus: string } | { creneaux: Creneau[]; duree: number; travaux: TravauxAffiches | null }> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const [c] = await tx
-      .select({
-        jour: chantiers.datePlanifiee,
-        moment: chantiers.creneauDebut,
-        duree: chantiers.dureeDemiJournees,
-        dureePrevue: chantiers.dureePrevue,
-      })
-      .from(chantiers)
-      .where(
-        and(
-          eq(chantiers.id, chantierId),
-          eq(chantiers.entrepriseId, ctx.entrepriseId),
-          isNull(chantiers.deletedAt)
-        )
-      )
-      .limit(1);
+    const c = await lireLaPose(tx, chantierId);
     if (!c) return { refus: "Ce chantier n'existe plus." };
-    const pose = poserLesMoities(
-      { jour: c.jour, moment: c.moment, dureeDemiJournees: c.duree, dureePrevue: c.dureePrevue },
-      await lireLesCreneaux(tx, chantierId),
-      jour,
-      moities
-    );
+    const pose = poserLesMoities(c, await lireLesCreneaux(tx, chantierId), jour, moities);
     if ("refus" in pose) return pose;
     // **Sans travaux, la liste ne se relit pas** : la pose coûte ce qu'elle
     // coûtait, et la fiche garde ce qu'elle a déjà lu. « Sans travaux », c'est
@@ -734,7 +706,7 @@ export async function poserDesMoities(
       liste = { taches: ajout.taches, duDevis: ajout.duDevis };
     }
     await ecrireLesCreneaux(tx, ctx, chantierId, pose.creneaux, decision);
-    if (c.duree !== pose.duree) {
+    if (c.dureeDemiJournees !== pose.duree) {
       await tx
         .update(chantiers)
         .set({ dureeDemiJournees: pose.duree, updatedBy: ctx.utilisateurId, updatedAt: new Date() })
@@ -806,20 +778,15 @@ export async function deplacerChantier(
   demi: Moment
 ) {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const [courant] = await tx
-      .select({ jour: chantiers.datePlanifiee, moment: chantiers.creneauDebut })
-      .from(chantiers)
-      .where(
-        and(
-          eq(chantiers.id, chantierId),
-          eq(chantiers.entrepriseId, ctx.entrepriseId),
-          isNull(chantiers.deletedAt)
-        )
-      )
-      .limit(1);
+    const avant = await lireLaPose(tx, chantierId);
     // Déplacer ce qui n'est pas posé n'a pas de sens : il n'y a pas de jour où
     // le mettre. On rend `null` plutôt que d'inventer une date.
-    if (!courant?.jour) return null;
+    if (!avant?.jour) return null;
+    // **Le bloc glisse, et il garde SA taille.** On repose autant de
+    // demi-journées qu'il en occupait — pas autant qu'il en demande : un
+    // chantier dont une demi-journée attend une place ne doit pas la retrouver
+    // posée d'office parce qu'on a déplacé le reste.
+    const combien = creneauxOccupes(avant, await lireLesCreneaux(tx, chantierId)).length;
 
     const [row] = await tx
       .update(chantiers)
@@ -831,23 +798,7 @@ export async function deplacerChantier(
       .where(and(eq(chantiers.id, chantierId), eq(chantiers.entrepriseId, ctx.entrepriseId)))
       .returning();
 
-    // **Le bloc glisse, et il garde SA taille.** On repose autant de
-    // demi-journées qu'il en occupait — pas autant qu'il en demande : un
-    // chantier dont une demi-journée attend une place ne doit pas la retrouver
-    // posée d'office parce qu'on a déplacé le reste.
-    const pose = await lireLaPose(tx, chantierId);
-    if (pose?.jour) {
-      const combien = creneauxOccupes(
-        { ...pose, moment: courant.moment },
-        await lireLesCreneaux(tx, chantierId)
-      ).length;
-      await ecrireLesCreneaux(
-        tx,
-        ctx,
-        chantierId,
-        creneauxDuChantier({ jour: pose.jour, moment: demi }, combien)
-      );
-    }
+    await ecrireLesCreneaux(tx, ctx, chantierId, creneauxDuChantier({ jour: avant.jour, moment: demi }, combien));
     return row ?? null;
   });
 }

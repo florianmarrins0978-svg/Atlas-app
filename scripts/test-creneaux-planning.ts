@@ -277,6 +277,20 @@ async function main() {
     if (!second.succes) assert.equal(second.motif, "date_indisponible");
   });
 
+  // **Un chantier supprimé n'est posé nulle part** (`lireLaPose`) : ce qu'il
+  // occupait ne se relit plus, et son jour redevient proposable à un autre.
+  await test("supprimé, un chantier posé n'occupe plus rien, et son jour se propose à nouveau", async () => {
+    const ctx = await contexte(`supprime-${Date.now()}@t.test`);
+    const a = await chantierPretAEnvoyer(ctx, "Taille de haie", "1 jour");
+    await chantiersRepo.planifierChantier(ctx, a.chantierId, dans(9), { demi: "matin" });
+    assert.ok((await chantiersRepo.creneauxDunChantier(ctx, a.chantierId)).length > 0, "le décor n'est pas posé");
+    const b = await chantierPretAEnvoyer(ctx, "Abattage", "1 jour");
+    assert.ok(!(await preparerEnvoi(ctx, b.chantierId, MARDI)).joursLibres.includes(dans(9)), "le jour pris se propose déjà");
+    await chantiersRepo.supprimerChantier(ctx, a.chantierId);
+    assert.deepEqual(await chantiersRepo.creneauxDunChantier(ctx, a.chantierId), [], "le chantier supprimé occupe encore");
+    assert.ok((await preparerEnvoi(ctx, b.chantierId, MARDI)).joursLibres.includes(dans(9)), "le jour du supprimé reste pris");
+  });
+
   console.log(`\n${reussis} test(s) réussi(s), ${echoues} échoué(s).`);
   await pool.end();
   if (echoues > 0) process.exit(1);

@@ -16,6 +16,7 @@ import { and, asc, eq, gte, inArray, isNull, isNotNull, lte, sql } from "drizzle
 import { withEntreprise } from "../db/with-entreprise";
 import { absencesEquipe, chantiers, equipes, equipesDuChantier } from "../db/schema";
 import { joursPresentsSurLeChantier } from "../../lib/equipe-absente";
+import { creneauxParChantier } from "./occupation-chantiers";
 import { gesteDuJour, type MomentDuJour } from "../../lib/absences-equipe";
 import type { Ctx } from "./context";
 import type { JourIso } from "@/lib/disponibilites";
@@ -503,6 +504,9 @@ async function reconcilierLesChantiers(
         isNotNull(chantiers.datePlanifiee)
       )
     );
+  // Ses demi-journées écrites : un congé tombé entre deux morceaux d'un chantier
+  // ne le touche pas (`equipe-absente.ts`).
+  const demis = await creneauxParChantier(tx, ctx.entrepriseId);
 
   // ─── CE QUI A CHANGÉ AVEC SON CHOIX C, LE 8 SEPTEMBRE 2026 ────────────
   // **On ne retire QUE si la personne ne vient plus AUCUN jour.**
@@ -545,7 +549,7 @@ async function reconcilierLesChantiers(
   const touches = new Map<string, string>();
   for (const c of poses) {
     if (touches.has(c.id)) continue;
-    if (joursPresentsSurLeChantier(cible.rang, c, siennes).length === 0) {
+    if (joursPresentsSurLeChantier(cible.rang, { ...c, creneaux: demis.get(c.id) ?? null }, siennes).length === 0) {
       touches.set(c.id, c.nom);
     }
   }

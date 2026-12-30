@@ -6,6 +6,8 @@ Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont so
 
 Sa demande : *« Lance la batterie et / Vérifie qu'il n'y a pas de doublon pas de rustine tout soit corriger à la racine […] »* ; le détail : `docs/lot-batterie-commune-29-decembre.md`.
 
+Le 30 décembre 2026, le rapport tardif de la 9 y est fusionné, revu (quatorze points) et corrigé ; les deux doublons qu'elle remettait à plus tard (la pose d'un chantier, le jour décalé) sont fondus.
+
 | Qui | Quoi |
 |---|---|
 | à lui | le haut des deux pages légales dans l'appli installée sur son iPhone (Réglages, puis « Conditions d'utilisation » et « Politique de confidentialité ») : la marge sous l'encoche (`env(safe-area-inset-top)`) n'est pas vérifiable ici, Safari n'est pas dans ce conteneur |

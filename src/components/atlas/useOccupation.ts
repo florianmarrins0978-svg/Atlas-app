@@ -5,11 +5,8 @@ import { absentsParCreneau, type AbsenceEquipe } from "@/lib/absences-equipe";
 import { effectifDe, nomDeLaCoche, salariesAffiches, type PatronAuPlanning } from "@/lib/equipes";
 import { equipesDuJour } from "@/lib/equipes-par-jour";
 import { occupationDemi, type Demi } from "@/lib/planning-jour";
-import {
-  cleCreneau,
-  creneauxPoses,
-  type JourIso,
-} from "@/lib/disponibilites";
+import { creneauxOccupes } from "@/lib/creneaux-chantier";
+import { cleCreneau, type JourIso } from "@/lib/disponibilites";
 import type { ChantierPlanning } from "@/app/planning/types-du-planning";
 
 /**
@@ -67,16 +64,13 @@ export function useOccupation({
   const parCreneau = useMemo(() => {
     const m = new Map<string, ChantierPlanning[]>();
     for (const c of chantiers) {
-      if (!c.datePlanifiee) continue;
       // **Ses créneaux s'il en a, son bloc sinon** — la même règle qu'au
-      // serveur, et elle vit dans `creneauxPoses` : le planning et l'écran
+      // serveur, et elle vit dans `creneauxOccupes` : le planning et l'écran
       // d'envoi doivent répondre la même chose à « ce jour est-il pris ».
-      const creneaux = creneauxPoses({
-        jour: c.datePlanifiee,
-        moment: c.creneauDebut === "apres_midi" ? "apres_midi" : "matin",
-        dureeDemiJournees: c.dureeDemiJournees ?? null,
-        creneaux: c.creneaux ?? null,
-      });
+      const creneaux = creneauxOccupes(
+        { jour: c.datePlanifiee, moment: c.creneauDebut, dureeDemiJournees: c.dureeDemiJournees },
+        c.creneaux
+      );
       for (const x of creneaux) {
         const cle = cleCreneau(x);
         const siens = m.get(cle);

@@ -1,6 +1,6 @@
 import { and, eq, isNotNull, isNull } from "drizzle-orm";
 import { chantiers, creneauxChantier, equipesDuChantier, factures } from "../db/schema";
-import { creneauxOccupes, dateDesTravauxQuiSuit, resumeDesCreneaux, type ChantierPose } from "../../lib/creneaux-chantier";
+import { creneauxOccupes, dateDesTravauxQuiSuit, resumeDesCreneaux, type ChantierAPoser } from "../../lib/creneaux-chantier";
 import { reporterEquipes, type LigneEquipe } from "../../lib/equipes-par-jour";
 import type { Creneau } from "../../lib/disponibilites";
 import type { withEntreprise } from "../db/with-entreprise";
@@ -26,18 +26,21 @@ export async function lireLesCreneaux(tx: DbOrTx, chantierId: string): Promise<C
 }
 
 /**
- * La pose d'un chantier, ses trois colonnes ; `null` s'il n'existe pas ou
- * plus. **Un chantier supprimé n'est posé nulle part** : aucune porte ne le
- * fait revenir (`deleted_at` ne se remet jamais à vide). La seule lecture de la
- * pose d'UN chantier : la facture, l'envoi du devis, l'écrivain et les gestes
- * du planning la recopiaient, et les deux premiers lisaient encore le supprimé.
+ * La pose d'un chantier, ses trois colonnes et la durée dictée qui en tient
+ * lieu tant qu'aucune n'est réservée ; `null` s'il n'existe pas ou plus.
+ * **Un chantier supprimé n'est posé nulle part** : aucune porte ne le fait
+ * revenir (`deleted_at` ne se remet jamais à vide). La seule lecture de la pose
+ * d'UN chantier : la facture, l'envoi du devis, l'écrivain, les équipes et les
+ * gestes du planning (poser une moitié, déplacer) la recopiaient, et les deux
+ * premiers lisaient encore le supprimé.
  */
-export async function lireLaPose(tx: DbOrTx, chantierId: string): Promise<ChantierPose | null> {
+export async function lireLaPose(tx: DbOrTx, chantierId: string): Promise<ChantierAPoser | null> {
   const [pose] = await tx
     .select({
       jour: chantiers.datePlanifiee,
       moment: chantiers.creneauDebut,
       dureeDemiJournees: chantiers.dureeDemiJournees,
+      dureePrevue: chantiers.dureePrevue,
     })
     .from(chantiers)
     .where(and(eq(chantiers.id, chantierId), isNull(chantiers.deletedAt)))

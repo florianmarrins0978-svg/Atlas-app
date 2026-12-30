@@ -8,6 +8,7 @@ import { devisEnSousTraitance, joursOuLeChantierEstPose } from "./envois-devis";
 import { ajouterDesTravauxALaMain } from "./devis";
 import type { Ctx } from "./context";
 import type { TravauxAffiches } from "../../lib/taches-du-devis";
+import type { Moment } from "../../lib/disponibilites";
 
 /**
  * ═══════════════════════════════════════════════════════════════════════════
@@ -47,7 +48,7 @@ export type ManiereDeSigner =
 /** Ce que le chantier porte après le geste, pour que l'écran repeigne juste. */
 type PoseEcrite = {
   datePlanifiee: string | null;
-  creneauDebut: string | null;
+  creneauDebut: Moment | null;
   dureeDemiJournees: number | null;
 };
 

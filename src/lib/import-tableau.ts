@@ -1,4 +1,6 @@
 import { nomRapproche, rapprocherClient, type ClientExistant } from "./rapprochement-client";
+import { jourDecale } from "./jour";
+import { JOUR_ZERO_D_EXCEL } from "./xlsx";
 
 /**
  * IMPORTER UN TABLEAU DE DEVIS ET FACTURES : les règles, sans base ni réseau.
@@ -389,12 +391,12 @@ export function reglagesDesDecisions(
 
 // ─── Lire une case ──────────────────────────────────────────────────────────
 
-/** Une date d'Excel est un nombre de jours depuis le 30 décembre 1899. */
+/** Une date d'Excel est un nombre de jours depuis son jour zéro (`xlsx.ts`, qui l'écrit). */
 function jourExcel(brut: string): string | null {
   if (!/^\d{5}(\.\d+)?$/.test(brut)) return null;
   const n = Math.floor(Number(brut));
   if (n < 20_000 || n > 80_000) return null;
-  return new Date(Date.UTC(1899, 11, 30) + n * 86_400_000).toISOString().slice(0, 10);
+  return jourDecale(JOUR_ZERO_D_EXCEL, n);
 }
 
 function jourValide(a: number, m: number, j: number): string | null {

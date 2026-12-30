@@ -12,7 +12,7 @@
 // sans elle, là où sont les pièges — une date écrite à l'envers, un an de
 // travers, une échéance qui précède la facture.
 
-import { lePlusTot } from "./jour";
+import { jourDecale, joursEntre, lePlusTot } from "./jour";
 
 /** Au-delà d'un an, c'est une faute de frappe (2027 tapé 2072), pas une échéance. */
 export const ECHEANCE_MAX_JOURS = 365;
@@ -52,7 +52,7 @@ export function validerEcheance(
   if (saisie < emission) {
     return { ok: false, raison: "L'échéance ne peut pas précéder la date de la facture." };
   }
-  if (saisie > emission + maxJours * 86_400_000) {
+  if (joursEntre(dateEmissionIso, saisieIso) > maxJours) {
     return {
       ok: false,
       raison:
@@ -113,7 +113,7 @@ export function datesDeLaFactureQuiPart(
   }
   return {
     dateEmission: jourDeLEnvoi,
-    dateEcheance: new Date(echeance + (envoi - brouillon)).toISOString().slice(0, 10),
+    dateEcheance: jourDecale(avant.dateEcheance, joursEntre(avant.dateEmission, jourDeLEnvoi)),
     dateTravaux,
   };
 }

@@ -1,4 +1,5 @@
-import { creneauxDuChantier, type Creneau, type JourIso } from "@/lib/disponibilites";
+import { creneauxOccupes } from "@/lib/creneaux-chantier";
+import type { Creneau, JourIso, Moment } from "@/lib/disponibilites";
 
 /**
  * ─── ON NE COCHE PAS QUELQU'UN QUI N'EST PAS LÀ ─────────────────────────────
@@ -67,27 +68,29 @@ export type AbsenceDUneEquipe = {
 /** Le chantier concerné, réduit à ce dont cette règle a besoin. */
 export type ChantierPourAbsence = {
   datePlanifiee: JourIso | null;
-  /**
-   * **Une chaîne libre, et c'est délibéré.** La base rend un `string` ; exiger
-   * ici un `Moment` obligerait chaque appelant à convertir, donc à écrire deux
-   * fois la même conversion — et c'est toujours la seconde qui se trompe. Tout
-   * ce qui n'est pas « apres_midi » vaut matin, comme partout ailleurs.
-   */
-  creneauDebut: string | null;
+  creneauDebut: Moment | null;
   dureeDemiJournees: number | null;
+  /**
+   * **Ses demi-journées écrites, exigées et non facultatives** : un chantier
+   * posé lundi et jeudi ne traverse pas mardi. Sans elles, la pastille et le
+   * refus jugeaient le bloc recalculé (lundi, mardi), donc d'autres jours que
+   * ceux où il est posé. Vide ou `null` : le bloc, celui d'avant la 0085.
+   */
+  creneaux: readonly Creneau[] | null;
 };
 
-/** La durée par défaut, quand le chantier n'en porte pas — une journée. */
-const DUREE_PAR_DEFAUT = 2;
-
-/** Les jours qu'un chantier traverse. Vide s'il n'est pas encore posé. */
+/**
+ * Les jours où le chantier est posé. Vide s'il ne l'est pas. **La règle de
+ * l'occupation, et pas une à elle** (`creneauxOccupes`) : la pastille, le refus
+ * de cocher et le congé qui retire une coche lisent les jours que le planning
+ * montre.
+ */
 export function joursDuChantier(c: ChantierPourAbsence): JourIso[] {
-  if (!c.datePlanifiee) return [];
-  const creneaux: Creneau[] = creneauxDuChantier(
-    { jour: c.datePlanifiee, moment: c.creneauDebut === "apres_midi" ? "apres_midi" : "matin" },
-    c.dureeDemiJournees ?? DUREE_PAR_DEFAUT
+  const creneaux = creneauxOccupes(
+    { jour: c.datePlanifiee, moment: c.creneauDebut, dureeDemiJournees: c.dureeDemiJournees },
+    c.creneaux
   );
-  return [...new Set(creneaux.map((x) => x.jour))];
+  return [...new Set(creneaux.map((x) => x.jour))].sort();
 }
 
 /**

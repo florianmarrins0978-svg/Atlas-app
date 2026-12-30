@@ -95,7 +95,7 @@ import { travauxDeLaSaisie, type TravauxAffiches } from "@/lib/taches-du-devis";
  */
 export type EtatPose = {
   datePlanifiee: string | null;
-  creneauDebut: string | null;
+  creneauDebut: Moment | null;
   dureeDemiJournees: number | null;
   /**
    * OÙ il est posé, demi-journée par demi-journée — **et sans ce champ, poser

@@ -1,4 +1,4 @@
-import type { JourIso } from "@/lib/disponibilites";
+import type { JourIso, Moment } from "@/lib/disponibilites";
 import type { AbsenceEquipe } from "@/lib/absences-equipe";
 import type { Demi } from "@/lib/planning-jour";
 import type { FeuilleDuChantier } from "@/server/repositories/devis";
@@ -40,7 +40,7 @@ export type ChantierPlanning = {
   clientNom: string | null;
   devisEnvoyeAt: Date | string | null;
   datePlanifiee: string | null;
-  creneauDebut: string | null;
+  creneauDebut: Moment | null;
   dureeDemiJournees: number | null;
   /**
    * LES DEMI-JOURNÉES OÙ IL EST POSÉ, quand il ne tient plus en un bloc

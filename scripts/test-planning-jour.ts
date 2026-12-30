@@ -15,9 +15,9 @@
 //   · « Journée » qui raccourcirait, en silence, un chantier de trois jours.
 
 import assert from "node:assert/strict";
+import { departDuChantier } from "../src/lib/disponibilites";
 import {
   blocsDeLaJournee,
-  departDuChantier,
   estUnDemiValide,
   ditLeCompteDemi,
   ditLeCompteDuJour,
@@ -143,16 +143,17 @@ essai("un chantier se lit matin, après-midi, journée — ou en jours", () => {
 // avec le mot : un départ n'a que deux valeurs, celles que la base porte depuis
 // la migration 0019.
 essai("un chantier est décrit par son départ, quelle que soit sa durée", () => {
-  assert.equal(departDuChantier({ creneauDebut: "matin" }), "matin");
-  assert.equal(departDuChantier({ creneauDebut: "apres_midi" }), "apres_midi");
+  assert.equal(departDuChantier("matin"), "matin");
+  assert.equal(departDuChantier("apres_midi"), "apres_midi");
 });
 
 // **Un chantier posé avant la migration 0019 n'a pas de créneau** : il se lit
 // comme partant du matin, jamais comme une valeur absente qui laisserait
 // l'interrupteur sans position tenue.
 essai("sans créneau écrit, le chantier part du matin", () => {
-  assert.equal(departDuChantier({ creneauDebut: null }), "matin");
-  assert.equal(departDuChantier({ creneauDebut: "n'importe quoi" }), "matin");
+  // Une autre valeur n'entre pas en base (le CHECK de la migration 0019) ni
+  // dans le type de la colonne (`schema.ts`).
+  assert.equal(departDuChantier(null), "matin");
 });
 
 // **Et l'assistant ne peut plus dire « journee ».** Le mot valait une étendue :

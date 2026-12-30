@@ -451,25 +451,6 @@ export function ditLeQuand(moment: Demi, duree: number): string {
 }
 
 /**
- * D'OÙ PART CE CHANTIER — la seule question que « Déplacer » pose encore.
- *
- * **Sa décision du 10 septembre 2026 :** *« il faut garder le bouton déplacer ;
- * quand on clique dessus on arrive sur ce bouton matin - aprem, on clique sur
- * l'un ou l'autre et le bouton disparaît »*. Un interrupteur à deux positions,
- * et rien d'autre.
- *
- * **Ce que cela retire, et qui était un vrai piège :** le troisième mot,
- * « Journée », ne décrivait pas un départ mais une ÉTENDUE. Le choisir
- * réécrivait `dureeDemiJournees` — « Matin » sur un chantier d'une journée le
- * ramenait donc à une demi-journée, en silence, et l'après-midi redevenait
- * vendable. La durée vient du devis (§308) ; « Déplacer » n'y touche plus, et
- * la traduction qui existait pour rattraper ce mélange a disparu avec lui.
- */
-export function departDuChantier(c: { creneauDebut: string | null }): Demi {
-  return c.creneauDebut === "apres_midi" ? "apres_midi" : "matin";
-}
-
-/**
  * CE QUI RESTE D'ÉQUIPES SUR UN JOUR QU'IL S'APPRÊTE À PROPOSER.
  *
  * ───────────────────────────────────────────────────────────────────────────

@@ -15,7 +15,7 @@ import {
 import { chiffrer, dechiffrer } from "../agenda/secret-au-repos";
 import { destinationAutorisee } from "../../lib/destination-caldav";
 import { agendasExternes, chantiers, clients } from "../db/schema";
-import { creneauxDuChantier, type Moment } from "@/lib/disponibilites";
+import { creneauxDuChantier, departDuChantier, type Moment } from "@/lib/disponibilites";
 import {
   executeurDeSession,
   messageDePanne,
@@ -472,9 +472,7 @@ async function chantiersPlanifies(
       adresse: l.adresse,
       clientNom: l.clientNom,
       jour: l.jour,
-      // Un chantier planifié avant l'existence des créneaux n'a pas de moment :
-      // il occupe la journée, donc il commence le matin.
-      moment: l.moment === "apres_midi" ? "apres_midi" : "matin",
+      moment: departDuChantier(l.moment),
       duree: Math.max(1, l.duree ?? 2),
     }));
 }

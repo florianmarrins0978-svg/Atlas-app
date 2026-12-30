@@ -12,7 +12,7 @@ import { lireBasePourMoteur } from "../src/server/repositories/fiches-phyto";
 import { withEntreprise } from "../src/server/db/with-entreprise";
 import { chantiers } from "../src/server/db/schema";
 import { getOutil } from "../src/server/ai/tools/registre";
-import { jourIso } from "../src/lib/jour";
+import { jourDecale, jourIso } from "../src/lib/jour";
 
 /**
  * L'ASSISTANT LIT L'ÉQUIPE, LES RAPPELS ET LES DIAGNOSTICS — de son entreprise.
@@ -53,7 +53,7 @@ async function monterEntreprise(nom: string): Promise<Ctx> {
 }
 
 function decaler(jours: number): string {
-  return jourIso(new Date(Date.now() + jours * 86_400_000));
+  return jourDecale(jourIso(new Date()), jours);
 }
 
 async function chargerFixtures() {

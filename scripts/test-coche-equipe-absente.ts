@@ -32,6 +32,8 @@ import {
   planifierChantier,
   deplanifierChantier,
   basculerEquipeDuChantier,
+  deplacerCeQueLeJourPorteEnBase,
+  mettreAJourDureeEquipe,
 } from "../src/server/repositories/chantiers";
 import {
   noterAbsenceEquipe,
@@ -56,29 +58,15 @@ const JOUR = "2027-03-15";
 const LENDEMAIN = "2027-03-16";
 
 /**
- * Étaler un chantier sur deux jours, en base.
- *
- * **Aucune fonction de dépôt ne pose cette durée-là** : `planifierChantier` ne
- * connaît que matin, après-midi et journée (`departEtDuree`), et
- * `mettreAJourDureeEquipe` ne touche que la durée ANNONCÉE, pas les
- * demi-journées occupées. Une première version passait quand même
- * `dureeDemiJournees` à cette dernière : Drizzle l'écrivait — le nom de colonne
- * existe — et le contrôle passait, mais par un chemin que TypeScript refuse.
- * Un contrôle vert par un canal qui ne compile pas ne prouve rien de durable.
+ * Poser un chantier sur deux jours, par les portes de l'appli : sa durée dictée
+ * (« 2 jours »), puis la pose, qui en réserve le bloc et l'écrit demi-journée
+ * par demi-journée. La version d'avant passait la durée en SQL après la pose :
+ * les demi-journées écrites gardaient un seul jour, un état qu'aucun geste ne
+ * produit, et que les absences lisent depuis qu'elles suivent les morceaux.
  */
-async function etalerSurDeuxJours(entrepriseId: string, chantierId: string) {
-  const c = await pool.connect();
-  try {
-    await c.query("BEGIN");
-    await c.query(`SELECT set_config('app.entreprise_id', $1, true)`, [entrepriseId]);
-    await c.query(
-      `UPDATE chantiers SET duree_demi_journees = 4, creneau_debut = 'matin' WHERE id = $1`,
-      [chantierId]
-    );
-    await c.query("COMMIT");
-  } finally {
-    c.release();
-  }
+async function poserSurDeuxJours(ctx: { utilisateurId: string; entrepriseId: string }, chantierId: string) {
+  await mettreAJourDureeEquipe(ctx, chantierId, { dureePrevue: "2 jours" });
+  await planifierChantier(ctx, chantierId, JOUR, { demi: "matin" });
 }
 
 async function monter() {
@@ -160,8 +148,7 @@ async function main() {
      */
     const ctx = await monter();
     const chantier = await creerChantier(ctx, { nom: "Deux jours" });
-    await planifierChantier(ctx, chantier.id, JOUR, { demi: "matin" });
-    await etalerSurDeuxJours(ctx.entrepriseId, chantier.id);
+    await poserSurDeuxJours(ctx, chantier.id);
     // Absent le SECOND jour seulement : le premier reste à faire.
     await noterAbsenceEquipe(ctx, {
       rang: 1,
@@ -180,8 +167,7 @@ async function main() {
     // avec un nom qui n'y sera jamais.
     const ctx = await monter();
     const chantier = await creerChantier(ctx, { nom: "Deux jours couverts" });
-    await planifierChantier(ctx, chantier.id, JOUR, { demi: "matin" });
-    await etalerSurDeuxJours(ctx.entrepriseId, chantier.id);
+    await poserSurDeuxJours(ctx, chantier.id);
     await noterAbsenceEquipe(ctx, {
       rang: 1, premierJour: JOUR, dernierJour: LENDEMAIN, motif: null,
     });
@@ -317,8 +303,7 @@ async function main() {
     // les jours restants sur la pastille.
     const ctx = await monter();
     const chantier = await creerChantier(ctx, { nom: "Deux jours, un congé" });
-    await planifierChantier(ctx, chantier.id, JOUR, { demi: "matin" });
-    await etalerSurDeuxJours(ctx.entrepriseId, chantier.id);
+    await poserSurDeuxJours(ctx, chantier.id);
     await basculerEquipeDuChantier(ctx, chantier.id, "matin", 1);
 
     const posee = await noterAbsenceEquipe(ctx, {
@@ -336,8 +321,7 @@ async function main() {
     // que celui qu'on pose laisserait la coche sur un chantier vide.
     const ctx = await monter();
     const chantier = await creerChantier(ctx, { nom: "Couvert en deux fois" });
-    await planifierChantier(ctx, chantier.id, JOUR, { demi: "matin" });
-    await etalerSurDeuxJours(ctx.entrepriseId, chantier.id);
+    await poserSurDeuxJours(ctx, chantier.id);
     await basculerEquipeDuChantier(ctx, chantier.id, "matin", 1);
 
     await noterAbsenceEquipe(ctx, { rang: 1, premierJour: JOUR, dernierJour: JOUR, motif: null });
@@ -357,6 +341,46 @@ async function main() {
     await planifierChantier(ctx, chantier.id, JOUR, { demi: "matin" });
     const etat = await basculerEquipeDuChantier(ctx, chantier.id, "apres_midi", 1);
     assert.deepEqual(etat?.apres_midi, [1], "une règle qui déborde sur le cas normal");
+  });
+
+  // **Un chantier posé en morceaux se juge sur ses jours** : posé le lundi 15
+  // pour deux jours, son mardi déplacé au jeudi 18. Le bloc recalculé (le 15,
+  // le 16) n'est pas là où il est posé (le 15, le 18).
+  const enDeuxFois = async () => {
+    const ctx = await monter();
+    const c = await creerChantier(ctx, { nom: "Haie en deux fois" });
+    await mettreAJourDureeEquipe(ctx, c.id, { dureePrevue: "2 jours" });
+    await planifierChantier(ctx, c.id, JOUR, { demi: "matin" });
+    const d = await deplacerCeQueLeJourPorteEnBase(ctx, c.id, LENDEMAIN, { jour: "2027-03-18", moment: "journee" });
+    assert.ok(!("refus" in d), JSON.stringify(d));
+    assert.deepEqual([...new Set(d.creneaux.map((x) => x.jour))], [JOUR, "2027-03-18"], "le décor n'est pas morcelé");
+    return { ctx, c };
+  };
+
+  await essai("posé le 15 et le 18, en congé le 15 et le 18 : il ne se coche pas, même là le 16", async () => {
+    const { ctx, c } = await enDeuxFois();
+    await noterAbsenceEquipe(ctx, { rang: 1, premierJour: JOUR, dernierJour: JOUR, motif: null });
+    await noterAbsenceEquipe(ctx, { rang: 1, premierJour: "2027-03-18", dernierJour: "2027-03-18", motif: null });
+    const etat = await basculerEquipeDuChantier(ctx, c.id, "matin", 1);
+    assert.ok(etat, "le chantier n'a pas été trouvé : rien n'est mesuré");
+    assert.deepEqual(etat.matin, [], "coché un jour où le chantier n'est pas posé");
+  });
+
+  await essai("posé le 15 et le 18, en congé le 15 et le 16 : il se coche, il vient le 18", async () => {
+    const { ctx, c } = await enDeuxFois();
+    await noterAbsenceEquipe(ctx, { rang: 1, premierJour: JOUR, dernierJour: LENDEMAIN, motif: null });
+    const etat = await basculerEquipeDuChantier(ctx, c.id, "matin", 1);
+    assert.deepEqual(etat?.matin, [1], "refusé alors qu'il vient le 18");
+  });
+
+  await essai("coché sur le 15 et le 18 : un congé le 16 ne le retire pas ; un congé le 15 et le 18, si", async () => {
+    const { ctx, c } = await enDeuxFois();
+    await basculerEquipeDuChantier(ctx, c.id, "matin", 1);
+    const le16 = await noterAbsenceEquipe(ctx, { rang: 1, premierJour: LENDEMAIN, dernierJour: LENDEMAIN, motif: null });
+    assert.deepEqual(le16?.chantiersLiberes, [], "retiré pour un jour où le chantier n'est pas posé");
+    await noterAbsenceEquipe(ctx, { rang: 1, premierJour: JOUR, dernierJour: JOUR, motif: null });
+    const le18 = await noterAbsenceEquipe(ctx, { rang: 1, premierJour: "2027-03-18", dernierJour: "2027-03-18", motif: null });
+    assert.deepEqual(le18?.chantiersLiberes.map((x) => x.id), [c.id], "gardé alors qu'il ne vient plus aucun jour");
   });
 
   console.log(`\n${echecs === 0 ? "✅" : "❌"} Cocher un absent — ${echecs} échec(s).`);

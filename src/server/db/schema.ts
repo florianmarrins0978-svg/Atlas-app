@@ -1280,8 +1280,9 @@ export const chantiers = pgTable(
     // Le moment où l'intervention commence, et sa durée réservée en
     // demi-journées. NULL sur tout chantier planifié avant la migration 0019 :
     // il est alors lu comme « journée entière à partir du matin », c'est-à-dire
-    // exactement ce qu'il était. Voir src/server/disponibilites.ts.
-    creneauDebut: text("creneau_debut"),
+    // exactement ce qu'il était (`departDuChantier`, src/lib/disponibilites.ts).
+    // Le CHECK de la migration 0019 n'y laisse que les deux moments.
+    creneauDebut: text("creneau_debut").$type<Moment>(),
     dureeDemiJournees: integer("duree_demi_journees"),
     // Le texte dicté (« 2 jours »), distinct de la durée réservée ci-dessus :
     // faire dépendre le planning d'une chaîne de caractères serait le rendre

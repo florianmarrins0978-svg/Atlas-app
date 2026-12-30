@@ -1,5 +1,5 @@
 import { enCapitale } from "./capitale";
-import { duJourAuJour } from "./jour";
+import { duJourAuJour, lendemain } from "./jour";
 import { feriesDeLAnnee } from "./jours-feries";
 import { PLAFOND_CENTIMES } from "./franchise-plafond";
 import { MOTIFS_RECUS } from "./pour-mon-comptable";
@@ -312,10 +312,10 @@ export function resteMoisParMois(
   if (reste <= 0) return [];
   const annee = anneeDe(aujourdHui);
   const mois = moisDe(aujourdHui);
-  const lendemain = depuisUtc(enUtc(aujourdHui) + UN_JOUR);
+  const demain = lendemain(aujourdHui);
   const liste: (MoisRestant & { poids: number })[] = [];
   for (let m = mois; m < 12; m++) {
-    const debut = m === mois ? lendemain : premierDuMois(annee, m);
+    const debut = m === mois ? demain : premierDuMois(annee, m);
     const jours = joursOuvres(debut, dernierDuMois(annee, m), alsaceMoselle);
     if (jours === 0) continue;
     const joursDuMois = joursOuvres(premierDuMois(annee, m), dernierDuMois(annee, m), alsaceMoselle);

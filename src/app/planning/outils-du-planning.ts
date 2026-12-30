@@ -1,4 +1,5 @@
-import { creneauxPoses, dureeConnue, libelleDuree, type Creneau } from "@/lib/disponibilites";
+import { creneauxOccupes } from "@/lib/creneaux-chantier";
+import { dureeConnue, libelleDuree } from "@/lib/disponibilites";
 import type { ChantierPlanning } from "./types-du-planning";
 
 /**
@@ -11,18 +12,15 @@ import type { ChantierPlanning } from "./types-du-planning";
  * pour occupé par un chantier qui n'y est pas, et l'écran d'envoi le retirait
  * des dates proposées au client.
  *
- * `creneauxPoses` est la seule réponse à « quelles demi-journées prend-il »
- * (`src/lib/disponibilites.ts`) : le repli sur le bloc y vit déjà, pour les
+ * `creneauxOccupes` est la seule réponse à « quelles demi-journées prend-il »
+ * (`src/lib/creneaux-chantier.ts`) : le repli sur le bloc y vit déjà, pour les
  * chantiers d'avant la migration 0085 qui n'ont pas de créneaux écrits.
  */
 export function creneauxDe(c: ChantierPlanning) {
-  if (!c.datePlanifiee) return [];
-  return creneauxPoses({
-    jour: c.datePlanifiee,
-    moment: c.creneauDebut === "apres_midi" ? "apres_midi" : "matin",
-    dureeDemiJournees: c.dureeDemiJournees,
-    creneaux: c.creneaux as Creneau[] | undefined,
-  });
+  return creneauxOccupes(
+    { jour: c.datePlanifiee, moment: c.creneauDebut, dureeDemiJournees: c.dureeDemiJournees },
+    c.creneaux
+  );
 }
 
 export function ditCeQuIlOccupe(c: ChantierPlanning): string {

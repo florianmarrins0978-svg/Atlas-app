@@ -544,5 +544,5 @@ export function dansDelaiRetractation(iso: string, aujourdHui: string): boolean 
   // partir du lendemain de l'accord (L221-19) : accepté le 3, il s'achève le
   // 17 au soir. Le `<` d'avant laissait le 17 hors du délai, donc sans la case
   // (`scripts/test-retractation.ts`).
-  return cible - base <= DELAI_RETRACTATION_JOURS * 86400_000;
+  return joursEntre(aujourdHui, iso) <= DELAI_RETRACTATION_JOURS;
 }

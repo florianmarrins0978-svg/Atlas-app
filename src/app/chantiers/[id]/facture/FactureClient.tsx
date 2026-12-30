@@ -57,7 +57,7 @@ import { regimeDeCeQuiEstFacture } from "@/lib/exigibilite-tva";
 import ChoixEnMots from "@/components/atlas/reglages/ChoixEnMots";
 import { peutPreparerLaPiece } from "@/lib/preparation-devis";
 import { echeanceMaxJours, lignesChorus, referenceChorusLue } from "@/lib/facture-publique";
-import { jourIso } from "@/lib/jour";
+import { jourDecale } from "@/lib/jour";
 import { libelleReduction, lignesParBloc, tauxLisible, totauxAvecReduction } from "@/lib/reduction-devis";
 import { TexteMisEnForme } from "@/components/atlas/TexteMisEnForme";
 import type { EtatDeReprise } from "@/lib/facture-face-au-devis";
@@ -764,9 +764,7 @@ export default function FactureClient({
 
   // La borne haute du sélecteur : un an après la facture (au-delà, c'est
   // l'année mal tapée). La borne basse est la date de la facture elle-même.
-  const maxEcheance = jourIso(
-    new Date(Date.parse(`${initialFacture.dateEmission}T00:00:00Z`) + echeanceMaxJours(clientPublic) * 86_400_000)
-  );
+  const maxEcheance = jourDecale(initialFacture.dateEmission, echeanceMaxJours(clientPublic));
 
   const sansDevis = initialFacture.devisId === null;
   const lignesAffichees = lignesDeLEcran(initialFacture.lignes, initialFacture.tauxTva);

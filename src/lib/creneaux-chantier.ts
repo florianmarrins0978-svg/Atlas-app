@@ -10,8 +10,7 @@ import {
 } from "./disponibilites";
 import { enCapitale } from "./capitale";
 import { estFini, type JalonsDeFin } from "./chantier-etat";
-import { lendemain } from "./jour";
-import { lePlusTot } from "./jour";
+import { lendemain, lePlusTot } from "./jour";
 
 /**
  * ═══════════════════════════════════════════════════════════════════════════
@@ -41,7 +40,7 @@ import { lePlusTot } from "./jour";
 /** Le chantier tel que la base le rend — ses trois colonnes d'origine. */
 export type ChantierPose = {
   jour: JourIso | null;
-  moment: Moment | string | null;
+  moment: Moment | null;
   dureeDemiJournees: number | null;
 };
 
@@ -62,15 +61,14 @@ export function cleDuCreneau(c: Creneau): string {
  * patron a signalé le 22 août 2026 (« je peux proposer le 24 alors qu'un client
  * a validé le 24 »).
  */
-export function creneauxOccupes(chantier: ChantierPose, poses: readonly Creneau[]): Creneau[] {
-  if (!chantier.jour) return poses.length > 0 ? [...poses] : [];
-  const moment: Moment = chantier.moment === "apres_midi" ? "apres_midi" : "matin";
+export function creneauxOccupes(chantier: ChantierPose, poses: readonly Creneau[] | null): Creneau[] {
+  if (!chantier.jour) return poses ? [...poses] : [];
   // **La règle du repli vit dans `creneauxPoses`**, et une seule fois : c'est
   // elle que l'occupation emploie de son côté, et deux façons de répondre à
   // « quelles demi-journées prend-il » finiraient par se contredire.
   return creneauxPoses({
     jour: chantier.jour,
-    moment,
+    moment: chantier.moment,
     dureeDemiJournees: chantier.dureeDemiJournees,
     creneaux: poses,
   });
@@ -86,7 +84,7 @@ export function creneauxOccupes(chantier: ChantierPose, poses: readonly Creneau[
  * lit sur ses demi-journées, posées ou, sans elles, son bloc d'origine ; la
  * date des travaux d'une facture le lit aussi (`dateDesTravauxProposee`).
  */
-export function dernierJourDuChantier(chantier: ChantierPose, poses: readonly Creneau[]): JourIso | null {
+export function dernierJourDuChantier(chantier: ChantierPose, poses: readonly Creneau[] | null): JourIso | null {
   return dernierJourDe(creneauxOccupes(chantier, poses));
 }
 

@@ -45,7 +45,8 @@
  * jour se reçoit déjà compté là, `jourIso`). Hors saison, rien ne paraît : une
  * goutte en juillet dirait « à hiverner » sur un réseau qui arrose.
  */
-import { creneauxPoses, type Creneau, type JourIso } from "./disponibilites";
+import { creneauxOccupes } from "./creneaux-chantier";
+import { departDuChantier, type Creneau, type JourIso, type Moment } from "./disponibilites";
 import type { QuandPoser } from "./planning-jour";
 import { jourLisibleCourt, estWeekEndIso } from "./mois";
 import { jourEtMois } from "./jour";
@@ -187,9 +188,9 @@ export type HivernagePose = { chantierId: string; jour: JourIso; moment: QuandPo
  * Le moment d'un chantier posé, lu de son départ et de sa durée — les deux
  * colonnes que `poserUnClientAction` écrit.
  */
-export function momentDuChantierPose(creneauDebut: string | null, dureeDemiJournees: number | null): QuandPoser {
+export function momentDuChantierPose(creneauDebut: Moment | null, dureeDemiJournees: number | null): QuandPoser {
   if ((dureeDemiJournees ?? 1) >= 2) return "journee";
-  return creneauDebut === "apres_midi" ? "apres_midi" : "matin";
+  return departDuChantier(creneauDebut);
 }
 
 /**
@@ -411,7 +412,7 @@ export type ChantierDuPlanningLu = {
   nom: string;
   clientNom: string | null;
   datePlanifiee: string | null;
-  creneauDebut: string | null;
+  creneauDebut: Moment | null;
   dureeDemiJournees: number | null;
   creneaux?: readonly Creneau[] | null;
 };
@@ -432,13 +433,10 @@ export function cePlanningPorte(
 ): Record<string, string[]> {
   const porte: Record<string, string[]> = {};
   for (const c of lignes) {
-    if (!c.datePlanifiee) continue;
-    const places = creneauxPoses({
-      jour: c.datePlanifiee,
-      moment: c.creneauDebut === "apres_midi" ? "apres_midi" : "matin",
-      dureeDemiJournees: c.dureeDemiJournees,
-      creneaux: c.creneaux,
-    });
+    const places = creneauxOccupes(
+      { jour: c.datePlanifiee, moment: c.creneauDebut, dureeDemiJournees: c.dureeDemiJournees },
+      c.creneaux ?? null
+    );
     for (const p of places) {
       if (p.jour < debut || p.jour > fin) continue;
       const cle = `${p.jour}:${p.moment}`;

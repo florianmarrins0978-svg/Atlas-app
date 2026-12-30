@@ -93,14 +93,14 @@ cas("commencé, un chantier de quatre jours reste au planning jusqu'à son derni
   // est-ce qu'à partir du premier jour, il passe dans terminé ou pas ? » Il y
   // passait le lendemain de son premier jour : la règle ne lisait que lui.
   // Du mardi 4 au vendredi 7 août ; le jeudi 6, il est en cours.
-  const quatreJours = { datePlanifiee: "2026-08-04", creneauDebut: "matin", dureeDemiJournees: 8, creneaux: null };
+  const quatreJours = { datePlanifiee: "2026-08-04", creneauDebut: "matin" as const, dureeDemiJournees: 8, creneaux: null };
   assert.equal(ongletDepuisJalons(quatreJours, AUJ), "planning");
   assert.equal(ongletDuChantier({ ...quatreJours, statut: "planifie" }, AUJ), "planning");
   assert.equal(ongletDepuisJalons(quatreJours, "2026-08-07"), "planning", "son dernier jour n'est pas fini");
   assert.equal(ongletDepuisJalons(quatreJours, "2026-08-08"), "termines");
   // Le samedi et le dimanche sautés (`creneauxDuChantier`) : commencé le
   // vendredi 7 sur deux jours, il finit le lundi 10.
-  const surLeWeekEnd = { datePlanifiee: "2026-08-07", creneauDebut: "matin", dureeDemiJournees: 4, creneaux: null };
+  const surLeWeekEnd = { datePlanifiee: "2026-08-07", creneauDebut: "matin" as const, dureeDemiJournees: 4, creneaux: null };
   assert.equal(ongletDepuisJalons(surLeWeekEnd, "2026-08-08"), "planning");
   assert.equal(ongletDepuisJalons(surLeWeekEnd, "2026-08-11"), "termines");
 });
@@ -108,7 +108,7 @@ cas("commencé, un chantier de quatre jours reste au planning jusqu'à son derni
 cas("morcelé, il se range par sa dernière demi-journée posée, pas par son bloc", () => {
   const morcele = {
     datePlanifiee: "2026-08-03",
-    creneauDebut: "matin",
+    creneauDebut: "matin" as const,
     dureeDemiJournees: 2,
     creneaux: [{ jour: "2026-08-03", moment: "matin" as const }, { jour: "2026-08-10", moment: "apres_midi" as const }],
   };

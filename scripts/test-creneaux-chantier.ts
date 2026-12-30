@@ -48,7 +48,7 @@ const c = (jour: string, moment: "matin" | "apres_midi"): Creneau =>
 // ─── LE REPLI, ET C'EST LUI QUI PROTÈGE LE PLANNING ────────────────────────
 
 essai("sans aucune ligne, le chantier vaut son bloc d'un seul tenant", () => {
-  const pose = { jour: "2026-09-11", moment: "apres_midi", dureeDemiJournees: 4 };
+  const pose = { jour: "2026-09-11", moment: "apres_midi" as const, dureeDemiJournees: 4 };
   assert.deepEqual(
     creneauxOccupes(pose, []).map((x) => `${x.jour} ${x.moment}`),
     [
@@ -62,7 +62,7 @@ essai("sans aucune ligne, le chantier vaut son bloc d'un seul tenant", () => {
 });
 
 essai("une durée absente vaut la journée, jamais rien", () => {
-  const pose = { jour: "2026-09-14", moment: "matin", dureeDemiJournees: null };
+  const pose = { jour: "2026-09-14", moment: "matin" as const, dureeDemiJournees: null };
   assert.equal(creneauxOccupes(pose, []).length, 2);
 });
 
@@ -71,7 +71,7 @@ essai("un chantier sans jour n'occupe rien", () => {
 });
 
 essai("dès qu'il y a des lignes, ce sont ELLES qui font foi", () => {
-  const pose = { jour: "2026-09-11", moment: "apres_midi", dureeDemiJournees: 4 };
+  const pose = { jour: "2026-09-11", moment: "apres_midi" as const, dureeDemiJournees: 4 };
   const lignes = [c("2026-09-14", "matin"), c("2026-09-22", "apres_midi")];
   assert.deepEqual(creneauxOccupes(pose, lignes), lignes, "le bloc d'origine reprend la main");
 });
@@ -79,7 +79,7 @@ essai("dès qu'il y a des lignes, ce sont ELLES qui font foi", () => {
 // ─── CE QUI ATTEND UNE PLACE ───────────────────────────────────────────────
 
 essai("ce qui manque est la différence entre le demandé et le posé", () => {
-  const pose = { jour: "2026-09-11", moment: "matin", dureeDemiJournees: 4 };
+  const pose = { jour: "2026-09-11", moment: "matin" as const, dureeDemiJournees: 4 };
   assert.equal(demiJourneesAPoser(pose, [c("2026-09-11", "matin")]), 3);
   assert.equal(demiJourneesAPoser(pose, []), 0, "un bloc entier n'attend rien");
 });
@@ -87,14 +87,14 @@ essai("ce qui manque est la différence entre le demandé et le posé", () => {
 essai("fini, il n'attend plus aucune demi-journée", () => {
   // La batterie commune du 28 décembre 2026 : déclaré terminé avant ses
   // dernières demi-journées, il les réclamait encore dans « Sans date ».
-  const pose = { jour: "2026-09-11", moment: "matin", dureeDemiJournees: 4 };
+  const pose = { jour: "2026-09-11", moment: "matin" as const, dureeDemiJournees: 4 };
   assert.equal(demiJourneesAPoser({ ...pose, termineAt: "2026-09-11T18:00:00Z" }, [c("2026-09-11", "matin")]), 0);
   assert.equal(demiJourneesAPoser({ ...pose, factureEnvoyeeAt: "2026-09-12T08:00:00Z" }, [c("2026-09-11", "matin")]), 0);
   assert.equal(demiJourneesAPoser({ ...pose, termineAt: null, factureEnvoyeeAt: null }, [c("2026-09-11", "matin")]), 3);
 });
 
 essai("posé plus longtemps que demandé n'attend pas « moins un »", () => {
-  const pose = { jour: "2026-09-11", moment: "matin", dureeDemiJournees: 2 };
+  const pose = { jour: "2026-09-11", moment: "matin" as const, dureeDemiJournees: 2 };
   const lignes = [c("2026-09-11", "matin"), c("2026-09-11", "apres_midi"), c("2026-09-14", "matin")];
   assert.equal(demiJourneesAPoser(pose, lignes), 0);
 });
@@ -102,7 +102,7 @@ essai("posé plus longtemps que demandé n'attend pas « moins un »", () => {
 // ─── LIBÉRER, PUIS REPOSER — son geste ─────────────────────────────────────
 
 essai("reposer un morceau l'ajoute à sa place dans le temps", () => {
-  const pose = { jour: "2026-09-14", moment: "matin", dureeDemiJournees: 3 };
+  const pose = { jour: "2026-09-14", moment: "matin" as const, dureeDemiJournees: 3 };
   const lignes = [c("2026-09-14", "matin"), c("2026-09-14", "apres_midi")];
   const r = poserLesMoities(pose, lignes, "2026-09-11", ["apres_midi"]);
   assert.ok("creneaux" in r, "le morceau n'a pas pu se reposer");
@@ -114,7 +114,7 @@ essai("reposer un morceau l'ajoute à sa place dans le temps", () => {
 });
 
 essai("reposer deux fois la même demi-journée n'occupe pas deux places", () => {
-  const pose = { jour: "2026-09-14", moment: "matin", dureeDemiJournees: 2 };
+  const pose = { jour: "2026-09-14", moment: "matin" as const, dureeDemiJournees: 2 };
   const r = poserLesMoities(pose, [c("2026-09-14", "matin")], "2026-09-14", ["matin"]);
   assert.ok("refus" in r, "la même demi-journée a été posée deux fois");
   assert.match(r.refus, /déjà posé/i);
@@ -181,7 +181,7 @@ essai("posé le 15, puis le 23, puis le 9 : n'importe quel jour, à la suite ou 
   const haie = { ...SANS_DATE, dureeDemiJournees: 6 };
   const premier = poserLesMoities(haie, [], "2026-12-15", ["matin", "apres_midi"]);
   assert.ok("creneaux" in premier);
-  const apres15 = { jour: "2026-12-15", moment: "matin", dureeDemiJournees: 6 };
+  const apres15 = { jour: "2026-12-15", moment: "matin" as const, dureeDemiJournees: 6 };
   assert.deepEqual(moitiesDOffice(apres15, premier.creneaux, "2026-12-23", []), ["matin", "apres_midi"]);
   assert.equal(ditLeResteAPoser(apres15, premier.creneaux, "2026-12-23", ["matin", "apres_midi"]), "Une journée reste à poser.");
   const second = poserLesMoities(apres15, premier.creneaux, "2026-12-23", ["matin", "apres_midi"]);
@@ -194,11 +194,11 @@ essai("posé le 15, puis le 23, puis le 9 : n'importe quel jour, à la suite ou 
     ["2026-12-09", "2026-12-09", "2026-12-15", "2026-12-15", "2026-12-23", "2026-12-23"],
     "les trois jours, rangés dans le temps"
   );
-  assert.equal(demiJourneesAPoser({ jour: "2026-12-09", moment: "matin", dureeDemiJournees: 6 }, troisieme.creneaux), 0);
+  assert.equal(demiJourneesAPoser({ jour: "2026-12-09", moment: "matin" as const, dureeDemiJournees: 6 }, troisieme.creneaux), 0);
 });
 
 essai("un jour déjà posé se refuse, et la moitié restante seule se coche", () => {
-  const haie = { jour: "2026-12-15", moment: "matin", dureeDemiJournees: 6 };
+  const haie = { jour: "2026-12-15", moment: "matin" as const, dureeDemiJournees: 6 };
   const poses = [c("2026-12-15", "matin"), c("2026-12-15", "apres_midi")];
   assert.deepEqual(moitiesDOffice(haie, poses, "2026-12-15", []), [], "le jour posé ne se recoche pas");
   const r = poserLesMoities(haie, poses, "2026-12-15", ["matin", "apres_midi"]);
@@ -208,7 +208,7 @@ essai("un jour déjà posé se refuse, et la moitié restante seule se coche", (
 });
 
 essai("cocher plus que ce qui reste se refuse, en disant ce qui reste", () => {
-  const faucher = { jour: "2026-12-09", moment: "matin", dureeDemiJournees: 2 };
+  const faucher = { jour: "2026-12-09", moment: "matin" as const, dureeDemiJournees: 2 };
   const poses = [c("2026-12-09", "matin")];
   assert.deepEqual(moitiesDOffice(faucher, poses, "2026-12-10", []), ["matin"], "une moitié reste : une case");
   const r = poserLesMoities(faucher, poses, "2026-12-10", ["matin", "apres_midi"]);
@@ -239,7 +239,7 @@ essai("le résumé rend le PREMIER créneau, dans l'ordre du temps", () => {
     c("2026-09-11", "apres_midi"),
     c("2026-09-11", "matin"),
   ]);
-  assert.deepEqual(r, { jour: "2026-09-11", moment: "matin", nombre: 3 });
+  assert.deepEqual(r, { jour: "2026-09-11", moment: "matin" as const, nombre: 3 });
 });
 
 essai("plus aucun créneau : le chantier n'est plus posé", () => {
@@ -252,7 +252,7 @@ essai("plus aucun créneau : le chantier n'est plus posé", () => {
 // jours corrigé sur un seul jour ne doit pas se replier ailleurs.
 
 essai("seule la demi-journée du jour choisi part — les autres jours ne bougent pas", () => {
-  const pose = { jour: "2026-09-28", moment: "matin", dureeDemiJournees: 4 };
+  const pose = { jour: "2026-09-28", moment: "matin" as const, dureeDemiJournees: 4 };
   const lignes = [
     c("2026-09-28", "matin"),
     c("2026-09-29", "matin"),
@@ -261,7 +261,7 @@ essai("seule la demi-journée du jour choisi part — les autres jours ne bougen
   ];
   const r = deplacerCeQueLeJourPorte(pose, lignes, "2026-09-30", {
     jour: "2026-10-06",
-    moment: "apres_midi",
+    moment: "apres_midi" as const,
   });
   assert.ok("creneaux" in r, "refusé alors que le geste est légitime");
   assert.deepEqual(
@@ -276,7 +276,7 @@ essai("seule la demi-journée du jour choisi part — les autres jours ne bougen
 });
 
 essai("une journée entière part d'un bloc, et arrive entière", () => {
-  const pose = { jour: "2026-09-30", moment: "matin", dureeDemiJournees: 2 };
+  const pose = { jour: "2026-09-30", moment: "matin" as const, dureeDemiJournees: 2 };
   const r = deplacerCeQueLeJourPorte(pose, [], "2026-09-30", {
     jour: "2026-10-06",
     moment: "journee",
@@ -291,7 +291,7 @@ essai("une journée entière part d'un bloc, et arrive entière", () => {
 // **Le chantier ne GRANDIT pas** : une demi-journée posée sur une journée
 // entière occuperait une place que le devis ne vend pas.
 essai("une demi-journée ne devient pas une journée", () => {
-  const pose = { jour: "2026-09-30", moment: "apres_midi", dureeDemiJournees: 1 };
+  const pose = { jour: "2026-09-30", moment: "apres_midi" as const, dureeDemiJournees: 1 };
   const r = deplacerCeQueLeJourPorte(pose, [], "2026-09-30", {
     jour: "2026-10-06",
     moment: "journee",
@@ -305,10 +305,10 @@ essai("une demi-journée ne devient pas une journée", () => {
 // un geste qu'il fait pour de bon. Le mot désigne la MOITIÉ, aux deux bouts :
 // elle part, l'autre reste sur place.
 essai("d'une journée entière, le matin seul peut partir — l'après-midi reste", () => {
-  const pose = { jour: "2026-09-30", moment: "matin", dureeDemiJournees: 2 };
+  const pose = { jour: "2026-09-30", moment: "matin" as const, dureeDemiJournees: 2 };
   const r = deplacerCeQueLeJourPorte(pose, [], "2026-09-30", {
     jour: "2026-10-06",
-    moment: "matin",
+    moment: "matin" as const,
   });
   assert.ok("creneaux" in r, "le matin seul a été refusé");
   assert.deepEqual(
@@ -318,10 +318,10 @@ essai("d'une journée entière, le matin seul peut partir — l'après-midi rest
 });
 
 essai("et l'après-midi seul aussi — le matin reste où il est", () => {
-  const pose = { jour: "2026-09-30", moment: "matin", dureeDemiJournees: 2 };
+  const pose = { jour: "2026-09-30", moment: "matin" as const, dureeDemiJournees: 2 };
   const r = deplacerCeQueLeJourPorte(pose, [], "2026-09-30", {
     jour: "2026-10-06",
-    moment: "apres_midi",
+    moment: "apres_midi" as const,
   });
   assert.ok("creneaux" in r);
   assert.deepEqual(
@@ -334,17 +334,17 @@ essai("et l'après-midi seul aussi — le matin reste où il est", () => {
 // l'emmène au matin du jour d'accueil — sinon elle ne pourrait jamais changer
 // de moment.
 essai("une demi-journée posée l'après-midi peut arriver le matin", () => {
-  const pose = { jour: "2026-09-30", moment: "apres_midi", dureeDemiJournees: 1 };
+  const pose = { jour: "2026-09-30", moment: "apres_midi" as const, dureeDemiJournees: 1 };
   const r = deplacerCeQueLeJourPorte(pose, [], "2026-09-30", {
     jour: "2026-10-06",
-    moment: "matin",
+    moment: "matin" as const,
   });
   assert.ok("creneaux" in r);
   assert.deepEqual(r.creneaux.map((x) => `${x.jour} ${x.moment}`), ["2026-10-06 matin"]);
 });
 
 essai("un jour où le chantier n'est pas n'a rien à déplacer", () => {
-  const pose = { jour: "2026-09-30", moment: "matin", dureeDemiJournees: 2 };
+  const pose = { jour: "2026-09-30", moment: "matin" as const, dureeDemiJournees: 2 };
   const r = deplacerCeQueLeJourPorte(pose, [], "2026-10-15", {
     jour: "2026-10-06",
     moment: "journee",
@@ -355,7 +355,7 @@ essai("un jour où le chantier n'est pas n'a rien à déplacer", () => {
 // **Le cas qui rétrécit sans rien dire** : la place d'accueil est déjà la
 // sienne, deux demi-journées partent et une seule arrive.
 essai("arriver sur une demi-journée qu'il occupe déjà est refusé", () => {
-  const pose = { jour: "2026-09-28", moment: "matin", dureeDemiJournees: 3 };
+  const pose = { jour: "2026-09-28", moment: "matin" as const, dureeDemiJournees: 3 };
   const lignes = [
     c("2026-09-28", "matin"),
     c("2026-09-30", "apres_midi"),
@@ -363,7 +363,7 @@ essai("arriver sur une demi-journée qu'il occupe déjà est refusé", () => {
   ];
   const r = deplacerCeQueLeJourPorte(pose, lignes, "2026-09-30", {
     jour: "2026-10-06",
-    moment: "apres_midi",
+    moment: "apres_midi" as const,
   });
   assert.ok("refus" in r, "la demi-journée s'est écrasée sur elle-même");
 });
@@ -371,7 +371,7 @@ essai("arriver sur une demi-journée qu'il occupe déjà est refusé", () => {
 // **Le repli vaut ici comme ailleurs** : un chantier sans aucune ligne vaut
 // encore le bloc que ses trois colonnes décrivent.
 essai("un chantier sans ligne se déplace quand même, par son repli", () => {
-  const pose = { jour: "2026-09-30", moment: "apres_midi", dureeDemiJournees: 1 };
+  const pose = { jour: "2026-09-30", moment: "apres_midi" as const, dureeDemiJournees: 1 };
   assert.deepEqual(
     ceQueLeJourPorte(pose, [], "2026-09-30").map((x) => x.moment),
     ["apres_midi"]

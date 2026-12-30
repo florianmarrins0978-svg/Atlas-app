@@ -11,6 +11,13 @@ import { pool } from "../src/server/db/client";
 import * as entreprisesRepo from "../src/server/repositories/entreprises";
 import * as absencesRepo from "../src/server/repositories/absences-equipe";
 import * as joursRepo from "../src/server/repositories/jours-travailles";
+import {
+  basculerEquipeDuChantier,
+  creerChantier,
+  deplacerCeQueLeJourPorteEnBase,
+  mettreAJourDureeEquipe,
+  planifierChantier,
+} from "../src/server/repositories/chantiers";
 import { exporterEntreprise } from "../src/server/repositories/export-entreprise";
 import { MODELES } from "../src/lib/zones-deplacement";
 import { nettoyerBase } from "./_test-db";
@@ -113,6 +120,27 @@ async function main() {
     assert.ok(lu.salaries[0].zones, "les zones doivent se compter");
     assert.equal(lu.salaries[0].zones?.parZone[0], 20);
     assert.equal((await joursRepo.moisDesSalaries(B, MOIS)).reglage, null, "le réglage de A a fui chez B");
+  });
+
+  // **Un chantier posé en morceaux compte ses jours, pas son bloc.** Posé le
+  // mardi 10 pour deux jours, son mercredi déplacé au vendredi 13 : le salarié
+  // y est le 10 et le 13. Le siège n'est pas situé, un jour de chantier n'a donc
+  // pas de zone : ce sont ces jours-là que la liste « sans zone » nomme.
+  await test("Posé le 10 et le 13 (déplacé du 11), le salarié coché y compte le 10 et le 13, pas le 11", async () => {
+    const c = await creerChantier(A, { nom: "Haie en deux fois" });
+    await mettreAJourDureeEquipe(A, c.id, { dureePrevue: "2 jours" });
+    await planifierChantier(A, c.id, "2026-11-10", { demi: "matin" });
+    const deplace = await deplacerCeQueLeJourPorteEnBase(A, c.id, "2026-11-11", { jour: "2026-11-13", moment: "journee" });
+    assert.ok(!("refus" in deplace), JSON.stringify(deplace));
+    assert.deepEqual([...new Set(deplace.creneaux.map((x) => x.jour))], ["2026-11-10", "2026-11-13"], "le décor n'est pas morcelé");
+    await basculerEquipeDuChantier(A, c.id, "matin", 1);
+    await basculerEquipeDuChantier(A, c.id, "apres_midi", 1);
+    const s = await salarie(A, 1);
+    assert.deepEqual(
+      s.zones?.sansZone.map((p) => p.jour),
+      ["2026-11-10", "2026-11-13"],
+      "les jours au chantier ne sont pas ceux où il est posé"
+    );
   });
 
   await test("Inscrite le mercredi 18 novembre, l'entreprise ne compte que du 18 au 30 : neuf jours", async () => {

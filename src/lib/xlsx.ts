@@ -1,4 +1,5 @@
 import { ecrireArchiveZip } from "./archive-zip";
+import { joursEntre } from "./jour";
 
 /**
  * Écrire un classeur Excel (`.xlsx`) : des feuilles de cellules, rien d'autre.
@@ -50,10 +51,11 @@ export function colonne(i: number): string {
   return s;
 }
 
-/** Le numéro de série d'Excel pour un jour : les jours écoulés depuis le 30 décembre 1899. */
+/** Le jour zéro d'Excel : une date y est le nombre de jours écoulés depuis. L'import la relit (`import-tableau.ts`). */
+export const JOUR_ZERO_D_EXCEL = "1899-12-30";
+
 function serieExcel(iso: string): number {
-  const [a, m, j] = iso.split("-").map(Number);
-  return Math.round((Date.UTC(a!, m! - 1, j!) - Date.UTC(1899, 11, 30)) / 86_400_000);
+  return joursEntre(JOUR_ZERO_D_EXCEL, iso);
 }
 
 // Les styles : 0 ordinaire, 1 titre en gras, 2 nombre, 3 date, 4 nombre en gras, 5 texte en gras.

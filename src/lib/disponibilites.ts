@@ -407,6 +407,19 @@ export type ChantierPlanifie = {
 };
 
 /**
+ * D'OÙ PART CE CHANTIER. **Un chantier posé avant la migration 0019 n'a pas de
+ * créneau** : il se lit comme partant du matin, ce qu'il était, jamais comme
+ * une valeur absente qui laisserait l'interrupteur de « Déplacer » sans
+ * position tenue. Un départ n'a que ces deux valeurs : sa décision du
+ * 10 septembre 2026 a retiré « Journée » de « Déplacer », qui décrivait une
+ * étendue et réécrivait la durée en silence (§308). Écrite une fois : le
+ * planning, l'hivernage, l'occupation et les absences la reprenaient chacun.
+ */
+export function departDuChantier(creneauDebut: Moment | null): Moment {
+  return creneauDebut ?? "matin";
+}
+
+/**
  * OÙ CE CHANTIER EST POSÉ — ses créneaux s'il en a, son bloc sinon.
  *
  * **Écrite ici, et une seule fois.** Trois chemins comptent l'occupation —
@@ -423,7 +436,7 @@ export function creneauxPoses(p: {
 }): Creneau[] {
   if (p.creneaux && p.creneaux.length > 0) return [...p.creneaux];
   return creneauxDuChantier(
-    { jour: p.jour, moment: p.moment ?? "matin" },
+    { jour: p.jour, moment: departDuChantier(p.moment) },
     p.dureeDemiJournees ?? DUREE_PAR_DEFAUT_DEMI_JOURNEES
   );
 }
@@ -989,7 +1002,7 @@ export function libelleOccupation(
   // il est traité comme une journée entière à partir du matin, exactement le
   // comportement qu'il avait. C'est la même hypothèse que `compterOccupation`,
   // et elle doit le rester.
-  const depart: Creneau = { jour, moment: moment === "apres_midi" ? "apres_midi" : "matin" };
+  const depart: Creneau = { jour, moment: departDuChantier(moment) };
   const duree = Math.max(1, Math.trunc(dureeDemiJournees ?? DUREE_PAR_DEFAUT_DEMI_JOURNEES));
   const creneaux = creneauxDuChantier(depart, duree);
 

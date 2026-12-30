@@ -8,7 +8,8 @@ import * as devisRepo from "../src/server/repositories/devis";
 import * as clientsRepo from "../src/server/repositories/clients";
 import * as prixRepo from "../src/server/repositories/lignes-prix";
 import { creerEnvoi, lireParJeton, genererJeton } from "../src/server/repositories/envois-devis";
-import { fenetreProposition, versJourIso, ajouterJours } from "../src/lib/disponibilites";
+import { fenetreProposition } from "../src/lib/disponibilites";
+import { veille } from "../src/lib/jour";
 import { jourDuPatron } from "./_jour-e2e";
 import { ADRESSE } from "./_adresse";
 import { cocherLaDemandeExpresse } from "./_demande-expresse-e2e";
@@ -157,18 +158,18 @@ async function main() {
     // maintenant ce que le client peut TOUCHER, ce qui est la vraie question :
     // un champ correctement borné laissait quand même choisir un jour pris.
     const f = fenetreProposition(maintenant);
-    const veille = versJourIso(ajouterJours(new Date(f.debut + "T12:00:00Z"), -1));
+    const laVeille = veille(f.debut);
 
     assert.strictEqual(
       await page.locator(`[data-jour="${f.debut}"]:not([disabled])`).count(),
       1,
       `Le premier jour de la fenêtre (${f.debut}) ne se choisit pas.`
     );
-    const avant = page.locator(`[data-jour="${veille}"]`);
+    const avant = page.locator(`[data-jour="${laVeille}"]`);
     if ((await avant.count()) > 0) {
       assert.ok(
         await avant.first().isDisabled(),
-        `La veille de la fenêtre (${veille}) se choisit : le client peut proposer trop tôt.`
+        `La veille de la fenêtre (${laVeille}) se choisit : le client peut proposer trop tôt.`
       );
     }
     await page.close();

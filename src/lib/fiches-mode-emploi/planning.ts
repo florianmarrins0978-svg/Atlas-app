@@ -479,7 +479,7 @@ export const FICHES_PLANNING: FicheModeEmploi[] = [
     reserve:
       "Autant d'acomptes qu'il en faut, sans dépasser le dernier devis envoyé. " +
       "« Créer la facture » les reprend cochés, chacun à son jour et son moyen. " +
-      "Un acompte qui a sa facture d'acompte ne se corrige ni ne se retire plus.",
+      "Un acompte qui a sa facture d'acompte ne se retire plus, et son montant, son jour et son moyen ne changent plus.",
     source: "src/app/planning/AcomptesDuChantier.tsx",
     preuves: ['data-atlas="porte-acomptes"', "Les acomptes", "Noter un acompte", "Retirer cet acompte", "<TuilesDuMoyen", "La faire"],
     ailleurs: [

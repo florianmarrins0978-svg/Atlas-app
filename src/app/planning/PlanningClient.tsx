@@ -128,9 +128,7 @@ import type { TravauxAffiches } from "@/lib/taches-du-devis";
 const enDate = (iso: JourIso) => new Date(`${iso}T12:00:00Z`);
 
 function lundiDe(iso: JourIso): JourIso {
-  const d = enDate(iso);
-  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
-  return d.toISOString().slice(0, 10);
+  return jourDecale(iso, -((enDate(iso).getUTCDay() + 6) % 7));
 }
 
 /**

@@ -120,14 +120,10 @@ dire(
 // patron (`jourDuPatron`), jamais de `ajouterJours(maintenant, n)`.
 {
   const COUPES_D_UN_JOUR: Record<string, number> = {
-    "src/app/planning/PlanningClient.tsx": 1,
-    "src/lib/accord-avant-le-delai.ts": 1,
     "src/lib/dates-du-mois.ts": 1,
     "src/lib/disponibilites.ts": 1,
-    "src/lib/echeance-facture.ts": 1,
     "src/lib/exercice.ts": 1,
     "src/lib/fec-import.ts": 1,
-    "src/lib/import-tableau.ts": 1,
     // `estUnJourValide` : un jour posé à minuit UTC, relu tel quel ;
     // `jourDecale` : un jour posé à midi UTC, décalé sur le calendrier. Le
     // 30 décembre 2026, dix-sept décalages écrits à la main dans `src` sont
@@ -137,7 +133,6 @@ dire(
     "src/lib/jour.ts": 2,
     "src/lib/jours-travailles.ts": 3,
     "src/lib/mon-annee.ts": 1,
-    "src/lib/urssaf/branchement.ts": 1,
     "src/server/ai/tools/rechercher-tickets.ts": 1,
     "src/server/periode-tva.ts": 1,
     "src/server/retention.ts": 1,
@@ -155,7 +150,6 @@ dire(
     "scripts/test-avoir-et-non-payee-e2e.ts": 1,
     "scripts/test-changement-de-formule.ts": 6,
     "scripts/test-conservation.ts": 1,
-    "scripts/test-dossiers-comptables-db.ts": 1,
     "scripts/test-echeance-facture.ts": 1,
     "scripts/test-equipes-par-jour-e2e.ts": 1,
     "scripts/test-fermeture-compte-db.ts": 2,
@@ -167,7 +161,6 @@ dire(
     "scripts/test-periode-tva.ts": 1,
     "scripts/test-planning-e2e.ts": 3,
     "scripts/test-planning-memoire-e2e.ts": 1,
-    "scripts/test-rappel-vehicule-vu-e2e.ts": 1,
     "scripts/test-rappels-db.ts": 1,
     "scripts/test-rappels.ts": 2,
     "scripts/test-reste-equipes-e2e.ts": 2,

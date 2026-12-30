@@ -2,7 +2,7 @@ import Decimal from "decimal.js";
 import { avecCivilite, estUnePersonne, type CiviliteChoisie } from "../civilite";
 import { dureeLisible } from "../heures-d-intervention";
 import { enEuros } from "../euros";
-import { jourDeLettre, jourEtMois } from "../jour";
+import { jourDecale, jourDeLettre, jourEtMois } from "../jour";
 import { pourcentValide, tauxDeLaLigne, totauxAvecReduction, ttcAuTaux } from "../reduction-devis";
 import { caseRetenue, creditDImpot, laCaseExiste, type SituationDeLaCase } from "../services-a-la-personne";
 import {
@@ -151,11 +151,6 @@ export const JOURS_POUR_ACCEPTER = 7;
 /** Les 48 heures du client pour valider ou contester une demande (`TODO.md`, fiche de l'Urssaf). */
 export const JOURS_POUR_VALIDER = 2;
 
-function jourPlus(jour: string, n: number): string {
-  const [a, m, j] = jour.split("-").map(Number);
-  return new Date(Date.UTC(a, m - 1, j + n)).toISOString().slice(0, 10);
-}
-
 export type CeQueLaFicheDit =
   | { etat: "pas-inscrit" }
   | { etat: "en-attente"; ecritLe: string; jusquAu: string; delaiPasse: boolean }
@@ -168,7 +163,7 @@ export function ceQueLaFicheDit(
 ): CeQueLaFicheDit {
   if (!inscription) return { etat: "pas-inscrit" };
   if (inscription.etat === "inscrit") return { etat: "inscrit", depuis: inscription.etatLe };
-  const jusquAu = jourPlus(inscription.demandeeLe, JOURS_POUR_ACCEPTER);
+  const jusquAu = jourDecale(inscription.demandeeLe, JOURS_POUR_ACCEPTER);
   return { etat: "en-attente", ecritLe: inscription.demandeeLe, jusquAu, delaiPasse: aujourdHui > jusquAu };
 }
 
@@ -673,7 +668,7 @@ export function suiviDeLaDemande(p: {
     case "en-attente-du-client":
       return [
         envoyee,
-        { ton: "ambre", icone: "horloge-sable", titre: `${qui} la valide`, sous: `Il a jusqu'au ${jourEtMois(jourPlus(p.envoyeeLe, JOURS_POUR_VALIDER))}` },
+        { ton: "ambre", icone: "horloge-sable", titre: `${qui} la valide`, sous: `Il a jusqu'au ${jourEtMois(jourDecale(p.envoyeeLe, JOURS_POUR_VALIDER))}` },
         aVerser,
       ];
     case "validee":

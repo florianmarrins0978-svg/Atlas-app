@@ -50,7 +50,7 @@ cas("commencé et pas fini, un chantier de plusieurs jours n'attend pas encore s
   // Sa question du 27 décembre 2026 (`onglet-chantier.ts`) : du mercredi 2 au
   // lundi 7 septembre, le vendredi 4 il est en cours. « Créer la facture »
   // attend le lendemain de son dernier jour, comme pour un chantier d'un jour.
-  const enCours = { ...BASE, datePlanifiee: "2026-09-02", creneauDebut: "matin", dureeDemiJournees: 8 };
+  const enCours = { ...BASE, datePlanifiee: "2026-09-02", creneauDebut: "matin" as const, dureeDemiJournees: 8 };
   assert.deepEqual(cles(enCours), ["devis", "client"]);
   assert.equal(portesDuPlanning(enCours, "2026-09-08").find((p) => p.geste)?.libelle, "Créer la facture");
 });

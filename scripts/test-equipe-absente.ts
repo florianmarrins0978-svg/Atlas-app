@@ -37,6 +37,7 @@ const LE_10: ChantierPourAbsence = {
   datePlanifiee: "2026-09-10",
   creneauDebut: "matin",
   dureeDemiJournees: 2,
+  creneaux: null,
 };
 
 console.log("=== On ne coche pas quelqu'un qui n'est pas là ===");
@@ -55,13 +56,47 @@ cas("un chantier de deux jours en traverse DEUX — la coche vaut pour les deux"
 });
 
 cas("un chantier PAS ENCORE POSÉ ne traverse rien, et ne refuse rien", () => {
-  const nulPart = { datePlanifiee: null, creneauDebut: null, dureeDemiJournees: null };
+  const nulPart: ChantierPourAbsence = { datePlanifiee: null, creneauDebut: null, dureeDemiJournees: null, creneaux: null };
   assert.deepEqual(joursDuChantier(nulPart), []);
   assert.equal(cocheRefusee(1, nulPart, CONGE, false, "matin"), false);
 });
 
-cas("un créneau inconnu vaut matin, et ne fait pas tomber le calcul", () => {
-  assert.deepEqual(joursDuChantier({ ...LE_10, creneauDebut: "n'importe quoi" }), ["2026-09-10"]);
+cas("sans créneau écrit (avant la migration 0019), il part du matin", () => {
+  assert.deepEqual(joursDuChantier({ ...LE_10, creneauDebut: null }), ["2026-09-10"]);
+});
+
+// **Un chantier posé en morceaux ne traverse pas les jours d'entre eux.** Le
+// bloc recalculé de sa date et de sa durée (le 10, le 11) n'est pas là où il
+// est posé (le 10, le 14) : la coche se jugeait sur d'autres jours.
+const LE_10_ET_LE_14: ChantierPourAbsence = {
+  datePlanifiee: "2026-09-10",
+  creneauDebut: "matin",
+  dureeDemiJournees: 4,
+  creneaux: [
+    { jour: "2026-09-10", moment: "matin" },
+    { jour: "2026-09-10", moment: "apres_midi" },
+    { jour: "2026-09-14", moment: "matin" },
+    { jour: "2026-09-14", moment: "apres_midi" },
+  ],
+};
+
+cas("posé le 10 et le 14, il traverse le 10 et le 14, pas le 11", () => {
+  assert.deepEqual(joursDuChantier(LE_10_ET_LE_14), ["2026-09-10", "2026-09-14"]);
+});
+
+cas("posé le 10 et le 14 : en congé le 11, il vient les deux jours ; en congé le 14, il ne vient que le 10", () => {
+  const le11: AbsenceDUneEquipe[] = [{ rang: 1, premierJour: "2026-09-11", dernierJour: "2026-09-11" }];
+  const le14: AbsenceDUneEquipe[] = [{ rang: 1, premierJour: "2026-09-14", dernierJour: "2026-09-14" }];
+  assert.deepEqual(joursPresentsSurLeChantier(1, LE_10_ET_LE_14, le11), ["2026-09-10", "2026-09-14"]);
+  assert.deepEqual(joursPresentsSurLeChantier(1, LE_10_ET_LE_14, le14), ["2026-09-10"]);
+});
+
+cas("posé le 10 et le 14, en congé ces deux jours-là : la coche est refusée, même s'il est là le 11", () => {
+  const lesDeux: AbsenceDUneEquipe[] = [
+    { rang: 1, premierJour: "2026-09-10", dernierJour: "2026-09-10" },
+    { rang: 1, premierJour: "2026-09-14", dernierJour: "2026-09-14" },
+  ];
+  assert.equal(cocheRefusee(1, LE_10_ET_LE_14, lesDeux, false, "matin"), true);
 });
 
 // ── Qui est absent, et quand ───────────────────────────────────────────────

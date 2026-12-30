@@ -3,7 +3,7 @@ import { devices } from "playwright";
 import assert from "node:assert/strict";
 import { Pool } from "pg";
 import { ADRESSE } from "./_adresse";
-import { jourIso } from "../src/lib/jour";
+import { jourDecale, jourIso } from "../src/lib/jour";
 
 /**
  * « J'AI VU » SUR LA CARTE D'UN CONTRÔLE DE VÉHICULE, joué comme il le joue.
@@ -36,12 +36,6 @@ const ACCUEIL = "/";
 const ECRAN_DU_PATRON = devices["iPhone 13"];
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 
-function decaler(jour: string, n: number): string {
-  const d = new Date(`${jour}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + n);
-  return d.toISOString().slice(0, 10);
-}
-
 async function main() {
   const { rows } = await pool.query(
     `SELECT m.entreprise_id FROM membres_entreprise m JOIN users u ON u.id = m.utilisateur_id WHERE u.email = 'demo@atlas.local' LIMIT 1`
@@ -53,7 +47,7 @@ async function main() {
   const aujourdhui = jourIso(new Date());
   const v = await pool.query(
     `INSERT INTO vehicules (entreprise_id, nom, controle_technique_avant) VALUES ($1, $2, $3) RETURNING id`,
-    [entrepriseId, NOM, decaler(aujourdhui, 2)]
+    [entrepriseId, NOM, jourDecale(aujourdhui, 2)]
   );
   const id = v.rows[0].id as string;
 
@@ -94,7 +88,7 @@ async function main() {
     await page.waitForLoadState("networkidle");
     await page.waitForTimeout(800);
     const ecrit = await pool.query(`SELECT controle_technique_vu_pour::text AS d FROM vehicules WHERE id = $1`, [id]);
-    assert.equal(ecrit.rows[0].d, decaler(aujourdhui, 2), "le « J'ai vu » n'a pas été retenu pour cette date");
+    assert.equal(ecrit.rows[0].d, jourDecale(aujourdhui, 2), "le « J'ai vu » n'a pas été retenu pour cette date");
     await page.reload({ waitUntil: "networkidle" });
     assert.equal(await carte.count(), 0, "la carte vue est revenue au rechargement");
     console.log("  ✓ « J'ai vu » fait partir la carte tout de suite, et pour de bon");
@@ -112,7 +106,7 @@ async function main() {
     console.log("  ✓ vue, elle revient le jour de l'échéance, sans « J'ai vu »");
 
     // Puis l'échéance est passée sans contrôle.
-    const hier = decaler(aujourdhui, -1);
+    const hier = jourDecale(aujourdhui, -1);
     await pool.query(
       `UPDATE vehicules SET controle_technique_avant = $2, controle_technique_vu_pour = $2 WHERE id = $1`,
       [id, hier]
@@ -125,7 +119,7 @@ async function main() {
     console.log("  ✓ vue puis dépassée, elle revient rouge, sans « J'ai vu »");
 
     // 3. Le nouveau procès-verbal pose une nouvelle date : le rappel repart à neuf.
-    await pool.query(`UPDATE vehicules SET controle_technique_avant = $2 WHERE id = $1`, [id, decaler(aujourdhui, 10)]);
+    await pool.query(`UPDATE vehicules SET controle_technique_avant = $2 WHERE id = $1`, [id, jourDecale(aujourdhui, 10)]);
     await page.reload({ waitUntil: "networkidle" });
     await carte.waitFor({ timeout: 15_000 });
     assert.equal(await carte.getAttribute("data-atlas-ton"), "ambre");
@@ -134,7 +128,7 @@ async function main() {
 
     // 4. La date change derrière son écran : le serveur refuse, la carte revient
     //    avec la phrase.
-    await pool.query(`UPDATE vehicules SET controle_technique_avant = $2 WHERE id = $1`, [id, decaler(aujourdhui, 11)]);
+    await pool.query(`UPDATE vehicules SET controle_technique_avant = $2 WHERE id = $1`, [id, jourDecale(aujourdhui, 11)]);
     await jaiVu.click();
     const refus = carte.locator('[data-atlas="refus-vehicule"]');
     await refus.waitFor({ timeout: 15_000 });

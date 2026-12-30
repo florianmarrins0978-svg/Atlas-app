@@ -12,7 +12,7 @@ import { arreterLeDossier, composerLeDossier, emporterLeDossier, regarderLeDossi
 import { creerLienComptable, dossierParJeton, poserVerdictParJeton, venteParJeton, verificationsDesDossiers } from "../src/server/repositories/verification-comptable";
 import { enIso885915 } from "../src/lib/fec-import";
 import { jourIso, jourNumerique } from "../src/lib/jour";
-import { lendemain } from "../src/lib/jour";
+import { lendemain, veille } from "../src/lib/jour";
 import * as chantiersRepo from "../src/server/repositories/chantiers";
 import * as clientsRepo from "../src/server/repositories/clients";
 import * as devisRepo from "../src/server/repositories/devis";
@@ -98,11 +98,6 @@ async function factureEmise(ctx: Ctx, client: string, ht: string, quand: Date) {
   return emettreFacture(ctx, (await terminerChantier(ctx, chantier.id, quand)).id, quand);
 }
 
-const veilleDe = (jour: string) => {
-  const d = new Date(`${jour}T12:00:00Z`);
-  d.setUTCDate(d.getUTCDate() - 1);
-  return d.toISOString().slice(0, 10);
-};
 
 /**
  * Un exercice qui finit à six mois d'aujourd'hui. Un cas daté de la veille ou
@@ -306,7 +301,7 @@ async function main() {
     const tard = await contexte("tard");
     await exerciceLoinDAujourdhui(tard);
     const aujourdhui = jourIso(new Date());
-    const hier = veilleDe(aujourdhui);
+    const hier = veille(aujourdhui);
     await ajouterMouvements(tard, [sortie("TARD-AVANT", hier, "10.00")]);
     const [avant] = await lignesDuReleve(tard, hier, hier);
     assert.equal((await marquerTicketPerdu(tard, avant!.id)).ok, true);
@@ -357,7 +352,7 @@ async function main() {
     const fige = await contexte("fige");
     await exerciceLoinDAujourdhui(fige);
     const aujourdhui = jourIso(new Date());
-    const hier = veilleDe(aujourdhui);
+    const hier = veille(aujourdhui);
     await ajouterMouvements(fige, [sortie("FIGE-RANGEE", hier, "12.00")]);
     const [rangee] = await lignesDuReleve(fige, hier, hier);
     assert.equal((await marquerTicketPerdu(fige, rangee!.id)).ok, true);
@@ -503,7 +498,7 @@ async function main() {
   const annulations = (rangees: string[][]) => rangees.filter((r) => r[10]!.startsWith("Annulation du règlement"));
   const arreterHierEtAujourdhui = async (c: Ctx) => {
     const aujourdhui = jourIso(new Date());
-    const arret = await arreterLeDossier(c, { du: veilleDe(aujourdhui), au: aujourdhui, maintenant: new Date() });
+    const arret = await arreterLeDossier(c, { du: veille(aujourdhui), au: aujourdhui, maintenant: new Date() });
     assert.equal(arret.ok, true, JSON.stringify(arret).slice(0, 300));
   };
   const premierReglement = async (c: Ctx, factureId: string) => (await facturesAvecPaiements(c)).find((x) => x.id === factureId)!.paiements[0]!;
@@ -519,7 +514,7 @@ async function main() {
     await exerciceLoinDAujourdhui(av);
     await reglerExigibilite(av, "encaissements");
     const aujourdhui = jourIso(new Date());
-    const hier = veilleDe(aujourdhui);
+    const hier = veille(aujourdhui);
     const c = await clientsRepo.creerClient(av, { nom: "M. Virement", telephone: "0612345678" });
     const chantier = await chantiersRepo.creerChantier(av, { nom: "Taille", clientId: c.id });
     await prixRepo.ajouterLignePrix(av, chantier.id, "Taille de haie", "100");
@@ -644,7 +639,7 @@ async function main() {
     const f = (await factureEmise(pres, "M. Taillé", "100", new Date())) as { id: string; totalTva: string };
     await entreprisesRepo.reglerCeQueVousFacturez(pres, "biens");
     const aujourdhui = jourIso(new Date());
-    const compose = await composerLeDossier(pres, { du: veilleDe(aujourdhui), au: aujourdhui, maintenant: new Date() });
+    const compose = await composerLeDossier(pres, { du: veille(aujourdhui), au: aujourdhui, maintenant: new Date() });
     assert.equal(compose.ok, true, JSON.stringify(compose).slice(0, 300));
     const { fec, pdf } = (compose as { dossier: DossierCompose }).dossier;
     const auxVentes = fec.split("\r\n").slice(1).map((r) => r.split("\t")).filter((r) => r.length > 12 && r[0] === "VT");
@@ -688,7 +683,7 @@ async function main() {
     const demain = new Date(Date.now() + 86_400_000);
     const pdfDuSuivant = async () => serre(await texteDuPdf(((await composerLeDossier(chq, { du: null, au: jourIso(demain), maintenant: demain })) as { dossier: DossierCompose }).dossier.pdf));
     const annulee = (reste: string) =>
-      serre(`${f.numeroCommercial} ${jourNumerique(aujourdhui)} Mme Chèque Solde par chèque n° 1234567, ${nomDuDossierArrete({ du: veilleDe(aujourdhui), au: aujourdhui }, aujourdhui)}`) + serre(`5112 -120,00 € ${reste}`);
+      serre(`${f.numeroCommercial} ${jourNumerique(aujourdhui)} Mme Chèque Solde par chèque n° 1234567, ${nomDuDossierArrete({ du: veille(aujourdhui), au: aujourdhui }, aujourdhui)}`) + serre(`5112 -120,00 € ${reste}`);
     // L'exposant du papier (« 1er ») n'est pas celui de l'écran (« 1ᵉʳ »).
     const surLePapier = (t: string) => serre(texteDuPapier(t));
     const lu = await pdfDuSuivant();
@@ -707,7 +702,7 @@ async function main() {
     const vir = await contexte("delie");
     await exerciceLoinDAujourdhui(vir);
     const aujourdhui = jourIso(new Date());
-    const hier = veilleDe(aujourdhui);
+    const hier = veille(aujourdhui);
     const erreur = (await factureEmise(vir, "Mme Erreur", "100", new Date())) as { id: string };
     const juste = (await factureEmise(vir, "M. Juste", "100", new Date())) as { id: string };
     await ajouterMouvements(vir, [{ cle: "VIR-ACOMPTE", date: aujourdhui, montant: "50.00", sens: "entree", contrepartie: null, libelle: "VIR ACOMPTE" }]);
@@ -744,7 +739,7 @@ async function main() {
     const motif = await contexte("motif");
     await exerciceLoinDAujourdhui(motif);
     const aujourdhui = jourIso(new Date());
-    const hier = veilleDe(aujourdhui);
+    const hier = veille(aujourdhui);
     const f = (await factureEmise(motif, "Mme Motif", "100", new Date())) as { id: string };
     const vir = { cle: "VIR-MOTIF", date: aujourdhui, montant: "50.00", payeur: null, libelle: "VIR MOTIF" };
     await ajouterMouvements(motif, [{ cle: vir.cle, date: vir.date, montant: vir.montant, sens: "entree", contrepartie: null, libelle: vir.libelle }]);
@@ -775,7 +770,7 @@ async function main() {
     await retirerPaiement(une, (await premierReglement(une, f.id)).id);
     assert.equal((await remettrePaiement(une, (await premierRetire(une, f.id)).id)).ok, true);
 
-    const c = await composerLeDossier(une, { du: veilleDe(aujourdhui), au: aujourdhui, maintenant: new Date() });
+    const c = await composerLeDossier(une, { du: veille(aujourdhui), au: aujourdhui, maintenant: new Date() });
     assert.equal(c.ok, true, JSON.stringify(c).slice(0, 300));
     const rangees = (c as { dossier: DossierCompose }).dossier.fec.split("\r\n").slice(1).map((r) => r.split("\t")).filter((r) => r.length > 12);
     assert.equal(soldeDe(rangees, (r) => r[4] === "512"), 50, "la banque compte deux fois le virement remis");
@@ -829,7 +824,7 @@ async function main() {
     assert.equal(apres.filter((x) => x[4]!.startsWith("445")).length, 0, "une TVA bouge pour un règlement jamais écrit");
 
     // La ligne redevient une question, à laquelle on peut répondre : son argent attend.
-    const [v] = await virementsDepuis(tard, veilleDe(aujourdhui));
+    const [v] = await virementsDepuis(tard, veille(aujourdhui));
     assert.equal(v?.etat, "nouveau");
     const oui = await confirmerVirement(tard, v!.id, f.id, "50.00");
     assert.equal(oui.ok, true, JSON.stringify(oui));
@@ -858,7 +853,7 @@ async function main() {
 
     await retirerPaiement(relu, (await premierReglement(relu, erreur.id)).id);
     assert.equal((await lue()).factureEmise?.numero, erreur.numeroCommercial, "retiré après l'arrêt, le dossier arrêté relit sa ligne « à justifier »");
-    const [v] = await virementsDepuis(relu, veilleDe(aujourdhui));
+    const [v] = await virementsDepuis(relu, veille(aujourdhui));
     assert.equal((await confirmerVirement(relu, v!.id, juste.id, "50.00")).ok, true);
     assert.equal((await lue()).factureEmise?.numero, erreur.numeroCommercial, "redonnée après l'arrêt, la ligne arrêtée change de facture");
   });
@@ -895,13 +890,13 @@ async function main() {
     const lien = await contexte("lien-defait");
     await exerciceLoinDAujourdhui(lien);
     const aujourdhui = jourIso(new Date());
-    const veille = veilleDe(aujourdhui);
-    const jourDeLaLigne = veilleDe(veille);
+    const laVeille = veille(aujourdhui);
+    const jourDeLaLigne = veille(laVeille);
     const f = (await factureEmise(lien, "Mme Lien", "100", new Date(Date.now() - 3 * 86_400_000))) as { id: string };
     await ajouterMouvements(lien, [{ cle: "VIR-LIEN", date: jourDeLaLigne, montant: "50.00", sens: "entree", contrepartie: null, libelle: "VIR LIEN" }]);
     const [ligne] = await lignesDuReleve(lien, jourDeLaLigne, jourDeLaLigne);
     assert.equal((await confirmerLaLigneRecue(lien, ligne!.id, f.id, "50.00")).ok, true);
-    const premier = await arreterLeDossier(lien, { du: veilleDe(jourDeLaLigne), au: jourDeLaLigne, maintenant: new Date() });
+    const premier = await arreterLeDossier(lien, { du: veille(jourDeLaLigne), au: jourDeLaLigne, maintenant: new Date() });
     assert.equal(premier.ok, true, JSON.stringify(premier).slice(0, 300));
     await retirerPaiement(lien, (await premierReglement(lien, f.id)).id);
     assert.equal((await noterPaiement(lien, f.id, { date: jourDeLaLigne, montant: "50.00", moyen: "virement" })).ok, true);
@@ -923,7 +918,7 @@ async function main() {
     assert.equal(soldeDe(fin, (x) => x[4] === "471"), 0, "relié de nouveau, le règlement ne vide pas l'attente");
     assert.equal(soldeDe(fin, (x) => x[4] === "512"), 0, "la banque compte deux fois l'argent de la ligne arrêtée");
 
-    const second = await arreterLeDossier(lien, { du: veille, au: aujourdhui, maintenant: new Date() });
+    const second = await arreterLeDossier(lien, { du: laVeille, au: aujourdhui, maintenant: new Date() });
     assert.equal(second.ok, true, JSON.stringify(second).slice(0, 300));
     assert.equal((await defaireReponse(lien, v!.id)).ok, false, "le lien que le dossier suivant a fait entrer par l'attente se défait");
   });
@@ -953,13 +948,13 @@ async function main() {
     assert.equal((await confirmerLaLigneRecue(vieux, ligne!.id, f.id, "50.00")).ok, true);
     const reglement = await premierReglement(vieux, f.id);
     await retirerPaiement(vieux, reglement.id);
-    const [v] = await virementsDepuis(vieux, veilleDe(aujourdhui));
+    const [v] = await virementsDepuis(vieux, veille(aujourdhui));
     const trace = await enAncienRetrait(vieux, f.id, reglement.id, v!.id);
 
     assert.equal((await remettrePaiement(vieux, trace.id)).ok, true);
     const relie = await withEntreprise(vieux.utilisateurId, vieux.entrepriseId, (tx) => tx.execute(sql`SELECT paiement_id FROM virements_recus WHERE id = ${v!.id}`));
     assert.equal((relie.rows[0] as { paiement_id: string | null }).paiement_id, trace.id, "remis, le règlement ne retrouve pas le virement resté confirmé");
-    const c = await composerLeDossier(vieux, { du: veilleDe(aujourdhui), au: aujourdhui, maintenant: new Date() });
+    const c = await composerLeDossier(vieux, { du: veille(aujourdhui), au: aujourdhui, maintenant: new Date() });
     assert.equal(c.ok, true, JSON.stringify(c).slice(0, 300));
     const rangees = (c as { dossier: DossierCompose }).dossier.fec.split("\r\n").slice(1).map((r) => r.split("\t")).filter((r) => r.length > 12);
     assert.equal(soldeDe(rangees, (r) => r[4] === "512"), 50, "la banque compte deux fois le virement remis");
@@ -982,12 +977,12 @@ async function main() {
     const reglements = (await facturesAvecPaiements(deux)).find((x) => x.id === f.id)!.paiements;
     assert.equal(reglements.length, 2, "les deux lignes n'ont pas noté deux règlements : la suite ne mesure rien");
     for (const r of reglements) await retirerPaiement(deux, r.id);
-    const virements = await virementsDepuis(deux, veilleDe(aujourdhui));
+    const virements = await virementsDepuis(deux, veille(aujourdhui));
     assert.equal(virements.length, 2);
     for (const [i, r] of reglements.entries()) await enAncienRetrait(deux, f.id, r.id, virements[i]!.id);
 
     const fec = async () => {
-      const c = await composerLeDossier(deux, { du: veilleDe(aujourdhui), au: aujourdhui, maintenant: new Date() });
+      const c = await composerLeDossier(deux, { du: veille(aujourdhui), au: aujourdhui, maintenant: new Date() });
       assert.equal(c.ok, true, JSON.stringify(c).slice(0, 300));
       return (c as { dossier: DossierCompose }).dossier.fec.split("\r\n").slice(1).map((r) => r.split("\t")).filter((r) => r.length > 12);
     };
@@ -1062,11 +1057,11 @@ async function main() {
     assert.equal((await confirmerLaLigneRecue(non, ligne!.id, f.id, "50.00")).ok, true);
     await arreterHierEtAujourdhui(non);
     await retirerPaiement(non, (await premierReglement(non, f.id)).id);
-    const [v] = await virementsDepuis(non, veilleDe(aujourdhui));
+    const [v] = await virementsDepuis(non, veille(aujourdhui));
     assert.equal((await ecarterVirement(non, v!.id)).ok, true);
     assert.equal(soldeDe(await fecDuSuivant(non), (x) => x[4] === "471"), -50, "l'argent arrivé quitte le compte d'attente sans réponse");
     assert.equal((await defaireReponse(non, v!.id)).ok, true, "le « non » d'une ligne en attente ne se défait pas");
-    assert.equal((await virementsDepuis(non, veilleDe(aujourdhui)))[0]?.etat, "nouveau");
+    assert.equal((await virementsDepuis(non, veille(aujourdhui)))[0]?.etat, "nouveau");
   });
 
   console.log(`\n${passed} test(s) réussi(s), ${failed} échoué(s).`);

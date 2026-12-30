@@ -18,8 +18,7 @@ import {
 } from "../src/server/repositories/factures-atlas";
 import type { FacturePayeeLue } from "../src/server/paiement/stripe";
 import { AccesEditeurRefuseError } from "../src/server/editeur";
-import { jourIso } from "../src/lib/jour";
-import { ajouterJours } from "../src/lib/disponibilites";
+import { jourDecale, jourIso } from "../src/lib/jour";
 import { logger } from "../src/server/logger";
 import { nettoyerBase } from "./_test-db";
 import { POST as reveilDeLHeure } from "../src/app/api/cron/notifications/route";
@@ -111,8 +110,6 @@ async function sesRelances(ctx: { utilisateurId: string; entrepriseId: string })
     tx.select({ cle: relancesFacturesAtlas.cle, jour: relancesFacturesAtlas.envoyeeLe }).from(relancesFacturesAtlas).orderBy(relancesFacturesAtlas.envoyeeLe)
   );
 }
-
-const plusDesJours = (jour: string, n: number) => jourIso(ajouterJours(new Date(`${jour}T12:00:00Z`), n));
 
 async function main() {
   await nettoyerBase();
@@ -300,7 +297,7 @@ async function main() {
   await test("le réveil de l'heure relance au troisième jour, par la porte d'entrée", async () => {
     const h = await abonne("h", { siret: "73282932000074" }, "Inès");
     await withEntreprise(h.utilisateurId, h.entrepriseId, (tx) => tx.update(entreprises).set({ siretAConfirmer: false }).where(eq(entreprises.id, h.entrepriseId)));
-    await emettreLaFactureDAbonnement(paiement("in_h1", h.abonnement, plusDesJours(aujourdHui, -3)));
+    await emettreLaFactureDAbonnement(paiement("in_h1", h.abonnement, jourDecale(aujourdHui, -3)));
     partis.length = 0;
     assert.equal((await reveiller()).status, 200);
     const siens = partis.filter((p) => p.a === h.email);

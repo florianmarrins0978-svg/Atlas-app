@@ -1,4 +1,4 @@
-import { dansDelaiRetractation, DELAI_RETRACTATION_JOURS, jourIso, jourLisible } from "./jour";
+import { dansDelaiRetractation, DELAI_RETRACTATION_JOURS, jourDecale, jourIso, jourLisible } from "./jour";
 
 /**
  * ═══════════════════════════════════════════════════════════════════════════
@@ -58,8 +58,7 @@ function enDate(v: Date | string): Date {
  * ne se pose plus.
  */
 export function finDuDelai(responduAt: Date | string): string {
-  const base = Date.parse(`${jourIso(enDate(responduAt))}T00:00:00Z`);
-  return new Date(base + DELAI_RETRACTATION_JOURS * 86_400_000).toISOString().slice(0, 10);
+  return jourDecale(jourIso(enDate(responduAt)), DELAI_RETRACTATION_JOURS);
 }
 
 /**

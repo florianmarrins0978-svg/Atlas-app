@@ -17,7 +17,7 @@ import { heuresDuRetour, intervenantsPermis } from "../src/server/repositories/h
 import { attestationsDeLAnnee, noterLEnvoi, papierDeLAttestation } from "../src/server/repositories/attestations-fiscales";
 import { saisieServicesALaPersonneLue } from "../src/lib/services-a-la-personne";
 import { heuresRecues } from "../src/lib/heures-d-intervention";
-import { jourIso } from "../src/lib/jour";
+import { jourDecale, jourIso } from "../src/lib/jour";
 import { fermerLimiteur } from "../src/server/rate-limit";
 import { nettoyerBase } from "./_test-db";
 
@@ -151,6 +151,28 @@ async function main() {
       [210, 120],
       "les roulettes ne repartent pas des heures tapées"
     );
+  });
+
+  // **Un chantier posé en morceaux demande ses heures les jours où il est
+  // posé** : posé un lundi pour deux jours, son mardi déplacé au jeudi. Le jeudi
+  // propose Léa, cochée l'après-midi ; le mardi, il n'y est pas posé, rien.
+  await test("posé le lundi et le jeudi (déplacé du mardi) : le jeudi demande ses heures, le mardi non", async () => {
+    let lundi = jourDecale(AUJOURDHUI, 14);
+    while (new Date(`${lundi}T12:00:00Z`).getUTCDay() !== 1) lundi = jourDecale(lundi, 1);
+    const mardi = jourDecale(lundi, 1);
+    const jeudi = jourDecale(lundi, 3);
+    const ch = await chantiersRepo.creerChantier(a, { nom: "Haie en deux fois", adresseChantier: "8 allée des Chênes, 49100 Angers", clientId: client.id });
+    await prixRepo.ajouterLignePrix(a, ch.id, "Taille de la haie", "300.00");
+    await devisRepo.getOuCreerDevisBrouillon(a, ch.id);
+    await chantiersRepo.mettreAJourDureeEquipe(a, ch.id, { dureePrevue: "2 jours" });
+    await chantiersRepo.planifierChantier(a, ch.id, lundi, { demi: "matin" });
+    const d = await chantiersRepo.deplacerCeQueLeJourPorteEnBase(a, ch.id, mardi, { jour: jeudi, moment: "journee" });
+    assert.ok(!("refus" in d), JSON.stringify(d));
+    assert.deepEqual([...new Set(d.creneaux.map((x) => x.jour))], [lundi, jeudi], "le décor n'est pas morcelé");
+    await chantiersRepo.basculerEquipeDuChantier(a, ch.id, "apres_midi", 2);
+    const leJeudi = await heuresDuRetour(a, ch.id, new Date(`${jeudi}T12:00:00Z`));
+    assert.deepEqual(leJeudi?.intervenants.map((i) => i.libelle), ["Roux Léa"], "le jeudi posé ne demande pas les heures de Léa");
+    assert.equal(await heuresDuRetour(a, ch.id, new Date(`${mardi}T12:00:00Z`)), null, "le mardi, où il n'est plus posé, demande des heures");
   });
 
   await test("un second retour réécrit les heures du jour : zéro efface", async () => {

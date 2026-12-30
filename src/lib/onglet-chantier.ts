@@ -2,7 +2,7 @@ import type { ChantierStatut, EtatPourPlanification, JalonsDeFin } from "./chant
 import { estFini, getPlanificationEtat } from "./chantier-etat";
 import { jourDecale, jourIso } from "./jour";
 import { dernierJourDuChantier } from "./creneaux-chantier";
-import type { Creneau } from "./disponibilites";
+import type { Creneau, Moment } from "./disponibilites";
 
 /**
  * **Un chantier n'apparaît que dans un seul onglet.**
@@ -47,7 +47,7 @@ export type OngletChantier = "chantiers" | "planning" | "termines";
  */
 export type PoseDuChantier = {
   datePlanifiee?: string | null;
-  creneauDebut: string | null;
+  creneauDebut: Moment | null;
   dureeDemiJournees: number | null;
   creneaux: readonly Creneau[] | null;
 };
@@ -77,7 +77,7 @@ function rangement(fini: boolean, pose: PoseDuChantier, aujourdHui: string): Ong
     // bout.
     const dernierJour = dernierJourDuChantier(
       { jour: datePlanifiee, moment: pose.creneauDebut, dureeDemiJournees: pose.dureeDemiJournees },
-      pose.creneaux ?? []
+      pose.creneaux
     );
     if (dernierJour !== null && dernierJour < aujourdHui) return "termines";
     // Jusqu'à son dernier jour, il vit au planning, et nulle part ailleurs.
