@@ -20,7 +20,6 @@ import {
   parametresChiffrage,
   acomptesDevis,
   contratsEntretien,
-  creneauxChantier,
 } from "../db/schema";
 import { conditionsDepuisEntreprise, type ConditionsLues } from "../../lib/conditions-documents";
 import type { AcompteDevis } from "../../lib/acomptes-devis";
@@ -57,6 +56,7 @@ import { mainDoeuvreApresUnAjout, montantMainDoeuvreValide } from "../../lib/mai
 import { montantDeLaMainOeuvre, type LigneDeMainOeuvre } from "../../lib/feuille-main-oeuvre";
 import { ongletDepuisJalons } from "../../lib/onglet-chantier";
 import { creneauxParChantier } from "./occupation-chantiers";
+import { lireLesCreneaux } from "./creneaux-poses";
 import { chantierAFacturer, type ChantierAFacturer } from "../../lib/chantier-a-facturer";
 import { ligneDuPassage, ttcDuPassage } from "../../lib/contrats-entretien";
 import {
@@ -91,7 +91,6 @@ import { estUneEntreprise, estUnClientPublic, recoitLaFactureElectronique, siret
 import { caseParDefaut, laCaseExiste } from "../../lib/services-a-la-personne";
 import { papierServicesALaPersonne, type CaseDuDocument } from "./services-a-la-personne";
 import { delaiDePaiement, echeanceMaxJours, referenceChorusLue } from "../../lib/facture-publique";
-import type { Creneau } from "../../lib/disponibilites";
 import { numeroTvaLu, TAUX_SANS_TVA } from "../../lib/autoliquidation";
 import { lignesDeLaPiece, sansTva } from "../../lib/franchise-tva";
 import {
@@ -808,12 +807,8 @@ async function poserLaFactureBrouillon(
     .from(chantiers)
     .where(eq(chantiers.id, chantierId))
     .limit(1);
-  const poses = await tx
-    .select({ jour: creneauxChantier.jour, demi: creneauxChantier.demi })
-    .from(creneauxChantier)
-    .where(eq(creneauxChantier.chantierId, chantierId));
   const ouPose = pose ?? { jour: null, moment: null, dureeDemiJournees: null };
-  const sesDemis = poses.map((l) => ({ jour: l.jour, moment: l.demi }) as Creneau);
+  const sesDemis = await lireLesCreneaux(tx, chantierId);
   const dateTravaux = dateDesTravauxProposee(ouPose, sesDemis, jourIso(maintenant), realise);
 
   const clientPublic = estUnClientPublic(instantane.clientNom, instantane.clientCivilite);

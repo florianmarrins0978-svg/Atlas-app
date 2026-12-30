@@ -4,6 +4,7 @@ import { creneauxOccupes, dateDesTravauxQuiSuit, resumeDesCreneaux } from "../..
 import { reporterEquipes, type LigneEquipe } from "../../lib/equipes-par-jour";
 import type { Creneau, Moment } from "../../lib/disponibilites";
 import type { withEntreprise } from "../db/with-entreprise";
+import type { DbOrTx } from "../db/client";
 import type { DecisionDAccord } from "../../lib/accord-avant-le-delai";
 import { trancherLAccord } from "./accord-avant-le-delai";
 
@@ -34,6 +35,20 @@ type Tx = Parameters<Parameters<typeof withEntreprise>[2]>[0];
  * une vingtaine d'endroits les lisent encore, et elles ne doivent jamais
  * raconter autre chose que la table.
  */
+/**
+ * Ce qu'un chantier occupe en base, vide s'il n'a jamais été morcelé. La seule
+ * lecture des demi-journées d'un chantier, à côté de leur seule écriture : la
+ * facture, l'envoi du devis, les heures d'intervention et la fiche la lisaient
+ * chacune à sa façon (`docs/doublons-et-rustines.md`, « Dates »).
+ */
+export async function lireLesCreneaux(tx: DbOrTx, chantierId: string): Promise<Creneau[]> {
+  const lignes = await tx
+    .select({ jour: creneauxChantier.jour, demi: creneauxChantier.demi })
+    .from(creneauxChantier)
+    .where(eq(creneauxChantier.chantierId, chantierId));
+  return lignes.map((l) => ({ jour: l.jour, moment: l.demi }) as Creneau);
+}
+
 export async function ecrireLesCreneaux(
   tx: Tx,
   qui: { entrepriseId: string; utilisateurId?: string | null },
@@ -63,16 +78,7 @@ export async function ecrireLesCreneaux(
     .from(chantiers)
     .where(eq(chantiers.id, chantierId))
     .limit(1);
-  const anciens = await tx
-    .select({ jour: creneauxChantier.jour, demi: creneauxChantier.demi })
-    .from(creneauxChantier)
-    .where(eq(creneauxChantier.chantierId, chantierId));
-  const avant = pose
-    ? creneauxOccupes(
-        pose,
-        anciens.map((l) => ({ jour: l.jour, moment: l.demi }) as Creneau)
-      )
-    : [];
+  const avant = pose ? creneauxOccupes(pose, await lireLesCreneaux(tx, chantierId)) : [];
 
   await tx.delete(creneauxChantier).where(eq(creneauxChantier.chantierId, chantierId));
   if (poses.length > 0) {

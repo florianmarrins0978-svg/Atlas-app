@@ -20,7 +20,7 @@ import { patronDans } from "./membres-entreprise";
 import { ditQuiPart } from "../../lib/planning-jour";
 import { jourIso, lePlusTot } from "../../lib/jour";
 import { dernierJourDuChantier } from "../../lib/creneaux-chantier";
-import { lireLesCreneaux } from "./chantiers";
+import { lireLesCreneaux } from "./creneaux-poses";
 
 /**
  * Tout ce qu'il faut pour imprimer la fiche d'un chantier, en une lecture.

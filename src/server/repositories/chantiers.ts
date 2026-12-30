@@ -7,7 +7,7 @@ import { creneauxParChantier, equipesParChantier, RANG_DE_LA_COCHE } from "./occ
 // **Le seul écrivain de « où le chantier est posé »**, partagé avec
 // `envois-devis.ts` depuis le 10 septembre 2026 : deux rédactions de cette
 // écriture ont déjà divergé une fois (`ARCHITECTURE.md` §322).
-import { ecrireLesCreneaux, reporterLesEquipes } from "./creneaux-poses";
+import { ecrireLesCreneaux, lireLesCreneaux, reporterLesEquipes } from "./creneaux-poses";
 import { accordAuPlanning, type DecisionDAccord } from "../../lib/accord-avant-le-delai";
 import { accordsDuPlanning } from "./accord-avant-le-delai";
 import { jourIso } from "../../lib/jour";
@@ -674,18 +674,6 @@ async function absencesDeLEquipe(
  * se voyait ni au plan, ni au devis, ni à la facture — seulement le jour du
  * chantier. La durée vient du devis (§308) ; ici, on ne choisit qu'un départ.
  */
-/** Ce qu'un chantier occupe en base — vide s'il n'a jamais été morcelé. */
-export async function lireLesCreneaux(
-  tx: Parameters<Parameters<typeof withEntreprise>[2]>[0],
-  chantierId: string
-): Promise<Creneau[]> {
-  const lignes = await tx
-    .select({ jour: creneauxChantier.jour, demi: creneauxChantier.demi })
-    .from(creneauxChantier)
-    .where(eq(creneauxChantier.chantierId, chantierId));
-  return lignes.map((l) => ({ jour: l.jour, moment: l.demi }) as Creneau);
-}
-
 /** Le chantier tel que les règles pures le demandent. */
 async function lirePose(
   tx: Parameters<Parameters<typeof withEntreprise>[2]>[0],

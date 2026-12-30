@@ -94,17 +94,6 @@ export function laLoiFixeLeRegime(categorie: CeQueLOnFacture | null): boolean {
  */
 export type PartFigee = { taux: string; ht: string; tva: string };
 
-/**
- * Ce qui se fige sur la ligne d'un acompte reçu avant sa facture (migration
- * 0255) : ses parts, et la pièce que sa ligne du relevé nomme, avec son
- * client. La ligne reste la même après l'émission de la facture.
- *
- * **La pièce est son devis parti.** Sans devis, c'est sa facture d'acompte
- * (son « La A » du 28 décembre 2026, `appli/soignee/facture-d-acompte-pour-tous.html`) :
- * ses parts se calculent alors sur la facture en brouillon du chantier, et
- * seule la faire les fige. Un acompte sans devis qui a sa TVA a donc toujours
- * le numéro de sa facture d'acompte.
- */
 /** Ce que tout acompte fige, qu'il ait un devis ou non. */
 type CeQuIlFige = {
   client: string | null;
@@ -121,6 +110,17 @@ type CeQuIlFige = {
   devisParTaux?: CategoriePiece[];
 };
 
+/**
+ * Ce qui se fige sur la ligne d'un acompte reçu avant sa facture (migration
+ * 0255) : ses parts, et la pièce que sa ligne du relevé nomme, avec son
+ * client. La ligne reste la même après l'émission de la facture.
+ *
+ * **La pièce est son devis parti.** Sans devis, c'est sa facture d'acompte
+ * (son « La A » du 28 décembre 2026, `appli/soignee/facture-d-acompte-pour-tous.html`) :
+ * ses parts se calculent alors sur la facture en brouillon du chantier, et
+ * seule la faire les fige. Un acompte sans devis qui a sa TVA a donc toujours
+ * le numéro de sa facture d'acompte.
+ */
 export type TvaDeLAcompte = (CeQuIlFige & { devis: string }) | (CeQuIlFige & { devis: null; factureDAcompte: string });
 
 /** Le numéro sous lequel l'acompte se déclare : son devis, ou sa facture d'acompte. */

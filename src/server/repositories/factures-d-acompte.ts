@@ -65,17 +65,6 @@ async function clientDuPaiement(tx: DbOrTx, p: { chantierId: string | null; fact
   return c ?? null;
 }
 
-/** Ce que les refus lisent du client de la pièce ; sans client, rien : son absence se dit « introuvable ». */
-function clientDuRefus(client: Awaited<ReturnType<typeof clientDuPaiement>>) {
-  return {
-    nom: client?.nom ?? null,
-    civilite: client?.civilite ?? null,
-    adresse: client?.adresse ?? null,
-    aLEtranger: client?.aLEtranger ?? null,
-    siret: client?.siret ?? null,
-  };
-}
-
 export type ResultatFactureDAcompte = { ok: true; factureDAcompte: FactureDAcompte } | { ok: false; raison: string };
 
 /**
@@ -99,19 +88,12 @@ export async function faireLaFactureDAcompte(ctx: Ctx, paiementId: string, maint
     const [p] = await tx.select().from(paiementsFacture).where(eq(paiementsFacture.id, paiementId)).limit(1).for("update");
     if (!p) return { ok: false as const, raison: "Cet acompte est introuvable." };
     const [deja] = await tx.select({ numero: facturesDAcompte.numero }).from(facturesDAcompte).where(eq(facturesDAcompte.paiementId, p.id));
-    const fiche = await clientDuPaiement(tx, p);
-    const client = fiche === null ? null : clientDeLaFactureDAcompte(p.tvaDeLAcompte, fiche);
     const [travaux] = p.factureId
       ? await tx.select({ statut: factures.statut, numero: factures.numeroCommercial }).from(factures).where(eq(factures.id, p.factureId)).limit(1)
       : [];
-    const { emetteur, aVerifier } = await emetteurAVerifierDuJour(tx, ctx.entrepriseId);
-    const refus = refusDeLaFactureDAcompte({
-      emetteur: aVerifier,
-      client: clientDuRefus(client),
-      tva: p.tvaDeLAcompte,
+    const { client, emetteur, refus } = await jugerLaFactureDAcompte(tx, ctx, await clientDuPaiement(tx, p), p.tvaDeLAcompte, {
       deja: deja?.numero ?? null,
       travauxPartis: travaux?.statut === "emise" ? travaux.numero : null,
-      ceQueVousFacturez: emetteur.entrepriseCeQueVousFacturez,
       jour: jourIso(maintenant),
     });
     if (refus || !p.tvaDeLAcompte || !client) return { ok: false as const, raison: refus ?? "Cet acompte est introuvable." };
@@ -144,24 +126,13 @@ export async function noterLAcompteEtFaireSaFacture(
   const refusDuMoyen = refusDuMoyenTouche(saisie.moyen);
   if (refusDuMoyen) return { ok: false, raison: refusDuMoyen };
   const date = jourIso(maintenant);
-  // Les refus de la première porte, les mêmes : le SIRET retapé reconfirmé
-  // hors de la transaction, puis le client et Mon entreprise du jour.
+  // Comme « La faire » : un SIRET retapé a sa chance d'être confirmé, hors de la transaction.
   await reconfirmerLeSiret(ctx);
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const a = await acompteDeSaFactureDAcompte(tx, ctx.entrepriseId, factureId, { date, montant: saisie.montant });
     if (!a.ok) return a;
     const fiche = await clientDuPaiement(tx, { chantierId: a.facture.chantierId, factureId: null });
-    const client = fiche === null ? null : clientDeLaFactureDAcompte(a.tva, fiche);
-    const { emetteur, aVerifier } = await emetteurAVerifierDuJour(tx, ctx.entrepriseId);
-    const refus = refusDeLaFactureDAcompte({
-      emetteur: aVerifier,
-      client: clientDuRefus(client),
-      tva: a.tva,
-      deja: null,
-      travauxPartis: null,
-      ceQueVousFacturez: emetteur.entrepriseCeQueVousFacturez,
-      jour: date,
-    });
+    const { client, emetteur, refus } = await jugerLaFactureDAcompte(tx, ctx, fiche, a.tva, { deja: null, travauxPartis: null, jour: date });
     if (refus || !client) return { ok: false as const, raison: refus ?? "Cette facture est introuvable." };
     const numero = await attribuerNumero(tx, ctx.entrepriseId, "facture", maintenant);
     const tva: TvaDeLAcompte = a.tva.devis !== null ? a.tva : { ...a.tva, devis: null, factureDAcompte: numero };
@@ -178,14 +149,46 @@ export async function noterLAcompteEtFaireSaFacture(
   });
 }
 
+/**
+ * Le client que la pièce nommera (`clientDeLaFactureDAcompte`), mon entreprise
+ * du jour, et pourquoi elle ne se fait pas : les deux portes la jugent ainsi,
+ * sur ce qu'elle imprimera.
+ */
+async function jugerLaFactureDAcompte(
+  tx: DbOrTx,
+  ctx: Ctx,
+  fiche: Awaited<ReturnType<typeof clientDuPaiement>>,
+  tva: Pick<TvaDeLAcompte, "client" | "parts"> | null,
+  a: { deja: string | null; travauxPartis: string | null; jour: string }
+) {
+  const client = fiche === null ? null : clientDeLaFactureDAcompte(tva, fiche);
+  const { emetteur, aVerifier } = await emetteurAVerifierDuJour(tx, ctx.entrepriseId);
+  const refus = refusDeLaFactureDAcompte({
+    emetteur: aVerifier,
+    client: {
+      nom: client?.nom ?? null,
+      civilite: client?.civilite ?? null,
+      adresse: client?.adresse ?? null,
+      aLEtranger: client?.aLEtranger ?? null,
+      siret: client?.siret ?? null,
+    },
+    tva,
+    deja: a.deja,
+    travauxPartis: a.travauxPartis,
+    ceQueVousFacturez: emetteur.entrepriseCeQueVousFacturez,
+    jour: a.jour,
+  });
+  return { client, emetteur, refus };
+}
+
 /** Son papier, puis sa ligne, sous le numéro déjà pris : les deux portes y passent. */
 async function faireSaFactureDans(
   tx: DbOrTx,
   ctx: Ctx,
   p: typeof paiementsFacture.$inferSelect & { tvaDeLAcompte: TvaDeLAcompte },
-  // Le client de la pièce (`clientDeLaFactureDAcompte`), et Mon entreprise
-  // sur laquelle ses refus ont jugé : la pièce porte ce qui a été vérifié.
+  /** Le client que la pièce nomme (`clientDeLaFactureDAcompte`), celui sur lequel elle a été jugée. */
   client: NonNullable<Awaited<ReturnType<typeof clientDuPaiement>>>,
+  /** Mon entreprise du jour, celle sur laquelle elle a été jugée (`emetteurAVerifierDuJour`). */
   emetteur: Awaited<ReturnType<typeof emetteurDuJour>>,
   numero: string,
   maintenant: Date

@@ -441,7 +441,8 @@ async function main() {
   await essai("sa facture d'acompte faite, la ligne la nomme et l'ouvre", async () => {
     // Sa réponse du 23 décembre 2026 : « Facture d'acompte F… » à la place du
     // devis, et la ligne ouvre son PDF, comme une ligne payée par une facture.
-    // Un professionnel : un particulier n'a pas besoin de facture d'acompte.
+    // Un professionnel : la suite date d'avant sa « La A » du 28 décembre 2026,
+    // qui fait aussi la pièce d'un particulier.
     await devisParti(ctx, { nom: "SARL Perrin", civilite: "entreprise", adresse: "3 rue du Port, 13002 Marseille", siret: "552 100 554 00025" });
     const v = await virement(ctx, "360.00", "VIR SARL PERRIN");
     assert.deepEqual((await oui(ctx, v.id)).r, note("chantier", "virement"));

@@ -113,7 +113,7 @@
 <td><code>src/lib/onglet-chantier.ts:125</code>, <code>src/lib/chantier-etat.ts:389</code></td>
 </tr>
 <tr>
-<td>garder ce qu'il tape quand « Facturer » part d'un devis qui attend : résolu en parallèle par <code>main</code> (ton « il faut le garder en mémoire », lot 1) et par la 9</td>
+<td>garder ce qu'il tape quand « Créer une facture » part d'un devis qui attend : résolu en parallèle par <code>main</code> (ton « il faut le garder en mémoire », lot 1) et par la 9</td>
 <td>la porte unique de <code>main</code>, <code>completerSaFicheDeLaSaisie</code>, qui sert les trois chemins</td>
 <td>les quatre aides de la 9 (<code>coordonneesLues</code>, <code>completerSesNumeros</code>, <code>completerLaFicheReconnue</code>, <code>completerLaFicheDuClientAction</code>) et son <code>saisieDuClient</code></td>
 <td><code>src/server/repositories/clients.ts:341</code>, <code>src/app/chantiers/nouveau/actions.ts</code></td>
@@ -137,7 +137,7 @@
 <td><code>scripts/test-facture-avant-le-dernier-jour-db.ts:56</code></td>
 </tr>
 </tbody></table></div>
-<p><strong>La rustine retirée.</strong> Quand « Facturer » retombe sur le devis qui attend, la porte de <code>main</code> avalait l'absence de la fiche (<code>if (!fiche) return;</code>) : un client effacé entre-temps se serait facturé quand même. La 9 le refusait, la fusion l'avait perdu. La porte dit maintenant si la fiche existe, et l'écran affiche « Ce client n'existe plus. Retapez son nom. ».</p>
+<p><strong>La rustine retirée.</strong> Quand « Créer une facture » retombe sur le devis qui attend, la porte de <code>main</code> avalait l'absence de la fiche (<code>if (!fiche) return;</code>) : un client effacé entre-temps se serait facturé quand même. La 9 le refusait, la fusion l'avait perdu. La porte dit maintenant si la fiche existe, et l'écran affiche « Ce client n'existe plus. Retapez son nom. ».</p>
 <h2 id="ce-que-la-batterie-a-trouvé">Ce que la batterie a trouvé</h2>
 <p>Un rouge, que ni les suites du lot ni la revue n'avaient vu : <strong>« Prendre ce prix »</strong> (lot 10, <code>src/components/atlas/FeuilleDuTaux.tsx:294</code>) garde le rayon de 10 px de sa planche (<code>appli/soignee/prix-de-l-etiquette.html</code>, ta A), et <code>scripts/test-boutons-arrondis.ts</code> veut une capsule pour tout bouton qu'aucune exception n'écrit (ta règle du 12 août 2026, « la même forme partout »).</p>
 <ul>

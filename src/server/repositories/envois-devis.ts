@@ -16,7 +16,7 @@ import {
 } from "./agendas-externes";
 import { configurationGoogle } from "../agenda/google";
 import { periodesOccupeesExterieures } from "./agendas-externes";
-import { absencesEquipe, chantiers, creneauxChantier, devis, entreprises, envoisDevis, lignesDevis } from "../db/schema";
+import { absencesEquipe, chantiers, devis, entreprises, envoisDevis, lignesDevis } from "../db/schema";
 import { creneauxOccupes } from "../../lib/creneaux-chantier";
 import { datesHorsFenetre, nombreDeDatesRecevable, partiSansDate, type RefusDate } from "../../lib/dates-envoi";
 import { VALIDITE_LIEN_JOURS } from "../../lib/etat-envoi";
@@ -30,7 +30,7 @@ import { enregistrerObjet, lireObjet } from "../storage";
 import { signatureAuDoigtValable } from "../../lib/signature-au-doigt";
 import { composerLeDevisSigne } from "./devis";
 // Le seul écrivain de « où le chantier est posé » — partagé avec le planning.
-import { ecrireLesCreneaux } from "./creneaux-poses";
+import { ecrireLesCreneaux, lireLesCreneaux } from "./creneaux-poses";
 import { deplanifierDansLaTransaction, DeplanificationImpossibleError } from "./chantiers";
 import {
   compterOccupation,
@@ -961,14 +961,7 @@ export async function joursOuLeChantierEstPose(tx: DbOrTx, chantierId: string): 
     .where(and(eq(chantiers.id, chantierId), isNull(chantiers.deletedAt)))
     .limit(1);
   if (!pose?.jour) return [];
-  const lignes = await tx
-    .select({ jour: creneauxChantier.jour, demi: creneauxChantier.demi })
-    .from(creneauxChantier)
-    .where(eq(creneauxChantier.chantierId, chantierId));
-  const occupes = creneauxOccupes(
-    pose,
-    lignes.map((l) => ({ jour: l.jour, moment: l.demi }) as { jour: JourIso; moment: Moment })
-  );
+  const occupes = creneauxOccupes(pose, await lireLesCreneaux(tx, chantierId));
   return [...new Set(occupes.map((c) => c.jour))].sort() as JourIso[];
 }
 

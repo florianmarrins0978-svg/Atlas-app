@@ -439,6 +439,15 @@ async function main() {
     assert.match(lus[0].texte, /706 Registre des ventes \d+ factures?, 1 facture d'acompte \+7 330,00 €/, "le sommaire ne compte pas la facture d'acompte, ou la compte au total");
   });
 
+  // Sa « La A » du 28 décembre 2026 : sans devis, la pièce nomme ses travaux (migration 0274).
+  await test("sans devis, le registre nomme les travaux de la facture d'acompte, jamais « Devis null »", async () => {
+    const acompte = { numero: "F-2026-040", date: "2026-10-01", creeeLe: new Date("2026-10-01T09:00:00Z"), client: "Mme Garnier", devis: null, travaux: "Terrasse Garnier", paiementId: "pa", payeLe: "2026-10-01", parTaux: [{ taux: "20.00", ht: 90000, tva: 18000 }], ht: 90000, tva: 18000, ttc: 108000, dAbordLePlusHaut: false };
+    const lus = await lirePages(await dossier([], { facturesDAcompte: [acompte], piecesDesAcomptes: piecesDesAcomptes([acompte]) }));
+    const r = lus.find((p) => p.texte.startsWith("Registre des ventes 706"))!;
+    assert.match(r.texte, /F-2026-040 01\/10 Mme Garnier Facture d'acompte au 4191 Terrasse Garnier 900,00 €/, r.texte);
+    assert.doesNotMatch(r.texte, /null/, "le registre dit « null »");
+  });
+
   await test("sans aucune facture de Cause, le dossier n'a pas de registre", async () => {
     const sans = await lirePages(await dossier([ligne({ jour: "2026-03-02", libelle: "PRLV LOYER", sens: "sortie", montant: "650.00", cle: "loyer", motif: "loyer" })]));
     assert.ok(!sans.some((p) => p.texte.startsWith("Registre des ventes")));

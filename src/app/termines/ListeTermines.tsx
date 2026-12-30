@@ -332,7 +332,7 @@ export default function ListeTermines({
           appliquée ici pour la même raison. La phrase, elle, ne change pas. */}
       {lignes.length === 0 ? (
         <p className="mt-8 px-[26px] text-[13px] leading-[1.7]" style={{ color: colors.muted }}>
-          Vos chantiers apparaîtront ici une fois leur date d&apos;intervention passée.
+          Vos chantiers apparaîtront ici une fois leur dernier jour passé.
         </p>
       ) : (
         <section
