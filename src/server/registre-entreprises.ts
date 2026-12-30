@@ -3,6 +3,7 @@ import { numeroTvaFrancais } from "@/lib/autoliquidation";
 import { sirenDeLEssai } from "@/lib/siren";
 import type { FicheDuClientProposee } from "@/lib/reprise-du-registre";
 import { chercherAdresses } from "./adresses/base-adresse-nationale";
+import { AUCUN_CONTACT, contactALAnnuaire } from "./annuaire-administration";
 import { demanderAVies } from "./tva-europeenne";
 import { logger } from "./logger";
 
@@ -62,28 +63,44 @@ export type FicheLueAuRegistre = Extract<ReponseDuRegistre, { etat: "trouve" }>;
  */
 export async function ficheDuRegistre(siret: string): Promise<FicheLueAuRegistre | null> {
   const verdict = await demanderAuRegistre(siret);
-  if (verdict.etat !== "trouve") return null;
-  if (!verdict.adresse) return verdict;
-  const ban = await chercherAdresses(verdict.adresse);
-  return { ...verdict, adresse: ban.ok ? adresseEcriteCommeLaBan(verdict.adresse, ban.suggestions) : verdict.adresse };
+  return verdict.etat === "trouve" ? ecriteCommeLaBan(verdict) : null;
+}
+
+async function ecriteCommeLaBan(fiche: FicheLueAuRegistre): Promise<FicheLueAuRegistre> {
+  if (!fiche.adresse) return fiche;
+  const ban = await chercherAdresses(fiche.adresse);
+  return { ...fiche, adresse: ban.ok ? adresseEcriteCommeLaBan(fiche.adresse, ban.suggestions) : fiche.adresse };
 }
 
 /**
- * LA FICHE DU REGISTRE SOUS LE SIRET D'UN CLIENT — sa planche du 28 décembre
- * 2026, « la A » : le nom, l'adresse, la forme, et le n° TVA **seulement si le
- * registre européen le confirme** (`demanderAVies`). Le numéro se calcule à
- * partir du SIREN, mais une entreprise en franchise n'en a pas : sans le « oui »
- * de VIES, la fiche n'en montre pas. Une administration n'en reçoit pas : la
- * sous-traitance ne vaut pas pour elle, et sa fiche n'a pas la case.
+ * CE QUE LE SIRET D'UN CLIENT REMPLIT SUR SA FICHE — sa demande du
+ * 30 décembre 2026 (`remplirDepuisLeSiret`) : le nom et l'adresse du registre ;
+ * pour une entreprise, le n° TVA **seulement si le registre européen le
+ * confirme** (`demanderAVies`). Le numéro se calcule à partir du SIREN, mais une
+ * entreprise en franchise n'en a pas : sans le « oui » de VIES, rien ne se pose.
+ * Une administration n'en reçoit pas : la sous-traitance ne vaut pas pour elle,
+ * et sa fiche n'a pas la case. Elle reçoit, elle, son téléphone et son adresse
+ * électronique, que seul l'annuaire de l'administration publie
+ * (`contactALAnnuaire`).
  */
 export async function ficheDuRegistrePourUnClient(siret: string): Promise<FicheDuClientProposee | null> {
   // Un SIRET qui ne peut pas exister ne se demande à personne.
   const siren = sirenDeLEssai(siret);
   if (!siren) return null;
-  const fiche = await ficheDuRegistre(siret);
-  if (!fiche) return null;
-  const { nom, adresse, forme, administration } = fiche;
-  if (administration) return { nom, adresse, forme, administration, numeroTva: null };
+  const verdict = await demanderAuRegistre(siret);
+  if (verdict.etat !== "trouve") return null;
+  // **VIES et l'annuaire partent avec la Base Adresse Nationale, pas après
+  // elle** : VIES met jusqu'à cinq secondes à confirmer (`demanderAVies`), et la
+  // fiche n'arrive qu'avec lui.
+  const [{ nom, adresse, administration }, complement] = await Promise.all([
+    ecriteCommeLaBan(verdict),
+    verdict.administration ? contactALAnnuaire(siret).then((contact) => ({ numeroTva: null, ...contact })) : tvaConfirmee(siren),
+  ]);
+  return { nom, adresse, administration, ...complement };
+}
+
+/** Le n° TVA tiré du SIREN, s'il est confirmé par VIES ; une entreprise n'a pas de contact publié. */
+async function tvaConfirmee(siren: string): Promise<Pick<FicheDuClientProposee, "numeroTva" | "telephone" | "email">> {
   const calcule = numeroTvaFrancais(siren);
-  return { nom, adresse, forme, administration, numeroTva: (await demanderAVies(calcule)) === "valide" ? calcule : null };
+  return { numeroTva: (await demanderAVies(calcule)) === "valide" ? calcule : null, ...AUCUN_CONTACT };
 }

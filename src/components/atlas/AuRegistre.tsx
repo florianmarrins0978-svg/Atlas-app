@@ -10,8 +10,10 @@ import { colors } from "@/lib/design-tokens";
  * Une entreprise en diffusion partielle n'a ni nom ni adresse publiés : la
  * fiche n'en montre pas, et `enDessous` dit quoi faire. `surCarte` la pose sur
  * le fond de la page quand elle vit DANS une carte (Réglages), sans quoi elle
- * s'y fondrait. Depuis le 28 décembre 2026, la même fiche vit sous le SIRET
- * d'un client (`RegistreSousLeSiret`), avec le même bouton : `onReprendre`.
+ * s'y fondrait. Du 28 au 30 décembre 2026, la même fiche vivait sous le SIRET
+ * d'un client ; depuis sa demande du 30 décembre, le SIRET d'un client remplit
+ * sa fiche sans geste (`RegistreSousLeSiret`), et seule sa ligne verte reste
+ * commune (`ReprisDuRegistre`).
  */
 export default function AuRegistre({
   nom,
@@ -23,11 +25,7 @@ export default function AuRegistre({
 }: {
   nom: string | null;
   adresse: string | null;
-  /**
-   * La ligne sous l'adresse : la forme en toutes lettres dans Réglages
-   * (« Entreprise individuelle ») ; pour un client, sa forme et son n° TVA
-   * confirmé, ou « Client public » (`ligneDeLaFiche`).
-   */
+  /** La ligne sous l'adresse : la forme en toutes lettres (« Entreprise individuelle »). */
   detail?: string | null;
   surCarte?: boolean;
   /** « Reprendre ces informations » : rien ne s'écrit sans ce geste. */
@@ -75,7 +73,10 @@ export default function AuRegistre({
   );
 }
 
-/** La ligne verte qui remplace la fiche une fois reprise (« … repris du registre. »). */
+/**
+ * La ligne verte de ce qui a été repris : celle de Réglages (« … repris du
+ * registre. »), celle du SIRET d'un client (`phraseDuRemplissage`).
+ */
 export function ReprisDuRegistre({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
     <p className={`text-[14px] font-semibold ${className}`} data-atlas="repris-du-registre" style={{ color: colors.carteVertTexte }}>

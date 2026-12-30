@@ -68,6 +68,7 @@ const DESTINATAIRES: Record<string, string> = {
   "geo.api.gouv.fr": "Découpage administratif",
   "recherche-entreprises.api.gouv.fr": "Recherche d'entreprises",
   "ec.europa.eu": "VIES",
+  "api-lannuaire.service-public.fr": "Annuaire de l'administration",
   "data.geopf.fr": "Géoplateforme",
   "api.urssaf.fr": "Urssaf",
 };

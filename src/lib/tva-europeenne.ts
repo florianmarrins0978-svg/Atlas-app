@@ -9,11 +9,19 @@
  * entreprises ne dit pas qui est inscrit à la TVA ; VIES, si.
  *
  * **Fonction pure, comme `lireLeRegistre`** : le serveur va chercher, ce
- * fichier lit. Seul `isValid` vrai ou faux tranche ; toute autre forme (un
- * service national indisponible, une réponse qu'on ne comprend pas) rend
- * `illisible`, et la case reste « FR » : un doute ne pose aucun numéro.
+ * fichier lit. Seul `isValid` vrai ou faux tranche ; un service national
+ * occupé rend `occupe`, toute autre forme `illisible`, et la case reste
+ * « FR » : un doute ne pose aucun numéro.
  */
-export type ReponseDeVies = "valide" | "invalide" | "illisible";
+export type ReponseDeVies = "valide" | "invalide" | "occupe" | "illisible";
+
+/**
+ * **« Occupé » se redemande** (`demanderAVies`) : le 30 décembre 2026, cinq
+ * demandes sur six au service français ont reçu `MS_MAX_CONCURRENT_REQ`, que
+ * VIES documente comme « à soumettre de nouveau plus tard ». Une seconde
+ * demande, une seconde après, a confirmé le numéro sept fois sur huit.
+ */
+const OCCUPE = new Set(["MS_MAX_CONCURRENT_REQ", "GLOBAL_MAX_CONCURRENT_REQ", "MS_UNAVAILABLE", "SERVICE_UNAVAILABLE", "TIMEOUT"]);
 
 export function lireLaReponseDeVies(reponse: unknown): ReponseDeVies {
   if (typeof reponse !== "object" || reponse === null) return "illisible";
@@ -22,5 +30,6 @@ export function lireLaReponseDeVies(reponse: unknown): ReponseDeVies {
   // Un service national en panne répond aussi « pas valide », avec sa raison
   // (`userError`) : seul « INVALID » dit que le numéro n'existe pas.
   if (isValid === false && (userError === undefined || userError === "INVALID")) return "invalide";
+  if (isValid === false && typeof userError === "string" && OCCUPE.has(userError)) return "occupe";
   return "illisible";
 }

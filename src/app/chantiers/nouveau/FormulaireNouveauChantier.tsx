@@ -38,7 +38,14 @@ import { DEBUT_NUMERO_TVA, numeroTvaLu, numeroTvaVide } from "@/lib/autoliquidat
 import { saisieAEnregistrer } from "@/lib/saisie-fiche-client";
 import AvisNumeroTva from "@/components/atlas/AvisNumeroTva";
 import RegistreSousLeSiret, { lireLaFicheDuClient, useFicheDuRegistre } from "@/components/atlas/RegistreSousLeSiret";
-import { ouVaLAdresseDuRegistre, repriseDuRegistre, type FicheDuClientProposee, type RepriseDuRegistre } from "@/lib/reprise-du-registre";
+import {
+  annulerLeRemplissage,
+  casesDuRemplissage,
+  remplirDepuisLeSiret,
+  type CasesDuSiret,
+  type FicheDuClientProposee,
+  type Remplissage,
+} from "@/lib/reprise-du-registre";
 
 // Intégration réelle : la création passe désormais par une Server Action
 // (creerChantierAction), qui persiste le chantier (et le client s'il est
@@ -336,46 +343,52 @@ export default function FormulaireNouveauChantier({
   }
 
   /**
-   * LA FICHE DU REGISTRE SOUS SON SIRET — sa planche du 28 décembre 2026,
-   * *« La A. Et oui »* (`RegistreSousLeSiret`). Elle ne part que pour un SIRET
-   * qu'il TAPE : un numéro repris de sa fiche ou posé par la reconnaissance
-   * est déjà le sien.
+   * LE SIRET QU'IL TAPE REMPLIT LA FICHE — sa demande du 30 décembre 2026
+   * (`remplirDepuisLeSiret`, `RegistreSousLeSiret`). Elle ne part que pour un
+   * SIRET qu'il TAPE : un numéro repris de sa fiche ou posé par la
+   * reconnaissance est déjà le sien.
+   *
+   * **Ce que le SIRET écrit n'est pas ce qu'Atlas sait du client reconnu** :
+   * « Ce n'est pas lui » ne le vide pas (`posesParAtlas`) ; « Annuler », sous
+   * le SIRET, le défait.
    */
-  const registre = useFicheDuRegistre<FicheDuClientProposee, RepriseDuRegistre>(lireLaFicheDuClient);
+  const casesDuSiret = (): CasesDuSiret => ({
+    nom: nomClient,
+    civilite,
+    telephone,
+    email,
+    adresse: adresseChantier,
+    adresseClient,
+    numeroTva,
+  });
+  function ecrireLesCases(cases: Partial<CasesDuSiret>) {
+    const poses = posesParAtlas.current;
+    if (cases.nom !== undefined) setNomClient(cases.nom);
+    if (cases.civilite !== undefined) { setCivilite(cases.civilite); poses.delete("civilite"); }
+    if (cases.telephone !== undefined) { setTelephone(cases.telephone); poses.delete("telephone"); }
+    if (cases.email !== undefined) { setEmail(cases.email); poses.delete("email"); }
+    if (cases.adresse !== undefined) { setAdresseChantier(cases.adresse); poses.delete("adresse"); }
+    if (typeof cases.adresseClient === "string") setAdresseClient(cases.adresseClient);
+    if (cases.numeroTva !== undefined) { setNumeroTva(cases.numeroTva); poses.delete("numeroTva"); }
+  }
+  const registre = useFicheDuRegistre<FicheDuClientProposee, Remplissage>(lireLaFicheDuClient, {
+    aLArrivee: (fiche) => {
+      const remplissage = remplirDepuisLeSiret(fiche, casesDuSiret(), civiliteVue);
+      ecrireLesCases(casesDuRemplissage(remplissage));
+      // L'adresse du client se montre quand le registre y écrit, et se replie
+      // quand « Annuler » la rend vide : une case vide dépliée ne dit rien.
+      if (remplissage.adresseClient) setAdresseClientVisible(true);
+      return remplissage;
+    },
+    defaire: (remplissage) => {
+      const rendu = annulerLeRemplissage(remplissage, casesDuSiret());
+      ecrireLesCases(rendu);
+      if (rendu.adresseClient === "") setAdresseClientVisible(false);
+    },
+  });
   function taperLeSiret(v: string) {
     setSiret(v);
     registre.demander(v);
-  }
-
-  /**
-   * « Reprendre ces informations » : SON geste, donc ce qu'il écrit est à lui —
-   * « Ce n'est pas lui » ne le videra pas (`posesParAtlas`). Ce que le geste
-   * prend se décide dans `repriseDuRegistre`, la case de l'adresse dans
-   * `ouVaLAdresseDuRegistre`.
-   */
-  function reprendreDuRegistre(fiche: FicheDuClientProposee) {
-    const reprise = repriseDuRegistre(fiche, { numeroTva, civilite: civiliteVue });
-    const poses = posesParAtlas.current;
-    if (reprise.nom) setNomClient(reprise.nom);
-    if (reprise.adresse) {
-      const ou = ouVaLAdresseDuRegistre(adresseChantier, reprise.adresse);
-      if (ou === "chantier") {
-        setAdresseChantier(reprise.adresse);
-        poses.delete("adresse");
-      } else if (ou === "client") {
-        setAdresseClient(reprise.adresse);
-        setAdresseClientVisible(true);
-      }
-    }
-    if (reprise.numeroTva) {
-      setNumeroTva(reprise.numeroTva);
-      poses.delete("numeroTva");
-    }
-    if (reprise.civilite) {
-      setCivilite(reprise.civilite);
-      poses.delete("civilite");
-    }
-    registre.reprise(reprise);
   }
 
   // **Quel bouton travaille**, et pas seulement « ça travaille ». Les deux
@@ -1340,7 +1353,7 @@ export default function FormulaireNouveauChantier({
                 )}
               </div>
               {cases.numeroTva && <AvisNumeroTva siret={siret} numeroTva={numeroTva} onMettre={(v) => { retouche("numeroTva"); setNumeroTva(v); }} />}
-              <RegistreSousLeSiret etat={registre.pour(siret)} civilite={civiliteVue} onReprendre={reprendreDuRegistre} />
+              <RegistreSousLeSiret etat={registre.pour(siret)} civilite={civiliteVue} onAnnuler={registre.annuler} />
             </div>
           )}
           {saisieFausse && (

@@ -15,7 +15,14 @@ import type React from "react";
 import { colors, libelleCaps, partDuSiret } from "@/lib/design-tokens";
 import { casesDuClient, pastilleVue, type CiviliteClient } from "@/lib/civilite";
 import { DEBUT_NUMERO_TVA } from "@/lib/autoliquidation";
-import { repriseDuRegistre, type FicheDuClientProposee, type RepriseDuRegistre } from "@/lib/reprise-du-registre";
+import {
+  annulerLeRemplissage,
+  casesDuRemplissage,
+  remplirDepuisLeSiret,
+  type CasesDuSiret,
+  type FicheDuClientProposee,
+  type Remplissage,
+} from "@/lib/reprise-du-registre";
 import { enregistrerSesCoordonneesAction } from "./actions";
 
 /**
@@ -93,23 +100,32 @@ export default function SesCoordonnees({
   const [refus, setRefus] = useState<string | null>(null);
 
   /**
-   * LA FICHE DU REGISTRE SOUS LE SIRET QU'IL TAPE — sa planche du 28 décembre
-   * 2026, *« La A. Et oui »* (`RegistreSousLeSiret`). Le SIRET déjà sur sa
-   * fiche ne la redemande pas : elle se reproposerait à chaque correction d'un
-   * téléphone. Ici l'adresse est la sienne : « Reprendre » la remplace.
+   * LE SIRET QU'IL TAPE REMPLIT SA FICHE — sa demande du 30 décembre 2026
+   * (`remplirDepuisLeSiret`, `RegistreSousLeSiret`). Le SIRET déjà sur sa fiche
+   * ne la redemande pas : elle se rouvrirait à chaque correction d'un
+   * téléphone. Ici l'adresse est la sienne : le registre la remplace, rien ne
+   * s'enregistre avant « Enregistrer », et « Annuler » la rend.
    */
-  const registre = useFicheDuRegistre<FicheDuClientProposee, RepriseDuRegistre>(lireLaFicheDuClient);
+  const casesDuSiret = (): CasesDuSiret => ({ nom, civilite, telephone, email, adresse, adresseClient: null, numeroTva });
+  function ecrireLesCases(cases: Partial<CasesDuSiret>) {
+    if (cases.nom !== undefined) setNom(cases.nom);
+    if (cases.civilite !== undefined) setCivilite(cases.civilite);
+    if (cases.telephone !== undefined) setTelephone(cases.telephone);
+    if (cases.email !== undefined) setEmail(cases.email);
+    if (cases.adresse !== undefined) setAdresse(cases.adresse);
+    if (cases.numeroTva !== undefined) setNumeroTva(cases.numeroTva);
+  }
+  const registre = useFicheDuRegistre<FicheDuClientProposee, Remplissage>(lireLaFicheDuClient, {
+    aLArrivee: (fiche) => {
+      const remplissage = remplirDepuisLeSiret(fiche, casesDuSiret(), civiliteVue);
+      ecrireLesCases(casesDuRemplissage(remplissage));
+      return remplissage;
+    },
+    defaire: (remplissage) => ecrireLesCases(annulerLeRemplissage(remplissage, casesDuSiret())),
+  });
   function taperLeSiret(v: string) {
     setSiret(v);
     registre.demander(v);
-  }
-  function reprendreDuRegistre(fiche: FicheDuClientProposee) {
-    const reprise = repriseDuRegistre(fiche, { numeroTva, civilite: civiliteVue });
-    if (reprise.nom) setNom(reprise.nom);
-    if (reprise.adresse) setAdresse(reprise.adresse);
-    if (reprise.numeroTva) setNumeroTva(reprise.numeroTva);
-    if (reprise.civilite) setCivilite(reprise.civilite);
-    registre.reprise(reprise);
   }
   const [enCours, demarrer] = useTransition();
 
@@ -222,7 +238,7 @@ export default function SesCoordonnees({
                 « Le mettre » est son geste (`AvisNumeroTva`). */}
             {cases.siret && cases.numeroTva && <AvisNumeroTva siret={siret} numeroTva={numeroTva} onMettre={setNumeroTva} />}
             {/* Le registre se lit par le SIRET : sans sa case, à l'étranger, rien à lire. */}
-            {cases.siret && <RegistreSousLeSiret etat={registre.pour(siret)} civilite={civiliteVue} onReprendre={reprendreDuRegistre} />}
+            {cases.siret && <RegistreSousLeSiret etat={registre.pour(siret)} civilite={civiliteVue} onAnnuler={registre.annuler} />}
           </div>
         )}
         {/* **« À l'étranger », sous les numéros** (sa planche

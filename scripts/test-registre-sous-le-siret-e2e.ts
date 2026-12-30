@@ -1,20 +1,23 @@
-// LA FICHE DU REGISTRE SOUS LE SIRET D'UN CLIENT — PAR SON PARCOURS À LUI.
+// LE SIRET D'UN CLIENT REMPLIT SA FICHE — PAR SON PARCOURS À LUI.
 //
 // ═══════════════════════════════════════════════════════════════════════════
 // Sa question du 28 décembre 2026 : *« Quand je tape le siret de l'entreprise
 // ça serait bien qu'il remplisse automatiquement les infos qu'il connaît c'est
-// possible ? Et pour public aussi non ? »*. Puis son choix sur la planche
-// (`appli/soignee/siret-remplit-la-fiche-client.html`) : *« La A. Et oui »*.
+// possible ? Et pour public aussi non ? »*. Puis sa demande du 30 décembre :
+// *« à partir du moment où je tape le siret, toutes les informations de la
+// fiche qui peuvent être remplies automatiquement, qu'elles se remplissent.
+// J'ai pas besoin de planche pour ça. »*
 //
-//   · au quatorzième chiffre TAPÉ, la fiche du registre s'affiche sous la case,
-//     et rien ne s'écrit sans « Reprendre ces informations » ;
-//   · le geste prend le nom, l'adresse et le n° TVA confirmé ; un n° TVA déjà
-//     tapé reste, l'adresse du chantier déjà tapée aussi (le registre va au
-//     client) ;
-//   · une mairie tapée sous Entreprise passe sur Public ; une entreprise tapée
-//     sous Public ne reçoit pas de n° TVA, ni à l'écran ni sur sa fiche ;
+//   · au quatorzième chiffre TAPÉ, le nom, l'adresse et le n° TVA confirmé se
+//     posent sans geste, et une ligne le dit, avec « Annuler » ;
+//   · « Annuler » rend chaque case ; un autre SIRET tapé à la place défait
+//     d'abord ce que le premier avait mis ;
+//   · un n° TVA déjà tapé reste, l'adresse du chantier déjà tapée aussi (le
+//     registre va au client) ;
+//   · une mairie tapée sous Entreprise passe sur Public, avec son téléphone et
+//     son e-mail ; une entreprise tapée sous Public ne reçoit pas de n° TVA ;
 //   · « Ses coordonnées » fait de même, et l'enregistrement le garde ;
-//   · un SIRET posé par Cause (sa fiche reconnue) ne fait rien apparaître ;
+//   · un SIRET posé par Cause (sa fiche reconnue) ne fait rien demander ;
 //   · la case SIRET montre ses quatorze chiffres et leurs espaces, entiers,
 //     sur l'écran de création comme dans la feuille de l'accueil.
 //
@@ -22,7 +25,7 @@
 // Adresse Nationale dans `test-adresse-suggestions-e2e.ts` : la suite éprouve
 // l'écran, pas un service public. La route elle-même est jouée pour de vrai
 // sur ce qu'elle garde (personne sans compte, un SIRET mal formé), et le
-// chemin serveur entier contre de faux registres dans
+// chemin serveur entier contre de faux registres et un faux annuaire dans
 // `test-reprise-du-registre.ts`.
 // ═══════════════════════════════════════════════════════════════════════════
 
@@ -63,9 +66,10 @@ const CASE_TVA = 'input[aria-label="N° TVA intracommunautaire"]';
 const CASE_CODE = 'input[aria-label="Code service"]';
 const ADRESSE_CHANTIER = '[aria-label="Adresse du chantier"]';
 const ADRESSE_CLIENT = '[aria-label="Adresse du client"]';
-const FICHE = '[data-atlas="siret-au-registre"]';
-const REPRENDRE = '[data-atlas="reprendre-le-registre"]';
 const REPRIS = '[data-atlas="repris-du-registre"]';
+const ANNULER = '[data-atlas="annuler-le-registre"]';
+const TELEPHONE = 'input[aria-label="Téléphone"]';
+const EMAIL = 'input[aria-label="E-mail"]';
 
 // Les réponses de la route, données inventées (celles de la planche).
 // Inventés, mais avec leurs clés de contrôle justes (`siretBienForme`) : un
@@ -75,11 +79,18 @@ const SIRET_MAIRIE = "214 409 880 00017";
 // Un nom unique par passage : la base n'est pas vidée entre deux, et un
 // homonyme laissé par le précédent empêcherait la reconnaissance éprouvée plus bas.
 const NOM_SARL = `LEROY ET FILS ${Date.now()}`;
-const LEROY = { nom: NOM_SARL, adresse: "4 Rue des Tanneurs 44000 Nantes", forme: "SARL", administration: false, numeroTva: "FR43812345684" };
-const VALCOURT = { nom: "COMMUNE DE VALCOURT", adresse: "1 Place de la Mairie 44190 Valcourt", forme: null, administration: true, numeroTva: null };
+const LEROY = { nom: NOM_SARL, adresse: "4 Rue des Tanneurs 44000 Nantes", administration: false, numeroTva: "FR43812345684", telephone: null, email: null };
+const VALCOURT = {
+  nom: "COMMUNE DE VALCOURT",
+  adresse: "1 Place de la Mairie 44190 Valcourt",
+  administration: true,
+  numeroTva: null,
+  telephone: "0240123456",
+  email: "mairie@valcourt.fr",
+};
 
 async function main() {
-  console.log("=== La fiche du registre sous le SIRET d'un client ===\n");
+  console.log("=== Le SIRET d'un client remplit sa fiche ===\n");
   const navigateur = await lancerNavigateur();
   const contexte = await navigateur.newContext({ viewport: { width: 390, height: 900 } });
   const page = await contexte.newPage();
@@ -119,6 +130,10 @@ async function main() {
   const pastille = (cle: string) => page.locator(`[data-atlas="civilite-${cle}"]`);
   // Chiffre par chiffre, comme son pouce : la fiche part au quatorzième.
   const taperLeSiret = (siret: string) => page.locator(CASE_SIRET).pressSequentially(siret, { delay: 15 });
+  const ligneVerte = async () => {
+    await page.locator(REPRIS).waitFor({ state: "visible", timeout: 10_000 });
+    return page.locator(REPRIS).innerText();
+  };
 
   // ── Entreprise ─────────────────────────────────────────────────────────────
   const NOM_TAPE = `sarl leroy ${Date.now()}`;
@@ -126,18 +141,15 @@ async function main() {
   await pastille("entreprise").click();
   await page.fill(NOM_CASE, NOM_TAPE);
 
-  await cas("au quatorzième chiffre tapé, la fiche du registre s'affiche, et rien ne s'écrit", async () => {
+  await cas("au quatorzième chiffre tapé, le nom, l'adresse et le n° TVA se posent sans geste, et la ligne le dit", async () => {
     await taperLeSiret(SIRET_SARL);
-    await page.locator(FICHE).waitFor({ state: "visible", timeout: 10_000 });
-    const dit = await page.locator(FICHE).innerText();
-    assert.match(dit, /Au registre des entreprises/);
-    assert.ok(dit.includes(NOM_SARL), dit);
-    assert.match(dit, /4 Rue des Tanneurs 44000 Nantes/);
-    assert.match(dit, /SARL, TVA FR43812345684/);
+    assert.equal(await ligneVerte(), "Repris du SIRET : nom, adresse et n° TVA.");
     assert.deepEqual(demandes, ["81234568400011"], `demandes au registre : ${JSON.stringify(demandes)}`);
-    assert.equal(await page.inputValue(NOM_CASE), NOM_TAPE, "le nom a changé sans son geste");
-    assert.equal(await page.inputValue(CASE_TVA), "FR", "le n° TVA a été posé sans son geste");
-    await capturer(page, "registre-01-fiche");
+    assert.equal(await page.inputValue(NOM_CASE), NOM_SARL);
+    assert.equal(await page.inputValue(CASE_TVA), "FR43812345684");
+    assert.equal(await page.inputValue(ADRESSE_CHANTIER), "4 Rue des Tanneurs 44000 Nantes");
+    assert.equal(await page.locator(ANNULER).count(), 1, "aucun retour sous un remplissage sans geste");
+    await capturer(page, "registre-01-rempli");
   });
 
   await cas("la case SIRET montre ses quatorze chiffres et leurs espaces, entiers", async () => {
@@ -145,15 +157,22 @@ async function main() {
     assert.equal(coupe, false, "la case SIRET coupe son dernier chiffre");
   });
 
-  await cas("« Reprendre » pose le nom, l'adresse et le n° TVA, et le dit", async () => {
-    await page.locator(REPRENDRE).click();
-    await page.locator(REPRIS).waitFor({ state: "visible", timeout: 5_000 });
-    assert.equal(await page.locator(REPRIS).innerText(), "Nom, adresse et n° TVA repris du registre.");
+  await cas("« Annuler » rend chaque case, et le même SIRET retapé remplit de nouveau", async () => {
+    await page.locator(ANNULER).click();
+    await page.locator(REPRIS).waitFor({ state: "detached", timeout: 5_000 });
+    assert.equal(await page.inputValue(NOM_CASE), NOM_TAPE, "le nom tapé n'est pas revenu");
+    assert.equal(await page.inputValue(CASE_TVA), "FR", "le n° TVA posé est resté");
+    assert.equal(await page.inputValue(ADRESSE_CHANTIER), "", "l'adresse posée est restée");
+    assert.equal((await page.inputValue(CASE_SIRET)).replace(/\D/g, ""), "81234568400011", "le SIRET tapé est parti");
+    // Comme son pouce : au bout de la case, il efface le dernier chiffre et le
+    // retape. La fiche reçue se repose : le registre n'est pas redemandé.
+    const avant = demandes.length;
+    await page.locator(CASE_SIRET).press("End");
+    await page.locator(CASE_SIRET).press("Backspace");
+    await page.locator(CASE_SIRET).pressSequentially("1", { delay: 15 });
+    assert.equal(await ligneVerte(), "Repris du SIRET : nom, adresse et n° TVA.");
     assert.equal(await page.inputValue(NOM_CASE), NOM_SARL);
-    assert.equal(await page.inputValue(CASE_TVA), "FR43812345684");
-    assert.equal(await page.inputValue(ADRESSE_CHANTIER), "4 Rue des Tanneurs 44000 Nantes");
-    assert.equal(await page.locator(FICHE).count(), 0, "la fiche est restée après le geste");
-    await capturer(page, "registre-02-repris");
+    assert.equal(demandes.length, avant, "les mêmes chiffres retapés ont été redemandés au registre");
   });
 
   await cas("le chantier créé porte sur sa fiche ce que le registre a donné", async () => {
@@ -169,30 +188,51 @@ async function main() {
     assert.equal(rows[0]?.civilite, "entreprise");
   });
 
-  await cas("une adresse de chantier déjà tapée reste ; celle du registre va au client", async () => {
+  await cas("une adresse de chantier et un n° TVA déjà tapés restent ; l'adresse du registre va au client", async () => {
     await ouvrir();
     await pastille("entreprise").click();
     await page.fill(NOM_CASE, `chez leroy ${Date.now()}`);
     await page.fill(ADRESSE_CHANTIER, "12 rue des Lilas, Nantes");
     await page.fill(CASE_TVA, "FR99999999999");
     await taperLeSiret(SIRET_SARL);
-    await page.locator(REPRENDRE).click();
-    await page.locator(REPRIS).waitFor({ state: "visible", timeout: 5_000 });
+    assert.equal(await ligneVerte(), "Repris du SIRET : nom et adresse.");
     assert.equal(await page.inputValue(ADRESSE_CHANTIER), "12 rue des Lilas, Nantes", "l'adresse du chantier a été écrasée");
     assert.equal(await page.inputValue(ADRESSE_CLIENT), "4 Rue des Tanneurs 44000 Nantes", "l'adresse du registre n'est pas allée au client");
     assert.equal(await page.inputValue(CASE_TVA), "FR99999999999", "un n° TVA tapé a été remplacé");
-    assert.equal(await page.locator(REPRIS).innerText(), "Nom et adresse repris du registre.");
+    await page.locator(ANNULER).click();
+    assert.equal(await page.locator(ADRESSE_CLIENT).count(), 0, "« Annuler » laisse dépliée une adresse du client vide");
+    assert.equal(await page.inputValue(ADRESSE_CHANTIER), "12 rue des Lilas, Nantes");
   });
 
-  await cas("un SIRET que le registre ne connaît pas n'affiche rien", async () => {
+  // Sans quoi le n° TVA du premier, resté dans sa case, ne serait plus vide pour
+  // le second, et partirait sur la fiche d'une mairie repassée sur Entreprise.
+  await cas("un autre SIRET tapé à la place défait d'abord ce que le premier avait mis", async () => {
     await ouvrir();
     await pastille("entreprise").click();
-    await taperLeSiret("123 456 782 00010");
-    await page.waitForTimeout(800);
-    assert.equal(await page.locator(FICHE).count(), 0);
+    await taperLeSiret(SIRET_SARL);
+    await ligneVerte();
+    assert.equal(await page.inputValue(CASE_TVA), "FR43812345684");
+    await page.locator(CASE_SIRET).fill("");
+    await page.locator(REPRIS).waitFor({ state: "detached", timeout: 5_000 });
+    assert.equal(await page.inputValue(CASE_TVA), "FR", "le n° TVA du premier SIRET est resté");
+    assert.equal(await page.inputValue(NOM_CASE), "", "le nom du premier SIRET est resté");
+    await taperLeSiret(SIRET_MAIRIE);
+    assert.match(await ligneVerte(), /Client public/);
+    await pastille("entreprise").click();
+    assert.equal(await page.inputValue(CASE_TVA), "FR", "le n° TVA d'une SARL est resté sur une mairie");
   });
 
-  await cas("la feuille de l'accueil : le même SIRET, la même fiche, la case entière", async () => {
+  await cas("un SIRET que le registre ne connaît pas ne remplit rien", async () => {
+    await ouvrir();
+    await pastille("entreprise").click();
+    await page.fill(NOM_CASE, "Inconnu");
+    await taperLeSiret("123 456 782 00010");
+    await page.waitForTimeout(800);
+    assert.equal(await page.locator(REPRIS).count(), 0);
+    assert.equal(await page.inputValue(NOM_CASE), "Inconnu");
+  });
+
+  await cas("la feuille de l'accueil : le même SIRET remplit, la case reste entière", async () => {
     await page.goto(`${BASE}/`, { waitUntil: "networkidle" });
     await page.locator('[data-atlas="nouveau-chantier"]').click();
     const feuille = page.locator('[inert] [data-atlas="civilite-entreprise"]');
@@ -200,59 +240,55 @@ async function main() {
     assert.equal(await feuille.count(), 0, "la feuille est encore inerte");
     await pastille("entreprise").click();
     await taperLeSiret(SIRET_SARL);
-    await page.locator(FICHE).waitFor({ state: "visible", timeout: 10_000 });
+    assert.equal(await ligneVerte(), "Repris du SIRET : nom, adresse et n° TVA.");
     const coupe = await page.locator(CASE_SIRET).evaluate((c: HTMLInputElement) => c.scrollWidth > c.clientWidth);
     assert.equal(coupe, false, "dans la feuille, la case SIRET coupe son dernier chiffre");
   });
 
   // ── Public ─────────────────────────────────────────────────────────────────
-  await cas("une entreprise tapée sous Public : la fiche ne montre pas de n° TVA, et le geste n'en pose pas", async () => {
+  await cas("une entreprise tapée sous Public : ni n° TVA posé, ni pastille changée", async () => {
     await ouvrir();
     await pastille("public").click();
     await taperLeSiret(SIRET_SARL);
-    await page.locator(FICHE).waitFor({ state: "visible", timeout: 10_000 });
-    const dit = await page.locator(FICHE).innerText();
-    assert.match(dit, /SARL/);
-    assert.doesNotMatch(dit, /TVA/, "sous Public, la fiche montre un n° TVA");
-    await page.locator(REPRENDRE).click();
-    assert.equal(await page.locator(REPRIS).innerText(), "Nom et adresse repris du registre.");
+    assert.equal(await ligneVerte(), "Repris du SIRET : nom et adresse.");
+    assert.equal(await pastille("public").getAttribute("aria-pressed"), "true");
     await pastille("entreprise").click();
     assert.equal(await page.inputValue(CASE_TVA), "FR", "un n° TVA caché a été posé sous Public");
   });
 
-  await cas("une mairie tapée sous Entreprise : la fiche dit « Client public », et le geste passe sur Public", async () => {
+  await cas("une mairie tapée sous Entreprise passe sur Public, avec son téléphone et son e-mail", async () => {
     await ouvrir();
     await pastille("entreprise").click();
     await taperLeSiret(SIRET_MAIRIE);
-    await page.locator(FICHE).waitFor({ state: "visible", timeout: 10_000 });
-    assert.match(await page.locator(FICHE).innerText(), /Client public/);
-    await capturer(page, "registre-03-mairie-sous-entreprise");
-    await page.locator(REPRENDRE).click();
-    await page.locator(REPRIS).waitFor({ state: "visible", timeout: 5_000 });
+    assert.equal(await ligneVerte(), "Repris du SIRET : nom, adresse, téléphone et e-mail. Client public.");
     assert.equal(await pastille("public").getAttribute("aria-pressed"), "true", "la pastille n'est pas passée sur Public");
     assert.equal(await page.locator(CASE_CODE).count(), 1, "la case du code service n'est pas là");
     assert.equal(await page.locator(CASE_TVA).count(), 0, "une mairie garde une case TVA");
     assert.equal(await page.inputValue(NOM_CASE), "COMMUNE DE VALCOURT");
+    assert.equal(await page.inputValue(TELEPHONE), "02 40 12 34 56");
+    assert.equal(await page.inputValue(EMAIL), "mairie@valcourt.fr");
     assert.equal(await page.inputValue(CASE_SIRET), SIRET_MAIRIE, "le SIRET a bougé");
-    assert.equal(await page.locator(REPRIS).innerText(), "Nom et adresse repris du registre. Client public.");
-    await capturer(page, "registre-04-mairie-reprise");
+    await capturer(page, "registre-02-mairie");
+    await page.locator(ANNULER).click();
+    assert.equal(await pastille("entreprise").getAttribute("aria-pressed"), "true", "« Annuler » n'a pas rendu « Entreprise »");
+    assert.equal(await page.inputValue(TELEPHONE), "");
+    assert.equal(await page.inputValue(EMAIL), "");
   });
 
-  await cas("une mairie sous Public : le nom et l'adresse, sans « Client public »", async () => {
+  await cas("une mairie sous Public : son téléphone tapé reste, sans « Client public »", async () => {
     await ouvrir();
     await pastille("public").click();
+    await page.fill(TELEPHONE, "06 11 22 33 44");
     await taperLeSiret(SIRET_MAIRIE);
-    await page.locator(FICHE).waitFor({ state: "visible", timeout: 10_000 });
-    assert.doesNotMatch(await page.locator(FICHE).innerText(), /Client public/);
+    assert.equal(await ligneVerte(), "Repris du SIRET : nom, adresse et e-mail.");
     const coupe = await page.locator(CASE_SIRET).evaluate((c: HTMLInputElement) => c.scrollWidth > c.clientWidth);
     assert.equal(coupe, false, "sous Public, la case SIRET coupe son dernier chiffre");
-    await page.locator(REPRENDRE).click();
     assert.equal(await page.inputValue(ADRESSE_CHANTIER), "1 Place de la Mairie 44190 Valcourt");
-    assert.equal(await page.locator(REPRIS).innerText(), "Nom et adresse repris du registre.");
+    assert.equal(await page.inputValue(TELEPHONE), "06 11 22 33 44", "le téléphone tapé a été remplacé");
   });
 
   // ── Un SIRET posé par Cause n'est pas une frappe ───────────────────────────
-  await cas("sa fiche reconnue repose son SIRET : aucune fiche du registre ne s'affiche", async () => {
+  await cas("sa fiche reconnue repose son SIRET : rien ne se demande au registre", async () => {
     const { rows } = await pool.query(`SELECT nom FROM clients WHERE nom = $1 AND siret IS NOT NULL AND deleted_at IS NULL LIMIT 1`, [NOM_SARL]);
     assert.ok(rows[0], "la SARL créée plus haut n'est pas en base");
     demandes.length = 0;
@@ -262,27 +298,30 @@ async function main() {
     await page.locator(CASE_SIRET).waitFor({ state: "visible", timeout: 5_000 });
     assert.equal(await page.inputValue(CASE_SIRET), SIRET_SARL);
     await page.waitForTimeout(800);
-    assert.equal(await page.locator(FICHE).count(), 0, "la fiche du registre s'affiche pour un SIRET qu'il n'a pas tapé");
+    assert.equal(await page.locator(REPRIS).count(), 0, "un SIRET qu'il n'a pas tapé a rempli la fiche");
     assert.deepEqual(demandes, [], "le registre a été appelé sans frappe");
   });
 
   // ── Ses coordonnées ────────────────────────────────────────────────────────
-  await cas("« Ses coordonnées » : le SIRET tapé montre la fiche, « Reprendre » remplace, l'enregistrement garde", async () => {
+  const clientACompleter = async (nom: string) => {
     const { rows } = await pool.query(
       `INSERT INTO clients (entreprise_id, nom, civilite)
          SELECT entreprise_id, $1, 'entreprise' FROM clients WHERE nom = $2 AND deleted_at IS NULL LIMIT 1
        RETURNING id`,
-      [`à compléter ${Date.now()}`, NOM_SARL]
+      [nom, NOM_SARL]
     );
-    const id = rows[0].id as string;
+    return rows[0].id as string;
+  };
+
+  await cas("« Ses coordonnées » : le SIRET tapé remplace le nom et l'adresse, l'enregistrement garde", async () => {
+    const id = await clientACompleter(`à compléter ${Date.now()}`);
     await page.goto(`${BASE}/clients/${id}/coordonnees`, { waitUntil: "networkidle" });
     await page.locator('[data-atlas="siret-client"]').waitFor({ state: "visible", timeout: 15_000 });
     await page.locator('[data-atlas="siret-client"]').pressSequentially(SIRET_SARL, { delay: 15 });
-    await page.locator(FICHE).waitFor({ state: "visible", timeout: 10_000 });
+    assert.equal(await ligneVerte(), "Repris du SIRET : nom, adresse et n° TVA.");
     const coupe = await page.locator('[data-atlas="siret-client"]').evaluate((c: HTMLInputElement) => c.scrollWidth > c.clientWidth);
     assert.equal(coupe, false, "sur « Ses coordonnées », la case SIRET coupe son dernier chiffre");
-    await capturer(page, "registre-05-ses-coordonnees");
-    await page.locator(REPRENDRE).click();
+    await capturer(page, "registre-03-ses-coordonnees");
     assert.equal(await page.inputValue('input[aria-label="Nom du client"]'), NOM_SARL);
     assert.equal(await page.inputValue('[aria-label="Son adresse"]'), "4 Rue des Tanneurs 44000 Nantes");
     assert.equal(await page.inputValue('[data-atlas="tva-client-fiche"]'), "FR43812345684");
@@ -292,23 +331,24 @@ async function main() {
     assert.deepEqual(apres[0], { nom: NOM_SARL, adresse: "4 Rue des Tanneurs 44000 Nantes", siret: SIRET_SARL, numero_tva: "FR43812345684" });
   });
 
-  await cas("« Ses coordonnées » : un n° TVA tapé, puis une mairie reprise, ne s'écrit pas sur un client public", async () => {
-    const { rows } = await pool.query(
-      `INSERT INTO clients (entreprise_id, nom, civilite)
-         SELECT entreprise_id, $1, 'entreprise' FROM clients WHERE nom = $2 AND deleted_at IS NULL LIMIT 1
-       RETURNING id`,
-      [`mairie à compléter ${Date.now()}`, NOM_SARL]
-    );
-    const id = rows[0].id as string;
+  await cas("« Ses coordonnées » : une mairie, son téléphone et son e-mail enregistrés, aucun n° TVA", async () => {
+    const id = await clientACompleter(`mairie à compléter ${Date.now()}`);
     await page.goto(`${BASE}/clients/${id}/coordonnees`, { waitUntil: "networkidle" });
     await page.locator('[data-atlas="tva-client-fiche"]').fill("FR43812345684");
     await page.locator('[data-atlas="siret-client"]').pressSequentially(SIRET_MAIRIE, { delay: 15 });
-    await page.locator(REPRENDRE).click();
+    assert.equal(await ligneVerte(), "Repris du SIRET : nom, adresse, téléphone et e-mail. Client public.");
     assert.equal(await pastille("public").getAttribute("aria-pressed"), "true");
     await page.locator('[data-atlas="enregistrer-coordonnees"]').click();
     await page.waitForURL((u) => !u.pathname.endsWith("/coordonnees"), { timeout: 20_000 });
-    const { rows: apres } = await pool.query(`SELECT nom, civilite, siret, numero_tva FROM clients WHERE id = $1`, [id]);
-    assert.deepEqual(apres[0], { nom: "COMMUNE DE VALCOURT", civilite: "public", siret: SIRET_MAIRIE, numero_tva: null });
+    const { rows: apres } = await pool.query(`SELECT nom, civilite, siret, numero_tva, telephone, email FROM clients WHERE id = $1`, [id]);
+    assert.deepEqual(apres[0], {
+      nom: "COMMUNE DE VALCOURT",
+      civilite: "public",
+      siret: SIRET_MAIRIE,
+      numero_tva: null,
+      telephone: "0240123456",
+      email: "mairie@valcourt.fr",
+    });
   });
 
   await cas("« Ses coordonnées » déjà remplies ne redemandent rien à l'ouverture", async () => {
@@ -316,14 +356,14 @@ async function main() {
     demandes.length = 0;
     await page.goto(`${BASE}/clients/${rows[0].id}/coordonnees`, { waitUntil: "networkidle" });
     await page.waitForTimeout(800);
-    assert.equal(await page.locator(FICHE).count(), 0);
+    assert.equal(await page.locator(REPRIS).count(), 0);
     assert.deepEqual(demandes, []);
   });
 
-  // **« Entreprise » allumée par le nom se fige à la reprise** (la revue du
-  // 29 décembre 2026) : le nom du registre ne porte pas sa forme, et la case du
-  // SIRET tapé partait avec la pastille.
-  await cas("« SARL » tapée sans toucher la pastille : « Reprendre » garde « Entreprise » et le SIRET", async () => {
+  // **« Entreprise » allumée par le nom se fige** (la revue du 29 décembre
+  // 2026) : le nom du registre ne porte pas sa forme, et la case du SIRET tapé
+  // partait avec la pastille.
+  await cas("« SARL » tapée sans toucher la pastille : le remplissage garde « Entreprise » et le SIRET", async () => {
     const nomBis = `LEROY ET FILS BIS ${Date.now()}`;
     reponses["81234568400029"] = { ...LEROY, nom: nomBis };
     await ouvrir();
@@ -331,17 +371,15 @@ async function main() {
     await page.locator(ADRESSE_CHANTIER).click();
     assert.equal(await pastille("entreprise").getAttribute("aria-pressed"), "true", "« Entreprise » ne s'allume pas sur « SARL »");
     await taperLeSiret("812 345 684 00029");
-    await page.locator(FICHE).waitFor({ state: "visible", timeout: 10_000 });
-    await page.locator(REPRENDRE).click();
-    await page.locator(REPRIS).waitFor({ state: "visible", timeout: 5_000 });
-    assert.equal(await page.inputValue(NOM_CASE), nomBis, "le nom du registre n'est pas repris");
+    await ligneVerte();
+    assert.equal(await page.inputValue(NOM_CASE), nomBis, "le nom du registre n'est pas posé");
     assert.equal(await pastille("entreprise").getAttribute("aria-pressed"), "true", "« Entreprise » s'est éteinte sous le nom du registre");
     assert.equal((await page.inputValue(CASE_SIRET)).replace(/\D/g, ""), "81234568400029", "le SIRET tapé est parti");
   });
 
   await pool.end();
   await navigateur.close();
-  console.log(`\n${echecs === 0 ? "✅" : "❌"} La fiche du registre sous le SIRET — ${echecs} échec(s).`);
+  console.log(`\n${echecs === 0 ? "✅" : "❌"} Le SIRET d'un client remplit sa fiche — ${echecs} échec(s).`);
   process.exit(echecs === 0 ? 0 : 1);
 }
 

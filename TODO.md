@@ -65,6 +65,13 @@ Ce qui reste, mesuré et non corrigé (`docs/lot-visite-sur-main.md`, « Ce qui 
 - ~~Niveau 3 : `npm run verifier:avant-livraison` sur son oui, puis `main`~~ : livré le 28 décembre 2026, avec les deux lots ci-dessous (`docs/lot-sarl-garde-son-siret.md`, « La mesure »).
 - À lui, sur son espace : si le SIRET de sa SARL n'est pas sur sa fiche (tapé après une photo, avant le correctif), le retaper une fois.
 
+## ⏳ LE SIRET REMPLIT TOUTE LA FICHE, SANS GESTE (30 décembre 2026) : CODÉ SUR `claude/friendly-wright-xn3y45` ; SON GO POUR LA BATTERIE ET `main`
+
+- Sa demande : *« à partir du moment où je tape le siret, toutes les informations de la fiche qui peuvent être remplies automatiquement, qu'elles se remplissent. J'ai pas besoin de planche pour ça. »* Le détail : `docs/lot-siret-remplit-tout.md`, `ARCHITECTURE.md` §794.
+- Niveau 3 : `npm run verifier:avant-livraison` sur son oui, puis `main`.
+- À lui, sur son espace, une fois sur `main` : taper le SIRET d'une mairie (téléphone et e-mail), puis d'une SARL (n° TVA), et toucher « Annuler ».
+- La case du n° TVA coupe son dernier chiffre à 390 px (« FR4938456094 » visible sur FR49384560942, vu le 30 décembre 2026) : ce lot ne change aucune mise en page de la fiche (son diff : 0 ligne de `className` ou de `style`), le défaut vient donc de `main` ; une affaire d'apparence, à dessiner s'il le veut.
+
 ## ⏳ LE SIRET REMPLIT LA FICHE CLIENT (28 décembre 2026) : SA A, LIVRÉE SUR `main` LE 28 DÉCEMBRE 2026 ; RESTE CE QUI SUIT
 
 - Sa question : *« Quand je tape le siret de l'entreprise ça serait bien qu'il remplisse automatiquement les infos qu'il connaît c'est possible ? Et pour public aussi non ? »* ; son choix : *« La A. Et oui »*. Le détail : `docs/lot-registre-sous-le-siret.md`, `ARCHITECTURE.md` §783.
