@@ -58,7 +58,7 @@ function piece(l: LignePourLeComptable): PieceAffichee {
   if (l.justification === "ticket_perdu") return { genre: "perdu" };
   if (l.justification === "motif" && l.motif) return { genre: "motif", libelle: libelleMotif(l.motif, l.sens) };
   if (l.factureEmise) return { genre: "emise", numero: l.factureEmise.numero, total: enEuros(l.factureEmise.totalTtc) };
-  if (l.acompteRecu) return { genre: "acompte", devis: l.acompteRecu.devis, facture: l.acompteRecu.facture, total: enEuros(l.acompteRecu.montant) };
+  if (l.acompteRecu) return { genre: "acompte", devis: l.acompteRecu.devis, piece: l.acompteRecu.piece, facture: l.acompteRecu.facture, total: enEuros(l.acompteRecu.montant) };
   return { genre: "aucune" };
 }
 

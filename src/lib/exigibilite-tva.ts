@@ -96,22 +96,37 @@ export type PartFigee = { taux: string; ht: string; tva: string };
 
 /**
  * Ce qui se fige sur la ligne d'un acompte reçu avant sa facture (migration
- * 0255) : ses parts, et la pièce que sa ligne du relevé nomme, le devis, avec
- * son client. La ligne reste la même après l'émission de la facture.
+ * 0255) : ses parts, et la pièce que sa ligne du relevé nomme, avec son
+ * client. La ligne reste la même après l'émission de la facture.
+ *
+ * **La pièce est son devis parti.** Sans devis, c'est sa facture d'acompte
+ * (son « La A » du 28 décembre 2026, `appli/soignee/facture-d-acompte-pour-tous.html`) :
+ * ses parts se calculent alors sur la facture en brouillon du chantier, et
+ * seule la faire les fige. Un acompte sans devis qui a sa TVA a donc toujours
+ * le numéro de sa facture d'acompte.
  */
-export type TvaDeLAcompte = {
-  devis: string;
+/** Ce que tout acompte fige, qu'il ait un devis ou non. */
+type CeQuIlFige = {
   client: string | null;
   parts: PartFigee[];
   /**
    * Figée d'abord au taux le plus haut (migration 0268, `methode-des-taux.ts`),
-   * avec ce que le devis portait à chaque taux ce jour-là : sa facture
+   * avec ce que sa pièce portait à chaque taux ce jour-là : sa facture
    * d'acompte nomme la part qu'il paie, et la page TVA dit pourquoi. Absents :
-   * un acompte figé à proportion du devis, comme tous ceux d'avant ce réglage.
+   * un acompte figé à proportion, comme tous ceux d'avant ce réglage.
+   * `devisParTaux` garde son nom, écrit en base (0268) : sans devis, c'est ce
+   * que portait la facture en brouillon.
    */
   methode?: MethodeDesTaux;
   devisParTaux?: CategoriePiece[];
 };
+
+export type TvaDeLAcompte = (CeQuIlFige & { devis: string }) | (CeQuIlFige & { devis: null; factureDAcompte: string });
+
+/** Le numéro sous lequel l'acompte se déclare : son devis, ou sa facture d'acompte. */
+export function pieceDeLAcompte(tva: TvaDeLAcompte): string {
+  return tva.devis !== null ? tva.devis : tva.factureDAcompte;
+}
 
 /**
  * Comment les règlements d'une facture se partagent entre ses taux : la
@@ -397,6 +412,7 @@ export function entreesDuReleve<P extends Paiement>(
           pourquoi: pourquoiCesTaux({
             methode: parts ? "taux_haut" : "proportion",
             piece: "facture",
+            qui: "reglement",
             categories: parts ? net : poids,
             parts: parts ? parts.map((x) => ({ taux: x.taux, ttc: d(x.ht).plus(d(x.tva)).toFixed(2) })) : [],
             solde,
@@ -488,14 +504,16 @@ export function entreeDeLAcompte<P extends Paiement>(p: P): EntreeReleve<P> {
 
 /**
  * Pourquoi un acompte a ces taux, lu sur ce qu'il a figé : d'abord au taux le
- * plus haut, sur ce que le devis portait ce jour-là ; sinon à proportion de
- * ses propres parts, qui sont celles du devis. `null` : un seul taux.
+ * plus haut, sur ce que sa pièce portait ce jour-là ; sinon à proportion de
+ * ses propres parts, qui sont celles de sa pièce. `null` : un seul taux. Sa
+ * pièce : son devis, ou sans devis la facture où il est posé (migration 0274).
  */
 export function pourquoiDeLAcompte(tva: TvaDeLAcompte): string | null {
   const parts = tva.parts.map((x) => ({ taux: x.taux, ttc: d(x.ht).plus(d(x.tva)).toFixed(2) }));
-  // Un acompte ne solde pas son devis : la facture le fera.
-  if (tva.methode === "taux_haut" && tva.devisParTaux) return pourquoiCesTaux({ methode: "taux_haut", piece: "devis", categories: tva.devisParTaux, parts, solde: false });
-  return pourquoiCesTaux({ methode: "proportion", piece: "devis", categories: tva.parts, parts, solde: false });
+  const piece = tva.devis === null ? ("facture" as const) : ("devis" as const);
+  // Un acompte ne solde pas sa pièce : la facture le fera.
+  if (tva.methode === "taux_haut" && tva.devisParTaux) return pourquoiCesTaux({ methode: "taux_haut", piece, qui: "acompte", categories: tva.devisParTaux, parts, solde: false });
+  return pourquoiCesTaux({ methode: "proportion", piece, qui: "acompte", categories: tva.parts, parts, solde: false });
 }
 
 /**
@@ -518,8 +536,9 @@ export function pourquoiDeLAcompte(tva: TvaDeLAcompte): string | null {
  * prend le chemin de toujours.
  *
  * `null` : la pièce ne vaut rien, ou le montant ne se lit pas. Sans devis, il
- * n'y a pas de taux, et rien ne se devine (`docs/AGENT.md` §3) : l'appelant ne
- * l'appelle pas, l'acompte attend sa facture.
+ * n'y a pas de taux, et rien ne se devine (`docs/AGENT.md` §3) : l'acompte
+ * attend sa facture, sauf quand le patron fait sa facture d'acompte. La pièce
+ * est alors la facture en brouillon, dont les lignes portent leurs taux.
  */
 export function partsDeLAcompte(
   montantTtc: string,

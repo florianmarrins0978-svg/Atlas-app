@@ -3,7 +3,11 @@ import path from "node:path";
 import { texteDeLaPage } from "./_texte-page-legale";
 
 /**
- * FABRIQUE LE TEXTE D'UNE VERSION DE CGU À PARTIR DE LA PAGE PUBLIÉE.
+ * FABRIQUE LE TEXTE D'UNE VERSION DE DOCUMENT LÉGAL À PARTIR DE LA PAGE PUBLIÉE :
+ * les conditions générales, et depuis le 28 décembre 2026 la politique de
+ * confidentialité, dont la version figée disait encore « Atlas » et n'avait ni
+ * hébergeur ni contact pendant que la page, elle, était corrigée (sa question :
+ * *« Pas de doublon pa de rustine ? »*). Une seule lecture pour les deux.
  *
  * **Pourquoi ce script existe.** Sa question du 9 septembre 2026 — « ça sera
  * visible où ? » — a montré que ce que l'artisan ACCEPTE n'est pas ce qu'on
@@ -15,9 +19,9 @@ import { texteDeLaPage } from "./_texte-page-legale";
  * `versions.ts` en ferait une TROISIÈME version du même document — après
  * `appli/` et `public/` —, et c'est exactement l'écart qu'on vient de corriger
  * (`CLAUDE.md` §3). Le texte se DÉDUIT donc de la page publiée, une fois, et
- * `test-pages-legales-uniques` refuse ensuite toute divergence entre la page
- * et la dernière version (depuis le 28 décembre 2026 : jusque-là, il ne
- * comparait que `appli/` et `public/`).
+ * `test-pages-legales-uniques` refuse ensuite toute divergence : entre `appli/`
+ * et `public/`, et entre la page et la dernière version figée, par la même
+ * lecture (`texteDeLaPage`, `scripts/_texte-page-legale.ts`).
  *
  * **Et il ne tourne pas au démarrage de l'application.** Une version publiée ne
  * se modifie jamais : si le contenu était lu à chaud, changer un mot dans la
@@ -25,8 +29,8 @@ import { texteDeLaPage } from "./_texte-page-legale";
  * SHA-256 ne désignerait plus rien. Le texte est donc figé dans le code, et ce
  * script sert à l'y poser la première fois.
  *
- *   npx tsx scripts/generer-version-cgu.ts            # affiche le texte
- *   npx tsx scripts/generer-version-cgu.ts --ecrire <fichier>   # l'écrit dans ce fichier
+ *   npx tsx scripts/generer-version-legale.ts conditions-utilisation            # affiche le texte
+ *   npx tsx scripts/generer-version-legale.ts confidentialite --ecrire <fichier>  # l'écrit dans ce fichier
  *
  * **Sans tiret ni point médian depuis la version 3** (24 septembre 2026) : la
  * version 2 en portait, et elle reste figée telle quelle dans `versions.ts` ;
@@ -35,15 +39,23 @@ import { texteDeLaPage } from "./_texte-page-legale";
 
 const RACINE = path.join(__dirname, "..");
 
-const html = readFileSync(path.join(RACINE, "appli", "conditions-utilisation.html"), "utf8");
+const nom = process.argv[2];
+if (nom !== "conditions-utilisation" && nom !== "confidentialite") {
+  console.error("Quelle page ? conditions-utilisation ou confidentialite");
+  process.exit(1);
+}
+const html = readFileSync(path.join(RACINE, "appli", `${nom}.html`), "utf8");
 const texte = texteDeLaPage(html);
 
+// Chaque article de la page doit se retrouver dans le texte : un compte fixe
+// ne vaudrait que pour une page.
+const attendus = (html.match(/<h2 /g) ?? []).length;
 const articles = (texte.match(/^ARTICLE \d+/gm) ?? []).length;
 const aCompleter = (texte.match(/\[À COMPLÉTER/g) ?? []).length;
 
 console.log(`${texte.length} caractères · ${articles} articles · ${aCompleter} case(s) à compléter`);
-if (articles < 19) {
-  console.error("❌ moins de dix-neuf articles : la conversion a perdu quelque chose.");
+if (articles !== attendus) {
+  console.error(`❌ ${articles} articles lus pour ${attendus} dans la page : la conversion a perdu quelque chose.`);
   process.exit(1);
 }
 

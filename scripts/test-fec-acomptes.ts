@@ -104,7 +104,7 @@ test("aux débits, la même chose : la TVA due une seule fois", () => {
 });
 
 test("un acompte que la facture n'a pas encore repris se lit sous le numéro de son devis", () => {
-  const avant = { id: "a2", date: "2026-11-05", saisiLe: new Date("2026-11-05T10:00:00Z"), montant: 600000, moyen: "virement" as const, numero: null, devis: "D-2026-018", client: "SARL Bâtir Ouest", figees: [{ taux: "20.00", ht: "5000.00", tva: "1000.00" }], tvaDeLAcompte: {} };
+  const avant = { id: "a2", date: "2026-11-05", saisiLe: new Date("2026-11-05T10:00:00Z"), montant: 600000, moyen: "virement" as const, numero: null, piece: "D-2026-018", client: "SARL Bâtir Ouest", figees: [{ taux: "20.00", ht: "5000.00", tva: "1000.00" }], tvaDeLAcompte: {} };
   const r = reglementsEtAcomptesDuDossier([], [avant], FENETRE);
   assert.equal(r.length, 1);
   assert.equal(r[0].facture.numero, "D-2026-018");
@@ -117,7 +117,7 @@ test("un acompte que la facture n'a pas encore repris se lit sous le numéro de 
 });
 
 test("sa facture d'acompte faite, l'écriture de l'acompte porte son numéro et son jour ; sans elle, le devis", () => {
-  const avant = { id: "a3", date: "2026-11-05", saisiLe: new Date("2026-11-05T10:00:00Z"), montant: 600000, moyen: "virement" as const, numero: null, devis: "D-2026-018", client: "SARL Bâtir Ouest", figees: [{ taux: "20.00", ht: "5000.00", tva: "1000.00" }], tvaDeLAcompte: {} };
+  const avant = { id: "a3", date: "2026-11-05", saisiLe: new Date("2026-11-05T10:00:00Z"), montant: 600000, moyen: "virement" as const, numero: null, piece: "D-2026-018", client: "SARL Bâtir Ouest", figees: [{ taux: "20.00", ht: "5000.00", tva: "1000.00" }], tvaDeLAcompte: {} };
   const reglements = reglementsEtAcomptesDuDossier([], [avant], FENETRE);
   const piecesDu4191 = (e: EcritureFec[]) => e.filter((x) => x.compte === "4191").map((x) => [x.date, x.piece, x.pieceDate]);
   const avec = fec({ reglements, facturesDAcompte: new Map([["a3", { numero: "F-2026-031", date: "2026-11-07" }]]) });

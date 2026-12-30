@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — La batterie commune du 29 décembre 2026 : les lots 9, 10 et 11 ensemble sur `main`</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="la-batterie-commune-du-29-décembre-2026--les-lots-9-10-et-11-ensemble-sur-main">La batterie commune du 29 décembre 2026 : les lots 9, 10 et 11 ensemble sur <code>main</code></h1>
+<h2 id="en-bref">En bref</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+<th>Ce qui le fonde</th>
+</tr></thead><tbody>
+<tr>
+<td>les trois lots réunis sur une branche</td>
+<td><strong>fait</strong> : la facture d'acompte pour tous (session 9), le prix de l'étiquette (session 10), les pages légales dans Réglages (cette session), sur <code>main</code> <code>399b0f9d0</code></td>
+<td><code>git log --oneline origin/main..HEAD</code> ; les fusions <code>32d84f80a</code> et <code>65fda3865</code></td>
+</tr>
+<tr>
+<td>pas de doublon</td>
+<td><strong>un doublon de chaque côté retiré</strong>, et un troisième dans un ticket</td>
+<td>ci-dessous, « Les doublons et les rustines »</td>
+</tr>
+<tr>
+<td>pas de rustine</td>
+<td><strong>deux retirées</strong> : une absence avalée (un client effacé facturé quand même), une coupe de jour en UTC dans une suite</td>
+<td><code>test-siret-du-client-db.ts</code>, <code>test-jour-du-patron.ts</code></td>
+</tr>
+<tr>
+<td>des suites en base réelle, plusieurs situations</td>
+<td><strong>501 suites jouées base montée, puis la batterie entière</strong></td>
+<td>« La mesure »</td>
+</tr>
+<tr>
+<td>chaque problème corrigé, puis revérifié</td>
+<td><strong>fait</strong> : 2 rouges des suites, 12 trouvailles de la revue, 1 rouge de la batterie</td>
+<td>« La revue indépendante », « Ce que la batterie a trouvé »</td>
+</tr>
+<tr>
+<td>livré</td>
+<td><strong>sur <code>main</code></strong>, après une batterie dont le seul rouge a été corrigé, puis le rejeu que le dépôt exige dans ce cas : vert au commit <code>dec5f0d4e</code></td>
+<td><code>.atlas-dernier-verdict.json</code> : vert, niveau 3 ; « La mesure »</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-demande">La demande</h2>
+<blockquote>Lance la batterie et Vérifie qu'il n'y a pas de doublon pas de rustine tout soit corriger à la racine Je veux des teste en base réel pour vérifier avec plusieurs situation que tout fonctionne et rien n'ai passer ailleurs Corrige à chaque problème et revérifie que ça fonctionne</blockquote>
+<p>Avant elle : <em>« Ok et prend la 10 aussi »</em> (les lots 9 et 11 attendaient leur batterie, la 10 venait d'en finir un second).</p>
+<h2 id="les-doublons-et-les-rustines">Les doublons et les rustines</h2>
+<p>Trois lots écrits en même temps sur les mêmes fichiers que <code>main</code> : là où deux règles se recouvraient, une seule reste.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qui existait deux fois</th>
+<th>Ce qui reste</th>
+<th>Ce qui est parti</th>
+<th>Le fichier</th>
+</tr></thead><tbody>
+<tr>
+<td>« le chantier est fini » : la règle de <code>main</code> (<code>estFini</code>, la batterie du 28) et le rangement de la 9 par le dernier jour posé</td>
+<td><code>estFini</code> décide de la fin, le dernier jour range ce qui n'est pas fini (<code>JalonsDeRangement = PoseDuChantier &amp; JalonsDeFin</code>)</td>
+<td>la seconde façon de lire <code>factureEnvoyeeAt</code> et <code>termineAt</code></td>
+<td><code>src/lib/onglet-chantier.ts:125</code>, <code>src/lib/chantier-etat.ts:389</code></td>
+</tr>
+<tr>
+<td>garder ce qu'il tape quand « Facturer » part d'un devis qui attend : résolu en parallèle par <code>main</code> (ton « il faut le garder en mémoire », lot 1) et par la 9</td>
+<td>la porte unique de <code>main</code>, <code>completerSaFicheDeLaSaisie</code>, qui sert les trois chemins</td>
+<td>les quatre aides de la 9 (<code>coordonneesLues</code>, <code>completerSesNumeros</code>, <code>completerLaFicheReconnue</code>, <code>completerLaFicheDuClientAction</code>) et son <code>saisieDuClient</code></td>
+<td><code>src/server/repositories/clients.ts:341</code>, <code>src/app/chantiers/nouveau/actions.ts</code></td>
+</tr>
+<tr>
+<td>fabriquer la pièce d'une facture d'acompte : <code>main</code> l'avait enrichie (le client de la pièce, son SIRET, ce qu'il facture, la TVA sur les débits), la 9 l'avait sortie pour ses deux portes</td>
+<td>une seule fabrique, <code>faireSaFactureDans</code>, qui porte ce que <code>main</code> y avait mis, et les deux portes jugent les mêmes refus sur le même émetteur</td>
+<td>la seconde lecture de l'émetteur dans la fabrique</td>
+<td><code>src/server/repositories/factures-d-acompte.ts:182</code>, appelée aux lignes 121 et 177</td>
+</tr>
+<tr>
+<td>un ticket ventilé par deux calculs : sa TVA par <code>tvaDepuisTtc</code>, son hors taxes du seuil des repas par <code>htAuTaux</code></td>
+<td>le ticket se ventile par sa TVA d'abord, comme la caisse l'imprime ; une pièce qui part d'un hors taxes (l'avoir, l'étiquette) par <code>htAuTaux</code>, et chacune le dit</td>
+<td>le second calcul du ticket</td>
+<td><code>src/lib/achat-tva.ts:420-427</code></td>
+</tr>
+<tr>
+<td>décaler un jour dans la suite de la 9 : une copie à elle, coupée en UTC</td>
+<td><code>ajouterJours</code> et <code>versJourIso</code>, comme les autres suites</td>
+<td>la copie</td>
+<td><code>scripts/test-facture-avant-le-dernier-jour-db.ts:56</code></td>
+</tr>
+</tbody></table></div>
+<p><strong>La rustine retirée.</strong> Quand « Facturer » retombe sur le devis qui attend, la porte de <code>main</code> avalait l'absence de la fiche (<code>if (!fiche) return;</code>) : un client effacé entre-temps se serait facturé quand même. La 9 le refusait, la fusion l'avait perdu. La porte dit maintenant si la fiche existe, et l'écran affiche « Ce client n'existe plus. Retapez son nom. ».</p>
+<h2 id="ce-que-la-batterie-a-trouvé">Ce que la batterie a trouvé</h2>
+<p>Un rouge, que ni les suites du lot ni la revue n'avaient vu : <strong>« Prendre ce prix »</strong> (lot 10, <code>src/components/atlas/FeuilleDuTaux.tsx:294</code>) garde le rayon de 10 px de sa planche (<code>appli/soignee/prix-de-l-etiquette.html</code>, ta A), et <code>scripts/test-boutons-arrondis.ts</code> veut une capsule pour tout bouton qu'aucune exception n'écrit (ta règle du 12 août 2026, « la même forme partout »).</p>
+<ul>
+<li><strong>Pourquoi il avait échappé</strong> : la 10 n'avait pas joué de batterie (<code>docs/lot-prix-de-l-etiquette.md:97</code>), et mes 501 suites suivaient les imports du lot ; ce contrôle-là balaie tout <code>src/</code> sans rien importer. La batterie, qui joue toutes les suites, l'a attrapé : c'est son rôle.</li>
+<li><strong>La correction</strong> : l'exception écrite à côté des autres cartes de choix de ce contrôle (les tuiles du moyen de paiement, les portes de Vos clients), avec sa planche et sa raison : une plage pleine largeur sur deux lignes, qu'une capsule rognerait. Le motif vise son seul repère (<code>data-atlas={</code>${props.repere}-prendre<code>}</code>) : un autre bouton carré du même fichier rougirait.</li>
+<li><strong>Ce qu'elle retire</strong> : rien dans l'écran, qui suit sa planche ; le contrôle cesse de réclamer une forme que tu n'as pas choisie.</li>
+<li><strong>Vu rouge, puis vert</strong> : rouge à la batterie (<code>1 bouton(s) rectangulaire(s) : src/components/atlas/FeuilleDuTaux.tsx:234</code>, ligne comptée sans les commentaires), vert deux fois seul (<code>npx tsx scripts/test-boutons-arrondis.ts</code> : « 0 échec »).</li>
+</ul>
+<h2 id="les-inventaires">Les inventaires</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande qui l'a tirée du code</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>fichiers du lot réuni</td>
+<td><code>git diff --name-only origin/main...HEAD | wc -l</code></td>
+<td>128, dont 56 sous <code>src/</code></td>
+</tr>
+<tr>
+<td>écrans atteints</td>
+<td><code>npm run niveau</code></td>
+<td>90, niveau 3 (deux migrations, de l'argent)</td>
+</tr>
+<tr>
+<td>suites que le lot peut casser</td>
+<td><code>node suites-du-lot.mjs &lt;dossier&gt; origin/main</code> (les suites qu'il change, et celles qui importent de proche en proche un fichier de <code>src/</code> qu'il change)</td>
+<td>633 : 501 sans navigateur, 132 navigateur</td>
+</tr>
+<tr>
+<td>fichiers en conflit, fusion de la 9</td>
+<td><code>git diff --name-only --diff-filter=U</code> pendant la fusion</td>
+<td>13</td>
+</tr>
+<tr>
+<td>fichiers en conflit, fusion de la 10</td>
+<td><code>git diff --name-only --diff-filter=U</code>, pendant la fusion</td>
+<td>1 (<code>ARCHITECTURE.md</code>)</td>
+</tr>
+<tr>
+<td>suites que la batterie a jouées</td>
+<td><code>npm run verifier:avant-livraison</code></td>
+<td>822 en base, 290 navigateur, et huit étapes hors suites</td>
+</tr>
+<tr>
+<td>renvois au paragraphe de la 9, renuméroté §783 puis §793</td>
+<td><code>git grep -n '§793' -- . ':!*.html' | wc -l</code></td>
+<td>12</td>
+</tr>
+<tr>
+<td>appelants de la porte unique de la fiche</td>
+<td><code>git grep -n 'completerSaFicheDeLaSaisie(' -- src | grep -v 'export async'</code></td>
+<td>3</td>
+</tr>
+<tr>
+<td>appelants de <code>garderSurSaFicheAction</code></td>
+<td><code>git grep -n 'garderSurSaFicheAction(' -- src scripts | grep -v 'export async'</code></td>
+<td>3 (l'écran, deux cas de suite)</td>
+</tr>
+<tr>
+<td>appelants du seuil des repas</td>
+<td><code>git grep -n 'factureRepasExigee(' -- src | grep -v 'export function'</code></td>
+<td>4</td>
+</tr>
+<tr>
+<td>appelants de la TVA d'un ticket</td>
+<td><code>git grep -n 'tvaDepuisTtc(' -- src | grep -v 'export function'</code></td>
+<td>5</td>
+</tr>
+<tr>
+<td>appelants de <code>htAuTaux</code></td>
+<td><code>git grep -n 'htAuTaux(' -- src | grep -v 'export function'</code></td>
+<td>2 (l'avoir, l'étiquette)</td>
+</tr>
+<tr>
+<td>la règle « fini » écrite en clair</td>
+<td><code>git grep -nE 'factureEnvoyeeAt || [a-z.]*termineAt' -- src</code></td>
+<td>1, <code>chantier-etat.ts:389</code></td>
+</tr>
+<tr>
+<td>les numéros de migration</td>
+<td><code>ls drizzle/*.sql | xargs -n1 basename | cut -c1-4 | sort | uniq -d</code></td>
+<td>0274 et 0281 n'en croisent aucun (les doublons anciens, 0035 à 0076, sont sur <code>main</code>)</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué (la suite, ou « pas vérifié »)</th>
+</tr></thead><tbody>
+<tr>
+<td>la fusion de la 9 : le rangement par le dernier jour sur <code>estFini</code></td>
+<td><code>git grep -nE 'factureEnvoyeeAt || [a-z.]*termineAt' -- src</code> : 1</td>
+<td><code>git grep -n 'estFini(' -- src</code> : 4 lecteurs</td>
+<td><code>test-onglet-chantier.ts</code>, <code>test-facture-avant-le-dernier-jour-db.ts</code> (17 cas), <code>test-creneaux-chantier.ts</code>, et la batterie</td>
+</tr>
+<tr>
+<td>la fusion de la 9 : une seule porte pour garder ce qu'il tape</td>
+<td><code>git grep -n 'completerLaFiche(' -- src | grep -v 'export async'</code> : 2, la règle une fois</td>
+<td><code>git grep -n 'garderSurSaFicheAction(' -- src scripts</code> : l'écran et deux cas</td>
+<td><code>test-siret-du-client-db.ts</code> (16 cas, dont le client effacé, vu rouge sur la porte qui avale), <code>test-nouveau-chantier-e2e</code>, <code>test-facture-sans-devis-e2e</code> dans la batterie</td>
+</tr>
+<tr>
+<td>la fusion de la 9 : une seule fabrique de la facture d'acompte</td>
+<td><code>git grep -n 'faireSaFactureDans(' -- src</code> : 2 portes</td>
+<td><code>npm run niveau</code> : la facture, le planning, Ma TVA</td>
+<td><code>test-facture-d-acompte-db.ts</code> (49 cas), <code>test-siret-du-client-db.ts</code>, <code>test-facture-d-acompte-e2e</code>, <code>test-factures-d-acompte-chez-la-comptable-e2e</code> dans la batterie</td>
+</tr>
+<tr>
+<td>la fusion de la 9 : le relevé de TVA (la pièce sans devis et le régime par ligne)</td>
+<td><code>git grep -n 'ligneDeLAcompte(' -- src</code> : 2</td>
+<td><code>npm run niveau</code> : <code>/termines/tva/collectee</code></td>
+<td><code>test-methode-des-taux.ts</code>, <code>test-tva-collectee-par-facture-e2e</code> dans la batterie</td>
+</tr>
+<tr>
+<td>la fusion de la 10 : son §792 avant le §793</td>
+<td><code>grep -n '^## §79' ARCHITECTURE.md</code> : un numéro chacun</td>
+<td><code>git grep -n '§792' -- . ':!*.html'</code></td>
+<td><code>node scripts/verifier-memoire.mjs</code> dans la batterie</td>
+</tr>
+<tr>
+<td>le seuil des repas lu sur la ventilation du ticket</td>
+<td><code>git grep -nE '/ \(1 \+' -- src</code> : 1, un poids du mode d'emploi (<code>mode-emploi.ts:276</code>), pas un TTC</td>
+<td><code>git grep -n 'factureRepasExigee(' -- src</code> : 4</td>
+<td><code>test-achat-tva.ts</code> ; 300 000 totaux de 0,01 à 500 € à six taux comparés à l'ancien calcul (<code>npx tsx seuil.ts</code>) : 0 écart</td>
+</tr>
+<tr>
+<td>les deux cas SIRET sur la règle nouvelle</td>
+<td><code>git grep -n "Un particulier n'en a pas besoin" -- src scripts</code> : 0</td>
+<td><code>git grep -ln 'factureDAcompte(ctx' -- scripts</code> : la suite seule les tient</td>
+<td><code>test-siret-du-client-db.ts</code> : 15 sur 15, puis 16 sur 16</td>
+</tr>
+<tr>
+<td>la suite de la 9 sur le décalage du dépôt</td>
+<td><code>npx tsx scripts/test-jour-du-patron.ts</code> : il comptait la coupe</td>
+<td><code>git grep -ln 'const plus = ' -- scripts/test-facture-avant-le-dernier-jour-db.ts</code> : la suite seule</td>
+<td><code>test-jour-du-patron.ts</code> vert, <code>test-facture-avant-le-dernier-jour-db.ts</code> 17 cas verts</td>
+</tr>
+<tr>
+<td><code>retour.js</code> écrit au §784, l'exception au §311</td>
+<td><code>git grep -nE '^\s*history\.back\(\);' -- src public appli</code> : 3, <code>retour.js</code> (deux copies) et une planche</td>
+<td><code>git grep -n 'src="retour.js"' -- appli public</code> : les deux pages et leurs copies, 4</td>
+<td>les 4 liens de <code>appli/la-porte-en-plein-air.html</code> et leurs deux « Retour » : 8 sur 8, 8 rouges sans le script ; <code>test-retours-reglages-e2e</code> dans la batterie</td>
+</tr>
+<tr>
+<td>la page des questions de l'assistant, refaite</td>
+<td><code>grep -c 'Prendre ce prix|tapez ce que le client vous verse' docs/assistant-questions-reponses.md</code> : 3</td>
+<td>engendrée (<code>scripts/engendrer-questions-reponses.ts</code>)</td>
+<td>599 questions ; <code>test-mode-emploi.ts</code> 39 sur 39</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<p>Faite par le skill <code>revue-des-oublis</code>, sur la branche réunie, avant la batterie. Douze trouvailles, chacune relue dans le code.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>la page engendrée face à ses fiches : <code>docs/assistant-questions-reponses.md</code> contre <code>src/lib/fiches-mode-emploi/</code></td>
+<td>1. jamais refaite sur les fiches des lots 9 et 10</td>
+<td><strong>corrigé</strong> : refaite, 599 questions (<code>npx tsx scripts/engendrer-questions-reponses.ts</code>)</td>
+</tr>
+<tr>
+<td>les noms qu'une fusion a retirés, cherchés dans la mémoire : <code>git grep -n completerLaFicheDuClientAction -- ARCHITECTURE.md docs</code></td>
+<td>2. le §793 et le document de la 9 nommaient <code>completerLaFicheDuClientAction</code></td>
+<td><strong>corrigé</strong> : ils nomment <code>garderSurSaFicheAction</code> (<code>git grep -n completerLaFicheDuClientAction -- src scripts</code> : 0)</td>
+</tr>
+<tr>
+<td>le document des fusions : <code>git diff --name-only origin/main...HEAD -- 'docs/lot-*.md'</code></td>
+<td>3. aucun document ne disait ce qui s'est tranché en fusionnant</td>
+<td><strong>corrigé</strong> : ce document, <code>docs/lot-batterie-commune-29-decembre.md</code>, avec chaque décision et son fichier (« Les doublons et les rustines »)</td>
+</tr>
+<tr>
+<td>les écrans regardés du lot 11 : <code>docs/lot-pages-legales-dans-reglages.md:117</code> contre <code>npm run niveau</code></td>
+<td>4. trois regardés sur 95 atteints, sans raison pour les autres</td>
+<td><strong>corrigé</strong> : le lot ne change que <code>src/app/reglages/page.tsx</code>, deux fiches de l'assistant et une version 0.2 de la politique dans <code>versions.ts</code> (<code>git show --stat 1be19d24a 7051f83cd -- src</code>) ; les 92 autres écrans ne sont atteints que par ces deux derniers, et la politique ne s'y affiche pas (la porte fait accepter les conditions, <code>src/app/bienvenue/page.tsx:92</code>) : pas regardés un à un, leurs suites navigateur jouent dans la batterie</td>
+</tr>
+<tr>
+<td>les écrans regardés du lot 9 : <code>grep -n 'npm run voir' docs/lot-facture-d-acompte-pour-tous.md</code></td>
+<td>5. aucun <code>npm run voir</code></td>
+<td><strong>fait autrement</strong> : le jeu de démo n'a ni acompte ni facture en brouillon (<code>grep -c acompte src/server/db/seed.ts</code> : 0) ; la facture, Ma TVA collectée et la page de l'acompte sont ouvertes dans Chromium par <code>test-facture-d-acompte-e2e</code>, <code>test-tva-collectee-par-facture-e2e</code>, <code>test-factures-d-acompte-chez-la-comptable-e2e</code>, dans la batterie</td>
+</tr>
+<tr>
+<td>les écrans regardés du lot 10 : <code>docs/lot-prix-de-l-etiquette.md:53</code> contre <code>git grep -n 'tvaDepuisTtc(' -- src</code></td>
+<td>6. « résultat identique » était faux pour <code>tvaDepuisTtc</code>, montée par <code>FeuilleAchat</code></td>
+<td><strong>corrigé</strong> dans ce document : <code>FeuilleAchat</code> sert <code>/termines/tva</code> et <code>/termines/comptable</code> ; ouverte par <code>test-tva-calculette-e2e</code>, <code>test-prix-d-achat-en-franchise-e2e</code>, <code>test-achat-hors-periode-e2e</code> dans la batterie ; le jeu de démo n'a ni achat ni fournisseur</td>
+</tr>
+<tr>
+<td>le même calcul écrit deux fois : <code>git grep -n 'htAuTaux(|tvaDepuisTtc(' -- src</code></td>
+<td>7. la TVA d'un ticket par <code>tvaDepuisTtc</code>, son hors taxes du seuil par <code>htAuTaux</code></td>
+<td><strong>corrigé</strong> : une ventilation par ticket (<code>achat-tva.ts:420-427</code>) ; 300 000 totaux comparés, 0 verdict changé</td>
+</tr>
+<tr>
+<td>ARCHITECTURE face au code : <code>public/retour.js:42</code> contre le §311</td>
+<td>8. <code>retour.js</code> fait <code>history.back()</code>, le §311 dit que ses objections tiennent</td>
+<td><strong>corrigé</strong> : une ligne au §784, un renvoi au §311 (<code>git grep -n 'retour.js' -- ARCHITECTURE.md</code> : 2)</td>
+</tr>
+<tr>
+<td>TODO face aux points ouverts : <code>grep -n 'pas vérifi' docs/lot-pages-legales-dans-reglages.md</code> contre <code>TODO.md</code></td>
+<td>9. le haut des deux pages sur son iPhone, sans entrée</td>
+<td><strong>corrigé</strong> : une entrée dans <code>TODO.md</code></td>
+</tr>
+<tr>
+<td>les liens vers les pages légales : <code>git grep -n 'conditions-utilisation\.html|confidentialite\.html' -- appli</code></td>
+<td>10. quatre liens de <code>appli/la-porte-en-plein-air.html</code> non comptés, leur « Retour » jamais joué</td>
+<td><strong>corrigé</strong> : joués dans Chromium, 8 retours sur 8, 8 rouges sans <code>retour.js</code> ; le document du lot 11 les compte</td>
+</tr>
+<tr>
+<td>les nombres des documents, leur commande rejouée : <code>docs/lot-facture-d-acompte-pour-tous.md:77</code></td>
+<td>11. « 7 lecteurs du dernier jour », la commande rend 6</td>
+<td><strong>corrigé</strong> : 6, et le septième nommé, qui lit par <code>dateDesTravauxQuiSuit</code></td>
+</tr>
+<tr>
+<td>les commandes des documents, leur fichier cherché : <code>ls scripts/generer-version-*.ts</code></td>
+<td>12. <code>generer-version-cgu.ts</code> n'existe plus</td>
+<td><strong>corrigé</strong> : chaque ligne porte le nouveau nom à côté de l'ancien (<code>git grep -n generer-version-cgu -- scripts src</code> : 0)</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>les suites, <code>tsc</code>, le navigateur ; le chemin d'erreur de la fiche du client</td>
+<td><strong>joué</strong> : les suites et les deux batteries (« La mesure ») ; le chemin d'erreur avait bien disparu à la fusion (<code>src/server/repositories/clients.ts:341</code> rendait sans rien dire), il est rendu à la porte unique et tenu par un cas neuf de <code>npx tsx scripts/test-siret-du-client-db.ts</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="la-mesure">La mesure</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Contrôle</th>
+<th>Commande</th>
+<th>Résultat</th>
+</tr></thead><tbody>
+<tr>
+<td>les suites que le lot peut casser, base montée, avant la batterie</td>
+<td><code>bash jouer.sh</code> sur la liste de <code>suites-du-lot.mjs</code></td>
+<td>501 jouées : 499 vertes, 2 rouges (<code>test-jour-du-patron.ts</code>, <code>test-siret-du-client-db.ts</code>), corrigés à leur source et rejoués verts</td>
+</tr>
+<tr>
+<td>les migrations sur base habitée</td>
+<td><code>npx tsx scripts/test-migration-0274-base-habitee.ts</code>, <code>npx tsx scripts/test-migration-0281-base-habitee.ts</code></td>
+<td>7 cas et 5 cas, verts</td>
+</tr>
+<tr>
+<td>la fabrique de la facture d'acompte, ses deux portes</td>
+<td><code>npx tsx scripts/test-facture-d-acompte-db.ts</code></td>
+<td>49 cas verts</td>
+</tr>
+<tr>
+<td>la facture ouverte avant le dernier jour</td>
+<td><code>npx tsx scripts/test-facture-avant-le-dernier-jour-db.ts</code></td>
+<td>17 cas verts</td>
+</tr>
+<tr>
+<td>la fiche du client, ses trois chemins, le client effacé</td>
+<td><code>npx tsx scripts/test-siret-du-client-db.ts</code></td>
+<td>16 cas verts ; le cas du client effacé vu rouge quand la porte avale l'absence</td>
+</tr>
+<tr>
+<td>le seuil des repas, avant et après</td>
+<td><code>npx tsx seuil.ts</code></td>
+<td>300 000 totaux, 0 verdict changé</td>
+</tr>
+<tr>
+<td>les « Retour » des pages légales depuis la planche de la porte</td>
+<td><code>node porte.mjs</code></td>
+<td>8 sur 8 ; 8 rouges sans <code>retour.js</code></td>
+</tr>
+<tr>
+<td>types, lint</td>
+<td><code>npx tsc --noEmit</code>, <code>npx eslint</code></td>
+<td>0 erreur</td>
+</tr>
+<tr>
+<td>la première batterie, au commit <code>d860c9780</code></td>
+<td><code>npm run verifier:avant-livraison</code></td>
+<td>9 étapes vertes sur 10 ; 821 suites en base sur 822, 290 suites navigateur sur 290 ; son seul rouge, <code>test-boutons-arrondis.ts</code>, corrigé puis vert deux fois seul</td>
+</tr>
+<tr>
+<td>la seconde mesure, sur la correction</td>
+<td><code>npx tsx scripts/verifier-ce-qui-a-bouge.ts</code> (une seconde batterie, <code>npm run verifier:avant-livraison</code>, le refuse après un verdict rouge, et l'envoie là)</td>
+<td>verte au commit <code>dec5f0d4e</code> : types, lint, atelier, 822 suites en base sur 822. Les suites navigateur, vertes à la première batterie, ne se rejouent pas : la correction ne touche qu'un contrôle sans écran. Un premier rejeu a été coupé par ma propre limite de temps (25 minutes, code 124), à 735 suites sans rouge, et relancé sans limite</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li>trouvé par la revue : 12</li>
+<li>trouvé par la batterie : 1</li>
+<li>trouvé par le patron après livraison : 0</li>
+</ul>
+<h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Qui</th>
+<th>Où</th>
+</tr></thead><tbody>
+<tr>
+<td>le haut des deux pages légales dans l'appli installée sur ton iPhone</td>
+<td>toi, en les ouvrant depuis Réglages</td>
+<td><code>TODO.md</code></td>
+</tr>
+<tr>
+<td>la règle de la caisse pour un ticket (sa TVA d'abord) : choisie par la session 10 sur ton « Faut faire ce qu'il y a de mieux » ; aucun ticket ne la contredit dans les suites, mais aucune caisse réelle n'a été lue</td>
+<td>ton comptable, s'il en voit un qui diffère d'un centime</td>
+<td><code>src/lib/achat-tva.ts:170</code></td>
+</tr>
+</tbody></table></div>
+</main>
+</body>
+</html>

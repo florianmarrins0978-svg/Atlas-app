@@ -10,6 +10,8 @@ import {
 } from "./disponibilites";
 import { enCapitale } from "./capitale";
 import { estFini, type JalonsDeFin } from "./chantier-etat";
+import { lendemain } from "./dates-du-mois";
+import { lePlusTot } from "./jour";
 
 /**
  * ═══════════════════════════════════════════════════════════════════════════
@@ -72,6 +74,45 @@ export function creneauxOccupes(chantier: ChantierPose, poses: readonly Creneau[
     dureeDemiJournees: chantier.dureeDemiJournees,
     creneaux: poses,
   });
+}
+
+/**
+ * LE DERNIER JOUR OÙ LE CHANTIER EST POSÉ, ou rien s'il ne l'est pas.
+ *
+ * Sa question du 27 décembre 2026 : *« Si j'ai un chantier qui dure 4 jours,
+ * est-ce qu'à partir du premier jour, il passe dans terminé ou pas ? »* Le
+ * rangement lisait le premier jour (`datePlanifiee`) : un chantier de quatre
+ * jours passait dans Terminés le lendemain de son premier. Son dernier jour se
+ * lit sur ses demi-journées, posées ou, sans elles, son bloc d'origine ; la
+ * date des travaux d'une facture le lit aussi (`dateDesTravauxProposee`).
+ */
+export function dernierJourDuChantier(chantier: ChantierPose, poses: readonly Creneau[]): JourIso | null {
+  return dernierJourDe(creneauxOccupes(chantier, poses));
+}
+
+function dernierJourDe(creneaux: readonly Creneau[]): JourIso | null {
+  return creneaux.reduce<JourIso | null>((max, c) => (max === null || c.jour > max ? c.jour : max), null);
+}
+
+/**
+ * LA DATE DES TRAVAUX D'UNE FACTURE EN BROUILLON SUIT SES JOURS (sa 2 du
+ * 28 décembre 2026). Ouverte avant son dernier jour, la facture laisse le
+ * chantier au planning, où ses jours peuvent bouger : elle a proposé son
+ * dernier jour (`dateDesTravauxProposee`), et sans quoi elle partirait avec un
+ * jour où il n'a pas travaillé. **Une date qu'il a choisie reste la sienne** :
+ * seule la date qui était le dernier jour d'avant suit. `null` : rien à écrire.
+ * `avant` et `apres` sont les demi-journées qu'il occupait et qu'il occupe,
+ * celles que l'écrivain des jours posés tient déjà (`ecrireLesCreneaux`).
+ */
+export function dateDesTravauxQuiSuit(
+  dateDuBrouillon: string | null,
+  avant: readonly Creneau[],
+  apres: readonly Creneau[]
+): JourIso | null {
+  const dernierAvant = dernierJourDe(avant);
+  const dernierApres = dernierJourDe(apres);
+  if (dateDuBrouillon === null || dernierAvant === null || dernierApres === null) return null;
+  return dateDuBrouillon === dernierAvant && dernierApres !== dernierAvant ? dernierApres : null;
 }
 
 /**
@@ -448,18 +489,75 @@ export function deplacerCeQueLeJourPorte(
  * *« Atlas la remplit d'après le planning, et vous pouvez la changer »*.
  *
  * Le dernier jour où le chantier est posé : c'est le jour où le travail
- * facturé s'achève. Sans pose, ou posé plus tard qu'aujourd'hui (il a fini en
- * avance), le jour où il le facture : c'est le seul fait connu, et il le
- * corrige d'un geste s'il le faut. Rien n'est cherché ailleurs.
+ * facturé s'achève. **Même encore à venir**, depuis sa 2 du 28 décembre 2026
+ * (*« Je confirme la 2 »*) : ouvrir la facture au jour 1, pour la facture
+ * d'acompte, ne dit plus que le chantier est fini (`laFactureOuverteLeTermine`).
+ * Envoyée plus tôt, la date à venir devient celle de l'envoi
+ * (`datesDeLaFactureQuiPart`). Sans pose, le jour où il le facture : c'est le
+ * seul fait connu, et il le corrige d'un geste s'il le faut.
+ *
+ * **Dit réalisé** (« Le chantier est réalisé ? »), il a fini aujourd'hui au
+ * plus tard : une date à venir prend ce jour, comme à l'envoi.
  */
 export function dateDesTravauxProposee(
   chantier: ChantierPose,
   poses: readonly Creneau[],
-  aujourdHui: JourIso
+  aujourdHui: JourIso,
+  declareRealise: boolean
 ): JourIso {
-  const dernier = creneauxOccupes(chantier, poses).reduce<JourIso | null>(
-    (max, c) => (max === null || c.jour > max ? c.jour : max),
-    null
-  );
-  return dernier !== null && dernier <= aujourdHui ? dernier : aujourdHui;
+  const proposee = dernierJourDuChantier(chantier, poses) ?? aujourdHui;
+  return declareRealise ? lePlusTot(proposee, aujourdHui) : proposee;
+}
+
+/**
+ * OUVRIR SA FACTURE TERMINE-T-IL LE CHANTIER ? — sa 2 du 28 décembre 2026.
+ *
+ * Sa question du 27 : un chantier de quatre jours dont il ouvre la facture au
+ * jour 1, pour la facture d'acompte de sa cliente. La naissance de la facture
+ * le déclarait fini : il quittait le planning et attendait dans Terminés trois
+ * jours avant la fin. **Elle ne le termine plus avant son dernier jour** : il
+ * reste au planning jusqu'au bout, son dernier jour passé le range
+ * (`ongletDepuisJalons`), et l'envoi de la facture le termine s'il a fini plus
+ * tôt (`emettreFacture`). Le dernier jour même, elle le termine, comme avant :
+ * c'est le soir où il rentre et la prépare. Sans pose, rien n'attend : elle le
+ * termine.
+ *
+ * **Sauf s'il le déclare réalisé** : « Le chantier est réalisé ? » puis
+ * « Créer la facture », le « Fin de chantier » de sa 2, le termine quel que
+ * soit le jour (sa règle du 3 août 2026 : il peut clôturer plus tôt que
+ * prévu). « Créer une facture » par son nom et l'assistant qui la prépare
+ * ouvrent la facture sans rien déclarer.
+ */
+export function laFactureOuverteLeTermine(
+  chantier: ChantierPose,
+  poses: readonly Creneau[],
+  aujourdHui: JourIso,
+  declareRealise: boolean
+): boolean {
+  if (declareRealise) return true;
+  const dernier = dernierJourDuChantier(chantier, poses);
+  return dernier === null || dernier <= aujourdHui;
+}
+
+/**
+ * DEPUIS QUAND LE CHANTIER EST FINI, pour ce qui suit sa facture — sa 2 du
+ * 28 décembre 2026.
+ *
+ * Déclaré fini (`termineAt`, posé par sa facture ouverte à partir du dernier
+ * jour, ou par son envoi) : depuis ce moment-là. Sa facture ouverte avant son
+ * dernier jour l'a laissé en cours (`laFactureOuverteLeTermine`) : il est fini
+ * à la fin de ce dernier jour, lue comme un jour civil, comme l'échéance d'une
+ * facture. Ni l'un ni l'autre : rien ne le dit fini ici (le rangement, lui,
+ * suit sa date : `ongletDepuisJalons`). Le rappel « Chantier fini, pas
+ * facturé » et la dernière prestation d'un client le lisent : sans lui, une
+ * facture ouverte tôt puis oubliée ne serait jamais rappelée, et son chantier
+ * jamais la dernière prestation avant l'envoi.
+ */
+export function finiDepuis(
+  c: { termineAt: Date | null; aSaFacture: boolean },
+  dernierJour: JourIso | null
+): Date | null {
+  if (c.termineAt !== null) return c.termineAt;
+  if (!c.aSaFacture || dernierJour === null) return null;
+  return new Date(`${lendemain(dernierJour)}T00:00:00Z`);
 }

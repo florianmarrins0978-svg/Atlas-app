@@ -183,12 +183,17 @@ cas("un devis à un seul taux garde le chemin de toujours, sans méthode écrite
 cas("sa facture d'acompte nomme la part qu'il paie", () => {
   const fige = partsDeLAcompte("513.00", DEVIS, "taux_haut", [])!;
   assert.deepEqual(
-    lignesDeLaFactureDAcompte({ devis: "2026-000005", ...fige }).map((l) => l.libelle),
+    lignesDeLaFactureDAcompte({ devis: "2026-000005", travaux: null }, fige).map((l) => l.libelle),
     ["Acompte sur la part à 20 % du devis n° 2026-000005"]
+  );
+  // Sans devis (migration 0274), la part se nomme sur les travaux.
+  assert.deepEqual(
+    lignesDeLaFactureDAcompte({ devis: null, travaux: "Pose de la terrasse" }, fige).map((l) => l.libelle),
+    ["Acompte sur la part à 20 % des travaux : Pose de la terrasse"]
   );
   const proportion = partsDeLAcompte("513.00", DEVIS, "proportion", [])!;
   assert.deepEqual(
-    lignesDeLaFactureDAcompte({ devis: "2026-000005", ...proportion }).map((l) => l.libelle),
+    lignesDeLaFactureDAcompte({ devis: "2026-000005", travaux: null }, proportion).map((l) => l.libelle),
     ["Acompte sur le devis n° 2026-000005, TVA 20 %", "Acompte sur le devis n° 2026-000005, TVA 10 %"]
   );
 });
@@ -290,7 +295,7 @@ const parts = (...xs: [string, string][]) => xs.map(([taux, ttc]) => ({ taux, tt
 
 cas("à proportion, la part de chaque taux de la facture", () => {
   assert.equal(
-    pourquoiCesTaux({ methode: "proportion", piece: "facture", categories: SALLE_DE_BAINS, parts: [], solde: false }),
+    pourquoiCesTaux({ methode: "proportion", piece: "facture", qui: "reglement", categories: SALLE_DE_BAINS, parts: [], solde: false }),
     "Un règlement paie toute la facture, à proportion de ses taux : 42 % à 20 %, 58 % à 10 %."
   );
 });
@@ -302,13 +307,13 @@ cas("à proportion de trois taux égaux, les parts dites font 100 %", () => {
     { taux: "5.50", ht: "113.74", tva: "6.26" },
   ];
   assert.equal(
-    pourquoiCesTaux({ methode: "proportion", piece: "facture", categories: TROIS_TAUX, parts: [], solde: false }),
+    pourquoiCesTaux({ methode: "proportion", piece: "facture", qui: "reglement", categories: TROIS_TAUX, parts: [], solde: false }),
     "Un règlement paie toute la facture, à proportion de ses taux : 34 % à 20 %, 33 % à 10 %, 33 % à 5,5 %."
   );
 });
 
 cas("d'abord au taux le plus haut, les trois cas de la planche", () => {
-  const dAbord = (p: { taux: string; ttc: string }[]) => pourquoiCesTaux({ methode: "taux_haut", piece: "facture", categories: SALLE_DE_BAINS, parts: p, solde: false });
+  const dAbord = (p: { taux: string; ttc: string }[]) => pourquoiCesTaux({ methode: "taux_haut", piece: "facture", qui: "reglement", categories: SALLE_DE_BAINS, parts: p, solde: false });
   assert.equal(dAbord(parts(["20.00", "513.00"])), `Il va à la part à 20 % de la facture (${enEuros("720.00")}), payée en premier.`);
   assert.equal(dAbord(parts(["20.00", "207.00"], ["10.00", "293.00"])), `Il finit la part à 20 % de la facture (${enEuros("720.00")}), payée en premier, puis commence la suivante.`);
   assert.equal(dAbord(parts(["10.00", "697.00"])), "La part à 20 % de la facture est déjà payée : il va à la part à 10 %.");
@@ -316,7 +321,7 @@ cas("d'abord au taux le plus haut, les trois cas de la planche", () => {
 });
 
 cas("une pièce à un seul taux n'a rien à expliquer", () => {
-  assert.equal(pourquoiCesTaux({ methode: "taux_haut", piece: "facture", categories: [SALLE_DE_BAINS[0]!], parts: parts(["20.00", "100.00"]), solde: false }), null);
+  assert.equal(pourquoiCesTaux({ methode: "taux_haut", piece: "facture", qui: "reglement", categories: [SALLE_DE_BAINS[0]!], parts: parts(["20.00", "100.00"]), solde: false }), null);
 });
 
 cas("le règlement qui solde finit toutes les parts : il n'en commence aucune", () => {
@@ -343,6 +348,10 @@ cas("l'acompte dit la part du devis qu'il paie", () => {
   assert.equal(pourquoiDeLAcompte({ devis: "2026-000005", client: null, ...fige }), `Il va à la part à 20 % du devis (${enEuros("720.00")}), payée en premier.`);
   const proportion = partsDeLAcompte("513.00", DEVIS, "proportion", [])!;
   assert.equal(pourquoiDeLAcompte({ devis: "2026-000005", client: null, ...proportion }), "Un acompte paie tout le devis, à proportion de ses taux : 42 % à 20 %, 58 % à 10 %.");
+  // Sans devis (migration 0274), sa pièce est la facture où il est posé : un acompte, pas un règlement.
+  const sansDevis = { devis: null, factureDAcompte: "F2026-000017", client: null };
+  assert.equal(pourquoiDeLAcompte({ ...sansDevis, ...fige }), `Il va à la part à 20 % de la facture (${enEuros("720.00")}), payée en premier.`);
+  assert.equal(pourquoiDeLAcompte({ ...sansDevis, ...proportion }), "Un acompte paie toute la facture, à proportion de ses taux : 42 % à 20 %, 58 % à 10 %.");
 });
 
 // Sa réponse « A » du 27 décembre 2026 : le registre des ventes du dossier le

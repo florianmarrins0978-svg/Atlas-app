@@ -72,7 +72,7 @@ import { natureDeLaRubrique } from "@/lib/achat-tva";
 import FeuilleAchat from "@/app/termines/tva/FeuilleAchat";
 import FeuilleDuTaux from "@/components/atlas/FeuilleDuTaux";
 import AnnulerLaFeuille from "@/components/atlas/AnnulerLaFeuille";
-import { apercuDeLaHausse, apresLaHausse, HAUSSES_PROPOSEES, lireUneHausse, lireUnPrix } from "@/lib/feuilles-du-taux";
+import { apercuDeLaHausse, apresLaHausse, HAUSSES_PROPOSEES, lireUneHausse, lireUnPrix, prixEnvoye, type PrixDeLaFeuille } from "@/lib/feuilles-du-taux";
 import { motAccorde, nombreAccorde } from "@/lib/accord";
 import { tauxLisible } from "@/lib/reduction-devis";
 import { detailDeLEtiquette, etiquetteLueEnMots, nomDeLEtiquette, seScanneUneEtiquette, UNITE_D_UNE_ETIQUETTE, type EtiquetteLue } from "@/lib/etiquette-lue";
@@ -85,7 +85,7 @@ export type SocieteVue = {
   email: string | null;
   /** Migration 0189 : tapé, ou lu sur son devis. */
   telephone: string | null;
-  prix: { id: string; nom: string; reference: string | null; unite: string; prixHt: string; prixAvant: string | null; tauxTva: string | null; source: string; devisRecuId: string | null }[];
+  prix: { id: string; nom: string; reference: string | null; unite: string; prixHt: string; prixAvant: string | null; tauxTva: string | null; prixTtc: string | null; source: string; devisRecuId: string | null }[];
   devis: Recu[];
   /** Les factures reçues, sa planche du 23 octobre 2026 (`appli/fournisseur-factures.html`, B). */
   factures: Recu[];
@@ -464,7 +464,7 @@ export default function FournisseursPartenaires({
   // Le même geste que sur la fiche : la suivante rouvre sa porte dans le même
   // toucher, l'ajout part pendant qu'il vise ; terminer ouvre la fiche où le
   // prix est entré.
-  const ajouterLEtiquetteLue = (e: NonNullable<typeof etiquetteLue>, chez: { id: string; nom: string } | { nouveau: string }, prix: string, tva: string | null, suivante: boolean) => {
+  const ajouterLEtiquetteLue = (e: NonNullable<typeof etiquetteLue>, chez: { id: string; nom: string } | { nouveau: string }, prix: PrixDeLaFeuille, tva: string | null, suivante: boolean) => {
     setEtiquetteLue(null);
     setChezQui(null);
     setTvaDesEtiquettes(tva);
@@ -1065,16 +1065,17 @@ function Fiche({
   // ligne que la hausse va remplacer, et la toucherait pour rien.
   const hausseEnCours = hausseVue !== null;
 
-  // L'étiquette lue entre au prix qu'il a tapé (son choix A). « Suivante »
+  // L'étiquette lue entre au prix qu'il a tapé (son choix A), ou à celui de
+  // l'étiquette touché, son TTC gardé (« Il faut la A », 29 décembre). « Suivante »
   // rouvre sa porte (l'appareil, ou ses photos) dans le même toucher, sans quoi
   // le téléphone refuse de l'ouvrir ; l'ajout part pendant qu'il vise.
-  const ajouterLEtiquette = ({ lue, porte }: NonNullable<typeof etiquette>, prixTape: string, tva: string | null, suivante: boolean) => {
+  const ajouterLEtiquette = ({ lue, porte }: NonNullable<typeof etiquette>, prix: PrixDeLaFeuille, tva: string | null, suivante: boolean) => {
     setEtiquette(null);
     setTvaDesEtiquettes(tva);
     if (suivante) porte.current?.click();
     demarrer(async () => {
       await viderLesTiroirs();
-      apres(await ajouterLEtiquetteAction(societe.id, { nom: nomDeLEtiquette(lue), reference: lue.reference }, prixTape, tva));
+      apres(await ajouterLEtiquetteAction(societe.id, { nom: nomDeLEtiquette(lue), reference: lue.reference }, prix, tva));
     });
   };
 
@@ -1687,13 +1688,13 @@ function Fiche({
         lire={lireUnPrix}
         bouton={() => "Enregistrer"}
         repere="feuille-du-prix"
-        tva={{ initiale: aChanger.tauxTva, pastilles: TAUX_D_ACHAT, enMots: pastilleDeTva, ceQuIlPaiera: ceQuIlPaieraEnMots }}
-        onValider={(nouveau, _mot, tva) => {
+        tva={{ initiale: aChanger.tauxTva, ttc: aChanger.prixTtc, pastilles: TAUX_D_ACHAT, enMots: pastilleDeTva, ceQuIlPaiera: ceQuIlPaieraEnMots }}
+        onValider={(nouveau, _mot, tva, ttc) => {
           const p = aChanger;
           setAChanger(null);
           demarrer(async () => {
             await viderLesTiroirs();
-            apres(await changerPrixAction(p.id, nouveau, tva));
+            apres(await changerPrixAction(p.id, prixEnvoye(nouveau, ttc), tva));
           });
         }}
         onFermer={() => setAChanger(null)}
@@ -1801,9 +1802,12 @@ function Fiche({
 }
 
 /**
- * La feuille d'une étiquette lue : son prix hors taxes à taper (choix A), sa
- * TVA à toucher, puis la suivante ou terminer. La même sur la fiche d'un
- * fournisseur et depuis la liste, où elle dit chez qui (`chez`).
+ * La feuille d'une étiquette lue : son prix hors taxes à taper (choix A), ou
+ * son prix public à toucher, ramené à sa TVA (« Il faut la A », 29 décembre
+ * 2026), sa TVA à toucher, puis la suivante ou terminer. La case dit « € HT »
+ * (*« faut aussi que la case le dise explicitement que c'est HT »*). La même
+ * sur la fiche d'un fournisseur et depuis la liste, où elle dit chez qui
+ * (`chez`).
  */
 function FeuilleDeLEtiquette({
   lue,
@@ -1815,7 +1819,7 @@ function FeuilleDeLEtiquette({
   lue: EtiquetteLue;
   chez: string | null;
   tvaInitiale: string | null;
-  onAjouter: (prix: string, tva: string | null, suivante: boolean) => void;
+  onAjouter: (prix: PrixDeLaFeuille, tva: string | null, suivante: boolean) => void;
   onFermer: () => void;
 }) {
   return (
@@ -1824,17 +1828,17 @@ function FeuilleDeLEtiquette({
       surtitre={chez === null ? undefined : `Chez ${chez}`}
       titre={lue.designation}
       sousTitre={detailDeLEtiquette(lue)}
-      signe="€"
+      signe="€ HT"
       nomDeLaCase={`Votre prix hors taxes, par ${UNITE_D_UNE_ETIQUETTE}`}
       valeurInitiale=""
       raccourcis={[]}
       lire={lireUnPrix}
-      precision={lue.prixPublicTtc ? `Sur l’étiquette : ${enEuros(lue.prixPublicTtc)} TTC, prix public.` : undefined}
+      prixAPrendre={lue.prixPublicTtc ? { ttc: lue.prixPublicTtc, mot: `Sur l’étiquette : ${enEuros(lue.prixPublicTtc)} TTC, prix public.` } : undefined}
       bouton={() => "Ajouter, étiquette suivante"}
-      autre={{ bouton: "Ajouter et terminer", repere: "etiquette-terminer", onValider: (p, tva) => onAjouter(p, tva, false) }}
+      autre={{ bouton: "Ajouter et terminer", repere: "etiquette-terminer", onValider: (p, tva, ttc) => onAjouter(prixEnvoye(p, ttc), tva, false) }}
       repere="feuille-etiquette"
-      tva={{ initiale: tvaInitiale, pastilles: TAUX_D_ACHAT, enMots: pastilleDeTva, ceQuIlPaiera: ceQuIlPaieraEnMots }}
-      onValider={(p, _mot, tva) => onAjouter(p, tva, true)}
+      tva={{ initiale: tvaInitiale, ttc: null, pastilles: TAUX_D_ACHAT, enMots: pastilleDeTva, ceQuIlPaiera: ceQuIlPaieraEnMots }}
+      onValider={(p, _mot, tva, ttc) => onAjouter(prixEnvoye(p, ttc), tva, true)}
       onFermer={onFermer}
     />
   );
@@ -2015,7 +2019,7 @@ function LuSurLeDevis({
                 style={{ color: tvaLue === null ? colors.orTexte : colors.inkSoft }}
                 data-atlas="tva-lue"
               >
-                {tvaDuPrixEnMots({ prixHt: l.prixHt, tauxTva: tvaLue })}
+                {tvaDuPrixEnMots({ prixHt: l.prixHt, tauxTva: tvaLue, prixTtc: null })}
               </small>
               {r && (r.etat === "plus cher" || r.etat === "moins cher") && (
                 <s className="block text-[13.5px] font-normal" style={{ color: colors.inkSoft }}>

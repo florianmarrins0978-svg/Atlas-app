@@ -272,10 +272,33 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
       "Touchez la date ou le montant pour les corriger. Le net à payer se recalcule.",
     reserve:
       "Les acomptes du devis ne s'y proposent pas : ils se cochent. Grisé quand il ne reste rien d'autre à recevoir. " +
-      "Sur l'écran de la facture, les autres règlements se lisent seulement.",
+      "Sur l'écran de la facture, les autres règlements se lisent seulement, sauf l'acompte noté avec sa facture d'acompte.",
     source: R,
     preuves: ['libelle="Règlement reçu"', "<TuilesDuMoyen", 'aria-label="Date du règlement"', 'aria-label="Montant reçu"', "Net à payer"],
     ailleurs: [{ source: S, preuves: ["<ReglementsRecus", "fige={false}"] }],
+  },
+  {
+    id: "facture-d-acompte-sur-la-facture",
+    ecran: "Facture",
+    // Un chantier en cours n'est pas encore dans Terminés (sa 2 du 28 décembre
+    // 2026) : sa facture s'ouvre par « Créer une facture » et son nom.
+    ou: "« Terminés », la ligne du chantier, écran Facture ; chantier en cours : « Créer une facture », en or à droite, et son nom",
+    intitule: "Faire la facture d'acompte d'un acompte reçu, pour tout client, avec ou sans devis",
+    // « facture » n'y est pas : compté ici, il perdrait de sa rareté et
+    // déplacerait les réponses des autres fiches (`rarete`). Le titre le porte.
+    motsCles: ["particulier", "cliente", "justificatif", "verse", "piece"],
+    geste:
+      "Sur la facture en brouillon, appuyez sur « Facture d’acompte », tapez ce que le client vous verse, puis touchez comment il a payé : " +
+      "l'acompte se note et sa facture d'acompte se fait, avec son numéro. Touchez ce numéro pour l'ouvrir et l'envoyer.",
+    reserve:
+      "Faite, elle ne se reprend pas et l'acompte ne se corrige plus. Sans devis, elle nomme les travaux, et sa TVA suit les lignes de la facture ce jour-là. " +
+      "Rien à faire une fois la facture des travaux partie : elle reprend déjà l'acompte.",
+    source: R,
+    preuves: ['libelle="Facture d’acompte"', 'repere="faire-une-facture-d-acompte"', 'aria-label="Montant reçu"', "<TuilesDuMoyen"],
+    ailleurs: [
+      { source: F, preuves: ["offreSaFactureDAcompte={!emise}"] },
+      { source: "src/server/repositories/factures-d-acompte.ts", preuves: ["export async function noterLAcompteEtFaireSaFacture"] },
+    ],
   },
   {
     id: "facture-moyen-paiement",
@@ -499,7 +522,9 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
     ou: "« Terminés », dans la barre du bas",
     intitule: "Savoir quand un chantier arrive dans Terminés",
     motsCles: ["apparait", "pas", "manque", "absent", "quand", "arrive", "termine", "date", "intervention"],
-    geste: "Un chantier apparaît dans « Terminés » une fois sa date d'intervention passée.",
+    geste:
+      "Un chantier apparaît dans « Terminés » le lendemain de son dernier jour. " +
+      "Il y entre plus tôt si vous le dites réalisé, si vous ouvrez sa facture son dernier jour, ou quand sa facture part.",
     source: LT,
     preuves: ["Vos chantiers apparaîtront ici une fois leur date d&apos;intervention passée."],
     lieu: true,

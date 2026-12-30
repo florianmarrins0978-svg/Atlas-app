@@ -1555,8 +1555,8 @@ délibérément autorisé depuis le 3 août, et il faisait disparaître la factu
 **Ce qui a changé structurellement.** Un seul cœur, `rangement()`, et deux portes
 selon la donnée dont on dispose :
 
-- `ongletDuChantier(statut, date)` — pour les écrans, qui ont le statut affiché ;
-- `ongletDepuisJalons(date, termineAt, factureEnvoyeeAt)` — pour les dépôts, qui
+- `ongletDuChantier(statut, pose)` — pour les écrans, qui ont le statut affiché ;
+- `ongletDepuisJalons(pose, termineAt, factureEnvoyeeAt)` — pour les dépôts, qui
   ont les jalons datés. Leur faire dériver le statut aurait été la troisième
   recopie.
 - `estAuPlanning(...)` — **le filtre du planning, sorti du composant.** C'est le
@@ -3563,8 +3563,9 @@ l'endroit d'où on l'atteint.
 ### Ce qui a été vérifié et n'était pas un défaut
 
 `listerChantiersTermines` compte un chantier du 20 comme terminé **le 21**, pas
-le 20 à minuit : `ongletDepuisJalons` range sur `datePlanifiee < aujourdHui`, et
-la journée entière reste au planning. C'est de là que le patron clôture en
+le 20 à minuit : `ongletDepuisJalons` range sur son dernier jour posé
+(`dernierJourDuChantier` < `aujourdHui`, §793), et la journée entière reste au
+planning. C'est de là que le patron clôture en
 rentrant.
 
 ---
@@ -8699,7 +8700,7 @@ nouveau geste (migration 0043) :
 | Rappel | Ce qu'il lit | Défaut |
 |---|---|---|
 | **Devis sans réponse** | `envois_devis.envoye_at`, `reponse IS NULL`, lien encore valable | 7 jours |
-| **Chantier fini, pas facturé** | `chantiers.termine_at`, `facture_envoyee_at IS NULL` | 3 jours |
+| **Chantier fini, pas facturé** | `chantiers.termine_at`, `facture_envoyee_at IS NULL` (depuis le 28 décembre 2026, aussi sa facture ouverte avant son dernier jour, comptée depuis la fin de celui-ci : §793) | 3 jours |
 
 **Ils apparaissent sur l'ACCUEIL, à côté des réponses de clients.** Un réglage
 qui ne produirait rien à l'écran est exactement ce que le patron a interdit sur
@@ -26703,6 +26704,10 @@ Ce dernier point est la boucle du 7 septembre (§296) : deux flèches se pointai
 l'une l'autre, et aucune ne sortait. Le geste déclaré l'interdit par
 construction — et il ne se devine pas, voir ci-dessus.
 
+Une exception, écrite au §784 : les deux pages légales, fixes, sans React ni
+journal, reviennent par `history.back()` (`public/retour.js`), et les trois
+objections n'y portent pas.
+
 ### Ce qui a été RETIRÉ avec, et ce qui reste
 
 **« Aucun client rattaché à ce chantier » n'est plus un cul-de-sac.** Le 31 août,
@@ -32601,7 +32606,7 @@ Deux portes menaient là :
 
 | | |
 |---|---|
-| « Créer une facture » (10 septembre 2026) | `creerFactureSansDevis` pose `termine_at` et ne touche jamais `date_planifiee` |
+| « Créer une facture » (10 septembre 2026) | `creerFactureSansDevis` pose `termine_at` (depuis le 28 décembre 2026, plus avant le dernier jour posé : §793) et ne touche jamais `date_planifiee` |
 | « retirer du planning » | `deplanifierChantier` remettait la date à NULL **sans regarder si une facture existait déjà** — le chantier restait terminé, et perdait sa date pour toujours |
 
 ### La règle retenue
@@ -32643,7 +32648,8 @@ des chantiers : un lot de niveau 3 n'attend pas un lot de niveau 2
 `deplanifierChantier` remet `date_planifiee` à NULL, efface les créneaux et
 replie les équipes. C'est juste pour un chantier qu'on repose ailleurs. Mais il
 ne regardait **pas** si une facture existait déjà : un chantier terminé —
-`termine_at` ne s'écrit qu'en posant la facture brouillon (§400) — restait dans
+`termine_at` s'écrivait alors en posant la facture brouillon (§400 ; depuis le
+28 décembre 2026, à partir de son dernier jour, ou à son envoi : §793) — restait dans
 « Terminés » et **perdait la date du jour où il a été fait**, sans un mot.
 
 Rien ne l'empêchait par ses boutons à lui : le planning, le geste dicté à
@@ -34083,7 +34089,7 @@ pour tout client, même reconnu avec un devis envoyé sur un autre chantier.
 | | |
 |---|---|
 | la question | posée AVANT de créer le chantier, sinon le doublon est déjà né |
-| les candidats | chantiers du client, devis `envoye`, aucune facture `emise` (`chantierDuClientAFacturer`) |
+| les candidats | chantiers du client, devis `envoye` ou facture en brouillon (hors passage de contrat, §793), aucune facture `emise` (`chantierDuClientAFacturer`) |
 | le choix | pur, dans `src/lib/chantier-a-facturer.ts` : un seul, ou un seul à l'adresse saisie ; plusieurs, on refuse |
 | un devis en brouillon | n'en fait pas un candidat : le client n'a vu aucun prix |
 | la date de fin | n'entre pas en jeu, comme pour « Fin de chantier » (§33) |
@@ -45301,7 +45307,7 @@ absence comme « pas encore choisi ».
 - **Une feuille du taux ne dit un refus qu'après une frappe** (`FeuilleDuTaux`) : la feuille d'une étiquette s'ouvre sur une case vide, et annonçait une faute à qui n'avait rien écrit.
 - **Le verrou de la société se prend en `no key update`** (`verrouillerLaSociete`) : en `update`, il bloquait la clé étrangère de chaque prix écrit, et un prix changé pendant une hausse les faisait s'attendre l'un l'autre jusqu'à l'échec (`HANDOVER.md`).
 - **« Importer un fichier » sous « Ajouter ce prix »** : une photo, la photothèque, ou « PDF », qui ouvre aussi un tableau Excel (« ça me va »). Le document se dépose comme sous « Devis » (`deposer`), et ce qui est lu s'affiche là où il a été déposé (`ceQuiEstLu`) ; une photo d'étiquette, elle, se lit comme scannée (§790).
-- **« Scanner une étiquette », chez un fournisseur seulement** : `lireEtiquette` (`src/server/ai/services/lire-etiquette.ts`) rend le nom, le pot, la taille, la référence et le prix public, sans rien deviner (`lireReponseEtiquette`, `src/lib/etiquette-lue.ts`). Son choix A : **il tape son prix**, le prix public s'affiche en note. L'article entre à la pièce par la règle des lignes d'un devis (`prendreLesLignes`) : la même référence ou le même nom remplace l'ancien prix, barré. Rien n'est gardé : ni la photo ni un document (« ça me va »). « Ajouter, étiquette suivante » rouvre, dans le même toucher, la porte d'où l'étiquette est venue ; un devis photographié par le scan se garde comme un devis (§790).
+- **« Scanner une étiquette », chez un fournisseur seulement** : `lireEtiquette` (`src/server/ai/services/lire-etiquette.ts`) rend le nom, le pot, la taille, la référence et le prix public, sans rien deviner (`lireReponseEtiquette`, `src/lib/etiquette-lue.ts`). Son choix A : **il tape son prix**, le prix public s'affiche en note ; depuis le §792, cette note se touche pour devenir son prix, ramené hors taxes à sa TVA. L'article entre à la pièce par la règle des lignes d'un devis (`prendreLesLignes`) : la même référence ou le même nom remplace l'ancien prix, barré. Rien n'est gardé : ni la photo ni un document (« ça me va »). « Ajouter, étiquette suivante » rouvre, dans le même toucher, la porte d'où l'étiquette est venue ; un devis photographié par le scan se garde comme un devis (§790).
 - **Tout geste qui écrit un prix attend d'abord les tiroirs** (`viderLesTiroirs`) : l'écran compte sans les prix masqués, le serveur avec la base.
 - **Une date se dit une fois** (`jourHorsDuNom`, `src/lib/devis-fournisseur-lu.ts`) : un document déposé sans nom prend sa date pour nom (« Devis du 27/12/2026 »), et ni la source de ses prix (`sourceDuDevisLu`, `sourceDeLaFactureLue`) ni sa ligne sous « Devis » et « Factures » (`recuEnMots`, sortie de l'écran) ne la redisent. La source est un texte rangé avec chaque prix : ceux écrits avant ont perdu leur date redite par la migration 0275 (sa demande du 28 décembre 2026, « Retire moi les ancien date »), sur la même règle que `jourHorsDuNom` (la date est dans le nom).
 - **L'« Annuler » d'une hausse se lit sous « Augmenter les prix »** : sous la liste, il sortait de l'écran dès quatre prix.
@@ -45327,14 +45333,19 @@ absence comme « pas encore choisi ».
 
 ## §784 : Chaque service que le serveur appelle est nommé à l'article 5 et au registre interne
 
-Sa demande du 28 décembre 2026 : *« Corrige la page de Confidentialité »*. La page (`appli/` et `public/confidentialite.html`, version 0.1 du 8 septembre) ne nommait qu'un destinataire, la Base Adresse Nationale, sur quinze que le code atteint ; `docs/RGPD.md` §3, l'annexe que le contrat de sous-traitance promet, en taisait huit. Rien ne les tenait au code.
+Sa demande du 28 décembre 2026 : *« Corrige la page de Confidentialité »*. La page (`appli/` et `public/confidentialite.html`, version 0.1 du 8 septembre) ne nommait qu'un destinataire, la Base Adresse Nationale, sur les dix-huit que le contrôle connaissait ce jour-là ; `docs/RGPD.md` §3, l'annexe que le contrat de sous-traitance promet, en taisait huit. Rien ne les tenait au code.
 
-- **La liste se tire du code** (`scripts/test-destinataires-declares.ts`) : toute adresse `https://` écrite en clair dans `src/server` et `src/app/api`, hors commentaires (`sansCommentaires`). C'est là que le serveur parle au dehors : le navigateur ne joint que Sentry (`next.config.ts:36`, `connect-src`), qui a sa ligne. Chaque hôte a son nom (`DESTINATAIRES`), qui doit se lire à l'article 5 de la page et au §3 du registre ; un hôte neuf sans nom, un nom sans hôte, un nom absent d'un des deux endroits : rouge.
+- **La liste se tire du code** (`scripts/test-confidentialite-suit-le-registre.ts`) : toute adresse `https://` écrite en clair dans `src/server` et `src/app/api`, hors commentaires (`sansCommentaires`). C'est là que le serveur parle au dehors : le navigateur ne joint que Sentry (`next.config.ts:36`, `connect-src`), qui a sa ligne. Chaque hôte a son nom (`DESTINATAIRES`), qui doit se lire à l'article 5 de la page et au §3 du registre ; un hôte neuf sans nom, un nom sans hôte, un nom absent d'un des deux endroits : rouge.
 - **Les services posés par réglage**, sans adresse écrite (Pennylane, Sentry, la connexion avec Google ou Apple, les notifications), ont leur table (`PAR_REGLAGE`) : leur variable doit rester lue. Un service neuf de cette sorte ne se voit pas seul. Ce que le téléphone ouvre lui-même (le lien vers le client, les cartes de l'itinéraire) se tient à la main.
-- **La page dit le reste vrai aussi** : l'éditeur, l'hébergeur (Scaleway) et le contact sont ceux des conditions générales (`versions.ts:1977`) ; les durées sont celles de `docs/RGPD.md` §4 (le devis accepté, dix ans) ; un client s'efface (« Supprimer ce client », `effacerClient`) ; l'idée pour l'appli et l'avance immédiate ont leur traitement (2.4, 2.5) ; aucun code par SMS (`schema.ts:356`) ; le pied ramène à l'appli (`./`), là où il menait à `essais.html`, qui n'est pas servi.
+- **La page dit le reste vrai aussi** : l'éditeur, l'hébergeur (Scaleway) et le contact sont ceux des conditions générales (`versions.ts:1977`) ; les durées sont celles de `docs/RGPD.md` §4 (le devis accepté, dix ans) ; un client s'efface (« Supprimer ce client », `effacerClient`) ; l'idée pour l'appli et l'avance immédiate ont leur traitement (2.4, 2.5) ; aucun code par SMS (sa décision du 26 décembre 2026, `docs/QUESTIONS.md` §38 ; `git grep -i -E "code.{0,20}sms" -- src` ne rend rien) ; le pied ramène à l'appli (`./`), là où il menait à `essais.html`, qui n'est pas servi.
 - **Le lien du client part du téléphone de l'artisan** (`lienTransmission`, `src/lib/message-client.ts`) : la ligne « Envoi des SMS et des e-mails, [à choisir] » était fausse. Brevo ne porte que les e-mails de Cause (à l'artisan, à son comptable, à l'éditeur).
 - **Les fournisseurs d'IA nommés sont ceux qui sont écrits** : Anthropic et OpenAI. Gemini, Deepgram et la transcription de Google sont des coquilles qui ne transmettent rien (`src/server/ai/providers/`).
-- Les deux pages restent identiques au caractère près (`test-pages-legales-uniques.ts`). Elle n'est pas acceptée : la porte fait accepter les conditions et y renvoie (`src/app/bienvenue/page.tsx:92`). Le canevas `confidentialite` de `versions.ts`, qui ne parle que des données de l'abonné et n'a pas de liste, n'est pas touché.
+- **Les durées se tiennent par le même contrôle** : chaque ligne du §4 du registre a sa ligne à l'article 6, nommée pareil, avec les mêmes chiffres (« 24 h » vaut « 24 heures ») et le même état ; l'article 6 n'a aucune ligne sans source. La copie à la main disait cinq ans pour un devis accepté, quand le registre dit dix (sa question du 28 décembre 2026, *« Pas de doublon pas de rustine ? »*).
+- **Une page légale ne recopie plus sans lien** (`test-pages-legales-uniques.ts`) : l'éditeur comme `EDITEUR` et `COURRIEL_DE_CAUSE` le disent (les deux pages et les mentions légales du site de vente) ; le corps de chaque page égal à la dernière version figée de son document dans `versions.ts`, lu par `texteDeLaPage`, la lecture même qui l'a fabriquée (`scripts/_texte-page-legale.ts`, que le générateur `scripts/generer-version-legale.ts`, l'ancien `generer-version-cgu.ts`, importe ; elle lit les deux pages) ; leur tête et leur pied à son numéro et à sa date d'entrée en vigueur ; chaque lien vers une ancre ou un fichier servi des deux côtés. `test-nom-cause.ts` lit aussi `public/*.html`.
+- **La tête, le bandeau et le pied ne sont pas le texte accepté** : `texteDeLaPage` prend le corps à partir de l'article 1. Les corriger ne demande donc pas de version nouvelle. Ceux des conditions générales disaient « ATLAS », « Version 0.1 » sur le texte de la version 7, que l'éditeur n'existait pas, et menaient à `essais.html` : corrigés le même jour, le corps intact.
+- Les deux pages restent identiques au caractère près (`test-pages-legales-uniques.ts`). Elle n'est pas acceptée : la porte fait accepter les conditions et y renvoie (`src/app/bienvenue/page.tsx:92`). La politique de confidentialité en vigueur en base était canevas-2, qui disait « Atlas » et n'avait ni hébergeur, ni contact, ni destinataire : la page corrigée y est figée en version 0.2, en vigueur le jour même (`versions.ts`, sa raison ; l'article 12 promet trente jours, l'écart est dans `TODO.md`).
+- **Elles se relisent depuis Réglages, et « Retour » ramène à l'écran quitté** (sa demande du 28 décembre 2026 : *« Connecte les deux page sans me faire de maquette vérifie la fin pour être sûr que ça marche »* ; `src/app/reglages/page.tsx`, `scripts/test-retours-reglages-e2e.ts`). Une page fixe ne charge pas `FlecheRetour` : son lien « Retour » garde sa vraie cible, et `retour.js` (servi par `public/`, publié par `appli/`, tenus identiques) le change en `history.back()` quand la page d'avant est du site. C'est la seule exception au §311, et ses trois objections n'y portent pas : la cible reste dans le lien (ouvert dans un onglet, ou sans page du site derrière, il y mène), un rechargement garde la page d'avant et sa provenance, aucun formulaire. Une ancre du sommaire remplace l'entrée de l'historique au lieu d'en empiler une : sans quoi « Retour » remontait en haut de la même page.
+- **Ce que le téléphone ouvre lui-même se lit aussi** (`test-confidentialite-suit-le-registre.ts`) : toute adresse `https://` des écrans, de `src/components` et de `src/lib` est une carte qui reçoit une adresse (`PAR_LE_TELEPHONE`, à nommer aux deux endroits) ou un lien qui n'emporte rien (`SANS_DONNEE`). Le plan de la fiche d'un client, chez Google Maps, y a été trouvé. L'hébergeur (Scaleway), posé par réglage, a rejoint `PAR_REGLAGE`.
 ## §785 : La facture Cause attend le SIRET et l'adresse de l'artisan
 
 *28 décembre 2026, sa réponse : « elle attend le siret et l'adresse ».*
@@ -45537,3 +45548,37 @@ Document de retour `docs/lot-la-facture-en-cases.md`. Avant d'y toucher :
 - **Trouvé par la suite du devis en franchise** : chaque ligne d'un devis en franchise ou en sous-traitance s'appelait « Description 0 » (et « Prix unitaire 0 », « la ligne 0 »). Les catégories d'un devis sans TVA portent des copies sans taux (`lignesDeLaPiece`, `src/lib/franchise-tva.ts`), et l'écran retrouvait la ligne par l'objet (`lignes.indexOf(l)`) : −1. Il la retrouve par son identifiant (`DevisCompletClient.tsx`). **Après `lignesDeLaPiece`, une ligne ne se retrouve jamais par identité.**
 - **Écarté, avec sa raison** : la société créée puis son premier prix écrit dans deux transactions (`ajouterLEtiquetteAction`, `rangerLeDevisLuAction`). `prendreLesLignes` écrit déjà chaque prix dans la sienne, depuis le 16 décembre : la rendre atomique refait ce chemin et ses quatre appelants, avec l'ordre des verrous des retraits et des hausses. Noté dans `TODO.md`.
 - Éprouvé par `scripts/test-prix-achat.ts` (le coût, les mots, le tri, la famille d'un prix), `scripts/test-feuille-main-oeuvre.ts`, `scripts/test-devis-fournisseur-lu.ts` (le taux lu), `scripts/test-etiquette-lue.ts`, `scripts/test-devis-prix-achat-db.ts` (la dictée en franchise : 37,44 € pour 3 sacs à 8 € HT et 20 %, la ligne écrite avec « 9,60 € TTC le sac » ; une TVA à donner laisse la ligne à chiffrer), `scripts/test-gestes-des-prix-db.ts` (sous `atlas_app`, par les actions : le taux seul s'écrit sur place, un nouveau montant garde sa TVA, la hausse la garde, l'étiquette et le devis la donnent ou la gardent, un taux forgé se refuse, le coût lu en franchise puis assujetti ; la porte de la liste et le nouveau fournisseur ; le remplaçant d'un prix remplacé), `scripts/test-migration-0276-base-habitee.ts` et `scripts/eprouver-etiquette-importee.mts` (au doigt : la liste, « Chez … », les pastilles, le TTC sous la ligne, la TVA changée sur place, le nouveau fournisseur). **Ce que le vrai modèle lit comme taux sur son devis ne s'éprouve qu'avec une clé créditée** : sur son téléphone, après le déploiement.
+
+## §792 : Le TTC qu'il donne se garde, et la case reste hors taxes
+
+Sa demande du 29 décembre 2026, sur la feuille du photinia : *« pouvoir cliquer sur le prix, là, 35,90, prix sur l'étiquette […] il se met en tant que prix »*, puis, la planche vue (`appli/soignee/prix-de-l-etiquette.html`), *« Il faut la A mais faut aussi que la case le dise explicitement que c'est HT »*.
+
+- **La case reste hors taxes, et le dit** : « € HT » dans la case de l'étiquette (`signe`, `FeuilleDuTaux`). La feuille du prix d'une ligne le dit déjà dans son sous-titre (« Son prix hors taxes, par pièce ») : rien n'y est ajouté.
+- **Toucher le prix de l'étiquette** (`prixAPrendre`, repère `feuille-etiquette-prendre`) pose son TTC dans la case, ramené à la TVA touchée (`prixDonneTtc`, `src/lib/prix-achat.ts`). Sans TVA, la case attend et le dit. Une autre pastille repose la case depuis le même TTC ; taper rend la main au hors taxes tapé.
+- **Pourquoi une colonne** (`prix_achat.prix_ttc`, migration 0281, expand seul) : à 10 %, un TTC sur onze n'a aucun hors taxes au centime qui le redonne (10,50 € donne 9,55 €, qui redonne 10,51 €). Le TTC donné est gardé, et ce qu'il paiera se lit dessus (`ttcAuTauxConnu`) : en franchise, le coût d'un prix est ce TTC exact. Écarté : élargir `prix_ht` à quatre décimales (toutes ses lectures, le catalogue, les PDF) ou accepter un centime d'écart sur le prix qu'il a sous les yeux.
+- **Le code tient la cohérence, la table la tiendra** : un TTC gardé a un taux, et son hors taxes est `round(ttc × 100 / (100 + taux), 2)`, le calcul de `htAuTaux` (`src/lib/reduction-devis.ts`), que l'avoir emploie aussi (`ventilerTtc`, qui refaisait la formule), comme le seuil de la note de restaurant (`factureRepasExigee`, qui le refaisait en flottant). Une contrainte qui le refuserait à tout autre refuserait au code d'avant, la cible d'un retour arrière, de changer seulement un taux : c'est une contraction, pour une migration à part, avec son plancher sur 0281 (`TODO.md`). En attendant, `test-gestes-des-prix-db.ts` relit en base chaque prix gardé TTC que ses gestes écrivent.
+- **Qui garde, qui lâche** : un TTC envoyé (`PrixDeLaFeuille`, `{ ttc }`) se recalcule côté serveur, celui de l'étiquette comme celui d'une ligne de devis forgée (`lirePrixEtTva`, `prendreLesLignes`) ; le hors taxes venu du navigateur ne s'écrit jamais à côté d'un TTC. Un hors taxes tapé et une hausse (`apresLaHausse`) lâchent le TTC. Le même hors taxes avec un autre taux ou un TTC lâché s'écrit sur place (`changerPrixAchat`), et le même TTC à une autre TVA aussi : son montant est ce TTC, et « Changer seulement la TVA ne barre pas le prix » (sa planche du 28 décembre 2026) ; la ligne garde sa source « Étiquette scannée ». Un autre hors taxes remplace le prix, l'ancien barré.
+- Éprouvé par `scripts/test-prix-achat.ts` (chaque centime de 0,01 € à 200 € à chaque taux d'achat, en centimes entiers), `scripts/test-feuilles-du-taux.ts`, `scripts/test-gestes-des-prix-db.ts` (sous `atlas_app`, par les actions : 35,90 € à 10 %, 10,50 € en franchise et assujetti, les refus, la TVA changée sur place, le hors taxes tapé, la hausse, la ligne forgée, le nouveau fournisseur depuis la liste, la relecture de tout ce qui est écrit), `scripts/test-migration-0281-base-habitee.ts` et `scripts/eprouver-etiquette-importee.mts` (au doigt, section 9).
+
+## §793 : La facture d'acompte pour tous, sur la facture
+
+*Sa A du 28 décembre 2026, sur `appli/soignee/facture-d-acompte-pour-tous.html` : une cliente particulière lui verse 700 € sur 3 000 € et veut sa facture d'acompte.*
+
+| Décision | Pourquoi |
+|---|---|
+| **« Facture d'acompte » sur la facture en brouillon** (`ReglementsRecus`, `offreSaFactureDAcompte`), la feuille du montant tapé puis du moyen, et `noterLAcompteEtFaireSaFacture` : l'acompte et sa pièce d'un seul geste, pour tout client | la facture d'acompte d'un particulier est permise (CGI art. 289 ne l'exige que d'un assujetti) ; le refus du particulier est retiré de `refusDeLaFactureDAcompte`. « La faire » sous l'acompte déjà noté reste offert aux seuls professionnels (`veutSaFactureDAcompte`) |
+| **sans devis, la pièce nomme les travaux** (`travaux`, le nom du chantier à l'émission) et sa TVA suit les lignes de la facture ce jour-là (`acompteDeSaFactureDAcompte`, `categoriesDeLaFacture`) ; `TvaDeLAcompte` dit son devis ou sa pièce (`pieceDeLAcompte`) | il n'y a pas de devis dont lire les taux ; le relevé de TVA, le FEC et le dossier du comptable nomment la pièce par `factureQuiLeNomme` |
+| **0274 étend seulement** : `devis_numero` nullable, `travaux` nullable, une contrainte veut l'un des deux ; aucune ligne réécrite | la table est immuable (0256) et chaque pièce émise porte son devis ; l'ancien code écrit toujours un devis (`.claude/rules/deployment-safety.md`) |
+| **l'ordre des refus avant le numéro** : moyen, montant, client, adresse, puis `attribuerNumero` | un refus rendu en valeur commit la transaction : un numéro pris avant serait perdu, et la suite des factures aurait un trou |
+| **le numéro du chèque d'un acompte facturé se tape encore** (`rienDeSaPieceNeChange`) | le papier de la facture d'acompte n'imprime que le moyen et la date ; la facture des travaux liste le numéro sous « Montants versés » |
+| **« Créer une facture » retombe sur la facture qui attend en brouillon**, hors passage de contrat, et range ce qu'il a tapé dans la fiche du client reconnu (`garderSurSaFicheAction`, par la porte unique `completerSaFicheDeLaSaisie` depuis la batterie commune du 29 décembre 2026 ; elle dit « Ce client n'existe plus » si sa fiche a été effacée) | sans devis, il ouvrait un second chantier et une seconde facture vide ; le brouillon d'un passage se facture par son contrat ; le chemin qui retombe sautait l'enregistrement de la fiche |
+| **un chantier se range par son dernier jour posé** (`dernierJourDuChantier`, seul calcul, que lit aussi `dateDesTravauxProposee`) | sa question : un chantier de quatre jours passait dans Terminés le lendemain de son premier |
+| **sa 2 : la facture ouverte avant le dernier jour ne termine plus le chantier** (`laFactureOuverteLeTermine`, dans `poserLaFactureBrouillon`) ; le dernier jour même, ou après, ou sans pose, elle le termine comme avant ; **l'envoi le termine** (`emettreFacture` pose `termine_at` avec `facture_envoyee_at`) ; **« Le chantier est réalisé ? » puis « Créer la facture » le termine quel que soit le jour** (`realise`, que chaque porte de `terminerChantierAction` doit dire) | sa question du 27 : au jour 1, ouvrir la facture pour la facture d'acompte envoyait le chantier dans Terminés et le retirait du planning ; sa réponse devant `appli/soignee/facture-avant-le-dernier-jour.html` : *« Je confirme la 2 »*, dont « l'envoi de la facture ou « Fin de chantier » le termine ». « Fin de chantier », c'est la question de la page de sa facture (sa règle du 3 août : il peut clôturer plus tôt que prévu) ; « Créer une facture » par son nom et l'assistant ouvrent la facture sans la poser. Les deux portes partageaient la même action : sans `realise`, la naissance ne savait pas laquelle parlait |
+| **la date des travaux propose le dernier jour même à venir** (`dateDesTravauxProposee`), et **ne part pas dans l'avenir** : à l'envoi, une date à venir prend le jour de l'envoi (`datesDeLaFactureQuiPart`, avec l'émission et l'échéance) | ouvrir la facture ne dit plus que le chantier est fini ; une facture partie ne dit pas des travaux réalisés demain |
+| **« Chantier fini, pas facturé » et la dernière prestation de la fiche du client comptent depuis la fin du dernier jour** d'un chantier dont la facture attend sans `termine_at` (`finiDepuis`, à côté de `laFactureOuverteLeTermine` ; `A_SA_FACTURE` et `creneauxParChantier`, `occupation-chantiers.ts`) | sans elle, une facture ouverte tôt puis oubliée ne serait jamais rappelée, et son chantier ne serait la dernière prestation qu'à l'envoi ; avant la 2, le rappel sonnait trois jours après sa naissance, chantier en cours. `A_SA_FACTURE` nomme sa table en toutes lettres : `${chantiers.id}` se rend `"id"` dans une requête sur la seule table des chantiers, et la sous-requête aurait lu l'identifiant de la facture |
+| **la fin du chantier s'écrit d'un seul endroit** (`direLeChantierFini`, `factures.ts`) : la naissance de la facture, la question restée ouverte pendant que sa facture naissait ailleurs (`terminerChantier`, `realise`), l'envoi ; la première fin dite reste (`COALESCE`) | trois écrivains de `termine_at` copiaient la même ligne ; une quatrième raison de finir un chantier n'aura qu'un appel à ajouter |
+| **ce qui est dit fini ne finit pas après** (`lePlusTot`, `jour.ts`) : dit réalisé, une date des travaux à venir prend aujourd'hui (`dateDesTravauxProposee(…, declareRealise)`, et la facture déjà ouverte la ramène) ; à l'envoi, le jour de l'envoi (`datesDeLaFactureQuiPart`) ; la fiche chantier imprime la fin déclarée, jamais après le dernier jour posé (`fiche-chantier-pdf.ts`) | depuis la 2, l'envoi pose la fin : une facture partie une semaine après le chantier aurait daté la fiche de l'envoi ; et « Le chantier est réalisé ? » au jour 1 aurait laissé des travaux « réalisés » jeudi |
+| **la date des travaux d'un brouillon suit ses jours déplacés** (`dateDesTravauxQuiSuit`, appelée par le seul écrivain des créneaux, `ecrireLesCreneaux`) ; une date qu'il a choisie reste | ouverte avant le dernier jour, la facture laisse le chantier au planning, où ses jours bougent encore ; sans quoi elle partait avec un jour où il n'avait pas travaillé |
+| **la fusion avec la méthode des taux de `main`** (§780 à §782) : un acompte sans devis suit le réglage comme celui d'un devis (`partsAuJourRecu`, partagé par l'acompte reçu et la facture d'acompte) ; sous « d'abord le plus haut », sa pièce dit « Acompte sur la part à 20 % des travaux : … » (`lignesDeLaFactureDAcompte`) ; « à proportion », « Un acompte paie toute la facture… » (`pourquoiCesTaux`, `qui`) | les deux lots changeaient la même pièce : son devis devenu facultatif ici, sa répartition par taux là-bas ; un acompte sans devis ne devait ni retomber sur la proportion, ni se dire « règlement » |
+
+Contrôles : `test-facture-d-acompte-db.ts`, `test-facture-sans-devis-db.ts`, `test-migration-0274-base-habitee.ts` (la migration sur une base qui a des pièces, sous `FORCE RLS`), `test-onglet-chantier.ts`, `test-facture-d-acompte-e2e.ts` (par la porte : la pastille, 700 tapés, Virement, sa pièce), `test-facture-sans-devis-e2e.ts`, `test-facture-avant-le-dernier-jour-db.ts` (la 2 : la naissance au jour 1, le dernier jour, après, sans pose ; l'envoi plus tôt et sa date ; le rappel), `test-echeance-facture.ts`, `test-documents-en-regle.ts`, `test-methode-des-taux.ts` (l'acompte sans devis, sous les deux réglages).

@@ -125,8 +125,8 @@ export async function listerChantiers(ctx: Ctx) {
 // n'existait auparavant pour cet écran (les données simulées n'étaient pas
 // triées) ; choix par défaut raisonnable, documenté dans le compte rendu.
 export async function listerChantiersPourAffichage(ctx: Ctx) {
-  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) =>
-    tx
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const lignes = await tx
       .select({
         id: chantiers.id,
         nom: chantiers.nom,
@@ -153,6 +153,9 @@ export async function listerChantiersPourAffichage(ctx: Ctx) {
         devisGenereAt: chantiers.devisGenereAt,
         devisEnvoyeAt: chantiers.devisEnvoyeAt,
         datePlanifiee: chantiers.datePlanifiee,
+        // Son dernier jour range un chantier commencé (`ongletDuChantier`).
+        creneauDebut: chantiers.creneauDebut,
+        dureeDemiJournees: chantiers.dureeDemiJournees,
         termineAt: chantiers.termineAt,
         factureEnvoyeeAt: chantiers.factureEnvoyeeAt,
         photosCount: sql<number>`(
@@ -167,8 +170,10 @@ export async function listerChantiersPourAffichage(ctx: Ctx) {
       .from(chantiers)
       .leftJoin(clients, eq(chantiers.clientId, clients.id))
       .where(isNull(chantiers.deletedAt))
-      .orderBy(desc(chantiers.createdAt))
-  );
+      .orderBy(desc(chantiers.createdAt));
+    const creneauxPoses = await creneauxParChantier(tx, ctx.entrepriseId);
+    return lignes.map((l) => ({ ...l, creneaux: creneauxPoses.get(l.id) ?? null }));
+  });
 }
 
 export async function getChantier(ctx: Ctx, id: string) {
@@ -670,7 +675,7 @@ async function absencesDeLEquipe(
  * chantier. La durée vient du devis (§308) ; ici, on ne choisit qu'un départ.
  */
 /** Ce qu'un chantier occupe en base — vide s'il n'a jamais été morcelé. */
-async function lireLesCreneaux(
+export async function lireLesCreneaux(
   tx: Parameters<Parameters<typeof withEntreprise>[2]>[0],
   chantierId: string
 ): Promise<Creneau[]> {

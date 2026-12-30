@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Le prix de l'étiquette se touche, et la case dit « € HT »</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="le-prix-de-létiquette-se-touche-et-la-case-dit---ht-">Le prix de l'étiquette se touche, et la case dit « € HT »</h1>
+<p>29 décembre 2026. Branche <code>claude/intelligent-bell-53zc8t</code>. Niveau 3 (une migration) : la batterie et <code>main</code> attendent ton « oui ».</p>
+<h2 id="le-verdict">Le verdict</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+<th>Ce qui le fonde</th>
+</tr></thead><tbody>
+<tr>
+<td>La case de l'étiquette dit « € HT »</td>
+<td>fait</td>
+<td><code>signe="€ HT"</code>, <code>src/app/reglages/fournisseurs/FournisseursPartenaires.tsx:1831</code> ; vu sur la capture de la feuille</td>
+</tr>
+<tr>
+<td>Toucher « Sur l'étiquette : 35,90 € TTC, prix public. » le met en prix</td>
+<td>fait</td>
+<td><code>prixAPrendre</code>, <code>src/components/atlas/FeuilleDuTaux.tsx</code> ; joué au doigt, section 9 de <code>scripts/eprouver-etiquette-importee.mts</code></td>
+</tr>
+<tr>
+<td>À 10 %, la case prend 32,64 € HT, et dessous « Vous payez 35,90 € TTC »</td>
+<td>fait</td>
+<td><code>prixDonneTtc</code>, <code>src/lib/prix-achat.ts</code> ; vu et relu en base (32.64, 35.90, 10.00)</td>
+</tr>
+<tr>
+<td>Sans TVA touchée, la case attend et le dit</td>
+<td>fait</td>
+<td>« Sa TVA, et le prix de l’étiquette se pose hors taxes : un toucher. » (<code>ceQuIlPaieraEnMots</code>) ; « Ajouter » reste éteint</td>
+</tr>
+<tr>
+<td>10,50 € TTC restent 10,50 €, pas 10,51 €</td>
+<td>fait</td>
+<td>colonne <code>prix_achat.prix_ttc</code>, migration 0281 ; relu en base et sur la ligne (« 10,50 € TTC »)</td>
+</tr>
+<tr>
+<td>Changer seulement la TVA ne barre pas le prix, même gardé TTC</td>
+<td>fait</td>
+<td><code>changerPrixAchat</code>, <code>src/server/repositories/fournisseurs-partenaires.ts</code> : sur place, la source « Étiquette scannée » gardée</td>
+</tr>
+<tr>
+<td>Taper son prix, ou augmenter, lâche le TTC de l'étiquette</td>
+<td>fait</td>
+<td><code>prixEnvoye</code>, <code>apresLaHausse</code>, <code>src/lib/feuilles-du-taux.ts</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="la-demande">La demande</h2>
+<blockquote>Il faut la À mais faut aussi que la case le dise explicitement que c  ht</blockquote>
+<p>Sa demande d'origine, sur la capture de la feuille du photinia :</p>
+<blockquote>Ça serait bien de pouvoir cliquer sur le prix, là, 35,90, prix sur l'étiquette, si jamais c'est le prix qu'on a envie d'afficher. On clique dessus et il s'affiche. Enfin, il se met en tant que prix.</blockquote>
+<h2 id="ce-que-tu-verras">Ce que tu verras</h2>
+<p>Scanne une étiquette : la case est vide, avec « € HT » dedans. Sous les pastilles de TVA, « Sur l'étiquette : 35,90 € TTC, prix public. Prendre ce prix ». Touche-le, puis 10 % : la case dit 32,64 € HT, dessous « Vous payez 35,90 € TTC, TVA 10 % comprise. », et le cadre dit « Pris ». Une autre TVA repose la case depuis les mêmes 35,90 €. Tape un chiffre : c'est ton hors taxes qui compte, et « Prendre ce prix » revient. Sur la fiche, la ligne dit « 32,64 € HT », puis « 35,90 € TTC ».</p>
+<h2 id="ce-qui-a-été-fait-autrement-que-prévu-et-pourquoi">Ce qui a été fait autrement que prévu, et pourquoi</h2>
+<ul>
+<li><strong>Une colonne pour le TTC.</strong> À 10 %, un TTC sur onze n'a aucun hors taxes au centime qui le redonne : 10,50 € TTC donne 9,55 € HT, qui redonne 10,51 €. Le TTC que tu as touché est donc gardé à côté du hors taxes (<code>prix_ttc</code>), et ce que tu paies se lit dessus. Écarté : passer le hors taxes à quatre décimales (toutes ses lectures, le catalogue, les PDF) ou accepter un centime d'écart sur le prix que tu as sous les yeux.</li>
+<li><strong>Pas encore de garde dans la base.</strong> La revue a montré qu'une contrainte de cohérence, posée avec la colonne, aurait refusé au code d'aujourd'hui (celui d'un retour arrière) de changer seulement la TVA d'un prix gardé TTC. C'est une contraction : elle vient dans une migration à part, plus tard (<code>TODO.md</code>). D'ici là, le code tient la cohérence, et la suite base la relit sur tout ce qu'elle écrit.</li>
+<li><strong>« € HT » seulement dans la case de l'étiquette.</strong> La feuille d'une ligne dit déjà « Son prix hors taxes, par pièce » au-dessus de sa case : y remettre « HT » répéterait.</li>
+<li><strong>Ta phrase « mais faut aussi que la case le dise »</strong> : la planche A montrait déjà « € HT » dans la case. Le code fait exactement ça. Si tu voulais plus (« hors taxes » en toutes lettres, plus gros), dis-le : c'est ton choix d'apparence.</li>
+</ul>
+<h2 id="la-tva-dun-ticket-au-centime-exact-ta-réponse---faut-faire-ce-quil-y-a-de-mieux-">La TVA d'un ticket, au centime exact (ta réponse : « Faut faire ce qu'il y a de mieux »)</h2>
+<p>Quand un ticket ne montre que son total et son taux, Cause calcule la TVA. Ce calcul se faisait en nombres « à virgule flottante », qui ne savent pas écrire exactement 0,15 ou 0,025. Résultat : une TVA qui tombait pile sur un demi centime s'arrondissait tantôt vers le haut, tantôt vers le bas. À 20 %, 0,09 € donnait bien 0,02 € de TVA, mais 0,15 € donnait 0,02 € au lieu de 0,03 €. Mesuré : 42 357 totaux sur 400 000 (de 0,01 à 4 000 €) perdaient un centime à 20 % ; aucun à 2,1, 5,5, 8,5, 10 et 13 %.</p>
+<p>Le mieux, et ce qui est fait : la règle de la caisse qui imprime le ticket, la TVA au centime le plus proche, la moitié vers le haut, calculée en décimal exact (<code>tvaDepuisTtc</code>, <code>src/lib/achat-tva.ts</code>). Écarté : la tirer du hors taxes arrondi (<code>htAuTaux</code>), qui aurait arrondi ces mêmes demi centimes vers le bas, à l'inverse de la caisse. Les tickets déjà notés gardent leur TVA : rien ne dit, en base, si elle a été lue sur le papier ou calculée, et une TVA lue ne se réécrit pas. La part récupérable d'un carburant (80 %) ne tombe jamais sur un demi centime : mesuré, 0 écart sur 400 001 TVA.</p>
+<p>Éprouvé par <code>npx tsx scripts/test-achat-tva.ts</code> : rouge avant (0,03 € à 20 % donnait 0), vert après, à chaque centime de 0,01 à 4 000 € à six taux, contre le calcul en centimes entiers.</p>
+<h2 id="les-inventaires">Les inventaires</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>Les appels qui écrivent un prix d'achat</td>
+<td><code>git grep -n -E '(ajouterPrixAchat|remplacerPrixAchat|changerPrixAchat|augmenterLesPrix|[^e]prendreLesLignes)\(' -- src | grep -v -E 'export async function|async function prendreLesLignes'</code></td>
+<td>7 appels, chacun relu : un TTC n'y arrive qu'avec son taux (<code>lirePrixEtTva</code>, <code>prendreLesLignes</code>), un hors taxes seul arrive sans TTC</td>
+</tr>
+<tr>
+<td>Les écritures sur place dans <code>prix_achat</code></td>
+<td><code>git grep -n 'update(prixAchat)' -- src</code></td>
+<td>6 : quatre retraits ou remises en place (la ligne entière, TTC compris), <code>prixAvant</code> seul, et <code>changerPrixAchat</code> (taux, hors taxes et TTC ensemble)</td>
+</tr>
+<tr>
+<td>Les écrans qui montent la feuille du taux</td>
+<td><code>git grep -n "&lt;FeuilleDuTaux" -- src</code></td>
+<td>6 : trois chez les fournisseurs, le devis en cases, la TVA, la remise ; seule l'étiquette reçoit <code>prixAPrendre</code></td>
+</tr>
+<tr>
+<td>Le hors taxes tiré d'un TTC, écrit à la main</td>
+<td><code>git grep -n -E 'times\(100\)\.dividedBy\(|/ \(1 \+ [a-zA-Z.]+ ?/ ?100\)' -- src</code></td>
+<td>1 : <code>htAuTaux</code> ; sur <code>origin/main</code>, 3 (<code>ventilerTtc</code>, <code>factureRepasExigee</code>, et <code>tvaDepuisTtc</code>, qui tire maintenant la TVA d'un ticket en décimal exact, plus bas)</td>
+</tr>
+<tr>
+<td>Les fichiers qui emploient une règle touchée</td>
+<td><code>git grep -l -E '\b(prixDonneTtc|lirePrixEtTva|prixEnvoye|ceQuIlPaieraEnMots|tvaDuPrixEnMots|coutDAchat|htAuTaux|ventilerTtc|factureRepasExigee|apresLaHausse|changerPrixAction|ajouterLEtiquetteAction|accepterLignesDuDevisAction|changerPrixAchat)\b' -- src scripts</code></td>
+<td>24</td>
+</tr>
+<tr>
+<td>Les écrans que le lot atteint</td>
+<td><code>npm run niveau</code></td>
+<td>90 : <code>/reglages/fournisseurs</code> regardé (captures de la section 9) ; les 89 autres ne le sont qu'à travers <code>htAuTaux</code>, <code>factureRepasExigee</code> et <code>tvaDepuisTtc</code>. Les deux premiers rendent le même résultat (plus bas) ; le troisième change, d'un centime sur 42 357 totaux sur 400 000, et <code>FeuilleAchat</code> le monte (<code>/termines/tva</code>, <code>/termines/comptable</code>, <code>git grep -n 'tvaDepuisTtc(' -- src</code>) : pas regardé par <code>npm run voir</code>, ouvert dans Chromium à la batterie commune du 29 décembre 2026 par <code>test-montants-tapes-e2e</code>, <code>test-tva-calculette-e2e</code>, <code>test-achat-hors-periode-e2e</code>, verts (<code>docs/lot-batterie-commune-29-decembre.md</code>)</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Où ailleurs le même défaut</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué</th>
+</tr></thead><tbody>
+<tr>
+<td><code>tvaDepuisTtc</code> en décimal exact (<code>src/lib/achat-tva.ts</code>)</td>
+<td><code>git grep -n -E 'Math.round\(.*\* 100\) / 100' -- src/lib/achat-tva.ts</code> : <code>recuperation</code> et <code>tvaDuTotal</code> (la part de 80 %), mesurés sans écart</td>
+<td><code>git grep -n "tvaDepuisTtc" -- src</code> : la lecture d'un ticket (<code>lire-ticket.ts</code>), la feuille d'un achat (<code>FeuilleAchat.tsx</code>), <code>saisieDepuisLaLecture</code>, <code>tvaDuTotal</code></td>
+<td><code>npx tsx scripts/test-achat-tva.ts</code>, <code>npx tsx scripts/test-lecture-ticket.ts</code>, <code>npx tsx scripts/test-observation-diagnostic.ts</code>, <code>npx tsx scripts/test-metier-atlas.ts</code>, <code>npx tsx scripts/test-sans-banque-la-suite-db.ts</code> (49), <code>npx tsx scripts/test-prix-negatif-partout-db.ts</code> verts ; <code>npm run test:e2e -- --seulement "&lt;les 8 suites de Ma TVA&gt;"</code> : 8 sur 8</td>
+</tr>
+<tr>
+<td><code>htAuTaux</code>, la seule écriture du hors taxes d'un TTC (<code>src/lib/reduction-devis.ts</code>) ; <code>ventilerTtc</code> et <code>factureRepasExigee</code> y passent</td>
+<td><code>git grep -n -E 'times\(100\)\.dividedBy\(|/ \(1 \+ [a-zA-Z.]+ ?/ ?100\)' -- src</code> : <code>htAuTaux</code> seul</td>
+<td><code>git grep -n "ventilerTtc|factureRepasExigee|htAuTaux" -- src</code> : l'avoir, la note de restaurant (<code>PreuvesRepas.tsx</code>, <code>FeuilleAchat.tsx</code>), l'étiquette</td>
+<td><code>npx tsx scripts/test-avoir.ts</code>, <code>npx tsx scripts/test-motif-avoir-lisible.ts</code>, <code>npx tsx scripts/test-achat-tva.ts</code> verts ; l'ancien et le nouveau <code>factureRepasExigee</code> comparés sur 2 400 000 tickets (0,01 à 4 000 €, six taux) : 0 verdict différent ; <code>npm run test:e2e -- --seulement "test-tva-non-recuperable-e2e"</code></td>
+</tr>
+<tr>
+<td><code>FeuilleDuTaux</code> : <code>signe</code> « € HT », <code>prixAPrendre</code>, le TTC tenu</td>
+<td><code>git grep -n "&lt;FeuilleDuTaux" -- src</code> : 6 montages</td>
+<td>le devis en cases, la remise, la TVA du devis : sans <code>prixAPrendre</code> ni TTC tenu, rien ne change pour eux</td>
+<td><code>npm run test:e2e -- --seulement "test-feuilles-du-devis-e2e,test-acomptes-remise-main-doeuvre-e2e,test-devis-tva-et-main-d-oeuvre-e2e,test-feuille-main-oeuvre-e2e,test-devis-complet-e2e"</code> : 5 vertes</td>
+</tr>
+<tr>
+<td><code>prix_ttc</code> (migration 0281), <code>prixDonneTtc</code>, <code>lirePrixEtTva</code>, <code>prixEnvoye</code></td>
+<td><code>git grep -n 'update(prixAchat)' -- src</code> et la liste des écrivains (inventaires)</td>
+<td><code>changerPrixAction</code>, <code>ajouterLEtiquetteAction</code>, <code>accepterLignesDuDevisAction</code>, la page des fournisseurs (<code>page.tsx</code>), l'export (<code>select()</code> entier)</td>
+<td><code>npx tsx scripts/test-prix-achat.ts</code> (44), <code>npx tsx scripts/test-feuilles-du-taux.ts</code>, <code>npx tsx scripts/test-gestes-des-prix-db.ts</code> (51, sous <code>atlas_app</code>), <code>npx tsx scripts/test-migration-0281-base-habitee.ts</code>, <code>npx tsx scripts/eprouver-etiquette-importee.mts</code> (45, deux fois)</td>
+</tr>
+<tr>
+<td><code>changerPrixAchat</code> : le même TTC à une autre TVA s'écrit sur place</td>
+<td><code>git grep -n "remplacerDans(" -- src</code> : la hausse et le devis remplacent toujours (un autre montant)</td>
+<td><code>git grep -n "changerPrixAchat(" -- src</code> : <code>changerPrixAction</code> seul, la feuille du prix d'une ligne</td>
+<td><code>npx tsx scripts/test-gestes-des-prix-db.ts</code> (rouge sans la correction, vert avec) ; section 9 d'<code>eprouver-etiquette-importee.mts</code> ; <code>npm run test:e2e -- --seulement "test-gestes-des-prix-e2e,test-fournisseurs-devis-e2e"</code></td>
+</tr>
+<tr>
+<td>Le mode d'emploi, <code>etiquette-lue.ts</code>, <code>HANDOVER.md</code>, <code>ARCHITECTURE.md</code> (les textes que le lot rendait faux)</td>
+<td><code>git grep -n "s'affiche en note|reste une note|Seule la TVA s'écrit sur place"</code></td>
+<td><code>git grep -n '"fournisseur-prix"' -- src</code> : la fiche « Noter le prix d'achat »</td>
+<td><code>npx tsx scripts/test-mode-emploi.ts</code> (39)</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-le-lot-a-supprimé">Ce que le lot a supprimé</h2>
+<ul>
+<li>La formule du hors taxes dans <code>ventilerTtc</code> (<code>src/lib/avoir.ts</code>) et dans <code>factureRepasExigee</code> (<code>src/lib/achat-tva.ts</code>, en flottant) : les deux passent par <code>htAuTaux</code>.</li>
+<li>Dans <code>FournisseursPartenaires.tsx</code>, la note « Sur l'étiquette : … » de la feuille, qui ne faisait que s'afficher : elle devient le bouton qui prend le prix.</li>
+<li>Le refus d'une TVA inconnue, recopié dans <code>changerPrixAction</code> et <code>ajouterLEtiquetteAction</code> (<code>actions.ts:247</code> et <code>:341</code> sur <code>origin/main</code>), et l'import de <code>TVA_A_CHOISIR</code> qui le tenait : les deux actions lisent prix et TVA par <code>lirePrixEtTva</code>.</li>
+</ul>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait</th>
+</tr></thead><tbody>
+<tr>
+<td>Le mode d'emploi et <code>HANDOVER.md</code> contre le code (<code>src/lib/fiches-mode-emploi/entreprise.ts:298</code>, <code>HANDOVER.md:342</code>)</td>
+<td>« Changer seulement la TVA ne barre pas le prix » devenait faux pour un prix gardé TTC</td>
+<td>Corrigé à la racine dans le code, pas dans le texte : <code>changerPrixAchat</code> écrit sur place le hors taxes qu'un TTC gardé donne à la nouvelle TVA. Le test rougit sans la correction (<code>npx tsx scripts/test-gestes-des-prix-db.ts</code>, 50 réussis et 1 échec) et passe avec (51). <code>HANDOVER.md</code> dit désormais ce cas</td>
+</tr>
+<tr>
+<td>La source d'un prix d'étiquette après une TVA changée (<code>fournisseurs-partenaires.ts:440</code>)</td>
+<td>« Étiquette scannée » devenait « Tapé », l'ancien barré</td>
+<td>Corrigé par la même correction ; la ligne relue à l'écran : « Étiquette scannée le …, TVA 20 % » (section 9 d'<code>eprouver-etiquette-importee.mts</code>)</td>
+</tr>
+<tr>
+<td>Le mode d'emploi (<code>entreprise.ts:254</code>)</td>
+<td>« Prendre ce prix » absent</td>
+<td>Ajouté, avec ses preuves (<code>signe="€ HT"</code>, <code>prixAPrendre=</code>, « Prendre ce prix ») ; <code>npx tsx scripts/test-mode-emploi.ts</code> vert</td>
+</tr>
+<tr>
+<td><code>src/lib/etiquette-lue.ts:14-17</code> et <code>ARCHITECTURE.md:45304</code></td>
+<td>« le prix public reste une note »</td>
+<td>Corrigé, d'après le code : la case s'ouvre vide (rien ne se pose sans son geste), et le prix se prend d'un toucher (<code>FournisseursPartenaires.tsx:1836</code>, <code>prixAPrendre=</code>)</td>
+</tr>
+<tr>
+<td><code>node scripts/verifier-memoire.mjs</code></td>
+<td>le document du lot manquait</td>
+<td>Écrit (celui-ci) ; <code>node scripts/verifier-memoire.mjs</code> : « Mémoire du dépôt cohérente »</td>
+</tr>
+<tr>
+<td><code>git show 399b0f9d0:src/server/repositories/fournisseurs-partenaires.ts</code> (le code d'un retour arrière)</td>
+<td>la contrainte de 0281 aurait refusé son « TVA seule » sur un prix gardé TTC : une contraction sans plancher</td>
+<td>Corrigé : 0281 ne fait qu'ajouter la colonne. <code>npx tsx scripts/test-migration-0281-base-habitee.ts</code> prouve que le code d'avant y tourne encore, et rougit si l'on remet la contrainte. La contrainte et son plancher vont dans <code>TODO.md</code></td>
+</tr>
+<tr>
+<td><code>git grep -n -E 'totalTtc / \(1 \+ tauxPourCent / 100\)' -- src</code></td>
+<td><code>factureRepasExigee</code> et <code>tvaDepuisTtc</code> refont le hors taxes en flottant</td>
+<td><code>factureRepasExigee</code> passe par <code>htAuTaux</code> : 0 verdict différent sur 2 400 000 tickets. <code>tvaDepuisTtc</code> d'abord écarté, puis corrigé sur ta réponse (« Faut faire ce qu'il y a de mieux », plus bas)</td>
+</tr>
+<tr>
+<td><code>sed -n 1938,1943p appli/soignee/prix-de-l-etiquette.html</code></td>
+<td>la planche A montrait déjà « € HT » : sa phrase « mais faut aussi » peut vouloir plus</td>
+<td>À toi : c'est une question d'apparence. Le code peint la même chose que la planche (<code>FournisseursPartenaires.tsx:1831</code>, <code>signe="€ HT"</code>) ; la question est posée ici et dans la réponse</td>
+</tr>
+<tr>
+<td><code>grep -n "nouveau: .*{ ttc" scripts/test-gestes-des-prix-db.ts</code></td>
+<td>aucune suite pour le prix touché chez un nouveau fournisseur depuis la liste</td>
+<td>Ajouté : 32,64 € HT, 35,90 € TTC chez « Jardins du Talus », et le refus sans TVA ne crée aucune société ; <code>npx tsx scripts/test-gestes-des-prix-db.ts</code> : 51 réussis</td>
+</tr>
+<tr>
+<td><code>ARCHITECTURE.md</code> §792, la liste des écrivains</td>
+<td>sans sa commande ; <code>ajouterPrixAction</code> et la remise en place de <code>retirerDevisRecu</code> oubliés</td>
+<td>Les deux relus (<code>actions.ts:212</code> : un hors taxes tapé, sans TTC ; <code>fournisseurs-partenaires.ts:237</code> : la ligne entière revient, TTC compris). La liste et sa commande sont dans « Les inventaires »</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>rien de joué (lecture seule) ; l'arrondi de Postgres confronté seulement sur 35,90 € et 10,50 €</td>
+<td>La session l'a joué : la relecture en base de chaque prix gardé TTC que la suite écrit (<code>round()</code> de Postgres contre <code>htAuTaux</code>). Elle rougit sur un écrivain dégradé (arrondi vers le bas : 6 échecs)</td>
+</tr>
+</tbody></table></div>
+<h2 id="les-contrôles">Les contrôles</h2>
+<ul>
+<li><code>npx tsc --noEmit</code> : vert.</li>
+<li><code>npx tsx scripts/test-prix-achat.ts</code> : 44 réussis. Chaque centime de 0,01 € à 200 €, à chaque taux d'achat, tombe sur le calcul entier.</li>
+<li><code>npx tsx scripts/test-gestes-des-prix-db.ts</code> : 51 réussis, sous <code>atlas_app</code>, par les actions.</li>
+<li><code>npx tsx scripts/test-migration-0281-base-habitee.ts</code> : 0 échec.</li>
+<li><code>npx tsx scripts/eprouver-etiquette-importee.mts</code> : 45 vérifications, deux passes vertes. Un rouge de cette épreuve (la ligne lue avant le rafraîchissement de l'écran, préexistant à ce lot) est corrigé : elle relit l'écran jusqu'à ce qu'il réponde, comme elle relit la base.</li>
+<li><code>npm run test:e2e -- --seulement "&lt;les 12 suites&gt;"</code> : 12 sur 12 ; après les corrections de la revue, <code>test-gestes-des-prix-e2e</code>, <code>test-fournisseurs-devis-e2e</code> et <code>test-tva-non-recuperable-e2e</code> rejouées : 3 sur 3.</li>
+<li>Gardes : <code>test-pas-de-pansement</code>, <code>test-pas-de-doublon</code>, <code>test-pas-de-code-mort</code>, <code>test-chartes-lisibles</code>, <code>test-couches</code>, <code>test-aucune-fleche</code>, <code>test-aucun-tiret</code>, <code>test-todo-sans-titre-menteur</code>, <code>test-chiffre-dans-la-case</code>, <code>test-nom-cause</code>, <code>test-toujours-un-retour</code>, <code>test-une-seule-recherche</code>, <code>garde-doublons</code> : vertes.</li>
+<li>Pas joué : la batterie (<code>npm run verifier:avant-livraison</code>), qui attend ton « oui ».</li>
+</ul>
+<h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Qui</th>
+</tr></thead><tbody>
+<tr>
+<td>Le « oui » pour la batterie, puis <code>main</code></td>
+<td>toi</td>
+</tr>
+<tr>
+<td>« € HT » dans la case te suffit-il, ou veux-tu plus visible ?</td>
+<td>toi</td>
+</tr>
+<tr>
+<td>La contrainte en base, une fois ce lot servi chez toi (le second temps, avec son plancher)</td>
+<td>une session (<code>TODO.md</code>)</td>
+</tr>
+<tr>
+<td>Ce que le vrai modèle lit comme prix public sur une vraie étiquette</td>
+<td>toi, sur ton téléphone après le déploiement</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-mesure">La mesure</h2>
+<ul>
+<li>trouvé par la revue : 10</li>
+<li>trouvé par le patron après livraison : 0</li>
+</ul>
+</main>
+</body>
+</html>

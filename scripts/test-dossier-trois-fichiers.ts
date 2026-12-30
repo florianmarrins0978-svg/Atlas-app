@@ -330,7 +330,7 @@ async function main() {
   // Son choix A du 23 décembre 2026 (`appli/soignee/factures-d-acompte-au-dossier.html`) :
   // à son rang parmi les factures, au 4191, hors du total.
   await test("l'Excel range la facture d'acompte à son numéro, au 4191, et ne la compte pas au total", async () => {
-    const acompte = { numero: "F-2026-040", date: "2026-10-01", creeeLe: new Date("2026-10-01T09:00:00Z"), client: "SARL Bâtir Ouest", devis: "D-2026-004", paiementId: "pa", payeLe: "2026-10-01", parTaux: [{ taux: "20.00", ht: 90000, tva: 18000 }], ht: 90000, tva: 18000, ttc: 108000, dAbordLePlusHaut: false };
+    const acompte = { numero: "F-2026-040", date: "2026-10-01", creeeLe: new Date("2026-10-01T09:00:00Z"), client: "SARL Bâtir Ouest", devis: "D-2026-004", travaux: null, paiementId: "pa", payeLe: "2026-10-01", parTaux: [{ taux: "20.00", ht: 90000, tva: 18000 }], ht: 90000, tva: 18000, ttc: 108000, dAbordLePlusHaut: false };
     // La facture des travaux F-2026-041 reprend l'acompte que la facture d'acompte a facturé.
     const ventes = registre.periode.map((r) => (r.numero === "F-2026-041" ? { ...r, acomptes: [{ ht: 90000, tva: 18000, ttc: 108000, paiementId: "pa" }] } : r));
     const feuilles = feuillesDuDossier({
@@ -364,7 +364,7 @@ async function main() {
   // registre (sa première ligne porte les titres, figés et filtrés) ; la ligne
   // de la facture d'acompte payée d'abord au taux le plus haut le dit.
   await test("l'Excel dit sur sa ligne qu'une facture d'acompte a payé d'abord la part au taux le plus haut, et seulement elle", async () => {
-    const base = { date: "2026-10-01", creeeLe: new Date("2026-10-01T09:00:00Z"), client: "SARL Bâtir Ouest", payeLe: "2026-10-01", parTaux: [{ taux: "20.00", ht: 42750, tva: 8550 }], ht: 42750, tva: 8550, ttc: 51300 };
+    const base = { date: "2026-10-01", creeeLe: new Date("2026-10-01T09:00:00Z"), client: "SARL Bâtir Ouest", travaux: null, payeLe: "2026-10-01", parTaux: [{ taux: "20.00", ht: 42750, tva: 8550 }], ht: 42750, tva: 8550, ttc: 51300 };
     const dAbord = { ...base, numero: "F-2026-040", devis: "D-2026-004", paiementId: "pa", dAbordLePlusHaut: true };
     const aProportion = { ...base, numero: "F-2026-039", devis: "D-2026-003", paiementId: "pb", dAbordLePlusHaut: false };
     const feuilles = feuillesDuDossier({

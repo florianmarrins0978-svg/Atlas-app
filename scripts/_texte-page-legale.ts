@@ -1,8 +1,8 @@
 /**
  * La lecture qui fait d'une page légale le texte qu'on accepte.
  *
- * Elle vivait dans `generer-version-cgu.ts`, un script d'entrée, qui ne
- * s'importe pas (`test-scripts-entree-non-importes.ts`) ; le contrôle qui
+ * Elle vivait dans le générateur des versions (`generer-version-legale.ts`),
+ * un script d'entrée, qui ne s'importe pas (`test-scripts-entree-non-importes.ts`) ; le contrôle qui
  * compare la page à sa dernière version doit lire avec la même, sans quoi il
  * jugerait un autre texte que celui qu'on a posé (28 décembre 2026).
  */
@@ -17,8 +17,12 @@
  */
 export function texteDeLaPage(html: string): string {
   // Le corps seul : l'en-tête, le sommaire et le bandeau de brouillon ne font
-  // pas partie de ce qu'on accepte — ce sont des aides de lecture.
-  const corps = html.slice(html.indexOf("<h2 id=\"art1\""));
+  // pas partie de ce qu'on accepte — ce sont des aides de lecture. Il commence
+  // au premier article, le premier `<h2` des deux pages (la politique de
+  // confidentialité numérote ses ancres `a1`, les conditions `art1`).
+  const debut = html.indexOf("<h2 ");
+  if (debut < 0) throw new Error("aucun article (<h2) dans la page : rien à figer");
+  const corps = html.slice(debut);
   const fin = corps.lastIndexOf("</main>") >= 0 ? corps.lastIndexOf("</main>") : corps.lastIndexOf("<footer");
   const utile = fin > 0 ? corps.slice(0, fin) : corps;
 

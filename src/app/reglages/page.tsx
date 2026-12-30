@@ -156,6 +156,21 @@ export default async function ReglagesPage() {
             pouvoir fermer sa session sur le téléphone qu'il rend le soir. */}
         <SeDeconnecter nomEntreprise={entreprise?.nom ?? null} />
 
+        {/* **Les deux pages qu'il a acceptées, relisibles une fois connecté** :
+            sa demande du 28 décembre 2026, *« Connecte les deux pages »*. Seule
+            la porte y menait (`src/app/bienvenue/page.tsx`), avec les mêmes
+            mots. Pour tous les rôles : chacun les a acceptées en entrant. Elles
+            s'ouvrent dans la fenêtre de l'appli, et leur « Retour » ramène ici
+            (`public/retour.js`). */}
+        <nav aria-label="Documents légaux" className="mx-[26px] mt-[18px] text-[14px]" style={{ color: colors.inkSoft }}>
+          <a href="/conditions-utilisation.html" className="flex min-h-[44px] items-center underline underline-offset-2">
+            Conditions d’utilisation
+          </a>
+          <a href="/confidentialite.html" className="flex min-h-[44px] items-center underline underline-offset-2">
+            Politique de confidentialité
+          </a>
+        </nav>
+
         {/* La version exécutée, en bas et discrète.
             Elle existe pour une raison précise : le patron a réessayé, un jour
             plus tard, des correctifs livrés la veille, sur un espace de travail

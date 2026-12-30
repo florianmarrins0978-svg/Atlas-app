@@ -3279,7 +3279,10 @@ export const facturesDAcompte = pgTable(
     paiementId: uuid("paiement_id").notNull(),
     numero: text("numero").notNull(),
     dateEmission: date("date_emission").notNull(),
-    devisNumero: text("devis_numero").notNull(),
+    /** Le devis dont l'acompte est la part ; `null` sans devis, `travaux` le dit alors (migration 0274). */
+    devisNumero: text("devis_numero"),
+    /** Le nom du chantier à son émission, quand aucun devis n'est parti (0274) : sa ligne nomme les travaux. */
+    travaux: text("travaux"),
     clientNom: text("client_nom"),
     // L'émetteur tel que sa page le dit, figé à l'émission comme son PDF
     // (migration 0265) ; `null` : émise avant, elle lit le nom du jour.
@@ -5228,6 +5231,8 @@ export const prixAchat = pgTable("prix_achat", {
   remplaceId: uuid("remplace_id"),
   /** Migration 0276 : sa TVA en pour cent (« 0.00 » : sans TVA) ; `null`, elle est à donner. */
   tauxTva: numeric("taux_tva", { precision: 5, scale: 2 }),
+  /** Migration 0281 : le TTC qu'il a donné (une étiquette), d'où son hors taxes est tiré ; `null`, il a été donné hors taxes. */
+  prixTtc: numeric("prix_ttc", { precision: 12, scale: 2 }),
   createdBy: uuid("created_by").references(() => users.id),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   deletedAt: timestamp("deleted_at", { withTimezone: true }),

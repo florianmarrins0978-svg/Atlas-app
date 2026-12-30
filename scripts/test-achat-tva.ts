@@ -53,6 +53,31 @@ cas("le résultat est arrondi au centime, pas à quatorze décimales", () => {
   assert.equal(tvaDepuisTtc(42.5, 20), 7.08);
 });
 
+// **Le demi centime, sa réponse du 29 décembre 2026 (« Faut faire ce qu'il y a
+// de mieux »).** Calculée en flottant, la TVA d'un total tombant pile sur un
+// demi centime s'arrondissait au hasard de l'écriture binaire : 0,09 € à 20 %
+// donnait 0,02 €, mais 0,15 € donnait 0,02 € au lieu de 0,03 €, et 0,03 €
+// donnait 0. À 20 %, 42 357 totaux sur 400 000 (0,01 à 4 000 €). La règle :
+// la TVA au centime le plus proche, la moitié vers le haut, comme la caisse.
+cas("la TVA d'un total qui tombe sur un demi centime s'arrondit vers le haut, toujours", () => {
+  assert.equal(tvaDepuisTtc(0.03, 20), 0.01);
+  assert.equal(tvaDepuisTtc(0.09, 20), 0.02);
+  assert.equal(tvaDepuisTtc(0.15, 20), 0.03);
+  assert.equal(tvaDepuisTtc(12.03, 20), 2.01);
+});
+
+cas("à chaque centime de 0,01 à 4 000 €, à chaque taux, la TVA est celle du calcul exact", () => {
+  // En centimes entiers : TVA = total × taux / (100 + taux), la moitié vers le haut.
+  for (const taux of [2.1, 5.5, 8.5, 10, 13, 20]) {
+    const t100 = Math.round(taux * 100);
+    for (let c = 1; c <= 400000; c++) {
+      const attendu = Math.floor((2 * c * t100 + (10000 + t100)) / (2 * (10000 + t100)));
+      const lu = tvaDepuisTtc(c / 100, taux);
+      if (lu !== attendu / 100) assert.fail(`${(c / 100).toFixed(2)} € à ${taux} % : ${lu} au lieu de ${(attendu / 100).toFixed(2)}`);
+    }
+  }
+});
+
 cas("rien de calculable ne rend rien — jamais zéro", () => {
   assert.equal(tvaDepuisTtc(null, 20), null);
   assert.equal(tvaDepuisTtc(120, null), null);

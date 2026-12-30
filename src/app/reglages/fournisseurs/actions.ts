@@ -30,8 +30,8 @@ import {
   retirerDevisRecu,
   retirerPrixAchat,
 } from "@/server/repositories/fournisseurs-partenaires";
-import { lireAdresseMail, lireMarge, lireMorceauDeMessage, lireTelephone, nomDeLaSociete, nomDuPrix, referenceDuPrix, sourceDuPrixTape, tauxDAchat, TVA_A_CHOISIR, UNITES_ACHAT, type RubriqueAchat } from "@/lib/prix-achat";
-import { lireUneHausse, lireUnPrix } from "@/lib/feuilles-du-taux";
+import { lireAdresseMail, lireMarge, lireMorceauDeMessage, lireTelephone, nomDeLaSociete, nomDuPrix, prixDonneTtc, referenceDuPrix, sourceDuPrixTape, tauxDAchat, UNITES_ACHAT, type RubriqueAchat } from "@/lib/prix-achat";
+import { lirePrixEtTva, lireUneHausse, lireUnPrix, type PrixDeLaFeuille } from "@/lib/feuilles-du-taux";
 import { peutEtreUneEtiquette, seLitCommeUneEtiquette, seScanneUneEtiquette, sourceDeLEtiquette, UNITE_D_UNE_ETIQUETTE, type EtiquetteLue } from "@/lib/etiquette-lue";
 import { getEntreprise } from "@/server/repositories/entreprises";
 import { normaliserPourRecherche } from "@/lib/recherche-client";
@@ -236,18 +236,18 @@ export async function retirerPrixAction(id: string): Promise<{ ok: true } | Refu
  * TVA sur la même feuille (celle du 28 décembre). Le montant se relit par la
  * règle d'un prix tapé (`lireUnMontantTape`), et le même refus se dit qu'à
  * l'ajout ; le taux, par celle d'un taux lu (`tauxDAchat`). `taux` `null` :
- * aucune pastille touchée, celui du prix reste.
+ * aucune pastille touchée, celui du prix reste. Un prix donné TTC (une
+ * étiquette) arrive avec son TTC, que la feuille garde tant qu'il ne tape
+ * rien : son hors taxes s'en retire à la TVA touchée (`lirePrixEtTva`).
  */
-export async function changerPrixAction(id: string, prix: string, taux: string | null): Promise<{ ok: true; change: boolean } | Refus> {
+export async function changerPrixAction(id: string, prix: PrixDeLaFeuille, taux: string | null): Promise<{ ok: true; change: boolean } | Refus> {
   const garde = await patron("changer un prix d'achat");
   if (!garde.ok) return garde;
-  const lu = lireUnPrix(prix);
+  const lu = lirePrixEtTva(prix, taux);
   if ("refus" in lu) return { ok: false, raison: lu.refus };
-  const tauxTva = taux === null ? null : tauxDAchat(taux);
-  if (taux !== null && tauxTva === null) return { ok: false, raison: TVA_A_CHOISIR };
   if (!estUnIdentifiant(id)) return { ok: false, raison: "Ce prix n’existe plus." };
   try {
-    const r = await changerPrixAchat(garde.ctx, id, lu.valeur, tauxTva, sourceDuPrixTape(jourIso(new Date())));
+    const r = await changerPrixAchat(garde.ctx, id, lu, sourceDuPrixTape(jourIso(new Date())));
     if (!r) return { ok: false, raison: "Ce prix n’existe plus." };
     if (r.change) declarerLEcriture();
     return { ok: true, change: r.change };
@@ -307,8 +307,10 @@ async function lireLaPhotoDeLEtiquette(octets: Buffer, mimeType: string): Promis
 
 /**
  * L'article d'une étiquette lue entre dans ses prix, **au prix qu'il a tapé**
- * (choix A), et à la TVA qu'il a touchée (sa planche du 28 décembre 2026 :
- * une étiquette n'en imprime aucune). Il passe par la règle des lignes d'un
+ * (choix A), ou **à celui de l'étiquette touché**, ramené à sa TVA, son TTC
+ * gardé (sa réponse « Il faut la A » du 29 décembre 2026), et à la TVA qu'il
+ * a touchée (sa planche du 28 décembre 2026 : une étiquette n'en imprime
+ * aucune). Il passe par la règle des lignes d'un
  * devis (`prendreLesLignes`) : la même référence ou le même nom remplace le
  * prix d'avant, barré ; sinon il s'ajoute. Une plante se compte à la pièce.
  * `taux` `null` : aucune pastille touchée, la ligne dira « TVA à donner ».
@@ -321,7 +323,7 @@ async function lireLaPhotoDeLEtiquette(octets: Buffer, mimeType: string): Promis
 export async function ajouterLEtiquetteAction(
   chez: string | { nouveau: string },
   etiquette: { nom: string | null; reference: string | null },
-  prix: string,
+  prix: PrixDeLaFeuille,
   taux: string | null
 ): Promise<{ ok: true; societeId: string } | Refus> {
   const garde = await patron("ajouter le prix d'une étiquette");
@@ -335,10 +337,8 @@ export async function ajouterLEtiquetteAction(
   }
   const nom = nomDuPrix(etiquette.nom);
   if (!nom) return { ok: false, raison: "Donnez son nom." };
-  const lu = lireUnPrix(prix);
+  const lu = lirePrixEtTva(prix, taux);
   if ("refus" in lu) return { ok: false, raison: lu.refus };
-  const tauxTva = taux === null ? null : tauxDAchat(taux);
-  if (taux !== null && tauxTva === null) return { ok: false, raison: TVA_A_CHOISIR };
   try {
     const societe = "id" in chezQui ? await getSociete(garde.ctx, chezQui.id) : await creerSociete(garde.ctx, "fournisseur", chezQui.nouveau);
     if (!societe) return { ok: false, raison: "Cette société n’existe plus." };
@@ -348,7 +348,7 @@ export async function ajouterLEtiquetteAction(
       garde.ctx,
       { source: sourceDeLEtiquette(reference, jourIso(new Date())), devisRecuId: null },
       societe,
-      [{ designation: nom, reference, unite: UNITE_D_UNE_ETIQUETTE, prixHt: lu.valeur, tauxTva }]
+      [{ designation: nom, reference, unite: UNITE_D_UNE_ETIQUETTE, ...lu }]
     );
     declarerLEcriture();
     return { ok: true, societeId: societe.id };
@@ -627,8 +627,12 @@ export async function taperLesTotauxAction(factureId: string, formData: FormData
   }
 }
 
-/** Une ligne à prendre ; son taux, `null` ou absent, ne se lit pas (`tauxDAchat`). */
-type LigneAPrendre = { designation: string; reference?: string | null; unite: string; prixHt: string; tauxTva?: string | null };
+/**
+ * Une ligne à prendre ; son taux, `null` ou absent, ne se lit pas
+ * (`tauxDAchat`). `prixTtc` : le TTC qu'il a donné (une étiquette), d'où le
+ * hors taxes se tire.
+ */
+type LigneAPrendre = { designation: string; reference?: string | null; unite: string; prixHt: string; tauxTva?: string | null; prixTtc?: string | null };
 
 /** D'où viennent les prix d'un devis ou d'une facture : « Lu sur le devis … », et le document qui les emporte s'il se retire. */
 function origineDuDocument(devis: { id: string; nom: string; recuLe: string; genre: "devis" | "facture" }) {
@@ -666,10 +670,18 @@ async function prendreLesLignes(
   let refuses = 0;
   for (const l of lignes) {
     const nom = nomDuPrix(l.designation);
+    // Relu comme à la lecture du devis : un taux venu du navigateur qui
+    // n'est pas des siens ne s'écrit pas, la ligne dira « TVA à donner ».
+    const tauxTva = tauxDAchat(l.tauxTva);
+    // Un TTC donné se relit et redonne son hors taxes ici : celui du
+    // navigateur ne s'écrit jamais à côté d'un TTC qui n'est pas le sien.
+    const ttcLu = l.prixTtc === undefined || l.prixTtc === null ? null : montantLu(String(l.prixTtc));
+    const donne = ttcLu !== null && tauxTva !== null ? prixDonneTtc(ttcLu, tauxTva) : null;
     // La règle qui a lu la ligne la relit ici (`montantLu`) : un prix à zéro
     // venu du navigateur est refusé comme il l'aurait été sur le devis.
-    const prixHt = montantLu(String(l.prixHt ?? ""));
-    if (!nom || prixHt === null || !UNITES_ACHAT[societe.rubrique].includes(l.unite)) {
+    const prixHt = donne === null ? montantLu(String(l.prixHt ?? "")) : donne.prixHt;
+    const ttcIllisible = l.prixTtc !== undefined && l.prixTtc !== null && donne === null;
+    if (!nom || prixHt === null || ttcIllisible || !UNITES_ACHAT[societe.rubrique].includes(l.unite)) {
       refuses++;
       continue;
     }
@@ -678,9 +690,8 @@ async function prendreLesLignes(
       reference: referenceDuPrix(l.reference),
       unite: l.unite,
       prixHt,
-      // Relu comme à la lecture du devis : un taux venu du navigateur qui
-      // n'est pas des siens ne s'écrit pas, la ligne dira « TVA à donner ».
-      tauxTva: tauxDAchat(l.tauxTva),
+      tauxTva,
+      prixTtc: donne === null ? null : donne.prixTtc,
       ...origine,
     };
     const r = rapprocherDuPrix({ designation: nom, reference: ligne.reference, unite: l.unite, prixHt }, connus);

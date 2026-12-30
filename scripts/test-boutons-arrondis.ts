@@ -638,6 +638,18 @@ const HORS_CHARTE: Array<{
     seulement: /data-atlas="tuile-moyen"/,
     pourquoi: "les quatre tuiles du moyen de paiement, cartes de choix de sa planche du 19 décembre 2026",
   },
+  {
+    // **« PRENDRE CE PRIX », LA PLAGE DE L'ÉTIQUETTE** — sa réponse *« Il faut
+    // la A »* du 29 décembre 2026, devant `appli/soignee/prix-de-l-etiquette.html` :
+    // une plage pleine largeur sur deux lignes (ce que l'étiquette imprime, puis
+    // « Prendre ce prix »), au rayon de 10 px de sa planche, comme la précision
+    // posée dessous. En capsule, ses deux lignes se rogneraient aux bouts. Oubli
+    // de son lot, trouvé par la batterie commune du 29 décembre 2026. Le motif
+    // vise son repère.
+    motif: /^src[/\\]components[/\\]atlas[/\\]FeuilleDuTaux\.tsx$/,
+    seulement: /data-atlas=\{`\$\{props\.repere\}-prendre`\}/,
+    pourquoi: "« Prendre ce prix », la plage de l'étiquette sur deux lignes de sa planche du 29 décembre 2026",
+  },
 ];
 
 /**

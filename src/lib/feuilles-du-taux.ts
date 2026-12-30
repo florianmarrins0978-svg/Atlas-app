@@ -7,7 +7,7 @@ import {
   type LigneRemisable,
 } from "./reduction-devis";
 import { HAUSSE_REFUSEE, lireTauxDeHausse, prixAugmente } from "./hausse-du-devis";
-import { prixBarre, sourceDeLaHausse } from "./prix-achat";
+import { prixBarre, prixDonneTtc, sourceDeLaHausse, tauxDAchat, TVA_A_CHOISIR } from "./prix-achat";
 import { lireUnMontantTape } from "./import-tarifs";
 
 /**
@@ -114,9 +114,10 @@ export function apercuDeLaHausse(prix: readonly { nom: string; prixHt: string }[
  * ensuite (`augmenterLesPrix`), le montant au centime, l'ancien barré, la
  * source. Ce qu'il voit pendant six secondes est ce qui restera.
  */
-export function apresLaHausse<T extends { prixHt: string; prixAvant: string | null; source: string }>(p: T, taux: string, jour: string): T {
+export function apresLaHausse<T extends { prixHt: string; prixAvant: string | null; prixTtc: string | null; source: string }>(p: T, taux: string, jour: string): T {
   const prixHt = prixAugmente(p.prixHt, Number(taux));
-  return { ...p, prixHt, prixAvant: prixBarre(p.prixHt, prixHt), source: sourceDeLaHausse(taux, jour) };
+  // Le TTC d'une étiquette ne tient plus : le prix augmenté est un hors taxes.
+  return { ...p, prixHt, prixAvant: prixBarre(p.prixHt, prixHt), prixTtc: null, source: sourceDeLaHausse(taux, jour) };
 }
 
 /**
@@ -128,4 +129,37 @@ export function lireUnPrix(saisie: string): LectureDeLaCase {
   const lu = lireUnMontantTape(saisie, "un prix");
   if (!lu.ok) return { refus: lu.raison };
   return lu.montant === null ? { refus: "Tapez son prix hors taxes." } : { valeur: lu.montant };
+}
+
+/**
+ * Ce qu'une feuille de prix envoie : le hors taxes tapé dans la case, ou le
+ * TTC qu'elle tient (le prix d'une étiquette touché, le TTC gardé d'un prix),
+ * que la case montre ramené à sa TVA.
+ */
+export type PrixDeLaFeuille = { ht: string } | { ttc: string };
+
+/** Ce que la feuille envoie : le TTC qu'elle tient s'il en tient un, sinon le hors taxes de la case. */
+export function prixEnvoye(caseLue: string, ttcTenu: string | null): PrixDeLaFeuille {
+  return ttcTenu === null ? { ht: caseLue } : { ttc: ttcTenu };
+}
+
+/** Le refus d'un TTC sans TVA : il ne se ramène à aucun hors taxes. */
+export const TTC_SANS_TVA = "Sa TVA d’abord : le prix de l’étiquette est TTC.";
+
+/**
+ * Le prix et sa TVA tels qu'ils s'écrivent en base, ou le refus à lui dire :
+ * la feuille construit l'envoi, l'action le relit avec la même règle. Un TTC
+ * donne son hors taxes et se garde (`prixDonneTtc`) ; un hors taxes, aucun TTC.
+ */
+export function lirePrixEtTva(
+  prix: PrixDeLaFeuille,
+  taux: string | null
+): { prixHt: string; prixTtc: string | null; tauxTva: string | null } | { refus: string } {
+  const tauxTva = taux === null ? null : tauxDAchat(taux);
+  if (taux !== null && tauxTva === null) return { refus: TVA_A_CHOISIR };
+  const lu = lireUnPrix("ttc" in prix ? prix.ttc : prix.ht);
+  if ("refus" in lu) return { refus: lu.refus };
+  if (!("ttc" in prix)) return { prixHt: lu.valeur, prixTtc: null, tauxTva };
+  if (tauxTva === null) return { refus: TTC_SANS_TVA };
+  return { ...prixDonneTtc(lu.valeur, tauxTva), tauxTva };
 }

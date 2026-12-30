@@ -7,6 +7,7 @@ import { factures, facturesDAcompte } from "../src/server/db/schema";
 import * as entreprisesRepo from "../src/server/repositories/entreprises";
 import * as chantiersRepo from "../src/server/repositories/chantiers";
 import * as clientsRepo from "../src/server/repositories/clients";
+import { effacerClient } from "../src/server/repositories/donnees-client";
 import * as devisRepo from "../src/server/repositories/devis";
 import * as prixRepo from "../src/server/repositories/lignes-prix";
 import {
@@ -228,14 +229,18 @@ async function main() {
     assert.deepEqual(await devisDu(ctx, chantier), { siret: SIRET, papier: true }, "revenue sur Entreprise, le SIRET n'est pas revenu");
   });
 
-  await test("un particulier n'a pas de facture d'acompte, SIRET sur sa fiche ou non", async () => {
+  // Un particulier a sa facture d'acompte s'il la demande (sa « La A » du
+  // 28 décembre 2026, `refusDeLaFactureDAcompte`) : elle ne porte pas le SIRET
+  // resté sur sa fiche.
+  await test("un particulier qui la demande a sa facture d'acompte, sans le SIRET resté sur sa fiche", async () => {
     const ctx = await contexte("acompte-mr");
     await entreprisesRepo.mettreAJourEntreprise(ctx, { conditions: { acomptePourcent: "30" } });
     const perso = await devisParti(ctx, { nom: "Morel", civilite: "mr", adresse: "3 allée des Pins, 44300 Nantes" });
     await parLaFiche(ctx, perso.clientId, { civilite: "entreprise", siret: SIRET });
     await parLaFiche(ctx, perso.clientId, { civilite: "mr" });
-    const r = await factureDAcompte(ctx, perso.chantierId);
-    assert.match(("refus" in r && r.refus) || "", /Un particulier n'en a pas besoin/);
+    const fiche = await clientsRepo.getClient(ctx, perso.clientId);
+    assert.equal(fiche?.siret, SIRET, "le montage ne mesure rien : la fiche n'a plus de SIRET");
+    assert.deepEqual(await factureDAcompte(ctx, perso.chantierId), { papier: false });
   });
 
   // La trouvaille 5 de la troisième revue : la pièce imprimait le nom figé du
@@ -249,14 +254,18 @@ async function main() {
     const paiementId = await acompteNote(ctx, parti.chantierId);
     const note = (await acomptesDuChantier(ctx, parti.chantierId)).notes.find((n) => n.id === paiementId);
     assert.equal(note?.aFaire, false, "le planning offre « La faire » pour « Mr. Jean Morel »");
-    const faite = await faireLaFactureDAcompte(ctx, paiementId);
-    const r = faite.ok ? { papier: true } : { refus: faite.raison };
-    assert.match(("refus" in r && r.refus) || "", /Un particulier n'en a pas besoin/, `elle est partie : ${JSON.stringify(r)}`);
-    // L'écran de la facture des travaux offre le même bouton, sous ses règlements.
+    // L'écran de la facture des travaux offre le même bouton, sous ses règlements :
+    // lu avant la pièce, qui l'éteindrait de toute façon.
     const facture = await terminerChantier(ctx, parti.chantierId);
     const recu = (await reglementsRecus(ctx, facture.id)).find((x) => x.id === paiementId);
     assert.ok(recu, "l'acompte n'est pas sous la facture : le montage ne mesure rien");
     assert.equal(recu.factureDAcompteAFaire, false, "la facture offre « La faire » pour « Mr. Jean Morel »");
+    // Demandée quand même (sa « La A » du 28 décembre 2026), elle se juge sur
+    // « Jean Morel » : sans le SIRET de la fiche renommée en société.
+    const faite = await faireLaFactureDAcompte(ctx, paiementId);
+    assert.ok(faite.ok, `elle ne s'est pas faite : ${faite.ok ? "" : faite.raison}`);
+    const pdf = await pdfDeLaFactureDAcompte(ctx, faite.factureDAcompte.id);
+    assert.equal(await porteLeSiret(pdf!.pdf), false, "la facture d'acompte de « Jean Morel » porte le SIRET de la fiche");
   });
 
   await test("sa civilité retirée, un nom de personne : aucune pièce ne porte le SIRET resté sur la fiche", async () => {
@@ -422,7 +431,9 @@ async function main() {
         const { id } = await creerChantierAction(saisie(nom));
         assert.equal((await chantiersRepo.getChantier(ctx, id))?.clientId, fiche, `« ${nom} » n'a pas été retrouvé : rien n'est mesuré`);
       }],
-      ["« Facturer » sur le devis qui attend", (fiche, nom) => garderSurSaFicheAction(fiche, saisie(nom))],
+      ["« Facturer » sur le devis qui attend", async (fiche, nom) => {
+        assert.deepEqual(await garderSurSaFicheAction(fiche, saisie(nom)), { ok: true });
+      }],
       ["la reprise d'un chantier qui porte sa fiche", async (fiche, nom) => {
         const chantier = await chantierDe(ctx, fiche);
         assert.deepEqual(await reprendreChantierAction(chantier, saisie(nom)), { ok: true });
@@ -444,6 +455,18 @@ async function main() {
         assert.equal(relue?.siret ?? null, aLEtranger ? null : SIRET, `${porte}, ${aLEtranger ? "à l'étranger" : "en France"}`);
       }
     }
+  });
+
+  // La fusion des lots du 29 décembre 2026 : la 9 refusait, `main` passait en
+  // silence et la facture se faisait pour un client effacé entre-temps.
+  await test("« Facturer » sur le devis qui attend, son client effacé entre-temps : il le dit, et rien ne s'écrit", async () => {
+    const ctx = await contexte("efface-entre-temps");
+    const fiche = await clientsRepo.creerClient(ctx, { nom: "Paysages Ribault", civilite: "entreprise" });
+    assert.ok(await effacerClient(ctx, fiche.id), "le client n'a pas été effacé : rien n'est mesuré");
+    assert.deepEqual(await garderSurSaFicheAction(fiche.id, { nomClient: "Paysages Ribault", civilite: "entreprise", siret: SIRET, adresseChantier: "8 rue des Lilas, 44000 Nantes" }), {
+      ok: false,
+      raison: "Ce client n'existe plus. Retapez son nom.",
+    });
   });
 
   await test("une pièce partie garde le SIRET du jour, son avoir aussi, même la fiche repassée sur Mr", async () => {

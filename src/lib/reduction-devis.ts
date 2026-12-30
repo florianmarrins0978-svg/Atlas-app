@@ -136,6 +136,19 @@ export function ttcAuTaux(ht: Decimal.Value, taux: Decimal.Value): Decimal {
 }
 
 /**
+ * Le hors taxes d'un TTC à un taux en pour cent, au centime : TTC × 100 /
+ * (100 + taux). **Le chemin inverse ne revient pas toujours** : à 10 %, un TTC
+ * sur onze n'a aucun hors taxes au centime qui le redonne (10,50 € donne
+ * 9,55 €, qui redonne 10,51 €). Qui part d'un TTC le garde donc, et la TVA est
+ * la différence : l'avoir (`ventilerTtc`) et le prix d'une étiquette
+ * (`prixDonneTtc`, migration 0281). Un ticket de caisse se ventile dans l'autre
+ * sens, sa TVA d'abord, comme la caisse l'imprime (`tvaDepuisTtc`).
+ */
+export function htAuTaux(ttc: Decimal.Value, taux: Decimal.Value): Decimal {
+  return new Decimal(ttc).times(100).dividedBy(new Decimal(taux).plus(100)).toDecimalPlaces(2);
+}
+
+/**
  * Une ligne telle que les totaux la lisent. `supplement` : un travail ajouté
  * sur la facture, hors du devis, que la remise du devis ne touche pas.
  */

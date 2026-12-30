@@ -240,8 +240,8 @@ async function main() {
       (
         await composer(
           [
-            ligne({ ref: "A 190", jour: "2026-10-22", libelle: "VIR SARL PERRIN", sens: "entree", montant: "360.00", cle: "acomptesRecus", piece: { genre: "acompte", devis: "D-2026-018", facture: null }, ecart: { genre: "juste" } }),
-            ligne({ ref: "A 191", jour: "2026-10-23", libelle: "VIR SARL MARTEL", sens: "entree", montant: "360.00", cle: "acomptesRecus", piece: { genre: "acompte", devis: "D-2026-019", facture: "F2026-000030" }, ecart: { genre: "juste" } }),
+            ligne({ ref: "A 190", jour: "2026-10-22", libelle: "VIR SARL PERRIN", sens: "entree", montant: "360.00", cle: "acomptesRecus", piece: { genre: "acompte", devis: "D-2026-018", piece: "D-2026-018", facture: null }, ecart: { genre: "juste" } }),
+            ligne({ ref: "A 191", jour: "2026-10-23", libelle: "VIR SARL MARTEL", sens: "entree", montant: "360.00", cle: "acomptesRecus", piece: { genre: "acompte", devis: "D-2026-019", piece: "D-2026-019", facture: "F2026-000030" }, ecart: { genre: "juste" } }),
           ],
           { entreprise: { nom: "Jardins Exemple", siret: "000 000 000 00000", adresse: "12 chemin des Oliviers, 13400 Aubagne" }, banque: "Crédit Mutuel", ventes }
         )
@@ -424,7 +424,7 @@ async function main() {
 
   // Son choix A du 23 décembre 2026 (`appli/soignee/factures-d-acompte-au-dossier.html`).
   await test("la facture d'acompte se lit à son numéro dans le registre, hors du total, et la facture des travaux la nomme", async () => {
-    const acompte = { numero: "F-2026-040", date: "2026-10-01", creeeLe: new Date("2026-10-01T09:00:00Z"), client: "SARL Bâtir Ouest", devis: "D-2026-004", paiementId: "pa", payeLe: "2026-10-01", parTaux: [{ taux: "20.00", ht: 90000, tva: 18000 }], ht: 90000, tva: 18000, ttc: 108000, dAbordLePlusHaut: false };
+    const acompte = { numero: "F-2026-040", date: "2026-10-01", creeeLe: new Date("2026-10-01T09:00:00Z"), client: "SARL Bâtir Ouest", devis: "D-2026-004", travaux: null, paiementId: "pa", payeLe: "2026-10-01", parTaux: [{ taux: "20.00", ht: 90000, tva: 18000 }], ht: 90000, tva: 18000, ttc: 108000, dAbordLePlusHaut: false };
     const [premiere, ...autres] = ventes.periode;
     const reprend = { ...premiere!, acomptes: [{ ht: 90000, tva: 18000, ttc: 108000, paiementId: "pa" }] };
     const lus = await lirePages(

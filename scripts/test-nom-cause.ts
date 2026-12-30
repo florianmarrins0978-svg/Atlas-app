@@ -25,7 +25,7 @@
    interne : il commence par un chemin.
    ======================================================================= */
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 // La même lecture sans commentaires que les contrôles des flèches et des
 // tirets : deux copies auraient divergé (`CLAUDE.md` §3).
@@ -67,13 +67,17 @@ function lignesAuVieuxNom(source: string): number[] {
   );
 }
 
-function fichiers(dossier: string): string[] {
-  return readdirSync(dossier).flatMap((nom) => {
-    const chemin = path.join(dossier, nom);
-    if (statSync(chemin).isDirectory()) return fichiers(chemin);
-    return /\.(tsx?|js)$/.test(nom) ? [chemin] : [];
-  });
-}
+// Le code de l'appli, et ses pages servies (`PUBLIC`).
+const PAGES_SERVIES = readdirSync(PUBLIC)
+  .filter((f) => f.endsWith(".html"))
+  .map((f) => path.join(PUBLIC, f));
+assert.ok(PAGES_SERVIES.length >= 2, `seulement ${PAGES_SERVIES.length} page(s) lue(s) dans public/ : les pages légales manquent`);
+const LUS = [
+  ...readdirSync(RACINE, { recursive: true, encoding: "utf8" })
+    .filter((f) => /\.(tsx?|js)$/.test(f))
+    .map((f) => path.join(RACINE, f)),
+  ...PAGES_SERVIES,
+];
 
 console.log("=== L'application s'appelle Cause ===\n");
 
@@ -95,10 +99,7 @@ console.log("✅ Le contrôle sait échouer : un libellé ou un fichier téléch
 const coupables: string[] = [];
 let lignesLues = 0;
 
-const pagesServies = readdirSync(PUBLIC).filter((nom) => nom.endsWith(".html")).map((nom) => path.join(PUBLIC, nom));
-assert.ok(pagesServies.length >= 2, `seulement ${pagesServies.length} page(s) lue(s) dans public/ : les pages légales manquent`);
-
-for (const chemin of [...fichiers(RACINE), ...pagesServies]) {
+for (const chemin of LUS) {
   const relatif = path.relative(path.join(__dirname, ".."), chemin).replace(/\\/g, "/");
   const source = readFileSync(chemin, "utf8");
   const lignes = source.split("\n");
@@ -110,7 +111,7 @@ for (const chemin of [...fichiers(RACINE), ...pagesServies]) {
 }
 
 // Une lecture ratée rendrait une liste vide, donc un vert qui ne prouve rien.
-assert.ok(lignesLues > 10_000, `seulement ${lignesLues} lignes lues : la lecture de src/ a échoué`);
+assert.ok(lignesLues > 10_000, `seulement ${lignesLues} lignes lues : la lecture de src/ et de public/ a échoué`);
 
 assert.equal(
   coupables.length,

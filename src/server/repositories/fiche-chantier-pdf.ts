@@ -18,7 +18,9 @@ import { RANG_DU_PATRON, libelleSalarie, nomDuPatronSurUnPapier, patronSeCoche }
 import { RANG_DE_LA_COCHE } from "./occupation-chantiers";
 import { patronDans } from "./membres-entreprise";
 import { ditQuiPart } from "../../lib/planning-jour";
-import { jourIso } from "../../lib/jour";
+import { jourIso, lePlusTot } from "../../lib/jour";
+import { dernierJourDuChantier } from "../../lib/creneaux-chantier";
+import { lireLesCreneaux } from "./chantiers";
 
 /**
  * Tout ce qu'il faut pour imprimer la fiche d'un chantier, en une lecture.
@@ -123,15 +125,24 @@ export async function chargerFicheChantierPourPdf(
     ]);
 
     const note = saNote[0];
+    // Déclaré fini après son dernier jour (sa facture envoyée plus tard, sa 2
+    // du 28 décembre 2026), il a fini son dernier jour, pas le jour où il l'a dit.
+    const sonDernierJour = chantier.termineAt
+      ? dernierJourDuChantier(
+          { jour: chantier.datePlanifiee, moment: chantier.creneauDebut, dureeDemiJournees: chantier.dureeDemiJournees },
+          await lireLesCreneaux(tx, chantierId)
+        )
+      : null;
 
     return {
       chantierNom: chantier.nom,
       // **Le jour de l'intervention, et non la date du document.** La fin du
-      // chantier s'il est terminé, sinon le jour posé au planning. Ni l'une ni
-      // l'autre : la fiche s'imprime sans date plutôt qu'avec celle du jour,
-      // qui serait fausse dès le lendemain (`CLAUDE.md` §4).
+      // chantier s'il est terminé, jamais après son dernier jour posé, sinon le
+      // jour posé au planning. Ni l'une ni l'autre : la fiche s'imprime sans
+      // date plutôt qu'avec celle du jour, qui serait fausse dès le lendemain
+      // (`CLAUDE.md` §4).
       jour: chantier.termineAt
-        ? jourIso(chantier.termineAt)
+        ? lePlusTot(jourIso(chantier.termineAt), sonDernierJour)
         : (chantier.datePlanifiee ?? null),
       creneau: chantier.creneauDebut,
       demiJournees: chantier.dureeDemiJournees,

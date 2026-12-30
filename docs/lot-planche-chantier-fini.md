@@ -3,7 +3,7 @@
 ## La demande
 
 Ma dernière ligne, à la fin du lot de la facture d'acompte pour tous (son
-document de retour est sur la branche `claude/festive-fermi-ihaz9x`), mot pour
+document de retour : `docs/lot-facture-d-acompte-pour-tous.md`), mot pour
 mot :
 
 > **Ce que tu peux décider :** un bouton « chantier fini » quand la facture a
@@ -16,7 +16,7 @@ Ta réponse :
 
 Ma ligne était incomplète : avec ta 2, un chantier fini plus tôt se termine
 par l'envoi de sa facture, **ou** par son dernier jour passé
-(`src/lib/onglet-chantier.ts:71-82` sur la branche). Le bouton sert le
+(`src/lib/onglet-chantier.ts:71-82`). Le bouton sert le
 chantier fini avant son dernier jour, dont la facture ne part pas tout de
 suite.
 
@@ -26,7 +26,8 @@ Rien dans `src/`.
 
 **La planche** `appli/soignee/chantier-fini.html`, en tête de « L'appli
 soignée » dans `appli/essais.html`. Tous ses écrans sont les vrais, figés sur
-un compte d'essai, servis par ta branche (ta A et ta 2 codées) : Mme Sophie
+un compte d'essai, servis par la branche de ta A et de ta 2, les deux sur `main` depuis le
+29 décembre (`docs/lot-batterie-commune-29-decembre.md`) : Mme Sophie
 Garnier, particulière, son devis parti (3 000 € TTC), « Terrasse Garnier » posée
 huit demi-journées du lundi 28 au jeudi 31 décembre. Aujourd'hui est mercredi
 30, son troisième jour : le chantier est fini, un jour plus tôt. Sa facture a
@@ -35,23 +36,23 @@ huit demi-journées du lundi 28 au jeudi 31 décembre. Aujourd'hui est mercredi
 
 | Étape | Variante | Ce qu'elle montre | Ce qui la fonde |
 |---|---|---|---|
-| Mercredi | Avec votre 2 | le planning, le chantier sur ses quatre jours ; sa feuille (« Le devis », « La fiche client ») ; Terminés vide ; sa facture : « Travaux réalisés le jeudi 31 décembre », l'acompte de 700 € déduit | les écrans figés, avant tout geste : la facture ouverte avant le dernier jour ne termine plus le chantier (ta 2, `laFactureOuverteLeTermine`, `factures.ts:866` sur la branche) ; sa feuille n'offre pas de facture tant que le chantier n'a pas eu lieu (`src/lib/portes-du-planning.ts:62` et `:83`). La variante dit « codée le 28 décembre » : la 2 est sur ta branche, pas encore sur `main` |
-| Le bouton | Sur sa facture (A) | « Chantier fini », un interrupteur sous la date des travaux, et dessous « Jeudi 31 se libère au planning ». Touché : sa facture dit « mercredi 30 décembre » ; le planning, jeudi libre et le chantier sur trois jours ; Terminés, « Terrasse Garnier, à facturer ». Touché encore, l'état d'avant | l'interrupteur est celui de « Facture acquittée », le même dessin (`ReglementsRecus.tsx:606` sur la branche), posé à la main ; les écrans d'après sont les vrais, figés dans l'état où le bouton les laisserait (`commeApresLeBouton`, `figer.mts`) |
+| Mercredi | Avec votre 2 | le planning, le chantier sur ses quatre jours ; sa feuille (« Le devis », « La fiche client ») ; Terminés vide ; sa facture : « Travaux réalisés le jeudi 31 décembre », l'acompte de 700 € déduit | les écrans figés, avant tout geste : la facture ouverte avant le dernier jour ne termine plus le chantier (ta 2, `laFactureOuverteLeTermine`, `factures.ts:871`) ; sa feuille n'offre pas de facture tant que le chantier n'a pas eu lieu (`src/lib/portes-du-planning.ts:62` et `:83`). La variante dit « codée le 28 décembre » : la 2, sur `main` depuis le 29 |
+| Le bouton | Sur sa facture (A) | « Chantier fini », un interrupteur sous la date des travaux, et dessous « Jeudi 31 se libère au planning ». Touché : sa facture dit « mercredi 30 décembre » ; le planning, jeudi libre et le chantier sur trois jours ; Terminés, « Terrasse Garnier, à facturer ». Touché encore, l'état d'avant | l'interrupteur est celui de « Facture acquittée », le même dessin (`src/app/chantiers/[id]/facture/ReglementsRecus.tsx:603`), posé à la main ; les écrans d'après sont les vrais, figés dans l'état où le bouton les laisserait (`commeApresLeBouton`, `figer.mts`) |
 | | Au planning (B) | la même ligne sur sa feuille, sous « La fiche client ». Touché : la feuille se ferme, jeudi se libère ; rouverte, la feuille porte « La facture » et l'interrupteur allumé, qui défait le geste | les mêmes écrans d'après ; la ligne posée à la main au pas des portes, et « La facture » à la place de « Créer la facture » (voir plus bas) |
 
 Les scripts qui la refont : `appli/scripts/chantier-fini/figer.mts` (contre une
-base locale montée et `next dev` sur la branche du lot, un mercredi ou un
+base locale montée et `next dev`, un mercredi ou un
 jeudi), puis `composer.mjs` ; ses gestes, un par ligne : `gestes.txt`.
 
 ## Ce que la planche a trouvé
 
 - **Le geste existe à moitié.** « Le chantier est réalisé ? », puis « Créer la
   facture », sur la page de sa facture, appelle
-  `terminerChantier(…, { realise: true })` (`FactureClient.tsx:536` et
-  `factures.ts:564-590` sur la branche) : il termine le chantier et ramène la
+  `terminerChantier(…, { realise: true })` (`FactureClient.tsx:536`, puis
+  `factures.ts:577-591`) : il termine le chantier et ramène la
   date des travaux à aujourd'hui, exactement ce que le bouton écrirait. Mais la
   page ne pose la question que tant qu'aucune facture n'existe
-  (`FactureClient.tsx:703-731`, `if (!initialFacture)`) : une fois sa facture
+  (`FactureClient.tsx:703-732`, `if (!initialFacture)`) : une fois sa facture
   ouverte pour l'acompte, plus rien ne la pose. Le bouton reprendrait donc cette
   règle, sans en écrire une seconde.
 - **Dire le chantier fini ne libère pas ses jours à venir.** Un chantier
@@ -82,14 +83,18 @@ jeudi), puis `composer.mjs` ; ses gestes, un par ligne : `gestes.txt`.
   ne rend rien ; seule la facture écrit la fin
   (`git grep -n "direLeChantierFini(" -- src`, 3 appels, tous dans
   `factures.ts`).
-- **Terminés vide, enfin regardé.** Le document du lot de la facture d'acompte
-  le disait « pas regardé » : la planche le montre, « Vos chantiers
-  apparaîtront ici une fois leur dernier jour passé. »
-  (`src/app/termines/ListeTermines.tsx:335` sur la branche).
+- **Terminés vide, enfin regardé, et faux sur `main`.** Le document du lot de
+  la facture d'acompte le disait « pas regardé ». La planche, figée sur sa
+  branche, montre « Vos chantiers apparaîtront ici une fois leur dernier jour
+  passé. » ; `main` dit encore « une fois leur date d'intervention passée »
+  (`src/app/termines/ListeTermines.tsx:335`). La fusion commune du 29 décembre
+  a pris la branche avant sa dernière revue, et cette correction, avec
+  d'autres, n'a pas suivi (`git merge-base --is-ancestor 7abdbb3f2 origin/main`
+  : faux). Elles se reportent dans un lot à part (`TODO.md`).
 
 ## Ce que la revue a fait corriger hors de la planche
 
-- **L'index des planches disait faux sur 53 entrées.** « Rien n'est codé » ou
+- **L'index des planches disait faux sur 55 entrées.** « Rien n'est codé » ou
   « pas encore livré » d'un travail déjà sur `main`. Chacune a été relue :
   pour 46, un agent a lu le document du lot et je n'ai gardé de son rapport que
   ce que j'ai relu, le code cité présent sur `main` (35 repères et 9
@@ -102,7 +107,9 @@ jeudi), puis `composer.mjs` ; ses gestes, un par ligne : `gestes.txt`.
   prix, `ARCHITECTURE.md:45294`). Les sept dernières, je les ai trouvées et
   relues seul : fournisseur (`TODO.md:2453`), mise en page
   (`src/lib/sauts-de-page.ts:3`), absence (`PasLaCeJour.tsx:129`), numéro RM
-  (`schema.ts:145`), devis du chantier (`TODO.md:4985`). Restent 217 entrées
+  (`schema.ts:145`), devis du chantier (`TODO.md:4985`). Les deux dernières
+  sont celles de la facture d'acompte et de ta 2, livrées sur `main` pendant
+  ce lot : « c'est codé », avec le jour de ta lettre. Restent 217 entrées
   « Rien n'est codé » dont le lot porte un autre nom que la planche : aucune
   commande ne les relie, `TODO.md` le porte.
 - **Trois liens de l'index n'étaient pas fermés** (le métier, la TVA
@@ -148,9 +155,8 @@ jeudi), puis `composer.mjs` ; ses gestes, un par ligne : `gestes.txt`.
 
 ## Les inventaires
 
-Chaque commande rejouée dans le dossier du lot (parti de `origin/main`), sauf
-celles marquées « branche », jouées dans le dossier de la branche du lot de la
-facture d'acompte. Une commande qui porte un tube est écrite sous le tableau,
+Chaque commande rejouée dans le dossier du lot, refusionné avec `origin/main`
+`7006f2a88`, qui porte la facture d'acompte et la 2. Une commande qui porte un tube est écrite sous le tableau,
 numérotée, pour se copier telle quelle.
 
 | Liste | Commande | Nombre |
@@ -166,11 +172,11 @@ numérotée, pour se copier telle quelle.
 | scripts qui importent le moteur touché | `git grep -l "planche-figee/figer.mjs" -- appli/scripts`, commande 4 | 96 |
 | scripts qui importent `ouvrir`, dont la connexion a changé | `git grep -l -e "import.*ouvrir.*planche-figee/figer.mjs" -- appli/scripts scripts`, commande 5 | 53 |
 | fichiers qui appellent `prouverIdentite`, réécrite sur `poserLeMotDePasse` | `git grep -l prouverIdentite -- scripts`, commande 6 | 12 : `_test-db.ts` et 11 suites |
-| entrées de l'index réécrites | `git diff --numstat origin/main -- appli/essais.html` ; les phrases, commande 7 | 53 phrases (« pas encore » : 26 sur `main`, 2 ici, les deux du lot pas livré ; « Rien n'est codé » : 246 sur `main`, 218 ici), et 3 liens fermés |
-| ce que le lot de code touchera : qui écrit la fin du chantier (branche) | `git grep -n "direLeChantierFini(" -- src` | 3 appels : la question restée ouverte (`factures.ts:583`), la naissance (`:866`), l'envoi (`:3004`) |
-| ce que le lot de code touchera : qui appelle la règle de « réalisé » (branche) | `git grep -n "terminerChantier(" -- src`, commande 8 | 5 appels : la page de sa facture (`FactureClient.tsx:536`, par `actions.ts:99`), « Nouveau chantier » (`FormulaireNouveauChantier.tsx:872`), les informations (`informations/actions.ts:1049`), le contrat d'entretien (`contrats-entretien.ts:602`) |
-| ce que le lot de code touchera : qui décide qu'un chantier est peint (branche) | `git grep -n "estAuCalendrier(" -- src`, commande 9 | 1 : `src/app/planning/PlanningClient.tsx:437` |
-| ce que le lot de code touchera : qui lit les demi-journées posées (branche) | `git grep -n 'from(creneauxChantier)' -- src` | 5 : `creneaux-poses.ts:47`, `export-entreprise.ts:528`, `jours-travailles.ts:139`, `occupation-chantiers.ts:171`, `rappels.ts:407` |
+| entrées de l'index réécrites | `git diff --numstat origin/main -- appli/essais.html` ; les phrases, commande 7 | 55 phrases (« pas encore » : 26 sur `main`, 0 ici ; « Rien n'est codé » : 246 sur `main`, 218 ici), et 3 liens fermés ; 62 lignes ajoutées, 55 retirées |
+| ce que le lot de code touchera : qui écrit la fin du chantier | `git grep -n "direLeChantierFini(" -- src` | 3 appels : la question restée ouverte (`factures.ts:584`), la naissance (`:871`), l'envoi (`:3009`) |
+| ce que le lot de code touchera : qui appelle la règle de « réalisé » | `git grep -n "terminerChantier(" -- src`, commande 8 | 5 appels : la page de sa facture (`FactureClient.tsx:536`, par `actions.ts:99`), « Nouveau chantier » (`FormulaireNouveauChantier.tsx:877`), les informations (`informations/actions.ts:1049`), le contrat d'entretien (`contrats-entretien.ts:602`) |
+| ce que le lot de code touchera : qui décide qu'un chantier est peint | `git grep -n "estAuCalendrier(" -- src`, commande 9 | 1 : `src/app/planning/PlanningClient.tsx:437` |
+| ce que le lot de code touchera : qui lit les demi-journées posées | `git grep -n 'from(creneauxChantier)' -- src` | 9 : `chantiers.ts:684`, `creneaux-poses.ts:68`, `envois-devis.ts:966`, `export-entreprise.ts:528`, `factures.ts:813`, `heures-d-intervention.ts:121`, `jours-travailles.ts:139`, `occupation-chantiers.ts:171`, `rappels.ts:407` ; 5 sur la branche, où la dernière revue avait réuni les quatre copies d'une même lecture (`lireLesCreneaux`), correction qui n'a pas suivi la fusion commune |
 
 Les commandes à tube, telles quelles :
 
@@ -193,9 +199,9 @@ grep -oE "pas encore (livr|dans votre|sur votre)" appli/essais.html | wc -l
 git show origin/main:appli/essais.html | grep -oE "pas encore (livr|dans votre|sur votre)" | wc -l
 grep -o "Rien n.est cod" appli/essais.html | wc -l
 git show origin/main:appli/essais.html | grep -o "Rien n.est cod" | wc -l
-# 8 (branche)
+# 8
 git grep -n -e "terminerChantier(" -e "terminerChantierAction(" -- src | grep -v "export async function"
-# 9 (branche)
+# 9
 git grep -n "estAuCalendrier(" -- src | grep -v "export function"
 ```
 
@@ -208,7 +214,7 @@ git grep -n "estAuCalendrier(" -- src | grep -v "export function"
 | `ouvrir` passe par `entrer` | `git grep -l -e "import.*ouvrir.*planche-figee/figer.mjs" -- appli/scripts scripts` : 53 scripts | les mêmes 53, `git grep -l -e "import.*ouvrir.*planche-figee/figer.mjs" -- appli/scripts scripts` | un essai de `ouvrir` sur le compte de démonstration (base remplie par `npm run db:seed`, `scripts/monter-base-locale.sh:124`) : arrivé sur `/` ; aucun des 53 rejoué |
 | `aller` refuse un compte arrêté à ses conditions | `git grep -l -e 'url()' --and -e documents-legaux -- appli/scripts ':!appli/scripts/parcours-inscription'` : 20 copies qui les passent par l'écran | `git grep -n "import.*aller" -- appli/scripts` : ce script seul | un essai sur deux comptes neufs : sans conditions acceptées, refusé (« l'appli demande encore les conditions du compte (/documents-legaux) ») ; acceptées, entré sur `/planning`. Placé d'abord dans `entrer`, le contrôle ne pouvait pas échouer : l'accueil laisse entrer, l'écran suivant renvoie (`garde-etapes-du-compte.ts:174`) |
 | `poserLeMotDePasse`, extraite de `prouverIdentite` (`scripts/_test-db.ts`) | `git grep -l "UPDATE users SET password_hash" -- appli/scripts scripts` : 10 planches et 5 suites, relevées | `git grep -l prouverIdentite -- scripts` : 11 suites | `npx tsx scripts/test-places-du-papier-db.ts`, `test-allure-de-la-facture-db.ts`, `test-facture-en-cases-db.ts` : 0 échec ; les 11, par `npm run verifier:avant-fusion` |
-| l'index : 53 phrases d'état, 3 liens fermés, l'entrée de cette planche | commande 7 : 218 « Rien n'est codé » restent, non vérifiées (`TODO.md`) | `appli/essais.html` est la seule page qui les montre ; `pages.yml` en déduit les planches publiées | `npx tsx scripts/test-aucun-tiret.ts`, `test-une-seule-recherche.ts`, `test-nom-cause.ts`, `test-aucune-fleche.ts` : verts ; `node scripts/garde-tirets.mjs` : `{}` |
+| l'index : 55 phrases d'état, 3 liens fermés, l'entrée de cette planche | commande 7 : 218 « Rien n'est codé » restent, non vérifiées (`TODO.md`) | `appli/essais.html` est la seule page qui les montre ; `pages.yml` en déduit les planches publiées | `npx tsx scripts/test-aucun-tiret.ts`, `test-une-seule-recherche.ts`, `test-nom-cause.ts`, `test-aucune-fleche.ts` : verts ; `node scripts/garde-tirets.mjs` : `{}` |
 | `TODO.md`, une section et une ligne ; `CHANGELOG.md`, l'en-tête du 30 décembre ; `docs/doublons-et-rustines.md`, une ligne | `grep -c "^## 2026-12-30" CHANGELOG.md` : 1 | `node scripts/verifier-memoire.mjs` ; `npx tsx scripts/test-todo-sans-titre-menteur.ts` | `node scripts/verifier-memoire.mjs` ; `npx tsx scripts/test-todo-sans-titre-menteur.ts` : verts |
 
 ## Les chiffres
@@ -230,13 +236,13 @@ Le skill `revue-des-oublis`, une fois, sur le lot avant ces corrections.
 | ce que B promet, relu dans `composer.mjs` et l'index | 1. « sa facture ouverte ou non » : aucun état ne montre un chantier sans facture | **corrigé** : retiré de la planche et de l'index ; « le bouton sans facture ouverte » reste au lot de code (`TODO.md`, la ligne « Chantier fini ») |
 | la feuille rouverte, `src/lib/portes-du-planning.ts:69` et `:83` | 2. après le geste, la feuille dit « Créer la facture » d'une facture ouverte, sans que la planche le dise | **corrigé** : la planche montre « La facture », posé à la main (`composer.mjs`, la retouche qui le refuse s'il manque) ; l'index et `TODO.md` le disent |
 | `appli/essais.html`, les deux planches du lot de la facture d'acompte | 3. « Aujourd'hui » montrait la branche, contredisait la planche de la 2 juste dessous, et ne le disait pas | **corrigé** : la variante s'appelle « Avec votre 2 » et dit « codée le 28 décembre », phrase qui restera vraie à la livraison (`appli/scripts/chantier-fini/composer.mjs`, l'étape « Mercredi » ; l'entrée de `appli/essais.html`) |
-| `CHANGELOG.md:11` et l'en-tête de `figer.mts`, contre `src/lib/onglet-chantier.ts:71-82` | 4. « ne se termine que par l'envoi » : faux, le dernier jour passé le termine aussi | **corrigé** dans les deux, et dans « La demande » ci dessus ; relu à `src/lib/onglet-chantier.ts:71-82` (branche) |
-| `commeLeBouton`, `figer.mts` | 5. la simulation efface les demi-journées et réduit la durée, ce que le bouton ne doit pas faire | **corrigé** : renommée `commeApresLeBouton`, son commentaire et ce document disent ce que le code d'aujourd'hui oblige à écrire et ce que le lot de code fera ; la fin et la date sont celles de `terminerChantier(…, { realise: true })` (`factures.ts:564-590`, branche) |
+| `CHANGELOG.md:11` et l'en-tête de `figer.mts`, contre `src/lib/onglet-chantier.ts:71-82` | 4. « ne se termine que par l'envoi » : faux, le dernier jour passé le termine aussi | **corrigé** dans les deux, et dans « La demande » ci dessus ; relu à `src/lib/onglet-chantier.ts:71-82` |
+| `commeLeBouton`, `figer.mts` | 5. la simulation efface les demi-journées et réduit la durée, ce que le bouton ne doit pas faire | **corrigé** : renommée `commeApresLeBouton`, son commentaire et ce document disent ce que le code d'aujourd'hui oblige à écrire et ce que le lot de code fera ; la fin et la date sont celles de `terminerChantier(…, { realise: true })` (`factures.ts:577-591`) |
 | `scripts/planche-figee/figer.mjs` | 6. `ouvrir` et `entrer` recopient la même connexion | **corrigé** : `ouvrir` appelle `entrer` ; essayé sur le compte de démonstration |
 | `git grep -l "UPDATE users SET password_hash"`, `scripts/_entreprise-d-essai.ts:51-52` | 7. le mot de passe posé à la main, recopié, non relevé ; les conditions peuvent s'accepter en base | **corrigé** : `poserLeMotDePasse` (`scripts/_test-db.ts`), conditions par `enregistrerAcceptations` ; les copies restantes relevées dans `docs/doublons-et-rustines.md` |
 | `composer.mjs`, contre `src/lib/capitale.ts:14`, `src/lib/jour.ts:146`, `src/lib/disponibilites.ts:120` | 8. `capitale`, `jourSeul`, `avant` recopiaient `src/lib` ; `jourCourt` portait le nom d'une autre | **corrigé** : les mots viennent de `src/lib` par `donnees.json` ; les copies supprimées |
-| `appli/essais.html`, trois entrées relues | 9. trois entrées disaient « Rien n'est codé » d'un travail sur `main` | **corrigé, et le même défaut ailleurs** : 53 phrases (voir « Ce que la revue a fait corriger hors de la planche ») ; 217 restent à relire (`TODO.md`) |
-| `appli/essais.html` de la branche et de `main`, la section de la facture d'acompte de `TODO.md` | 10. « Votre 2 est codée, pas encore livrée » deviendra faux à la livraison, et rien ne le rappelle ; `TODO.md` de `main` disait encore la 2 « à lui » et « à coder » | **corrigé** : `TODO.md` le confie à la session qui livre ; la branche portera « c'est codé », et les deux lignes se heurteront à la fusion ; le titre et les deux lignes de la 2, sur `main`, sont recopiés de la branche (`npx tsx scripts/test-todo-sans-titre-menteur.ts` : vert) |
+| `appli/essais.html`, trois entrées relues | 9. trois entrées disaient « Rien n'est codé » d'un travail sur `main` | **corrigé, et le même défaut ailleurs** : 55 phrases (voir « Ce que la revue a fait corriger hors de la planche ») ; 217 restent à relire (`TODO.md`) |
+| `appli/essais.html` de la branche et de `main`, la section de la facture d'acompte de `TODO.md` | 10. « Votre 2 est codée, pas encore livrée » deviendra faux à la livraison, et rien ne le rappelle ; `TODO.md` de `main` disait encore la 2 « à lui » et « à coder » | **corrigé** : la session 11 l'a livré le 29 décembre ; les deux entrées disent maintenant « c'est codé », avec le jour de ta lettre (`TODO.md:65` et `:67` de la branche) ; le `TODO.md` de `main` est celui de la livraison (`npx tsx scripts/test-todo-sans-titre-menteur.ts` : vert) |
 | `git grep -l "documents-legaux\|bienvenue"` dans le tableau du document | 11. copiée brute, elle rend 23 ; rendue, 20 | **corrigé** : des commandes sans tube dans les tableaux, les autres numérotées sous le tableau, identiques brutes et rendues ; le compte des copies, `git grep -l -e 'url()' --and -e documents-legaux -- appli/scripts ':!appli/scripts/parcours-inscription'` : 20 |
 | ce qu'elle n'a pas pu vérifier | le parcours rejoué ; `test-aucun-tiret`, `test-une-seule-recherche`, `test-nom-cause` ; le « Fin de chantier » du salarié | rejoués et lus : 45 gestes en deux passes ; les trois suites, `npx tsx scripts/test-aucun-tiret.ts` et les deux autres, vertes ; `git grep -n "termineAt" -- src/server/repositories/retours-intervention.ts` : rien, le retour ne termine pas un chantier |
 
@@ -249,9 +255,9 @@ contrôle des conditions placé où il ne pouvait pas échouer ; la règle de
 | Point | Qui |
 |---|---|
 | A, B, les deux, ou rien | toi |
-| Son code, une fois choisi : dans le lot de la facture d'acompte (branche `claude/festive-fermi-ihaz9x`), avant sa batterie, pour n'en jouer qu'une ; la règle de « réalisé » reprise, les demi-journées d'après la fin ni peintes ni comptées, la durée lue jusqu'à la fin, le geste qui se défait, « La facture » sur la feuille quand elle est ouverte | la session, sur ton choix |
+| Son code, une fois choisi, dans un lot parti de `main` : la règle de « réalisé » reprise, les demi-journées d'après la fin ni peintes ni comptées, la durée lue jusqu'à la fin, le geste qui se défait, « La facture » sur la feuille quand elle est ouverte | la session, sur ton choix |
 | Les 217 entrées « Rien n'est codé » de l'index à relire | une session (`TODO.md`) |
-| Ton go pour la batterie et `main` du lot de la facture d'acompte | toi |
+| Les corrections de la dernière revue de la facture d'acompte, perdues à la fusion commune : les reporter, dans un lot à part | la session ; ton go pour `main` |
 
 ## La mesure
 

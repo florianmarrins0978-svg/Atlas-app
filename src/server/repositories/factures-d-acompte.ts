@@ -26,6 +26,9 @@ import {
   totauxDeLaFactureDAcompte,
 } from "@/lib/facture-d-acompte";
 import { attribuerNumero, emetteurAVerifierDuJour, emetteurDuJour } from "./factures";
+import { acompteDeSaFactureDAcompte, insererSurLeBrouillon } from "./paiements-facture";
+import { refusDuMoyenTouche, type MoyenDePaiement } from "@/lib/acomptes-facture";
+import type { TvaDeLAcompte } from "@/lib/exigibilite-tva";
 import { allureDesDocuments, reconfirmerLeSiret } from "./entreprises";
 import { VALIDITE_LIEN_JOURS } from "./envois-factures";
 import { genererJeton } from "./envois-devis";
@@ -53,12 +56,24 @@ async function clientDuPaiement(tx: DbOrTx, p: { chantierId: string | null; fact
       siret: clients.siret,
       aLEtranger: clients.aLEtranger,
       adresseChantier: chantiers.adresseChantier,
+      nomDuChantier: chantiers.nom,
     })
     .from(chantiers)
     .leftJoin(clients, eq(clients.id, chantiers.clientId))
     .where(eq(chantiers.id, chantierId))
     .limit(1);
   return c ?? null;
+}
+
+/** Ce que les refus lisent du client de la pièce ; sans client, rien : son absence se dit « introuvable ». */
+function clientDuRefus(client: Awaited<ReturnType<typeof clientDuPaiement>>) {
+  return {
+    nom: client?.nom ?? null,
+    civilite: client?.civilite ?? null,
+    adresse: client?.adresse ?? null,
+    aLEtranger: client?.aLEtranger ?? null,
+    siret: client?.siret ?? null,
+  };
 }
 
 export type ResultatFactureDAcompte = { ok: true; factureDAcompte: FactureDAcompte } | { ok: false; raison: string };
@@ -92,13 +107,7 @@ export async function faireLaFactureDAcompte(ctx: Ctx, paiementId: string, maint
     const { emetteur, aVerifier } = await emetteurAVerifierDuJour(tx, ctx.entrepriseId);
     const refus = refusDeLaFactureDAcompte({
       emetteur: aVerifier,
-      client: {
-        nom: client?.nom ?? null,
-        civilite: client?.civilite ?? null,
-        adresse: client?.adresse ?? null,
-        aLEtranger: client?.aLEtranger ?? null,
-        siret: client?.siret ?? null,
-      },
+      client: clientDuRefus(client),
       tva: p.tvaDeLAcompte,
       deja: deja?.numero ?? null,
       travauxPartis: travaux?.statut === "emise" ? travaux.numero : null,
@@ -106,68 +115,143 @@ export async function faireLaFactureDAcompte(ctx: Ctx, paiementId: string, maint
       jour: jourIso(maintenant),
     });
     if (refus || !p.tvaDeLAcompte || !client) return { ok: false as const, raison: refus ?? "Cet acompte est introuvable." };
-
-    const tva = p.tvaDeLAcompte;
-    const totaux = totauxDeLaFactureDAcompte(tva.parts);
+    // Le numéro après les refus : un refus rendu en valeur valide la
+    // transaction, et un numéro pris pour rien laisserait un trou.
     const numero = await attribuerNumero(tx, ctx.entrepriseId, "facture", maintenant);
-    const date = jourIso(maintenant);
-    // Une facture d'acompte est une facture : elle porte l'allure de la
-    // facture (0253), pas celle du devis.
-    const { allure, logo, places, autresLogos, imageDuFond } = await allureDesDocuments(tx, ctx.entrepriseId, "facture");
-    const { pdf } = await composerFactureDAcomptePdf(
-      {
-        ...emetteur,
-        regimeTva: emetteur.entrepriseRegimeTva,
-        // Né une fois et jamais refait : le réglage du jour EST celui de la
-        // pièce. Chez qui fait les deux, rien ne se choisit sur un acompte : la
-        // catégorie d'office (`categorieDeLaFacture`).
-        categorieOperations: categorieDeLaFacture(emetteur.entrepriseCeQueVousFacturez, null),
-        tvaSurLesDebits: emetteur.entrepriseTvaSurLesDebits === true,
-        numeroCommercial: numero,
-        dateEmission: date,
-        numeroDevis: tva.devis,
-        clientNom: client.nom,
-        clientCivilite: (client.civilite as CiviliteClient | null) ?? null,
-        clientAdresse: client.adresse,
-        clientTelephone: client.telephone,
-        clientSiret: siretDuClient(client),
-        adresseChantier: client.adresseChantier,
-        devise: "EUR",
-        tauxTva: tva.parts[0]?.taux ?? "0.00",
-        totalHt: totaux.ht,
-        totalTva: totaux.tva,
-        totalTtc: totaux.ttc,
-        lignes: lignesDeLaFactureDAcompte(tva),
-        reglements: [{ date: p.datePaiement, montant: p.montant, moyen: p.moyen, numero: p.numero, solde: false, libelle: null, acompteRang: null, factureDAcompte: null }],
-        noteDeLAcompte: noteDeLaFactureDAcompte({ moyen: p.moyen, date: p.datePaiement }),
-      },
-      { allure, logo, places, autresLogos, imageDuFond }
-    );
-    const objet = await enregistrerObjet(`chantiers/${client.chantierId}/factures-d-acompte`, Buffer.from(pdf), ".pdf");
-    const [cree] = await tx
-      .insert(facturesDAcompte)
-      .values({
-        entrepriseId: ctx.entrepriseId,
-        paiementId: p.id,
-        numero,
-        dateEmission: date,
-        devisNumero: tva.devis,
-        // Le même nom que son papier (`clientDeLaFactureDAcompte`) : la pièce et son registre disent le même client.
-        clientNom: client.nom,
-        // Le nom que le PDF imprime : la page du client le relit d'ici.
-        entrepriseNom: emetteur.entrepriseNom,
-        entrepriseFormeJuridique: emetteur.entrepriseFormeJuridique,
-        parts: tva.parts,
-        totalHt: totaux.ht,
-        totalTva: totaux.tva,
-        totalTtc: totaux.ttc,
-        pdfStorageKey: objet.storageKey,
-        pdfChecksum: objet.checksum,
-        createdBy: ctx.utilisateurId,
-      })
-      .returning({ id: facturesDAcompte.id, numero: facturesDAcompte.numero });
-    return { ok: true as const, factureDAcompte: cree! };
+    return { ok: true as const, factureDAcompte: await faireSaFactureDans(tx, ctx, { ...p, tvaDeLAcompte: p.tvaDeLAcompte }, client, emetteur, numero, maintenant) };
   });
+}
+
+/**
+ * « FACTURE D'ACOMPTE », SUR LA FACTURE EN BROUILLON — son « La A » du
+ * 28 décembre 2026 (`appli/soignee/facture-d-acompte-pour-tous.html`) : il
+ * tape ce qu'il reçoit aujourd'hui, touche le moyen ; l'acompte se note sur la
+ * facture, et sa facture d'acompte se fait du même geste. Pour tout client,
+ * particulier compris, devis parti ou non (`acompteDeSaFactureDAcompte`).
+ *
+ * **Une seule transaction** : la facture d'acompte refusée (l'adresse du
+ * client manque), l'acompte ne se note pas, et le patron le refait d'un geste.
+ * Sans devis, son numéro est la pièce de l'acompte : il se prend avant que
+ * l'acompte ne s'écrive, et y entre (`TvaDeLAcompte`).
+ */
+export async function noterLAcompteEtFaireSaFacture(
+  ctx: Ctx,
+  factureId: string,
+  saisie: { montant: string; moyen: MoyenDePaiement | null },
+  maintenant: Date = new Date()
+): Promise<ResultatFactureDAcompte> {
+  if (!estUnIdentifiant(factureId)) return { ok: false, raison: "Cette facture est introuvable." };
+  const refusDuMoyen = refusDuMoyenTouche(saisie.moyen);
+  if (refusDuMoyen) return { ok: false, raison: refusDuMoyen };
+  const date = jourIso(maintenant);
+  // Les refus de la première porte, les mêmes : le SIRET retapé reconfirmé
+  // hors de la transaction, puis le client et Mon entreprise du jour.
+  await reconfirmerLeSiret(ctx);
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const a = await acompteDeSaFactureDAcompte(tx, ctx.entrepriseId, factureId, { date, montant: saisie.montant });
+    if (!a.ok) return a;
+    const fiche = await clientDuPaiement(tx, { chantierId: a.facture.chantierId, factureId: null });
+    const client = fiche === null ? null : clientDeLaFactureDAcompte(a.tva, fiche);
+    const { emetteur, aVerifier } = await emetteurAVerifierDuJour(tx, ctx.entrepriseId);
+    const refus = refusDeLaFactureDAcompte({
+      emetteur: aVerifier,
+      client: clientDuRefus(client),
+      tva: a.tva,
+      deja: null,
+      travauxPartis: null,
+      ceQueVousFacturez: emetteur.entrepriseCeQueVousFacturez,
+      jour: date,
+    });
+    if (refus || !client) return { ok: false as const, raison: refus ?? "Cette facture est introuvable." };
+    const numero = await attribuerNumero(tx, ctx.entrepriseId, "facture", maintenant);
+    const tva: TvaDeLAcompte = a.tva.devis !== null ? a.tva : { ...a.tva, devis: null, factureDAcompte: numero };
+    const p = await insererSurLeBrouillon(
+      tx,
+      ctx,
+      a.facture,
+      { date, montant: a.montant, moyen: saisie.moyen, numero: null },
+      a.montant,
+      { acompteRang: null, origine: "saisi" },
+      tva
+    );
+    return { ok: true as const, factureDAcompte: await faireSaFactureDans(tx, ctx, { ...p, tvaDeLAcompte: tva }, client, emetteur, numero, maintenant) };
+  });
+}
+
+/** Son papier, puis sa ligne, sous le numéro déjà pris : les deux portes y passent. */
+async function faireSaFactureDans(
+  tx: DbOrTx,
+  ctx: Ctx,
+  p: typeof paiementsFacture.$inferSelect & { tvaDeLAcompte: TvaDeLAcompte },
+  // Le client de la pièce (`clientDeLaFactureDAcompte`), et Mon entreprise
+  // sur laquelle ses refus ont jugé : la pièce porte ce qui a été vérifié.
+  client: NonNullable<Awaited<ReturnType<typeof clientDuPaiement>>>,
+  emetteur: Awaited<ReturnType<typeof emetteurDuJour>>,
+  numero: string,
+  maintenant: Date
+): Promise<FactureDAcompte> {
+  const tva = p.tvaDeLAcompte;
+  // Sans devis, la pièce nomme les travaux : le nom du chantier ce jour-là.
+  const ceQuIlPaie = { devis: tva.devis, travaux: tva.devis === null ? client.nomDuChantier : null };
+  const totaux = totauxDeLaFactureDAcompte(tva.parts);
+  const date = jourIso(maintenant);
+  // Une facture d'acompte est une facture : elle porte l'allure de la
+  // facture (0253), pas celle du devis.
+  const { allure, logo, places, autresLogos, imageDuFond } = await allureDesDocuments(tx, ctx.entrepriseId, "facture");
+  const { pdf } = await composerFactureDAcomptePdf(
+    {
+      ...emetteur,
+      regimeTva: emetteur.entrepriseRegimeTva,
+      // Né une fois et jamais refait : le réglage du jour EST celui de la
+      // pièce. Chez qui fait les deux, rien ne se choisit sur un acompte : la
+      // catégorie d'office (`categorieDeLaFacture`).
+      categorieOperations: categorieDeLaFacture(emetteur.entrepriseCeQueVousFacturez, null),
+      tvaSurLesDebits: emetteur.entrepriseTvaSurLesDebits === true,
+      numeroCommercial: numero,
+      dateEmission: date,
+      numeroDevis: tva.devis,
+      clientNom: client.nom,
+      clientCivilite: (client.civilite as CiviliteClient | null) ?? null,
+      clientAdresse: client.adresse,
+      clientTelephone: client.telephone,
+      clientSiret: siretDuClient(client),
+      adresseChantier: client.adresseChantier,
+      devise: "EUR",
+      tauxTva: tva.parts[0]?.taux ?? "0.00",
+      totalHt: totaux.ht,
+      totalTva: totaux.tva,
+      totalTtc: totaux.ttc,
+      lignes: lignesDeLaFactureDAcompte(ceQuIlPaie, tva),
+      reglements: [{ date: p.datePaiement, montant: p.montant, moyen: p.moyen, numero: p.numero, solde: false, libelle: null, acompteRang: null, factureDAcompte: null }],
+      noteDeLAcompte: noteDeLaFactureDAcompte({ moyen: p.moyen, date: p.datePaiement }),
+    },
+    { allure, logo, places, autresLogos, imageDuFond }
+  );
+  const objet = await enregistrerObjet(`chantiers/${client.chantierId}/factures-d-acompte`, Buffer.from(pdf), ".pdf");
+  const [cree] = await tx
+    .insert(facturesDAcompte)
+    .values({
+      entrepriseId: ctx.entrepriseId,
+      paiementId: p.id,
+      numero,
+      dateEmission: date,
+      devisNumero: ceQuIlPaie.devis,
+      travaux: ceQuIlPaie.travaux,
+      // Le même nom que son papier (`clientDeLaFactureDAcompte`) : la pièce et son registre disent le même client.
+      clientNom: client.nom,
+      // Le nom que le PDF imprime : la page du client le relit d'ici.
+      entrepriseNom: emetteur.entrepriseNom,
+      entrepriseFormeJuridique: emetteur.entrepriseFormeJuridique,
+      parts: tva.parts,
+      totalHt: totaux.ht,
+      totalTva: totaux.tva,
+      totalTtc: totaux.ttc,
+      pdfStorageKey: objet.storageKey,
+      pdfChecksum: objet.checksum,
+      createdBy: ctx.utilisateurId,
+    })
+    .returning({ id: facturesDAcompte.id, numero: facturesDAcompte.numero });
+  return cree!;
 }
 
 /** Son papier, tel qu'il est né : pour le patron (`/api/factures/acompte/[id]/pdf`). */
@@ -190,6 +274,7 @@ export async function factureDAcomptePourEnvoi(ctx: Ctx, id: string) {
         numero: facturesDAcompte.numero,
         dateEmission: facturesDAcompte.dateEmission,
         devis: facturesDAcompte.devisNumero,
+        travaux: facturesDAcompte.travaux,
         clientNom: facturesDAcompte.clientNom,
         totalTtc: facturesDAcompte.totalTtc,
         paiementId: facturesDAcompte.paiementId,
@@ -345,6 +430,7 @@ export async function lireLesFacturesDAcompte(tx: DbOrTx): Promise<FactureDAcomp
     creeeLe: f.createdAt,
     client: f.clientNom ?? "",
     devis: f.devisNumero,
+    travaux: f.travaux,
     paiementId: f.paiementId,
     payeLe,
     parTaux: f.parts.map((x) => ({ taux: x.taux, ht: enCentimes(x.ht), tva: enCentimes(x.tva) })),

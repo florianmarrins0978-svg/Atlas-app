@@ -12,6 +12,8 @@
 // sans elle, là où sont les pièges — une date écrite à l'envers, un an de
 // travers, une échéance qui précède la facture.
 
+import { lePlusTot } from "./jour";
+
 /** Au-delà d'un an, c'est une faute de frappe (2027 tapé 2072), pas une échéance. */
 export const ECHEANCE_MAX_JOURS = 365;
 
@@ -63,7 +65,8 @@ export function validerEcheance(
 }
 
 /**
- * LES DEUX DATES D'UNE FACTURE QUI PART — la sienne, et celle du règlement.
+ * LES DATES D'UNE FACTURE QUI PART — la sienne, celle du règlement, et celle
+ * des travaux.
  *
  * **Son constat du 22 septembre 2026 :** *« pourquoi il me met facturé le
  * 21 septembre, on est le 22 ? Et je viens de l'envoyer ! »*
@@ -83,23 +86,34 @@ export function validerEcheance(
  * décalage tient les deux : ce qu'il accorde au client est un DÉLAI, et il
  * reste entier quel que soit le jour de l'envoi.
  *
+ * **LA DATE DES TRAVAUX NE PART PAS DANS L'AVENIR** (sa 2 du 28 décembre
+ * 2026). Le brouillon ouvert au jour 1 d'un chantier de quatre jours propose
+ * son dernier jour (`dateDesTravauxProposee`) ; s'il a fini plus tôt et
+ * l'envoie le mercredi, une facture partie ne dit pas des travaux réalisés
+ * jeudi : elle prend le jour de l'envoi, le seul fait connu. Une date passée
+ * ne bouge pas.
+ *
  * Une date illisible ne s'invente pas : elle est rendue telle quelle plutôt que
  * de poser une échéance calculée sur un `NaN` (`docs/AGENT.md` §3).
  */
 export function datesDeLaFactureQuiPart(
   jourDeLEnvoi: string,
-  avant: { dateEmission: string; dateEcheance: string | null }
-): { dateEmission: string; dateEcheance: string | null } {
+  avant: { dateEmission: string; dateEcheance: string | null; dateTravaux: string | null }
+): { dateEmission: string; dateEcheance: string | null; dateTravaux: string | null } {
   const brouillon = Date.parse(`${avant.dateEmission}T00:00:00Z`);
   const envoi = Date.parse(`${jourDeLEnvoi}T00:00:00Z`);
-  if (Number.isNaN(brouillon) || Number.isNaN(envoi)) return { ...avant };
-  if (avant.dateEcheance === null) return { dateEmission: jourDeLEnvoi, dateEcheance: null };
+  if (Number.isNaN(brouillon) || Number.isNaN(envoi)) {
+    return { dateEmission: avant.dateEmission, dateEcheance: avant.dateEcheance, dateTravaux: avant.dateTravaux };
+  }
+  const dateTravaux = avant.dateTravaux === null ? null : lePlusTot(avant.dateTravaux, jourDeLEnvoi);
+  if (avant.dateEcheance === null) return { dateEmission: jourDeLEnvoi, dateEcheance: null, dateTravaux };
   const echeance = Date.parse(`${avant.dateEcheance}T00:00:00Z`);
   if (Number.isNaN(echeance)) {
-    return { dateEmission: jourDeLEnvoi, dateEcheance: avant.dateEcheance };
+    return { dateEmission: jourDeLEnvoi, dateEcheance: avant.dateEcheance, dateTravaux };
   }
   return {
     dateEmission: jourDeLEnvoi,
     dateEcheance: new Date(echeance + (envoi - brouillon)).toISOString().slice(0, 10),
+    dateTravaux,
   };
 }

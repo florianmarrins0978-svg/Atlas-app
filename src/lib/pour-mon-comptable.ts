@@ -105,8 +105,12 @@ export type PieceDeLaLigne = {
   acompteRecu: AcompteNomme | null;
 };
 
-/** Un acompte reçu avant sa facture : son devis, et sa facture d'acompte quand le patron l'a faite. */
-export type AcompteNomme = { devis: string; facture: string | null };
+/**
+ * Un acompte reçu avant sa facture : son devis, et sa facture d'acompte quand
+ * le patron l'a faite. `piece` : le numéro sous lequel il se déclare, son
+ * devis, ou sans devis (`devis` nul) sa facture d'acompte (`pieceDeLAcompte`).
+ */
+export type AcompteNomme = { devis: string | null; piece: string; facture: string | null };
 
 /**
  * Le mot de la pièce d'une ligne : « Ticket », « Facture F-2026-041 », le
@@ -134,7 +138,17 @@ export function motDeLaPiece(l: PieceDeLaLigne): string {
  * D-2026-018 ». La même ligne ne porte pas deux noms selon l'écran.
  */
 export function motDeLAcompte(a: AcompteNomme): string {
-  return a.facture ? `Facture d'acompte ${a.facture}` : `Acompte du devis n° ${a.devis}`;
+  const facture = factureQuiLeNomme(a);
+  return facture ? `Facture d'acompte ${facture}` : `Acompte du devis n° ${a.devis}`;
+}
+
+/**
+ * La facture d'acompte qui nomme l'acompte, ou rien : celle que la ligne voit
+ * (`factureQuiNommeLAcompte`) ; sans devis, sa pièce, née avec lui (0274).
+ */
+export function factureQuiLeNomme(a: AcompteNomme): string | null {
+  if (a.facture) return a.facture;
+  return a.devis === null ? a.piece : null;
 }
 
 /**
@@ -150,7 +164,7 @@ export function factureQuiNommeLAcompte(facture: { numero: string; creeeLe: Date
 
 /** Ce qui suit son nom au dossier : sa facture d'acompte est « émise par Cause », un acompte sans elle « reçu avant la facture ». */
 export function origineDeLAcompte(a: AcompteNomme): string {
-  return a.facture ? "émise par Cause" : "reçu avant la facture";
+  return factureQuiLeNomme(a) ? "émise par Cause" : "reçu avant la facture";
 }
 
 /**
@@ -165,8 +179,8 @@ export function venteDeLaLigne(l: { justification: Justification | null; facture
   // s'ouvre que si c'est elle qui justifie la ligne.
   if (l.justification !== null) return null;
   if (l.factureEmise) return `facture-${l.factureEmise.numero}`;
-  if (l.acompteRecu?.facture) return `acompte-${l.acompteRecu.facture}`;
-  return null;
+  const facture = l.acompteRecu && factureQuiLeNomme(l.acompteRecu);
+  return facture ? `acompte-${facture}` : null;
 }
 
 /** Ce que le mot ne dit pas : le fournisseur d'un ticket ou d'une facture reçue. */

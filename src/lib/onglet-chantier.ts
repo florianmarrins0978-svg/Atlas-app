@@ -1,6 +1,8 @@
 import type { ChantierStatut, EtatPourPlanification, JalonsDeFin } from "./chantier-etat";
 import { estFini, getPlanificationEtat } from "./chantier-etat";
 import { jourIso } from "./jour";
+import { dernierJourDuChantier } from "./creneaux-chantier";
+import type { Creneau } from "./disponibilites";
 
 /**
  * **Un chantier n'apparaît que dans un seul onglet.**
@@ -36,11 +38,27 @@ import { jourIso } from "./jour";
 export type OngletChantier = "chantiers" | "planning" | "termines";
 
 /**
+ * Où le chantier est posé : son premier jour, et de quoi lire son dernier
+ * (`dernierJourDuChantier`). **Obligatoire aux deux portes** : une porte qui ne
+ * le recevrait pas rangerait un chantier de quatre jours dans Terminés le
+ * lendemain de son premier, et le compilateur doit désigner chaque appelant.
+ * `creneaux` nul : jamais morcelé, il vaut son bloc d'origine
+ * (`creneauxParChantier`).
+ */
+export type PoseDuChantier = {
+  datePlanifiee?: string | null;
+  creneauDebut: string | null;
+  dureeDemiJournees: number | null;
+  creneaux: readonly Creneau[] | null;
+};
+
+/**
  * Le cœur de la règle, en une seule expression.
  *
  * @param fini  Le chantier est-il clos — facturé, ou déclaré terminé ?
  */
-function rangement(fini: boolean, datePlanifiee: string | null | undefined, aujourdHui: string): OngletChantier {
+function rangement(fini: boolean, pose: PoseDuChantier, aujourdHui: string): OngletChantier {
+  const datePlanifiee = pose.datePlanifiee;
   // Facturé ou déclaré terminé : c'est fini, quoi qu'en dise la date.
   //
   // **Y compris quand la date est encore à venir.** Le patron peut clôturer un
@@ -50,15 +68,23 @@ function rangement(fini: boolean, datePlanifiee: string | null | undefined, aujo
   // préparer n'était plus joignable que par son adresse.
   if (fini) return "termines";
 
-  // **La date passée fait basculer, même sans « Fin de chantier ».** Le travail
-  // a eu lieu ; le laisser au planning encombrerait ce qui est à venir, et le
-  // laisser dans les chantiers laisserait croire qu'il reste à préparer.
-  if (datePlanifiee && datePlanifiee < aujourdHui) return "termines";
-
-  // Planifié pour aujourd'hui ou plus tard : il vit au planning, et nulle part
-  // ailleurs. Aujourd'hui compte comme à venir — la journée n'est pas finie, et
-  // c'est du planning que le patron le clôture en rentrant.
-  if (datePlanifiee) return "planning";
+  if (datePlanifiee) {
+    // **Le dernier jour passé fait basculer, même sans « Fin de chantier ».**
+    // Le travail a eu lieu ; le laisser au planning encombrerait ce qui est à
+    // venir, et le laisser dans les chantiers laisserait croire qu'il reste à
+    // préparer. Son DERNIER jour, pas son premier (sa question du 27 décembre
+    // 2026) : commencé, un chantier de quatre jours reste au planning jusqu'au
+    // bout.
+    const dernierJour = dernierJourDuChantier(
+      { jour: datePlanifiee, moment: pose.creneauDebut, dureeDemiJournees: pose.dureeDemiJournees },
+      pose.creneaux ?? []
+    );
+    if (dernierJour !== null && dernierJour < aujourdHui) return "termines";
+    // Jusqu'à son dernier jour, il vit au planning, et nulle part ailleurs.
+    // Aujourd'hui compte comme à venir : la journée n'est pas finie, et c'est
+    // du planning que le patron le clôture en rentrant.
+    return "planning";
+  }
 
   // Tout le reste — brouillon, devis parti, réponse attendue, refus à
   // reprendre — est du travail en cours : c'est la liste des chantiers.
@@ -67,7 +93,7 @@ function rangement(fini: boolean, datePlanifiee: string | null | undefined, aujo
 
 /** L'onglet, depuis le statut affiché. C'est la forme dont disposent les écrans. */
 export function ongletDuChantier(
-  c: { statut: ChantierStatut; datePlanifiee?: string | null; contratEntretienId?: string | null },
+  c: PoseDuChantier & { statut: ChantierStatut; contratEntretienId?: string | null },
   aujourdHui: string = jourIso(new Date())
 ): OngletChantier {
   const fini = c.statut === "facture" || c.statut === "termine";
@@ -80,7 +106,7 @@ export function ongletDuChantier(
   // ne le rend que si la date est posée. Le filet reste : il coûte une ligne, et
   // sans lui un tel chantier retomberait dans les chantiers en cours.
   if (!fini && !c.datePlanifiee && c.statut === "planifie") return "planning";
-  return rangement(fini, c.datePlanifiee, aujourdHui);
+  return rangement(fini, c, aujourdHui);
 }
 
 /**
@@ -90,15 +116,13 @@ export function ongletDuChantier(
  * Les deux portes rendent forcément le même onglet — `test-onglet-chantier.ts`
  * l'exige sur toutes les combinaisons.
  */
-export type JalonsDeRangement = JalonsDeFin & {
-  datePlanifiee?: string | null;
-};
+export type JalonsDeRangement = PoseDuChantier & JalonsDeFin;
 
 export function ongletDepuisJalons(
   c: JalonsDeRangement,
   aujourdHui: string = jourIso(new Date())
 ): OngletChantier {
-  return rangement(estFini(c), c.datePlanifiee, aujourdHui);
+  return rangement(estFini(c), c, aujourdHui);
 }
 
 /**

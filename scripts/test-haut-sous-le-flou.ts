@@ -30,16 +30,13 @@ function sansCommentaires(texte: string): string {
 }
 const regles = sansCommentaires(css);
 
-verifier(
-  "la hauteur haute vit dans --atlas-haut, la marge de sécurité par défaut",
-  /:root\s*\{[^}]*--atlas-haut:\s*env\(safe-area-inset-top\)/.test(regles)
-);
-verifier(
-  "l'iPhone installé seul y ajoute 32 points",
-  /@media\s*\(display-mode:\s*standalone\)\s*\{\s*@supports\s*\(-webkit-touch-callout:\s*none\)\s*\{\s*:root\s*\{\s*--atlas-haut:\s*calc\(env\(safe-area-inset-top\)\s*\+\s*32px\)/.test(
-    regles
-  )
-);
+/** La hauteur par défaut, puis les 32 points de l'iPhone installé : la règle, écrite une fois. */
+const HAUT_PAR_DEFAUT = /:root\s*\{[^}]*--atlas-haut:\s*env\(safe-area-inset-top\)/;
+const HAUT_DE_L_IPHONE =
+  /@media\s*\(display-mode:\s*standalone\)\s*\{\s*@supports\s*\(-webkit-touch-callout:\s*none\)\s*\{\s*:root\s*\{\s*--atlas-haut:\s*calc\(env\(safe-area-inset-top\)\s*\+\s*32px\)/;
+
+verifier("la hauteur haute vit dans --atlas-haut, la marge de sécurité par défaut", HAUT_PAR_DEFAUT.test(regles));
+verifier("l'iPhone installé seul y ajoute 32 points", HAUT_DE_L_IPHONE.test(regles));
 verifier(
   "le corps de la page prend cette hauteur",
   /\nbody\s*\{[^}]*padding-top:\s*var\(--atlas-haut\)/.test(regles)
@@ -99,6 +96,25 @@ verifier(
 verifier(
   "le contrôle sait échouer : le cadre d'avant est repéré",
   hauteursSousLeBandeau(`style={{ minHeight: "calc(100dvh - var(--atlas-bandeau))" }}`).length === 1
+);
+
+// **Les deux pages légales, ouvertes depuis Réglages dans l'appli installée**
+// (28 décembre 2026), ne chargent pas `globals.css` : elles en recopient la
+// règle, et leur tête la lit. Sans elle, « Retour » passait sous l'heure.
+function ecartsAuHaut(page: string): string[] {
+  const style = sansCommentaires(page.match(/<style>([\s\S]*?)<\/style>/)?.[1] ?? "");
+  const ecarts: string[] = [];
+  if (!HAUT_PAR_DEFAUT.test(style)) ecarts.push("--atlas-haut par défaut");
+  if (!HAUT_DE_L_IPHONE.test(style)) ecarts.push("les 32 points de l'iPhone installé");
+  if (!/\bheader\s*\{[^}]*padding:\s*calc\(var\(--atlas-haut\)/.test(style)) ecarts.push("la tête qui lit --atlas-haut");
+  return ecarts;
+}
+const PAGES_FIXES = ["public/conditions-utilisation.html", "public/confidentialite.html"];
+const pagesSousLeFlou = PAGES_FIXES.flatMap((f) => ecartsAuHaut(readFileSync(f, "utf8")).map((e) => `${f} : ${e}`));
+verifier("les deux pages légales recopient la règle de l'appli, et leur tête la lit", pagesSousLeFlou.length === 0, pagesSousLeFlou.join("\n    "));
+verifier(
+  "le contrôle sait échouer : une page qui garde sa marge à elle est refusée",
+  ecartsAuHaut("<style>header{padding:calc(30px + env(safe-area-inset-top, 0px)) 0 26px}</style>").length === 3
 );
 
 // Le contrôle sait échouer : l'ancienne règle du corps est refusée.

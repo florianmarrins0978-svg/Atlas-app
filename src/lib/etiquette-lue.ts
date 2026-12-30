@@ -11,11 +11,13 @@ import type { LectureDuDevis } from "./devis-fournisseur-lu";
  *
  * **Son choix du 27 décembre 2026, « Je choisis la A »** (planche
  * `appli/soignee/prix-du-fournisseur.html`) : l'étiquette donne le nom, le pot,
- * la taille et la référence ; IL tape son prix ; le prix public imprimé reste
- * une note. Son étiquette n'imprime que « PV Public TTC », le prix de vente au
- * public, pas ce qu'il paie : le prendre serait inventer son prix d'achat
- * (`CLAUDE.md` §4). Ni photo ni devis ne se gardent (« ça me va », le même
- * jour).
+ * la taille et la référence ; IL tape son prix. Son étiquette n'imprime que
+ * « PV Public TTC », le prix de vente au public, pas ce qu'il paie : le poser
+ * d'office serait inventer son prix d'achat (`CLAUDE.md` §4), et la case
+ * s'ouvre vide. Depuis le 29 décembre 2026 il le prend d'un toucher, s'il le
+ * veut (*« si jamais c'est le prix qu'on a envie d'afficher »*, `ARCHITECTURE.md`
+ * §792) : son geste, ramené hors taxes à la TVA qu'il touche. Ni photo ni devis
+ * ne se gardent (« ça me va », le 27 décembre).
  *
  * La relecture du texte du modèle vit ici, éprouvée sans clé
  * (`scripts/test-etiquette-lue.ts`) ; l'appel, dans

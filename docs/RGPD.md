@@ -77,7 +77,8 @@ Voir §8 pour les conditions à respecter pour qu'il fasse foi.
   de le refuser, et de retenir une date d'intervention.
 - **Données** : le devis et son montant, la ou les dates proposées, la réponse
   et son horodatage, ainsi que la **preuve d'acceptation** — empreinte du PDF
-  accepté, adresse IP et canal utilisé (aucun code par SMS : `schema.ts:356`).
+  accepté, adresse IP et canal utilisé (aucun code par SMS : sa décision du
+  26 décembre 2026, `docs/QUESTIONS.md` §38).
 - **Base légale** : exécution du contrat, pour la réponse elle-même ; obligation
   légale et intérêt légitime (preuve) pour la trace d'acceptation.
 - **Notre rôle** : sous-traitant.
@@ -88,7 +89,7 @@ Voir §8 pour les conditions à respecter pour qu'il fasse foi.
 > voulu. Une preuve purgée trop tôt ne prouve plus rien.
 
 > **La seule surface publique du produit.** Cette page est accessible sans
-> compte, depuis un lien reçu par SMS ou e-mail. Elle impose : un identifiant
+> compte, depuis un lien reçu par SMS, e-mail ou WhatsApp. Elle impose : un identifiant
 > impossible à deviner, une **expiration**, et un contenu strictement limité au
 > devis concerné — jamais la fiche client complète, jamais l'historique des
 > prix, jamais les autres chantiers. Un lien qui fuite ne doit exposer qu'un
@@ -122,8 +123,9 @@ Voir §8 pour les conditions à respecter pour qu'il fasse foi.
 - **Destinataire** : l'éditeur seul (`withEditeur`, `ARCHITECTURE.md` §558). Le courriel qui le
   prévient ne porte que le nom de l'entreprise, jamais le texte.
 - **Durée** : tant que l'entreprise a un compte (effacée avec elle, `ON DELETE CASCADE`).
-- **Information** : la phrase « Elle arrive chez Atlas, avec votre nom. » sous le micro, et la
-  politique de confidentialité `canevas-2`.
+- **Information** : la phrase « Elle arrive chez Cause, avec votre nom. » sous le micro
+  (`src/app/reglages/idee/UneIdee.tsx:255`), et la politique de confidentialité, article 2.4
+  (version 0.2, qui remplace `canevas-2` le 28 décembre 2026).
 - **Notre rôle** : responsable de traitement.
 
 ### 2.7 L'avance immédiate du crédit d'impôt (8 novembre 2026, lot 3)
@@ -164,7 +166,7 @@ contrat doit refléter ce choix.
 | Rôle | Fournisseurs possibles | Données transmises | À vérifier |
 |---|---|---|---|
 | **Vision (diagnostic végétal)** | Anthropic, OpenAI (Gemini : écrit mais vide, `providers/llm/gemini.ts`), réglable séparément par `VISION_PROVIDER` | **Photographies de végétaux prises chez le client**, métadonnées EXIF retirées au préalable (`src/lib/exif.ts`) ; tickets, croquis, et les PDF donnés à lire (`application/pdf`, `providers/llm/anthropic.ts`) | Ajouté le 20 août 2026. Mêmes questions que ci-dessous, plus une propre à l'image : que garde le fournisseur de la photo, et combien de temps. **Réglable indépendamment du raisonnement** — on peut couper le diagnostic sans couper la dictée |
-| Raisonnement (LLM) | Anthropic, OpenAI (Gemini : écrit mais vide) | Texte dicté, informations du chantier ; par l'assistant, **le nom, le téléphone, l'e-mail et l'adresse d'un client** (`src/server/ai/tools/lire-clients.ts`) | Localisation, durée de rétention côté fournisseur, **non-réutilisation pour l'entraînement**, clauses contractuelles types si hors UE |
+| Raisonnement (LLM) | Anthropic, OpenAI (Gemini : écrit mais vide) | Texte dicté, informations du chantier ; par l'assistant, ce que ses outils de lecture rendent (`outilsDisponibles`, `src/server/ai/tools/registre.ts`) : **le nom, le téléphone, l'e-mail et l'adresse d'un client** (`lire-clients.ts`), ses devis et factures (`lire-dossier-client.ts`, `lire-factures.ts`), les chantiers et leurs PDF, le planning, les équipes et le motif d'une absence (`lire-equipes.ts`), les rappels, les tickets et les pièces des fournisseurs, le relevé de la banque reliée (`lire-releve.ts`), les bilans, les papiers des véhicules (`lire-papiers-vehicules.ts`), le catalogue, les tarifs et l'historique des prix (`rechercher-historique-prix.ts`) | Localisation, durée de rétention côté fournisseur, **non-réutilisation pour l'entraînement**, clauses contractuelles types si hors UE |
 | Transcription | OpenAI (Deepgram et Google : écrits mais vides, `providers/transcription/`) | **Audio brut** de la note vocale | Idem |
 | Stockage de fichiers | Scaleway, compatible S3 (l'hébergeur des conditions générales, `versions.ts:1977`) | Photos, audio, documents | Choisir une région **UE** (`STORAGE_S3_REGION`, `STORAGE_S3_ENDPOINT`) |
 | Base de données | Scaleway (`versions.ts:1977`) | L'ensemble des données | Région UE, chiffrement au repos |
@@ -180,6 +182,7 @@ contrat doit refléter ce choix.
 | Avance immédiate du crédit d'impôt | Urssaf (`src/server/urssaf/tiers-de-prestation.ts`) | Ce que dit le §2.7 | Organisme public, pas un sous-traitant |
 | Facture électronique, si l'installation la branche | Pennylane, plateforme agréée (`ATLAS_PENNYLANE_FLUX_URL`, `src/server/plateformes/catalogue.ts`) | La facture Factur-X : le client, ses lignes, ses montants | Contrat de la plateforme |
 | L'itinéraire vers un chantier | **aucun prestataire de Cause** : le téléphone ouvre Plans d'Apple, Google Maps ou Waze (`liensItineraire`, `src/lib/itineraire.ts:54`) | L'adresse du chantier | L'artisan choisit l'application |
+| Le plan d'un client | **aucun prestataire de Cause** : le téléphone ouvre Google Maps, sans choix (`src/app/clients/[id]/page.tsx:210`) | L'adresse du client | L'artisan touche l'adresse |
 | Les notifications sur le téléphone | Le service de notification du navigateur : Apple, Google, Mozilla, Microsoft (`HOTES_RECONNUS`, `src/lib/notifications-telephone.ts:67`) | Le message **chiffré** pour l'appareil (`chiffrerPourLeNavigateur`) : le service ne lit que l'adresse de l'appareil et l'heure | Branché par `VAPID_PUBLIC_KEY` |
 | La connexion, si l'artisan la choisit | Connexion avec Google, connexion avec Apple (`next-auth`, `src/auth.ts:194`) | Rien des clients : le service rend l'identité du compte | Branchée par `AUTH_GOOGLE_ID`, `AUTH_APPLE_ID` |
 | Le comptable, si l'artisan lui ouvre un accès | Celui qu'il choisit (`src/server/repositories/acces-comptables.ts`) | Le dossier comptable : factures et pièces, avec les noms des clients | Un destinataire choisi par l'artisan |
@@ -201,10 +204,10 @@ C'est aussi pourquoi la requête part **du serveur d'Atlas et jamais du
 navigateur** : un seul endroit à lire, à limiter et à couper, plutôt qu'autant
 de téléphones qu'il y a d'utilisateurs.
 
-Le devis part par **SMS ou e-mail**, selon ce que le client a choisi
+Le devis part par **SMS, e-mail ou WhatsApp**, selon ce que le client a choisi
 (`AGENT.md` §2.1), et il part **du téléphone de l'artisan** : aucun prestataire
 n'en reçoit le lien. Ce tableau se tient au code par
-`scripts/test-destinataires-declares.ts`, qui rougit quand un service appelé par
+`scripts/test-confidentialite-suit-le-registre.ts`, qui rougit quand un service appelé par
 le serveur n'y est pas nommé, ni à l'article 5 de `confidentialite.html`.
 
 **Le mode `dev` ne transmet rien.** Les fournisseurs `dev` sont déterministes
@@ -261,6 +264,13 @@ mêmes deux réponses pour Anthropic. Aucune n'a été lue à la source par l'ag
 
 Le principe : **ce qui n'est pas conservé ne peut pas fuir.** C'est la mesure de
 sécurité la moins coûteuse et la plus efficace.
+
+L'article 6 de `confidentialite.html` recopie ces deux tableaux pour le public :
+`scripts/test-confidentialite-suit-le-registre.ts` les tient d'accord (chaque
+ligne, ses chiffres, son état). Une durée se change ici d'abord, puis là-bas,
+puis dans une version nouvelle de `versions.ts`
+(`scripts/generer-version-legale.ts confidentialite`) : `test-pages-legales-uniques.ts`
+refuse une page qui n'est plus sa dernière version.
 
 > ### ⚠ CE TABLEAU A MENTI, ET IL FAUT DIRE COMMENT
 >
@@ -352,8 +362,9 @@ répondre :
 | Portabilité | Export dans un format lisible (JSON ou CSV) |
 | Opposition | Ne pas soumettre un client donné à l'assistance IA |
 
-> **À construire.** L'export et l'effacement complets d'un client n'existent
-> pas encore.
+> **L'effacement d'un client existe** : sa fiche, « Supprimer ce client »
+> (`effacerClient`, `src/server/repositories/donnees-client.ts:546`), sauf ce
+> que la loi retient. **À construire : l'export d'un client donné.**
 
 ## 6. Sécurité — ce qui est déjà en place
 
@@ -454,7 +465,7 @@ Par ordre d'urgence.
 
 5. Politique de conservation : suppression de l'audio après validation,
    anonymisation de l'historique des prix.
-6. Export et effacement complets d'un client.
+6. Export d'un client donné (l'effacement existe : « Supprimer ce client »).
 7. Filtrage des données personnelles avant envoi à Sentry.
 8. Modèle d'alerte aux artisans, préparé à froid.
 

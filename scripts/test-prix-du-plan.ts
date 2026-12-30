@@ -33,7 +33,7 @@ const fournisseurs = [
 ];
 /** Un prix d'achat chez un assujetti, qui récupère la TVA : il lui coûte son hors taxes. */
 const achat = (societeId: string, nom: string, reference: string | null, prixHt: string, unite = "pièce") => ({
-  societeId, societeNom: societeId, reference, nom, cout: coutDAchat({ prixHt, tauxTva: "20.00" }, "assujettie"), unite, releveLe: "2026-10-19",
+  societeId, societeNom: societeId, reference, nom, cout: coutDAchat({ prixHt, tauxTva: "20.00", prixTtc: null }, "assujettie"), unite, releveLe: "2026-10-19",
 });
 const achats = [
   achat("a", "Turbine Rain Bird", "RA 3504", "12.40"),
@@ -96,7 +96,7 @@ test("la liste le compte : 13 × 12,40 + 83 × 0,80 chez Aqua Plus, la pièce sa
 // prend le prix ht » ; puis « La À » : en franchise, un prix sans TVA connue ne
 // chiffre rien, et le dit.
 test("en franchise, le plan compte ce qu'il paie : TVA comprise, et un prix sans TVA ne compte pas", () => {
-  const enFranchise = (prixHt: string, tauxTva: string | null) => coutDAchat({ prixHt, tauxTva }, "franchise");
+  const enFranchise = (prixHt: string, tauxTva: string | null) => coutDAchat({ prixHt, tauxTva, prixTtc: null }, "franchise");
   const sesAchats = [
     { ...achat("a", "Turbine Rain Bird", "RA 3504", "12.40"), cout: enFranchise("12.40", "20.00") },
     { ...achat("a", "pehd ø25", null, "0.80", "m"), cout: enFranchise("0.80", null) },

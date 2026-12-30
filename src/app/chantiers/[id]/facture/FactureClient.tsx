@@ -532,7 +532,8 @@ export default function FactureClient({
     setEnCours(true);
     setErreur(null);
     try {
-      const r = await terminerChantierAction(chantierId);
+      // Il vient de répondre « Le chantier est réalisé ? » : il le déclare fini.
+      const r = await terminerChantierAction(chantierId, true);
       // La facture vient d'être bâtie côté serveur : la réponse de l'écriture
       // porte l'écran relu, sans copie ici qui pourrait s'en écarter.
       if (!r.succes) setErreur(r.erreur);
@@ -1388,6 +1389,9 @@ export default function FactureClient({
         initiaux={initialFacture.reglements}
         fige
         emise={emise}
+        // Son « La A » du 28 décembre 2026 : la facture d'acompte se fait ici,
+        // tant que la facture des travaux n'est pas partie.
+        offreSaFactureDAcompte={!emise}
         auChangement={(r) => {
           setReglements(r);
           setJetonAcquitte(null);

@@ -17,8 +17,10 @@
 // comme `faireLaFactureDAcompte` l'écrit (numéro de la suite des factures,
 // papier, ligne), sauf le refus qu'elle oppose à un particulier sans devis,
 // précisément ce que la planche propose de lever. Sa colonne `devis_numero`
-// n'admet pas l'absence : elle reçoit `SANS_DEVIS`, que le composeur remplace
-// sur la page par ce que le lot de code y écrira.
+// n'admettait pas l'absence avant la migration 0274 : elle reçoit `SANS_DEVIS`,
+// que le composeur remplace sur la page par ce que le lot de code y écrira.
+// La planche, choisie le 28 décembre 2026 (sa A), est codée depuis : elle ne
+// se refige pas, et ce script raconte le chemin (`CLAUDE.md` §3 bis).
 // Usage :
 //   ATLAS_ADRESSE=http://localhost:3000 DATABASE_URL=… DATABASE_ADMIN_URL=… npx tsx appli/scripts/facture-d-acompte-pour-tous/figer.mts <dossier>
 import { writeFileSync, mkdirSync } from "node:fs";
@@ -164,7 +166,7 @@ async function enImage(pdf: Uint8Array, nom: string) {
 // La facture d'acompte : le vrai moteur et ses vraies lignes. Sans devis, la
 // seule chose qui change est ce que la ligne nomme : les travaux.
 const lignesAcompte = (devis: string | null) =>
-  lignesDeLaFactureDAcompte({ devis: devis ?? SANS_DEVIS, ...fige }).map((l) =>
+  lignesDeLaFactureDAcompte({ devis: devis ?? SANS_DEVIS, travaux: null }, fige).map((l) =>
     devis ? l : { ...l, libelle: l.libelle.replace(`Acompte sur le devis n° ${SANS_DEVIS}`, `Acompte sur les travaux : ${chantier.nom}`) }
   );
 const acompte = (numero: string, devis: string | null): FacturePdfData & { noteDeLAcompte: string } => ({

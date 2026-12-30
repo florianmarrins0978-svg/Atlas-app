@@ -98,7 +98,7 @@
 </tr>
 <tr>
 <td>ce qui laissait passer l'écart</td>
-<td><strong>corrigé à la racine</strong> : <code>generer-version-cgu.ts</code> disait que <code>test-pages-legales-uniques</code> refuse tout écart avec la version ; il ne comparait que <code>appli/</code> et <code>public/</code>. Il compare maintenant le texte de la page à la dernière version, le numéro annoncé à celui qu'on fait accepter, et chaque lien à une page servie</td>
+<td><strong>corrigé à la racine</strong> : <code>generer-version-cgu.ts</code> (devenu <code>generer-version-legale.ts</code> le 29 décembre 2026, quand la politique de confidentialité l'a rejoint) disait que <code>test-pages-legales-uniques</code> refuse tout écart avec la version ; il ne comparait que <code>appli/</code> et <code>public/</code>. Il compare maintenant le texte de la page à la dernière version, le numéro annoncé à celui qu'on fait accepter, et chaque lien à une page servie</td>
 <td>la phrase fausse de <code>generer-version-cgu.ts</code></td>
 <td><code>scripts/test-pages-legales-uniques.ts</code></td>
 </tr>
@@ -112,7 +112,7 @@
 <h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
 <ul>
 <li><strong>Pas de version 8.</strong> Tu as écrit : <em>« C'est un texte accepté : une version publiée ne change jamais »</em>. C'est vrai du texte qu'on accepte, et il ne change pas : <code>texteDeLaPage(page)</code> rend exactement <code>VERSIONS_DOCUMENTS</code> cgu 7 (comparé avant et après, <code>===</code> vrai). La session précédente l'avait cru dans le texte accepté (<code>docs/lot-confidentialite-destinataires.md</code>) ; c'était faux, et ce document le corrige. Si tu veux tout de même une version 8, c'est une commande, mais elle ne changerait que son numéro.</li>
-<li><strong>La lecture de la page part dans un module</strong> (<code>scripts/_texte-page-legale.ts</code>) : <code>generer-version-cgu.ts</code> est un script d'entrée, qui ne s'importe pas (<code>test-scripts-entree-non-importes.ts</code>), et le contrôle doit lire la page par la même règle que celle qui fabrique une version.</li>
+<li><strong>La lecture de la page part dans un module</strong> (<code>scripts/_texte-page-legale.ts</code>) : <code>generer-version-cgu.ts</code> (aujourd'hui <code>generer-version-legale.ts</code>) est un script d'entrée, qui ne s'importe pas (<code>test-scripts-entree-non-importes.ts</code>), et le contrôle doit lire la page par la même règle que celle qui fabrique une version.</li>
 <li><strong>La batterie entière n'est pas jouée</strong> : le lot est de niveau 2 (<code>npm run niveau</code>), son contrôle est <code>npm run verifier:avant-fusion</code> et six suites navigateur.</li>
 </ul>
 <h2 id="la-demande">La demande</h2>
@@ -179,7 +179,7 @@
 </tr>
 <tr>
 <td>le texte accepté</td>
-<td><code>npx tsx scripts/generer-version-cgu.ts --ecrire &lt;f&gt;</code> puis comparé à la version 7 : identique</td>
+<td><code>npx tsx scripts/generer-version-cgu.ts --ecrire &lt;f&gt;</code> (aujourd'hui <code>npx tsx scripts/generer-version-legale.ts conditions-utilisation --ecrire &lt;f&gt;</code>) puis comparé à la version 7 : identique</td>
 <td><code>git grep -n "documentsEnVigueur|VERSIONS_DOCUMENTS" -- src</code> : la porte, le préavis, l'acceptation</td>
 <td><code>test-acceptation-documents.ts</code> 17 cas, <code>test-documents-legaux.ts</code> 12 sur 12 sur une base montée ; <code>npm run test:e2e -- --seulement "creer-son-compte,marche-arriere,garde-des-pages,accueil-vide-porte,session-perimee"</code> : 5 sur 5</td>
 </tr>

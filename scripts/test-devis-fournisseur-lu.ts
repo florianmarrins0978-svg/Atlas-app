@@ -137,7 +137,7 @@ test("sans référence, le même nom sans accents ni casse, dans la même unité
 test("la feuille du devis lu dit la TVA qu'il écrira : celle du devis, sinon celle du prix qu'il remplace", () => {
   const tvaLue = (ligne: { designation: string; reference: string | null; unite: string; prixHt: string; tauxTva: string | null }) => {
     const r = rapprocherDuPrix(ligne, connus);
-    return tvaDuPrixEnMots({ prixHt: ligne.prixHt, tauxTva: tvaQuiDemeure(ligne.tauxTva, r.etat === "nouveau" ? null : r.ancien.tauxTva) });
+    return tvaDuPrixEnMots({ prixHt: ligne.prixHt, prixTtc: null, tauxTva: tvaQuiDemeure(ligne.tauxTva, r.etat === "nouveau" ? null : r.ancien.tauxTva) });
   };
   assert.equal(tvaLue({ designation: "Sable", reference: "SAB04", unite: "sac", prixHt: "41.20", tauxTva: null }), `${enEuros("49.44")} TTC`);
   assert.equal(tvaLue({ designation: "Sable", reference: "SAB04", unite: "sac", prixHt: "41.20", tauxTva: "5.50" }), `${enEuros("43.47")} TTC`);

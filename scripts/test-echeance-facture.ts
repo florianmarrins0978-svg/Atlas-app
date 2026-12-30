@@ -74,8 +74,9 @@ cas("la facture prend le jour de l'envoi, et le délai accordé reste entier", (
     datesDeLaFactureQuiPart("2026-09-22", {
       dateEmission: "2026-09-21",
       dateEcheance: "2026-10-21",
+      dateTravaux: null,
     }),
-    { dateEmission: "2026-09-22", dateEcheance: "2026-10-22" }
+    { dateEmission: "2026-09-22", dateEcheance: "2026-10-22", dateTravaux: null }
   );
 });
 
@@ -84,8 +85,9 @@ cas("un brouillon envoyé le jour même ne bouge pas", () => {
     datesDeLaFactureQuiPart("2026-09-21", {
       dateEmission: "2026-09-21",
       dateEcheance: "2026-10-21",
+      dateTravaux: null,
     }),
-    { dateEmission: "2026-09-21", dateEcheance: "2026-10-21" }
+    { dateEmission: "2026-09-21", dateEcheance: "2026-10-21", dateTravaux: null }
   );
 });
 
@@ -94,8 +96,9 @@ cas("un brouillon oublié trois semaines emporte son échéance avec lui", () =>
     datesDeLaFactureQuiPart("2026-10-12", {
       dateEmission: "2026-09-21",
       dateEcheance: "2026-10-21",
+      dateTravaux: null,
     }),
-    { dateEmission: "2026-10-12", dateEcheance: "2026-11-11" }
+    { dateEmission: "2026-10-12", dateEcheance: "2026-11-11", dateTravaux: null }
   );
 });
 
@@ -105,8 +108,9 @@ cas("le décalage franchit les mois et les années sans se tromper de longueur",
     datesDeLaFactureQuiPart("2027-01-01", {
       dateEmission: "2026-12-31",
       dateEcheance: "2027-01-30",
+      dateTravaux: null,
     }),
-    { dateEmission: "2027-01-01", dateEcheance: "2027-01-31" }
+    { dateEmission: "2027-01-01", dateEcheance: "2027-01-31", dateTravaux: null }
   );
 });
 
@@ -114,26 +118,44 @@ cas("le comptant reste comptant : échéance = facture", () => {
   const r = datesDeLaFactureQuiPart("2026-09-22", {
     dateEmission: "2026-09-21",
     dateEcheance: "2026-09-21",
+      dateTravaux: null,
   });
-  assert.deepEqual(r, { dateEmission: "2026-09-22", dateEcheance: "2026-09-22" });
+  assert.deepEqual(r, { dateEmission: "2026-09-22", dateEcheance: "2026-09-22", dateTravaux: null });
 });
 
 cas("une facture sans échéance n'en reçoit pas une au passage", () => {
   assert.deepEqual(
-    datesDeLaFactureQuiPart("2026-09-22", { dateEmission: "2026-09-21", dateEcheance: null }),
-    { dateEmission: "2026-09-22", dateEcheance: null }
+    datesDeLaFactureQuiPart("2026-09-22", { dateEmission: "2026-09-21", dateEcheance: null, dateTravaux: null }),
+    { dateEmission: "2026-09-22", dateEcheance: null, dateTravaux: null }
   );
 });
 
 cas("une date illisible ne s'invente pas : la pièce est rendue telle quelle", () => {
   assert.deepEqual(
-    datesDeLaFactureQuiPart("bientôt", { dateEmission: "2026-09-21", dateEcheance: "2026-10-21" }),
-    { dateEmission: "2026-09-21", dateEcheance: "2026-10-21" }
+    datesDeLaFactureQuiPart("bientôt", { dateEmission: "2026-09-21", dateEcheance: "2026-10-21", dateTravaux: null }),
+    { dateEmission: "2026-09-21", dateEcheance: "2026-10-21", dateTravaux: null }
   );
   // L'échéance illisible n'emporte pas la date de la facture avec elle.
   assert.deepEqual(
-    datesDeLaFactureQuiPart("2026-09-22", { dateEmission: "2026-09-21", dateEcheance: "un jour" }),
-    { dateEmission: "2026-09-22", dateEcheance: "un jour" }
+    datesDeLaFactureQuiPart("2026-09-22", { dateEmission: "2026-09-21", dateEcheance: "un jour", dateTravaux: null }),
+    { dateEmission: "2026-09-22", dateEcheance: "un jour", dateTravaux: null }
+  );
+});
+
+cas("une date des travaux à venir prend le jour de l'envoi, une passée ne bouge pas", () => {
+  // Sa 2 du 28 décembre 2026 : ouverte lundi, la facture propose jeudi, son
+  // dernier jour ; il a fini mercredi et l'envoie.
+  assert.equal(
+    datesDeLaFactureQuiPart("2026-12-30", { dateEmission: "2026-12-28", dateEcheance: null, dateTravaux: "2026-12-31" }).dateTravaux,
+    "2026-12-30"
+  );
+  assert.equal(
+    datesDeLaFactureQuiPart("2027-01-04", { dateEmission: "2027-01-04", dateEcheance: null, dateTravaux: "2026-12-31" }).dateTravaux,
+    "2026-12-31"
+  );
+  assert.equal(
+    datesDeLaFactureQuiPart("2026-12-31", { dateEmission: "2026-12-28", dateEcheance: "2027-01-27", dateTravaux: "2026-12-31" }).dateTravaux,
+    "2026-12-31"
   );
 });
 
@@ -141,6 +163,7 @@ cas("l'échéance décalée reste recevable pour la nouvelle date de facture", (
   const r = datesDeLaFactureQuiPart("2026-09-22", {
     dateEmission: "2026-09-21",
     dateEcheance: "2026-10-21",
+      dateTravaux: null,
   });
   assert.equal(validerEcheance(r.dateEmission, r.dateEcheance!).ok, true);
 });

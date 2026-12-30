@@ -18,7 +18,8 @@ import type { Ctx } from "./context";
 import { getRole } from "../autorisation";
 import { recoitLesRappels } from "../../lib/acces-roles";
 import { dernierJourTravaille, retoursPasRecus, type JourTravaille } from "../../lib/retour-intervention";
-import { creneauxOccupes } from "../../lib/creneaux-chantier";
+import { creneauxOccupes, dernierJourDuChantier, finiDepuis } from "../../lib/creneaux-chantier";
+import { A_SA_FACTURE, creneauxParChantier } from "./occupation-chantiers";
 import type { Creneau, Moment } from "../../lib/disponibilites";
 import { jourIso } from "../../lib/jour";
 import { avoirsDesFactures } from "./avoirs";
@@ -202,26 +203,43 @@ export async function rappelsEnCours(ctx: Ctx, maintenant: Date): Promise<Rappel
 
     if (reglages.chantierNonFactureJours !== null) {
       const seuil = seuilAncienneté(maintenant, reglages.chantierNonFactureJours);
+      // **Déclaré fini, ou sa facture qui attend** (sa 2 du 28 décembre 2026) :
+      // ouverte avant son dernier jour, elle ne le déclare plus fini, et il
+      // attend depuis la fin de ce dernier jour (`finiDepuis`), lu sur ses
+      // demi-journées comme le planning les dessine. La fin écrite garde son
+      // seuil en SQL ; les demi-journées ne se lisent que si une facture attend
+      // sans elle : l'accueil et la tournée des notifications l'appellent.
       const lignes = await tx
-        .select({ id: chantiers.id, nom: chantiers.nom, termineAt: chantiers.termineAt })
+        .select({
+          id: chantiers.id,
+          nom: chantiers.nom,
+          termineAt: chantiers.termineAt,
+          jour: chantiers.datePlanifiee,
+          moment: chantiers.creneauDebut,
+          dureeDemiJournees: chantiers.dureeDemiJournees,
+          aSaFacture: A_SA_FACTURE,
+        })
         .from(chantiers)
         .where(
           and(
             eq(chantiers.entrepriseId, ctx.entrepriseId),
             isNull(chantiers.deletedAt),
-            isNotNull(chantiers.termineAt),
             isNull(chantiers.factureEnvoyeeAt),
-            sql`${chantiers.termineAt} < ${seuil}`
+            or(lt(chantiers.termineAt, seuil), and(isNull(chantiers.termineAt), A_SA_FACTURE))
           )
-        )
-        .orderBy(desc(chantiers.termineAt));
+        );
+      const poses = lignes.some((l) => l.termineAt === null)
+        ? await creneauxParChantier(tx, ctx.entrepriseId)
+        : new Map<string, Creneau[]>();
 
       for (const l of lignes) {
+        const depuis = finiDepuis(l, dernierJourDuChantier(l, poses.get(l.id) ?? []));
+        if (depuis === null || depuis >= seuil) continue;
         sortie.push({
           genre: "chantier-non-facture",
           chantierId: l.id,
           chantierNom: l.nom,
-          depuis: l.termineAt!,
+          depuis,
         });
       }
     }

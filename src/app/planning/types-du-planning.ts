@@ -50,7 +50,7 @@ export type ChantierPlanning = {
    * durée** : rien n'a été recopié à la migration, et lire « aucun créneau »
    * comme « rien d'occupé » viderait le calendrier de tout ce qui est déjà pris.
    */
-  creneaux?: readonly { jour: string; moment: "matin" | "apres_midi" }[] | null;
+  creneaux: readonly { jour: string; moment: "matin" | "apres_midi" }[] | null;
   dureePrevue?: string | null;
   /**
    * Les rangs d'équipe cochés, demi-journée par demi-journée (migration 0058)

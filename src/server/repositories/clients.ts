@@ -334,6 +334,9 @@ export async function completerLaFiche(
  * `referenceChorusLue`) : une valeur qui n'en est pas une ne s'écrit pas. Les
  * coordonnées arrivent déjà lues (`ceQuiVaSurSaFiche`). Le vide seul se
  * complète (`completerLaFiche`).
+ *
+ * Rend `false` quand la fiche n'existe plus : « Facturer » sur le devis qui
+ * attend le dit au lieu de facturer un client effacé entre-temps.
  */
 export async function completerSaFicheDeLaSaisie(
   ctx: Ctx,
@@ -348,9 +351,9 @@ export async function completerSaFicheDeLaSaisie(
     numeroTva?: string;
     codeService?: string;
   }
-): Promise<void> {
+): Promise<boolean> {
   const fiche = await getClient(ctx, clientId);
-  if (!fiche) return;
+  if (!fiche) return false;
   const cases = casesDuClient(saisie.civilite, fiche.aLEtranger);
   const lue = {
     civilite: saisie.civilite,
@@ -362,8 +365,8 @@ export async function completerSaFicheDeLaSaisie(
     numeroTva: (cases.numeroTva && numeroTvaLu(saisie.numeroTva)) || undefined,
     codeService: (cases.codeService && referenceChorusLue(saisie.codeService ?? "")) || undefined,
   };
-  if (!Object.values(lue).some(Boolean)) return;
-  await completerLaFiche(ctx, { ...fiche, creeLe: fiche.createdAt }, lue);
+  if (Object.values(lue).some(Boolean)) await completerLaFiche(ctx, { ...fiche, creeLe: fiche.createdAt }, lue);
+  return true;
 }
 
 export async function creerClient(

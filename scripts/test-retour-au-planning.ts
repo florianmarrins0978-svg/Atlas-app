@@ -63,6 +63,9 @@ cas("le devis parti, la facture et la fiche client savent d'où l'on vient", () 
   const portes = portesDuPlanning(
     {
       id: ID,
+      creneauDebut: null,
+      dureeDemiJournees: null,
+      creneaux: null,
       datePlanifiee: "2026-09-03",
       termineAt: "2026-09-03",
       factureEnvoyeeAt: null,
@@ -95,7 +98,7 @@ cas("le devis parti, la facture et la fiche client savent d'où l'on vient", () 
 // avait empêché celle du 7 septembre.
 cas("le devis PAS ENCORE parti sait d'où l'on vient, lui aussi", () => {
   const devis = portesDuPlanning(
-    { id: ID, datePlanifiee: "2026-09-11", termineAt: null, factureEnvoyeeAt: null },
+    { id: ID, datePlanifiee: "2026-09-11", creneauDebut: null, dureeDemiJournees: null, creneaux: null, termineAt: null, factureEnvoyeeAt: null },
     AUJ
   ).find((p) => p.cle === "devis")!;
   assert.equal(devis.href.split("?")[0], `/chantiers/${ID}/devis-complet`);
@@ -113,7 +116,7 @@ cas("le devis PAS ENCORE parti sait d'où l'on vient, lui aussi", () => {
 // flèche que l'écran en tire.
 cas("et l'écran du devis la RELIT — la porte ne promet pas dans le vide", () => {
   const devis = portesDuPlanning(
-    { id: ID, datePlanifiee: "2026-09-11", termineAt: null, factureEnvoyeeAt: null },
+    { id: ID, datePlanifiee: "2026-09-11", creneauDebut: null, dureeDemiJournees: null, creneaux: null, termineAt: null, factureEnvoyeeAt: null },
     AUJ
   ).find((p) => p.cle === "devis")!;
   assert.equal(
@@ -124,7 +127,7 @@ cas("et l'écran du devis la RELIT — la porte ne promet pas dans le vide", () 
 
 cas("le chemin d'une porte reste celui d'avant : seule la question change", () => {
   const porte = portesDuPlanning(
-    { id: ID, datePlanifiee: "2026-09-11", termineAt: null, factureEnvoyeeAt: null },
+    { id: ID, datePlanifiee: "2026-09-11", creneauDebut: null, dureeDemiJournees: null, creneaux: null, termineAt: null, factureEnvoyeeAt: null },
     AUJ
   ).find((p) => p.cle === "client")!;
   assert.equal(porte.href.split("?")[0], `/chantiers/${ID}/coordonnees`);
