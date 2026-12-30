@@ -7,7 +7,8 @@ import { deposerDevisRecuAction, taperLesTotauxAction } from "../src/app/reglage
 import { totauxATaper } from "../src/lib/achat-tva";
 import { enregistrerObjet, lireObjet } from "../src/server/storage";
 import { _reinitialiserFabriqueLLM } from "../src/server/ai/providers/llm/fabrique";
-import { lendemain, resumerPeriodes, titreDeLaPiece } from "../src/lib/pour-mon-comptable";
+import { resumerPeriodes, titreDeLaPiece } from "../src/lib/pour-mon-comptable";
+import { lendemain } from "../src/lib/jour";
 import { PDFDocument, StandardFonts } from "pdf-lib";
 import { dossierEnCours, listerDossiers } from "../src/server/repositories/dossiers-comptables";
 import { creerLienComptable, dossierParJeton, poserVerdictParJeton, verificationsDesDossiers } from "../src/server/repositories/verification-comptable";

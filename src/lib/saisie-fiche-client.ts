@@ -60,7 +60,7 @@ export function saisieAEnregistrer(depart: SaisieFicheClient, actuelle: SaisieFi
   );
 }
 
-/** Ce qu'une porte de la fiche client reçoit de l'écran : la création, « Facturer », la reprise. */
+/** Ce qu'une porte de la fiche client reçoit de l'écran : la création, « Faire la facture », la reprise. */
 export type SaisieDeSaFiche = {
   civilite?: CiviliteClient;
   telephone?: string;
@@ -75,9 +75,9 @@ export type SaisieDeSaFiche = {
 
 /**
  * Ce que la saisie de la fiche client porte pour SA fiche, lu une seule fois
- * pour la création, pour « Facturer » sur le devis qui attend, et pour la
- * reprise d'un chantier né d'une photo ou d'une note : la reprise en tenait sa
- * propre copie (revue de la batterie commune du 28 décembre 2026).
+ * pour la création, pour « Faire la facture » sur le devis qui attend, et pour
+ * la reprise d'un chantier né d'une photo ou d'une note : la reprise en tenait
+ * sa propre copie (revue de la batterie commune du 28 décembre 2026).
  *
  * Un numéro qui ne joint personne ne s'écrit pas : l'écran l'a déjà refusé
  * sous sa case, par la même lecture (`telephoneLu`). Un canal sans la

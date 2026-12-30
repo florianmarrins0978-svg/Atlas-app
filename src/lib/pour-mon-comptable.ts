@@ -2,7 +2,7 @@ import { enMinuscule } from "./capitale";
 import { motDuTicket, type NatureAchat } from "./achat-tva";
 import { enCentimes } from "./rapprochement-bancaire";
 import { centimesEnEuros, enEuros } from "./euros";
-import { jourDeLettre, jourEtMois, jourIso, joursEntre, moisEnTitre } from "./jour";
+import { jourDecale, jourDeLettre, jourEtMois, jourIso, joursEntre, lendemain, moisEnTitre } from "./jour";
 import { rangDuTrimestre } from "./periode";
 import { COURRIEL_DE_CAUSE } from "./contact-cause";
 import { finDeLExercice } from "./exercice";
@@ -702,13 +702,6 @@ export function totauxDuReleve(lignes: readonly { montant: string; sens: Sens; p
 
 // ─── Le dossier en cours, son arrêt, sa garde ────────────────────────────────
 
-/** Le jour d'après, au format `AAAA-MM-JJ`. */
-export function lendemain(jour: string): string {
-  const d = new Date(`${jour}T12:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + 1);
-  return d.toISOString().slice(0, 10);
-}
-
 /**
  * La période du dossier en cours : du lendemain du dernier dossier arrêté
  * jusqu'à aujourd'hui. Sans dossier arrêté, du 1ᵉʳ janvier de l'année : c'est
@@ -859,9 +852,7 @@ export function ligneFigee(rangee: boolean, verdict: VerdictDuComptable | null):
  * 2 octobre ; une ligne arrivée en retard porte un jour d'avant le dossier.
  */
 export function debutDesTickets(du: string, lignes: readonly { jour: string }[]): string {
-  const d = new Date(`${[du, ...lignes.map((l) => l.jour)].sort()[0]}T12:00:00Z`);
-  d.setUTCDate(d.getUTCDate() - 5);
-  return d.toISOString().slice(0, 10);
+  return jourDecale([du, ...lignes.map((l) => l.jour)].sort()[0]!, -5);
 }
 
 /**

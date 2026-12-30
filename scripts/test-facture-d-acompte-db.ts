@@ -4,6 +4,7 @@ import { withEntreprise } from "../src/server/db/with-entreprise";
 import { nettoyerBase } from "./_test-db";
 import { colonne, onglet, texteDuPdf, serre } from "./_simulation-du-dossier";
 import { AUJOURDHUI, acompteNote, devisParti } from "./_facture-d-acompte";
+import { jourIso } from "../src/lib/jour";
 import * as entreprisesRepo from "../src/server/repositories/entreprises";
 import * as chantiersRepo from "../src/server/repositories/chantiers";
 import * as clientsRepo from "../src/server/repositories/clients";
@@ -59,8 +60,9 @@ const avecSaForme = (nom: string) => nomAvecForme(nom, IDENTITE_EN_REGLE.formeJu
  * son papier titré, sa TVA celle que l'acompte a figée ; offerte d'office au
  * seul professionnel, refusée sans adresse ou deux fois ; sur la facture, sans
  * devis et pour tout client, d'un seul geste avec son acompte (sa A du
- * 28 décembre 2026) ; l'acompte facturé ne se retire ni
- * ne se corrige plus, par aucune porte ; la facture des travaux la nomme ; son
+ * 28 décembre 2026) ; l'acompte facturé ne se retire plus, et ne change plus
+ * ni de montant, ni de jour, ni de moyen, par aucune porte (son nom et le
+ * numéro de son chèque, si) ; la facture des travaux la nomme ; son
  * lien ne sert qu'elle, et pas après son terme ; une autre entreprise n'en voit
  * rien ; l'effacement d'un client la dit gardée.
  */
@@ -601,6 +603,38 @@ async function main() {
     assert.ok(texte.includes(serre("Acompte sur les travaux : Terrasse Garnier")), `la ligne ne nomme pas les travaux : ${texte.slice(0, 400)}`);
     assert.ok(!texte.includes(serre("sur le devis")), "le papier nomme un devis");
     assert.ok(texte.includes(serre(numeroSansDevis)), "son numéro n'est pas sur le papier");
+  });
+
+  // Trouvé par la revue de la batterie commune : sans devis, la pièce n'était
+  // éprouvée qu'en montage à la main, jamais lue en base par le dossier, le
+  // registre, l'onglet Ventes ni la page de sa comptable. Le devis absent, ce
+  // sont ses travaux qui la nomment partout (`objetDeLaFactureDAcompte`).
+  // Faite APRÈS l'arrêt du dossier d'aujourd'hui (plus haut) : elle n'y entre
+  // pas, elle va au suivant, qui commence demain (`dansLeDossier`).
+  await essai("sans devis, faite après l'arrêt du jour, elle va au dossier suivant : au registre et à l'onglet Ventes, au 4191, sous ses travaux", async () => {
+    const demain = new Date(Date.now() + 86_400_000);
+    const r = await composerLeDossier(ctx, { du: null, au: jourIso(demain), maintenant: demain });
+    assert.ok(r.ok, `le dossier ne se compose pas : ${!r.ok ? r.raison : ""}`);
+    const pdf = serre(await texteDuPdf(r.dossier.pdf));
+    assert.ok(pdf.includes(serre(numeroSansDevis)), "le registre du PDF ne la dit pas");
+    const v = onglet(r.dossier, "Ventes");
+    const sienne = v.find((l) => l[0] === numeroSansDevis);
+    assert.ok(sienne, `l'onglet Ventes ne la range pas : ${JSON.stringify(v.map((l) => l[0]))}`);
+    assert.equal(sienne[colonne(v, "Compte")], "4191");
+    assert.ok(!sienne.some((c) => /devis/i.test(String(c))), `sa rangée nomme un devis : ${JSON.stringify(sienne)}`);
+  });
+
+  await essai("sans devis, sa comptable la lit sous ses travaux, l'ouvre par sa pièce, et un autre client ne la voit pas", async () => {
+    const [cleSansDevis] = await lire<{ cle: string }>(ctx, "SELECT pdf_storage_key AS cle FROM factures_d_acompte WHERE id = $1", [idSansDevis]);
+    assert.ok(cleSansDevis?.cle, "elle n'a pas rangé son PDF : rien à ouvrir");
+    const toutes = await piecesDeLExercice(session, accesCtx, exerciceDuJour(AUJOURDHUI, finExercice), new Date());
+    const trouvees = piecesTrouvees(toutes!, numeroSansDevis);
+    assert.deepEqual(trouvees.map((x) => x.ouvre), [`acompte-${numeroSansDevis}`], "la recherche de l'exercice ne la trouve pas");
+    assert.match(trouvees[0]!.situation ?? "", /Terrasse Garnier/, "sa rangée ne nomme pas ses travaux");
+    assert.doesNotMatch(trouvees[0]!.situation ?? "", /devis/i, "sa rangée nomme un devis qui n'existe pas");
+    assert.deepEqual(await pieceDuDossierAuCabinet(session, accesCtx, DOSSIER_EN_COURS, `acompte-${numeroSansDevis}`, new Date()), { cle: cleSansDevis.cle });
+    const chezLAutre = await piecesDeLExercice(session, accesAutre, exerciceDuJour(AUJOURDHUI, finExercice), new Date());
+    assert.deepEqual(piecesTrouvees(chezLAutre ?? [], numeroSansDevis), []);
   });
 
   await essai("Ma TVA le déclare au jour reçu, sous le numéro de sa facture d'acompte", async () => {

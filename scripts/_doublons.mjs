@@ -106,7 +106,6 @@ export const DETTE = {
   familleDe: 2,
   grilleDuMois: 2,
   joursDuChantier: 2,
-  lendemain: 3,
   libelleMinutes: 2,
   libellePeriode: 2,
   ligneDuChoix: 2,
@@ -179,7 +178,6 @@ export const DETTE_LOCALE = {
   // carré sous ce nom, à l'heure du serveur (`jourEnCarre`, `jour.ts`).
   jourEtMoisEnLettres: 1,
   jourIso: 2,
-  lendemain: 1,
   // `libelleDuree: 1` est sorti le 19 décembre 2026 : l'écran d'envoi écrit la
   // durée repliée par `libelleDureeCourt`, la règle de la molette.
   // `enChiffres: 1` aussi : la copie des numéros (`nombres-dictes.ts`) s'appelle

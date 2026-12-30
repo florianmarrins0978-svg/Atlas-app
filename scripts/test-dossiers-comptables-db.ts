@@ -12,7 +12,7 @@ import { arreterLeDossier, composerLeDossier, emporterLeDossier, regarderLeDossi
 import { creerLienComptable, dossierParJeton, poserVerdictParJeton, venteParJeton, verificationsDesDossiers } from "../src/server/repositories/verification-comptable";
 import { enIso885915 } from "../src/lib/fec-import";
 import { jourIso, jourNumerique } from "../src/lib/jour";
-import { lendemain } from "../src/lib/pour-mon-comptable";
+import { lendemain } from "../src/lib/jour";
 import * as chantiersRepo from "../src/server/repositories/chantiers";
 import * as clientsRepo from "../src/server/repositories/clients";
 import * as devisRepo from "../src/server/repositories/devis";

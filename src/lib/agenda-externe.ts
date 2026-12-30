@@ -20,12 +20,11 @@
 import {
   cleCreneau,
   MOMENTS,
-  versJourIso,
   type Creneau,
   type JourIso,
   type Moment,
 } from "@/lib/disponibilites";
-import { FUSEAU_DU_PATRON } from "./jour";
+import { FUSEAU_DU_PATRON, lendemain } from "./jour";
 
 /**
  * Une période pendant laquelle l'artisan n'est pas disponible, telle qu'un
@@ -167,18 +166,12 @@ export function creneauxOccupesPar(
       // pas l'après-midi, et une qui commence à 13 h 00 n'entame pas le matin.
       if (debutIci < b.fin && finIci > b.debut) creneaux.push({ jour, moment });
     }
-    jour = ajouterUnJour(jour);
+    jour = lendemain(jour);
   }
 
   return creneaux;
 }
 
-/** Le lendemain, en date civile — sans passer par les fuseaux, la date suffit. */
-function ajouterUnJour(jour: JourIso): JourIso {
-  const d = new Date(`${jour}T12:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + 1);
-  return versJourIso(d);
-}
 
 /**
  * L'occupation d'Atlas, augmentée de celle de l'agenda extérieur.

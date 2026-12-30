@@ -4,7 +4,7 @@ import * as entreprisesRepo from "../src/server/repositories/entreprises";
 import * as absencesRepo from "../src/server/repositories/absences-equipe";
 import * as equipesRepo from "../src/server/repositories/equipes";
 import { nettoyerBase } from "./_test-db";
-import { lendemain } from "../src/lib/jours-d-ecole";
+import { lendemain } from "../src/lib/jour";
 
 /**
  * Jouer une requête brute DANS le contexte d'isolation d'une entreprise.

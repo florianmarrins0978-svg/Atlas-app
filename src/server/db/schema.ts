@@ -17,6 +17,7 @@ import type { SourcesVehicule } from "../../lib/vehicules";
 import type { LigneImprimee } from "../../lib/ticket-imprime";
 import type { PlanFige, SaisieDuPlan } from "../../lib/arrosage/plan-enregistre";
 import type { PartFigee, TvaDeLAcompte } from "../../lib/exigibilite-tva";
+import type { Moment } from "../../lib/disponibilites";
 import type { EtatEcrit, PiecesDuDossier, ReglagesDuDossier } from "../../lib/rectifications";
 import { NATURES_ABSENCE } from "../../lib/nature-absence";
 import { CANAUX } from "../../lib/canal-client";
@@ -774,8 +775,12 @@ export const equipesDuChantier = pgTable(
       .notNull()
       .references(() => entreprises.id, { onDelete: "cascade" }),
     chantierId: uuid("chantier_id").notNull(),
-    /** `matin` ou `apres_midi` — le même vocabulaire que `creneauDebut`. */
-    demi: text("demi").notNull(),
+    /**
+     * `matin` ou `apres_midi` — le même vocabulaire que `creneauDebut`. Typée
+     * comme la base la contraint (`CHECK`, migrations 0058 et 0085) : un
+     * lecteur n'a rien à trier, un écrivain ne peut pas y mettre autre chose.
+     */
+    demi: text("demi").$type<Moment>().notNull(),
     /** Le jour, ou NULL = tous les jours posés (les lignes d'avant 0093). */
     jour: date("jour"),
     /**
@@ -845,8 +850,12 @@ export const creneauxChantier = pgTable(
       .notNull()
       .references(() => chantiers.id, { onDelete: "cascade" }),
     jour: date("jour").notNull(),
-    /** `matin` ou `apres_midi` — le même vocabulaire que `creneauDebut`. */
-    demi: text("demi").notNull(),
+    /**
+     * `matin` ou `apres_midi` — le même vocabulaire que `creneauDebut`. Typée
+     * comme la base la contraint (`CHECK`, migrations 0058 et 0085) : un
+     * lecteur n'a rien à trier, un écrivain ne peut pas y mettre autre chose.
+     */
+    demi: text("demi").$type<Moment>().notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [

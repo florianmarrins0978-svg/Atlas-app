@@ -56,7 +56,7 @@ import { mainDoeuvreApresUnAjout, montantMainDoeuvreValide } from "../../lib/mai
 import { montantDeLaMainOeuvre, type LigneDeMainOeuvre } from "../../lib/feuille-main-oeuvre";
 import { ongletDepuisJalons } from "../../lib/onglet-chantier";
 import { creneauxParChantier } from "./occupation-chantiers";
-import { lireLesCreneaux } from "./creneaux-poses";
+import { lireLaPose, lireLesCreneaux } from "./creneaux-poses";
 import { chantierAFacturer, type ChantierAFacturer } from "../../lib/chantier-a-facturer";
 import { ligneDuPassage, ttcDuPassage } from "../../lib/contrats-entretien";
 import {
@@ -798,18 +798,9 @@ async function poserLaFactureBrouillon(
   // 3 octobre 2026), et il la change sur l'écran s'il le faut. Le repli des
   // créneaux est celui du planning (`creneauxOccupes`) : un chantier jamais
   // morcelé vaut son bloc.
-  const [pose] = await tx
-    .select({
-      jour: chantiers.datePlanifiee,
-      moment: chantiers.creneauDebut,
-      dureeDemiJournees: chantiers.dureeDemiJournees,
-    })
-    .from(chantiers)
-    .where(eq(chantiers.id, chantierId))
-    .limit(1);
-  const ouPose = pose ?? { jour: null, moment: null, dureeDemiJournees: null };
+  const pose = (await lireLaPose(tx, chantierId)) ?? { jour: null, moment: null, dureeDemiJournees: null };
   const sesDemis = await lireLesCreneaux(tx, chantierId);
-  const dateTravaux = dateDesTravauxProposee(ouPose, sesDemis, jourIso(maintenant), realise);
+  const dateTravaux = dateDesTravauxProposee(pose, sesDemis, jourIso(maintenant), realise);
 
   const clientPublic = estUnClientPublic(instantane.clientNom, instantane.clientCivilite);
   const echeance = echeanceDuDelai(
@@ -863,7 +854,7 @@ async function poserLaFactureBrouillon(
   // de la facture, ou « Le chantier est réalisé ? », le termine s'il a fini
   // plus tôt.
   await tx.update(chantiers).set({ updatedBy: ctx.utilisateurId, updatedAt: maintenant }).where(eq(chantiers.id, chantierId));
-  if (laFactureOuverteLeTermine(ouPose, sesDemis, jourIso(maintenant), realise)) await direLeChantierFini(tx, chantierId);
+  if (laFactureOuverteLeTermine(pose, sesDemis, jourIso(maintenant), realise)) await direLeChantierFini(tx, chantierId);
 
   return facture;
 }

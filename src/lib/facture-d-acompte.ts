@@ -165,7 +165,9 @@ export function noteDeLaFactureDAcompte(a: { moyen: MoyenDePaiement | null; date
  * ce refus le dit avant, en mots.
  */
 export function refusDeToucherUnAcompteFacture(factureDAcompte: string | null): string | null {
-  return factureDAcompte ? `Cet acompte a sa facture d'acompte, n° ${factureDAcompte} : il ne se retire ni ne se corrige plus.` : null;
+  return factureDAcompte
+    ? `Cet acompte a sa facture d'acompte, n° ${factureDAcompte} : il ne se retire plus, et son montant, son jour et son moyen ne changent plus.`
+    : null;
 }
 
 /**

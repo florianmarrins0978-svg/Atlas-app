@@ -8,7 +8,7 @@ import EtatEcrit from "@/components/atlas/reglages/EtatEcrit";
 import { colors, font, surPlein } from "@/lib/design-tokens";
 import { jourEnCarre, jourLisible } from "@/lib/jour";
 import type { JourIso } from "@/lib/disponibilites";
-import { lendemain } from "@/lib/dates-du-mois";
+import { lendemain } from "@/lib/jour";
 import { validerDatesAction, type EtatDates } from "./actions";
 
 type Passage = { id: string; libelle: string; jour: string | null; joursPossibles: string[] };

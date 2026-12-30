@@ -6,7 +6,7 @@ import { pool } from "../src/server/db/client";
 import { ADRESSE } from "./_adresse";
 import { enregistrerObjet } from "../src/server/storage";
 import { jourIso } from "../src/lib/jour";
-import { lendemain } from "../src/lib/pour-mon-comptable";
+import { lendemain } from "../src/lib/jour";
 import { allerALAnnee } from "./_choix-annee";
 import { poserLeCode } from "./_session-de-la-comptable";
 import { effacerLesDossiers } from "./_effacer-les-dossiers";

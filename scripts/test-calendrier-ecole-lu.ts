@@ -7,7 +7,7 @@
 
 import assert from "node:assert/strict";
 import { AUCUNE_PERIODE_LUE, lireReponseCalendrierEcole } from "../src/lib/calendrier-ecole-lu";
-import { lendemain } from "../src/lib/jours-d-ecole";
+import { lendemain } from "../src/lib/jour";
 
 let echecs = 0;
 function essai(nom: string, fn: () => void) {

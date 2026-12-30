@@ -7,7 +7,7 @@ import { creneauxParChantier, equipesParChantier, RANG_DE_LA_COCHE } from "./occ
 // **Le seul écrivain de « où le chantier est posé »**, partagé avec
 // `envois-devis.ts` depuis le 10 septembre 2026 : deux rédactions de cette
 // écriture ont déjà divergé une fois (`ARCHITECTURE.md` §322).
-import { ecrireLesCreneaux, lireLesCreneaux, reporterLesEquipes } from "./creneaux-poses";
+import { ecrireLesCreneaux, lireCeQuIlOccupe, lireLaPose, lireLesCreneaux, reporterLesEquipes } from "./creneaux-poses";
 import { accordAuPlanning, type DecisionDAccord } from "../../lib/accord-avant-le-delai";
 import { accordsDuPlanning } from "./accord-avant-le-delai";
 import { jourIso } from "../../lib/jour";
@@ -623,16 +623,12 @@ async function lireEquipesDuChantier(
  * Julien » au prochain rechargement, selon l'ordre où les lignes sont revenues.
  * Un écran qui change tout seul entre deux visites fait douter d'un geste qu'on
  * n'a pas fait. La règle vit dans `rangerEquipes` ; ici on ne fait que
- * traduire ce que la base rend (`demi` est un `string` en base).
+ * traduire ce que la base rend.
  */
 export function rangerParDemi(
-  lignes: readonly { jour: string | null; demi: string; rang: number }[]
+  lignes: readonly { jour: string | null; demi: Moment; rang: number }[]
 ): EquipesDuChantier {
-  return rangerEquipes(
-    lignes
-      .filter((l) => l.demi === "matin" || l.demi === "apres_midi")
-      .map((l) => ({ jour: l.jour, demi: l.demi as Moment, equipe: l.rang }))
-  );
+  return rangerEquipes(lignes.map((l) => ({ jour: l.jour, demi: l.demi, equipe: l.rang })));
 }
 
 /** Les congés d'UNE personne, tels que `equipe-absente.ts` les lit. */
@@ -661,45 +657,6 @@ async function absencesDeLEquipe(
 }
 
 /**
- * Déplace un chantier posé : il part le matin, ou l'après-midi.
- *
- * **Le jour ne bouge pas**, et c'est ce que l'écran promet — « Déplacer » vit
- * dans la fiche d'UN jour. Changer de jour se fait en retirant puis en reposant
- * ailleurs, ce qui est le même nombre de gestes et ne ment pas.
- *
- * **ET LA DURÉE NE BOUGE PLUS DU TOUT** — sa décision du 10 septembre 2026,
- * *« tu retires la journée »*. Cette fonction écrivait `dureeDemiJournees` :
- * choisir « Matin » sur un chantier d'une journée le ramenait à une
- * demi-journée, sans un mot, et l'après-midi redevenait vendable. Le défaut ne
- * se voyait ni au plan, ni au devis, ni à la facture — seulement le jour du
- * chantier. La durée vient du devis (§308) ; ici, on ne choisit qu'un départ.
- */
-/** Le chantier tel que les règles pures le demandent. */
-async function lirePose(
-  tx: Parameters<Parameters<typeof withEntreprise>[2]>[0],
-  ctx: Ctx,
-  chantierId: string
-) {
-  const [c] = await tx
-    .select({
-      jour: chantiers.datePlanifiee,
-      moment: chantiers.creneauDebut,
-      duree: chantiers.dureeDemiJournees,
-    })
-    .from(chantiers)
-    .where(
-      and(
-        eq(chantiers.id, chantierId),
-        eq(chantiers.entrepriseId, ctx.entrepriseId),
-        isNull(chantiers.deletedAt)
-      )
-    )
-    .limit(1);
-  if (!c) return null;
-  return { jour: c.jour, moment: c.moment, dureeDemiJournees: c.duree };
-}
-
-/**
  * CE QU'UN CHANTIER OCCUPE, tel que l'écran doit le repeindre.
  *
  * **Le repli compris** : un chantier jamais morcelé n'a aucune ligne, et rendre
@@ -707,11 +664,7 @@ async function lirePose(
  * geste — puis réapparaître au rechargement.
  */
 export async function creneauxDunChantier(ctx: Ctx, chantierId: string): Promise<Creneau[]> {
-  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const pose = await lirePose(tx, ctx, chantierId);
-    if (!pose) return [];
-    return creneauxOccupes(pose, await lireLesCreneaux(tx, chantierId));
-  });
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => lireCeQuIlOccupe(tx, chantierId));
 }
 
 /**
@@ -819,7 +772,7 @@ export async function deplacerCeQueLeJourPorteEnBase(
   accord?: DecisionDAccord
 ): Promise<{ refus: string } | { creneaux: Creneau[] }> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const pose = await lirePose(tx, ctx, chantierId);
+    const pose = await lireLaPose(tx, chantierId);
     if (!pose) return { refus: "Ce chantier n'existe plus." };
     const decision = deplacerCeQueLeJourPorte(
       pose,
@@ -833,6 +786,20 @@ export async function deplacerCeQueLeJourPorteEnBase(
   });
 }
 
+/**
+ * Déplace un chantier posé : il part le matin, ou l'après-midi.
+ *
+ * **Le jour ne bouge pas**, et c'est ce que l'écran promet — « Déplacer » vit
+ * dans la fiche d'UN jour. Changer de jour se fait en retirant puis en reposant
+ * ailleurs, ce qui est le même nombre de gestes et ne ment pas.
+ *
+ * **ET LA DURÉE NE BOUGE PLUS DU TOUT** — sa décision du 10 septembre 2026,
+ * *« tu retires la journée »*. Cette fonction écrivait `dureeDemiJournees` :
+ * choisir « Matin » sur un chantier d'une journée le ramenait à une
+ * demi-journée, sans un mot, et l'après-midi redevenait vendable. Le défaut ne
+ * se voyait ni au plan, ni au devis, ni à la facture — seulement le jour du
+ * chantier. La durée vient du devis (§308) ; ici, on ne choisit qu'un départ.
+ */
 export async function deplacerChantier(
   ctx: Ctx,
   chantierId: string,
@@ -868,7 +835,7 @@ export async function deplacerChantier(
     // demi-journées qu'il en occupait — pas autant qu'il en demande : un
     // chantier dont une demi-journée attend une place ne doit pas la retrouver
     // posée d'office parce qu'on a déplacé le reste.
-    const pose = await lirePose(tx, ctx, chantierId);
+    const pose = await lireLaPose(tx, chantierId);
     if (pose?.jour) {
       const combien = creneauxOccupes(
         { ...pose, moment: courant.moment },
@@ -1264,7 +1231,7 @@ export async function listerChantiersPourPlanning(ctx: Ctx) {
       .leftJoin(equipes, eq(equipesDuChantier.equipeId, equipes.id))
       .where(eq(equipesDuChantier.entrepriseId, ctx.entrepriseId));
 
-    const parChantier = new Map<string, { jour: string | null; demi: string; rang: number }[]>();
+    const parChantier = new Map<string, { jour: string | null; demi: Moment; rang: number }[]>();
     for (const a of attributions) {
       const siennes = parChantier.get(a.chantierId) ?? [];
       siennes.push({ jour: a.jour, demi: a.demi, rang: a.rang });

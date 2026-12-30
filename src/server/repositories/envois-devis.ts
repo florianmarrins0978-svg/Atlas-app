@@ -2,7 +2,7 @@ import { nomAvecForme } from "@/lib/formes-juridiques";
 import { ligneDeTvaFranchise, sousFranchise } from "@/lib/franchise-tva";
 import type { CiviliteClient } from "../../lib/civilite";
 import type { CanalClient } from "@/lib/canal-client";
-import { dansDelaiRetractation, jourIso } from "@/lib/jour";
+import { dansDelaiRetractation, jourDecale, jourIso } from "@/lib/jour";
 import { accordAttendu, interventionPourLeClient, type InterventionPourLeClient } from "@/lib/accord-avant-le-delai";
 import { randomBytes, createHash } from "node:crypto";
 import { and, asc, desc, eq, gte, isNotNull, isNull, lte, sql } from "drizzle-orm";
@@ -17,7 +17,6 @@ import {
 import { configurationGoogle } from "../agenda/google";
 import { periodesOccupeesExterieures } from "./agendas-externes";
 import { absencesEquipe, chantiers, devis, entreprises, envoisDevis, lignesDevis } from "../db/schema";
-import { creneauxOccupes } from "../../lib/creneaux-chantier";
 import { datesHorsFenetre, nombreDeDatesRecevable, partiSansDate, type RefusDate } from "../../lib/dates-envoi";
 import { VALIDITE_LIEN_JOURS } from "../../lib/etat-envoi";
 import type { Ctx } from "./context";
@@ -30,7 +29,7 @@ import { enregistrerObjet, lireObjet } from "../storage";
 import { signatureAuDoigtValable } from "../../lib/signature-au-doigt";
 import { composerLeDevisSigne } from "./devis";
 // Le seul écrivain de « où le chantier est posé » — partagé avec le planning.
-import { ecrireLesCreneaux, lireLesCreneaux } from "./creneaux-poses";
+import { ecrireLesCreneaux, lireCeQuIlOccupe } from "./creneaux-poses";
 import { deplanifierDansLaTransaction, DeplanificationImpossibleError } from "./chantiers";
 import {
   compterOccupation,
@@ -41,7 +40,6 @@ import {
   bandesVisibles,
   jourRetenable,
   DUREE_PAR_DEFAUT_DEMI_JOURNEES,
-  versJourIso,
   creneauxDuChantier,
   creneauxSurLesJours,
   estUnBlocDAffilee,
@@ -668,7 +666,7 @@ export async function lireParJeton(
     const joursSansPlace: JourIso[] = [];
     for (const bande of bandes) {
       for (let d = 0; ; d++) {
-        const jour = versJourIso(new Date(new Date(`${bande.debut}T12:00:00Z`).getTime() + d * 86_400_000));
+        const jour = jourDecale(bande.debut, d);
         if (jour > bande.fin) break;
         if (!jourRetenable(jour, dureeReservee, occupation, nombreEquipes, fenetre)) {
           joursSansPlace.push(jour);
@@ -951,18 +949,8 @@ async function dureeDuChantier(
  * chantiers jamais morcelés est celui de partout (`creneauxOccupes`).
  */
 export async function joursOuLeChantierEstPose(tx: DbOrTx, chantierId: string): Promise<JourIso[]> {
-  const [pose] = await tx
-    .select({
-      jour: chantiers.datePlanifiee,
-      moment: chantiers.creneauDebut,
-      dureeDemiJournees: chantiers.dureeDemiJournees,
-    })
-    .from(chantiers)
-    .where(and(eq(chantiers.id, chantierId), isNull(chantiers.deletedAt)))
-    .limit(1);
-  if (!pose?.jour) return [];
-  const occupes = creneauxOccupes(pose, await lireLesCreneaux(tx, chantierId));
-  return [...new Set(occupes.map((c) => c.jour))].sort() as JourIso[];
+  const occupes = await lireCeQuIlOccupe(tx, chantierId);
+  return [...new Set(occupes.map((c) => c.jour))].sort();
 }
 
 /**

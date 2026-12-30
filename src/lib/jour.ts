@@ -93,6 +93,30 @@ export function joursEntre(de: string, a: string): number {
 }
 
 /**
+ * Le jour qui tombe `n` jours plus tard (plus tôt si `n` est négatif), compté
+ * sur le calendrier : à midi UTC, l'heure d'été ne décale rien. Une seule
+ * écriture, l'inverse de `joursEntre` : les absences, l'école, le dossier du
+ * comptable, les dates du mois, l'agenda, les fériés, le planning, la mémoire
+ * du calendrier, les propositions de dates, les relances et l'envoi du devis
+ * gardaient chacun la leur (dix-sept décalages, le 30 décembre 2026).
+ */
+export function jourDecale(jour: string, n: number): string {
+  const d = new Date(`${jour}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+/** Le jour d'après. */
+export function lendemain(jour: string): string {
+  return jourDecale(jour, 1);
+}
+
+/** Le jour d'avant. */
+export function veille(jour: string): string {
+  return jourDecale(jour, -1);
+}
+
+/**
  * Le plus tôt de deux jours écrits ; sans le second, le premier. Ce qui est
  * dit fini ne finit pas après : la date des travaux d'une facture qui part ou
  * d'un chantier dit réalisé (`datesDeLaFactureQuiPart`,

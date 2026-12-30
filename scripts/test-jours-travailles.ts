@@ -35,6 +35,7 @@ import {
   villeDeLAdresse,
   reglageLu,
   zonesLues,
+  type Coche,
 } from "../src/lib/zones-deplacement";
 
 let echecs = 0;
@@ -329,7 +330,7 @@ essai("le planning place un salarié là où il est coché, et nulle part pendan
     { id: "c1", nom: "Clisson", adresse: "Clisson", position: CLISSON, creneaux: [{ jour: "2026-11-02", moment: "matin" as const }, { jour: "2026-11-02", moment: "apres_midi" as const }, { jour: "2026-11-03", moment: "matin" as const }] },
     { id: "c2", nom: "Nantes", adresse: "Nantes", position: NANTES, creneaux: [{ jour: "2026-11-03", moment: "apres_midi" as const }] },
   ];
-  const coches = [
+  const coches: Coche[] = [
     { chantierId: "c1", jour: null, demi: "matin", rang: 1 },
     { chantierId: "c1", jour: null, demi: "apres_midi", rang: 1 },
     { chantierId: "c2", jour: "2026-11-03", demi: "apres_midi", rang: 1 },
@@ -373,7 +374,7 @@ essai("UN FÉRIÉ AU PLANNING SE COMPTE TRAVAILLÉ : sa règle du 6 novembre 202
 
 essai("le planning donne la part d'un jour : une demie par demi-journée de chantier, rien pendant une absence", () => {
   const chantiers = [{ id: "c", nom: "X", adresse: "Nantes", position: NANTES, creneaux: [{ jour: "2026-11-11", moment: "matin" as const }, { jour: "2026-11-11", moment: "apres_midi" as const }] }];
-  const coches = [{ chantierId: "c", jour: null, demi: "matin", rang: 1 }, { chantierId: "c", jour: null, demi: "apres_midi", rang: 1 }];
+  const coches: Coche[] = [{ chantierId: "c", jour: null, demi: "matin", rang: 1 }, { chantierId: "c", jour: null, demi: "apres_midi", rang: 1 }];
   assert.equal(partsAuPlanning(1, ["2026-11-11"], chantiers, coches, []).get("2026-11-11"), 1);
   assert.equal(partsAuPlanning(2, ["2026-11-11"], chantiers, coches, []).size, 0, "un salarié non coché travaille");
   const absent = [{ equipeId: "x", premierJour: "2026-11-11", dernierJour: "2026-11-11", premierDemi: "apres_midi", nature: "conge" as const }];

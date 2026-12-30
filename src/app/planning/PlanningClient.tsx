@@ -8,7 +8,7 @@ import { getPlanificationEtat, trierParDatePlanifiee } from "@/lib/chantier-etat
 import { useRouter } from "next/navigation";
 import { lienDeRelecture, type RelanceDemandee } from "@/lib/retour-au-planning";
 import { estAuCalendrier } from "@/lib/onglet-chantier";
-import { duJourAuJour, jourIso } from "@/lib/jour";
+import { duJourAuJour, jourDecale, jourIso } from "@/lib/jour";
 import { retourDuJourAttendu } from "@/lib/retour-intervention";
 import EnTeteEcran from "@/components/atlas/EnTeteEcran";
 import { cheminAutorise, peutFacturer, peutModifierLePlanning, type Role } from "@/lib/acces-roles";
@@ -150,11 +150,6 @@ const JOURS_DE_LA_FENETRE = 7;
  */
 const ARRETE_PAR_LE_DELAI = Symbol("arrêté par le délai");
 
-function plusDeJours(iso: JourIso, n: number): JourIso {
-  const d = enDate(iso);
-  d.setUTCDate(d.getUTCDate() + n);
-  return d.toISOString().slice(0, 10);
-}
 
 export default function PlanningClient({
   initialChantiers,
@@ -1660,7 +1655,7 @@ export default function PlanningClient({
   const joursDeLaSemaine = useMemo(
     () =>
       Array.from({ length: JOURS_DE_LA_FENETRE }, (_, i) =>
-        plusDeJours(debutFenetre, i)
+        jourDecale(debutFenetre, i)
       ),
     [debutFenetre]
   );
@@ -1709,7 +1704,7 @@ export default function PlanningClient({
     // le tableau n'a qu'une case, et `joursDeLaSemaine[6]` y valait `undefined`
     // — une date invalide dans le titre, sur un écran qu'il regarde tous les
     // matins.
-    const fin = plusDeJours(debutFenetre, JOURS_DE_LA_FENETRE - 1);
+    const fin = jourDecale(debutFenetre, JOURS_DE_LA_FENETRE - 1);
     // **En phrase, sans tiret — sa planche du 25 octobre 2026** : « Du 26
     // octobre au 1er novembre » se lit à voix haute, « 26 – 1 » non. La phrase
     // d'une absence, écrite une fois (`duJourAuJour`).
@@ -1947,7 +1942,7 @@ export default function PlanningClient({
           <Fleche
             libelle="Sept jours avant"
             signe="‹"
-            onClick={() => setDebutFenetre((d) => plusDeJours(d, -JOURS_DE_LA_FENETRE))}
+            onClick={() => setDebutFenetre((d) => jourDecale(d, -JOURS_DE_LA_FENETRE))}
           />
           <div className="flex-1 text-center">
             <b
@@ -1961,7 +1956,7 @@ export default function PlanningClient({
           <Fleche
             libelle="Sept jours après"
             signe="›"
-            onClick={() => setDebutFenetre((d) => plusDeJours(d, JOURS_DE_LA_FENETRE))}
+            onClick={() => setDebutFenetre((d) => jourDecale(d, JOURS_DE_LA_FENETRE))}
           />
         </div>
 

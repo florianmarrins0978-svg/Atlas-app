@@ -93,7 +93,8 @@ export async function equipesParChantier(
     Record<Moment, { chaqueJour: Set<string>; parJour: Map<JourIso, Set<string>> }>
   >();
   for (const l of lignes) {
-    if (l.demi !== "matin" && l.demi !== "apres_midi") continue;
+    // La colonne ne tient que « matin » et « apres_midi » (`schema.ts`) : rien à trier.
+    const demi = l.demi;
     // **Le patron compte comme une personne** (migration 0216) : sa coche n'a
     // pas de salarié, et il ne peut être confondu avec aucun d'eux.
     const qui = l.equipeId ?? "patron";
@@ -103,11 +104,11 @@ export async function equipesParChantier(
         matin: { chaqueJour: new Set(), parJour: new Map() },
         apres_midi: { chaqueJour: new Set(), parJour: new Map() },
       } as Record<Moment, { chaqueJour: Set<string>; parJour: Map<JourIso, Set<string>> }>);
-    if (l.jour === null) sien[l.demi].chaqueJour.add(qui);
+    if (l.jour === null) sien[demi].chaqueJour.add(qui);
     else {
-      const ceJour = sien[l.demi].parJour.get(l.jour) ?? new Set<string>();
+      const ceJour = sien[demi].parJour.get(l.jour) ?? new Set<string>();
       ceJour.add(qui);
-      sien[l.demi].parJour.set(l.jour, ceJour);
+      sien[demi].parJour.set(l.jour, ceJour);
     }
     brut.set(l.chantierId, sien);
   }
@@ -171,11 +172,11 @@ export async function creneauxParChantier(
     .from(creneauxChantier)
     .where(eq(creneauxChantier.entrepriseId, entrepriseId));
 
+  // La colonne ne tient que « matin » et « apres_midi » (`schema.ts`) : rien à trier.
   const par = new Map<string, Creneau[]>();
   for (const l of lignes) {
-    if (l.demi !== "matin" && l.demi !== "apres_midi") continue;
     const siens = par.get(l.chantierId) ?? [];
-    siens.push({ jour: l.jour, moment: l.demi } as Creneau);
+    siens.push({ jour: l.jour, moment: l.demi });
     par.set(l.chantierId, siens);
   }
   return par;

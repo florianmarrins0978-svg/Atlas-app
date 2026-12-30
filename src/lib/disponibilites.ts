@@ -21,7 +21,7 @@
 import { DUREES } from "@/lib/durees-chantier";
 import { placesPrises, type Effectif } from "@/lib/equipes";
 import { enChiffres } from "@/lib/nombres-dictes";
-import { jourIso } from "@/lib/jour";
+import { jourDecale, jourIso, lendemain } from "@/lib/jour";
 
 /** Fenêtre par défaut sur laquelle un client peut proposer une date. */
 export const FENETRE_PROPOSITION_JOURS = 90;
@@ -218,7 +218,7 @@ export function bandesVisibles(
   if (lointaines.length === 0) return [ordinaire];
 
   const marge = (jour: JourIso, sens: 1 | -1) =>
-    versJourIso(ajouterJours(new Date(`${jour}T12:00:00Z`), sens * MARGE_AUTOUR_PROPOSITION_JOURS));
+    jourDecale(jour, sens * MARGE_AUTOUR_PROPOSITION_JOURS);
 
   const bandes: FenetreProposition[] = [];
   // La bande ordinaire n'est conservée que si le patron a AUSSI proposé une
@@ -330,9 +330,9 @@ function estWeekEnd(jour: JourIso): boolean {
 
 /** Le jour ouvré qui suit — les samedis et dimanches sautés, comme partout ici. */
 export function jourSuivantOuvre(jour: JourIso): JourIso {
-  let suivant = versJourIso(ajouterJours(new Date(`${jour}T12:00:00Z`), 1));
+  let suivant = lendemain(jour);
   while (estWeekEnd(suivant)) {
-    suivant = versJourIso(ajouterJours(new Date(`${suivant}T12:00:00Z`), 1));
+    suivant = lendemain(suivant);
   }
   return suivant;
 }

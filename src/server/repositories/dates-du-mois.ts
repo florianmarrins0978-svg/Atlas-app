@@ -18,9 +18,9 @@ import {
   jourRetenable,
   type JourIso,
 } from "@/lib/disponibilites";
-import { datesDuMois, fenetreDuMois, finDuMois, lendemain, moisDuPassage, prestationDuPassage, type EnvoiDesDates } from "@/lib/dates-du-mois";
+import { datesDuMois, fenetreDuMois, finDuMois, moisDuPassage, prestationDuPassage, type EnvoiDesDates } from "@/lib/dates-du-mois";
 import type { CiviliteChoisie } from "@/lib/civilite";
-import { jourIso } from "@/lib/jour";
+import { jourIso, lendemain } from "@/lib/jour";
 
 // LES DATES DU MOIS D'UN CONTRAT : l'envoi au client, sa page, sa réponse.
 // Sa demande du 27 septembre 2026, planche 130.

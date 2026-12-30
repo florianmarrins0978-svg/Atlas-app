@@ -120,24 +120,23 @@ dire(
 // patron (`jourDuPatron`), jamais de `ajouterJours(maintenant, n)`.
 {
   const COUPES_D_UN_JOUR: Record<string, number> = {
-    "src/app/planning/PlanningClient.tsx": 2,
-    "src/lib/absences-equipe.ts": 2,
+    "src/app/planning/PlanningClient.tsx": 1,
     "src/lib/accord-avant-le-delai.ts": 1,
-    "src/lib/dates-du-mois.ts": 2,
+    "src/lib/dates-du-mois.ts": 1,
     "src/lib/disponibilites.ts": 1,
     "src/lib/echeance-facture.ts": 1,
     "src/lib/exercice.ts": 1,
     "src/lib/fec-import.ts": 1,
     "src/lib/import-tableau.ts": 1,
-    // `estUnJourValide` : un jour posé à minuit UTC, relu tel quel.
-    "src/lib/jour.ts": 1,
-    "src/lib/jours-d-ecole.ts": 1,
-    "src/lib/jours-feries.ts": 1,
+    // `estUnJourValide` : un jour posé à minuit UTC, relu tel quel ;
+    // `jourDecale` : un jour posé à midi UTC, décalé sur le calendrier. Le
+    // 30 décembre 2026, dix-sept décalages écrits à la main dans `src` sont
+    // venus s'y fondre (absences, école, fériés, banque, mémoire du calendrier,
+    // comptable, dates du mois, planning, agenda, propositions de dates,
+    // relances, envoi du devis).
+    "src/lib/jour.ts": 2,
     "src/lib/jours-travailles.ts": 3,
-    "src/lib/ma-banque-en-mots.ts": 1,
     "src/lib/mon-annee.ts": 1,
-    "src/lib/onglet-chantier.ts": 1,
-    "src/lib/pour-mon-comptable.ts": 2,
     "src/lib/urssaf/branchement.ts": 1,
     "src/server/ai/tools/rechercher-tickets.ts": 1,
     "src/server/periode-tva.ts": 1,

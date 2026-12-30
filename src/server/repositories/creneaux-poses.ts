@@ -1,14 +1,55 @@
-import { and, eq, isNotNull } from "drizzle-orm";
+import { and, eq, isNotNull, isNull } from "drizzle-orm";
 import { chantiers, creneauxChantier, equipesDuChantier, factures } from "../db/schema";
-import { creneauxOccupes, dateDesTravauxQuiSuit, resumeDesCreneaux } from "../../lib/creneaux-chantier";
+import { creneauxOccupes, dateDesTravauxQuiSuit, resumeDesCreneaux, type ChantierPose } from "../../lib/creneaux-chantier";
 import { reporterEquipes, type LigneEquipe } from "../../lib/equipes-par-jour";
-import type { Creneau, Moment } from "../../lib/disponibilites";
+import type { Creneau } from "../../lib/disponibilites";
 import type { withEntreprise } from "../db/with-entreprise";
 import type { DbOrTx } from "../db/client";
 import type { DecisionDAccord } from "../../lib/accord-avant-le-delai";
 import { trancherLAccord } from "./accord-avant-le-delai";
 
 type Tx = Parameters<Parameters<typeof withEntreprise>[2]>[0];
+
+/**
+ * Ce qu'un chantier occupe en base, vide s'il n'a jamais été morcelé. La seule
+ * lecture des demi-journées d'un chantier, posée à côté de leur écrivain
+ * (`ecrireLesCreneaux`, plus bas ; `deplanifierDansLaTransaction` les efface
+ * seule) : la facture, l'envoi du devis, les heures d'intervention et
+ * l'écrivain lui-même la recopiaient (`docs/doublons-et-rustines.md`, « Dates »).
+ */
+export async function lireLesCreneaux(tx: DbOrTx, chantierId: string): Promise<Creneau[]> {
+  const lignes = await tx
+    .select({ jour: creneauxChantier.jour, demi: creneauxChantier.demi })
+    .from(creneauxChantier)
+    .where(eq(creneauxChantier.chantierId, chantierId));
+  return lignes.map((l) => ({ jour: l.jour, moment: l.demi }));
+}
+
+/**
+ * La pose d'un chantier, ses trois colonnes ; `null` s'il n'existe pas ou
+ * plus. **Un chantier supprimé n'est posé nulle part** : aucune porte ne le
+ * fait revenir (`deleted_at` ne se remet jamais à vide). La seule lecture de la
+ * pose d'UN chantier : la facture, l'envoi du devis, l'écrivain et les gestes
+ * du planning la recopiaient, et les deux premiers lisaient encore le supprimé.
+ */
+export async function lireLaPose(tx: DbOrTx, chantierId: string): Promise<ChantierPose | null> {
+  const [pose] = await tx
+    .select({
+      jour: chantiers.datePlanifiee,
+      moment: chantiers.creneauDebut,
+      dureeDemiJournees: chantiers.dureeDemiJournees,
+    })
+    .from(chantiers)
+    .where(and(eq(chantiers.id, chantierId), isNull(chantiers.deletedAt)))
+    .limit(1);
+  return pose ?? null;
+}
+
+/** Ce que le chantier occupe au planning, son bloc s'il n'a jamais été morcelé (`creneauxOccupes`). */
+export async function lireCeQuIlOccupe(tx: DbOrTx, chantierId: string): Promise<Creneau[]> {
+  const pose = await lireLaPose(tx, chantierId);
+  return pose ? creneauxOccupes(pose, await lireLesCreneaux(tx, chantierId)) : [];
+}
 
 /**
  * OÙ LE CHANTIER EST POSÉ — le SEUL écrivain, et c'est tout l'intérêt.
@@ -24,6 +65,8 @@ type Tx = Parameters<Parameters<typeof withEntreprise>[2]>[0];
  *
  * Deux écrivains pour une même vérité, c'est la divergence garantie que
  * `CLAUDE.md` §3 interdit. Ils partagent donc la même porte.
+ * Seul l'effacement entier d'un chantier qu'on retire du planning passe
+ * ailleurs (`deplanifierDansLaTransaction`, `chantiers.ts`).
  * ───────────────────────────────────────────────────────────────────────────
  *
  * **Ce qu'elle n'écrit JAMAIS : `duree_demi_journees`.** C'est ce que le devis
@@ -35,20 +78,6 @@ type Tx = Parameters<Parameters<typeof withEntreprise>[2]>[0];
  * une vingtaine d'endroits les lisent encore, et elles ne doivent jamais
  * raconter autre chose que la table.
  */
-/**
- * Ce qu'un chantier occupe en base, vide s'il n'a jamais été morcelé. La seule
- * lecture des demi-journées d'un chantier, à côté de leur seule écriture : la
- * facture, l'envoi du devis, les heures d'intervention et la fiche la lisaient
- * chacune à sa façon (`docs/doublons-et-rustines.md`, « Dates »).
- */
-export async function lireLesCreneaux(tx: DbOrTx, chantierId: string): Promise<Creneau[]> {
-  const lignes = await tx
-    .select({ jour: creneauxChantier.jour, demi: creneauxChantier.demi })
-    .from(creneauxChantier)
-    .where(eq(creneauxChantier.chantierId, chantierId));
-  return lignes.map((l) => ({ jour: l.jour, moment: l.demi }) as Creneau);
-}
-
 export async function ecrireLesCreneaux(
   tx: Tx,
   qui: { entrepriseId: string; utilisateurId?: string | null },
@@ -67,18 +96,7 @@ export async function ecrireLesCreneaux(
   await trancherLAccord(tx, qui, chantierId, poses, decision);
 
   // **Où il était AVANT** — pour que ses équipes datées le suivent (0093).
-  // Un chantier jamais morcelé n'a aucune ligne et vaut son bloc : c'est le
-  // repli de `creneauxOccupes`, le même que partout ailleurs.
-  const [pose] = await tx
-    .select({
-      jour: chantiers.datePlanifiee,
-      moment: chantiers.creneauDebut,
-      dureeDemiJournees: chantiers.dureeDemiJournees,
-    })
-    .from(chantiers)
-    .where(eq(chantiers.id, chantierId))
-    .limit(1);
-  const avant = pose ? creneauxOccupes(pose, await lireLesCreneaux(tx, chantierId)) : [];
+  const avant = await lireCeQuIlOccupe(tx, chantierId);
 
   await tx.delete(creneauxChantier).where(eq(creneauxChantier.chantierId, chantierId));
   if (poses.length > 0) {
@@ -160,7 +178,7 @@ export async function reporterLesEquipes(
   // `null` est le patron (migration 0216) : il se reporte comme un salarié.
   const plates: LigneEquipe<string | null>[] = lignes.map((l) => ({
     jour: l.jour,
-    demi: l.demi as Moment,
+    demi: l.demi,
     equipe: l.equipeId,
   }));
   const reportees = reporterEquipes(plates, avant, apres);

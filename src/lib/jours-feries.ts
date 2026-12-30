@@ -14,7 +14,7 @@
 // travaillés le retire des jours ouvrés. Deux écrans, une seule liste.
 
 import type { JourIso } from "@/lib/disponibilites";
-import { jourEtMois } from "@/lib/jour";
+import { jourDecale, jourEtMois } from "@/lib/jour";
 import { enCapitale } from "./capitale";
 
 /**
@@ -43,12 +43,6 @@ function jour(annee: number, mois: number, numero: number): JourIso {
   return `${annee}-${String(mois).padStart(2, "0")}-${String(numero).padStart(2, "0")}`;
 }
 
-function decaler(j: JourIso, n: number): JourIso {
-  const d = new Date(`${j}T12:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + n);
-  return d.toISOString().slice(0, 10);
-}
-
 /**
  * Les fériés d'une année, du jour vers son nom.
  *
@@ -60,11 +54,11 @@ export function feriesDeLAnnee(annee: number, alsaceMoselle = false): ReadonlyMa
   const paques = dimancheDePaques(annee);
   const liste: [JourIso, string][] = [
     [jour(annee, 1, 1), "Jour de l’an"],
-    [decaler(paques, 1), "Lundi de Pâques"],
+    [jourDecale(paques, 1), "Lundi de Pâques"],
     [jour(annee, 5, 1), "Fête du Travail"],
     [jour(annee, 5, 8), "Victoire 1945"],
-    [decaler(paques, 39), "Ascension"],
-    [decaler(paques, 50), "Lundi de Pentecôte"],
+    [jourDecale(paques, 39), "Ascension"],
+    [jourDecale(paques, 50), "Lundi de Pentecôte"],
     [jour(annee, 7, 14), "Fête nationale"],
     [jour(annee, 8, 15), "Assomption"],
     [jour(annee, 11, 1), "Toussaint"],
@@ -72,7 +66,7 @@ export function feriesDeLAnnee(annee: number, alsaceMoselle = false): ReadonlyMa
     [jour(annee, 12, 25), "Noël"],
   ];
   if (alsaceMoselle) {
-    liste.push([decaler(paques, -2), "Vendredi saint"], [jour(annee, 12, 26), "Saint-Étienne"]);
+    liste.push([jourDecale(paques, -2), "Vendredi saint"], [jour(annee, 12, 26), "Saint-Étienne"]);
   }
   return new Map(liste);
 }

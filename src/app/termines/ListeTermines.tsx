@@ -762,11 +762,11 @@ function Oeil({ ouvert, onClick }: { ouvert: boolean; onClick: () => void }) {
  * que d'inventer.
  *
  * **Toute la ligne mène à la facture, et il n'y a qu'UN lien.** La capsule
- * « Facturer » est un `span` à l'intérieur : deux liens superposés dans la même
+ * « À facturer » est un `span` à l'intérieur : deux liens superposés dans la même
  * rangée se disputent le pouce, et le contrôle qui compte les liens de la
  * rangée ne saurait plus lequel viser.
  *
- * **« Facturer » ouvre l'écran de facture, il ne facture pas.** Rien ne part
+ * **« À facturer » ouvre l'écran de facture, il ne facture pas.** Rien ne part
  * chez un client sans un geste du patron (`docs/AGENT.md` §6).
  */
 /**

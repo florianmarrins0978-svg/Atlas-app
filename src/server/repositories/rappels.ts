@@ -1,6 +1,6 @@
 import { and, desc, eq, isNull, isNotNull, lt, gt, or, sql } from "drizzle-orm";
 import { withEntreprise } from "../db/with-entreprise";
-import { chantiers, creneauxChantier, entreprises, envoisDevis, factures, rappelsVus, retoursIntervention } from "../db/schema";
+import { chantiers, entreprises, envoisDevis, factures, rappelsVus, retoursIntervention } from "../db/schema";
 import {
   lireRappels,
   normaliserRappels,
@@ -20,7 +20,7 @@ import { recoitLesRappels } from "../../lib/acces-roles";
 import { dernierJourTravaille, retoursPasRecus, type JourTravaille } from "../../lib/retour-intervention";
 import { creneauxOccupes, dernierJourDuChantier, finiDepuis } from "../../lib/creneaux-chantier";
 import { A_SA_FACTURE, creneauxParChantier } from "./occupation-chantiers";
-import type { Creneau, Moment } from "../../lib/disponibilites";
+import type { Creneau } from "../../lib/disponibilites";
 import { jourIso } from "../../lib/jour";
 import { avoirsDesFactures } from "./avoirs";
 import { apresAvoirs } from "@/lib/exigibilite-tva";
@@ -402,22 +402,13 @@ export async function retoursPasRecusEnCours(
         })
         .from(chantiers)
         .where(and(eq(chantiers.entrepriseId, ctx.entrepriseId), isNull(chantiers.deletedAt))),
-      tx
-        .select({ chantierId: creneauxChantier.chantierId, jour: creneauxChantier.jour, demi: creneauxChantier.demi })
-        .from(creneauxChantier)
-        .where(eq(creneauxChantier.entrepriseId, ctx.entrepriseId)),
+      creneauxParChantier(tx, ctx.entrepriseId),
     ]);
 
-    const posesParChantier = new Map<string, Creneau[]>();
-    for (const p of poses) {
-      const liste = posesParChantier.get(p.chantierId) ?? [];
-      liste.push({ jour: p.jour, moment: p.demi as Moment });
-      posesParChantier.set(p.chantierId, liste);
-    }
     const travailles: JourTravaille[] = [];
     for (const c of lesChantiers) {
       const jours = new Set(
-        creneauxOccupes(c, posesParChantier.get(c.id) ?? []).map((creneau) => creneau.jour)
+        creneauxOccupes(c, poses.get(c.id) ?? []).map((creneau) => creneau.jour)
       );
       for (const jour of jours) travailles.push({ chantierId: c.id, chantierNom: c.nom, jour });
     }

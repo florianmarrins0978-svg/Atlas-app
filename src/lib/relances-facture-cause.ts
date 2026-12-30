@@ -1,9 +1,9 @@
 import { EDITEUR } from "./attestation-caisse";
 import { plusDesMois } from "./changement-de-formule";
-import { ajouterJours, versJourIso } from "./disponibilites";
+import { versJourIso } from "./disponibilites";
 import { enListe } from "./en-liste";
 import type { AttenteDeLaFactureCause } from "./facture-atlas";
-import { jourEtMois } from "./jour";
+import { jourDecale, jourEtMois } from "./jour";
 import { siretLu } from "./siren";
 
 /**
@@ -22,14 +22,13 @@ import { siretLu } from "./siren";
 /** Ce que l'artisan peut taper dans Mon entreprise pour qu'elle parte. */
 export type CeQuiManque = "siret" | "adresse";
 
-/** Le jour, `AAAA-MM-JJ`, plus `n` jours ou `n` mois, pris à midi : un fuseau ne le fait pas glisser (`versJourIso`). */
+/** Le jour, `AAAA-MM-JJ`, plus `n` mois, pris à midi : un fuseau ne le fait pas glisser (`versJourIso`). */
 const aMidi = (jour: string) => new Date(`${jour}T12:00:00Z`);
-const plusDesJours = (jour: string, n: number) => versJourIso(ajouterJours(aMidi(jour), n));
 const plusLesMois = (jour: string, n: number) => versJourIso(plusDesMois(aMidi(jour), n));
 
 /** Les jours où une relance part, du paiement jusqu'à `jusquAu` compris. */
 export function joursDesRelances(payeeLe: string, jusquAu: string): string[] {
-  const jours = [plusDesJours(payeeLe, 3), plusDesJours(payeeLe, 10)];
+  const jours = [jourDecale(payeeLe, 3), jourDecale(payeeLe, 10)];
   for (let n = 1; plusLesMois(payeeLe, n) <= jusquAu; n++) jours.push(plusLesMois(payeeLe, n));
   return jours.filter((j) => j <= jusquAu);
 }

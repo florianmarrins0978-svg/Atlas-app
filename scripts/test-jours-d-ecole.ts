@@ -12,7 +12,6 @@ import {
   couleursDesApprentis,
   fondDesJoursDEcole,
   joursDesPeriodes,
-  lendemain,
   moisDuCalendrierDEcole,
   motDuLot,
   PALETTE_ECOLE,
@@ -31,6 +30,7 @@ import {
   type PeriodeEnAttente,
   type AbsenceAuPlanning,
 } from "../src/lib/jours-d-ecole";
+import { lendemain } from "../src/lib/jour";
 import { CHARTES } from "../src/lib/chartes";
 
 let echecs = 0;

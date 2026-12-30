@@ -1,5 +1,5 @@
 import { manquesDuDevis, rappelsDuDevis, type Manque } from "@/lib/mentions-manquantes";
-import { jourIso } from "@/lib/jour";
+import { jourDecale, jourIso } from "@/lib/jour";
 import { conditionsDepuisEntreprise } from "@/lib/conditions-documents";
 import { and, desc, eq, gte, isNull, lte, sql } from "drizzle-orm";
 import { withEntreprise } from "../db/with-entreprise";
@@ -706,10 +706,9 @@ function jourLibreLePlusProche(
   horizon: FenetreProposition,
   libre: (j: JourIso) => boolean
 ): JourIso | null {
-  const centre = new Date(`${depuis}T12:00:00Z`);
   for (let ecart = 1; ecart <= 60; ecart++) {
     for (const sens of [1, -1] as const) {
-      const candidat = versJourIso(ajouterJours(centre, sens * ecart));
+      const candidat = jourDecale(depuis, sens * ecart);
       if (candidat < horizon.debut || candidat > horizon.fin) continue;
       // **Le week-end n'est plus écarté d'office.** Sa règle du 23 août 2026 :
       // il y travaille en extra. Écarter le samedi ici lui faisait sauter deux

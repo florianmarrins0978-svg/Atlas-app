@@ -1,6 +1,6 @@
 import type { ChantierStatut, EtatPourPlanification, JalonsDeFin } from "./chantier-etat";
 import { estFini, getPlanificationEtat } from "./chantier-etat";
-import { jourIso } from "./jour";
+import { jourDecale, jourIso } from "./jour";
 import { dernierJourDuChantier } from "./creneaux-chantier";
 import type { Creneau } from "./disponibilites";
 
@@ -178,9 +178,7 @@ export const MEMOIRE_CALENDRIER_JOURS = 730;
  * l'écran refuse de peindre, ou l'inverse (`CLAUDE.md` §3).
  */
 export function seuilMemoireCalendrier(aujourdHui: string = jourIso(new Date())): string {
-  const d = new Date(`${aujourdHui}T12:00:00Z`);
-  d.setUTCDate(d.getUTCDate() - MEMOIRE_CALENDRIER_JOURS);
-  return d.toISOString().slice(0, 10);
+  return jourDecale(aujourdHui, -MEMOIRE_CALENDRIER_JOURS);
 }
 
 /**

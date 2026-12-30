@@ -324,8 +324,8 @@ export async function completerLaFiche(
  * que j'ai déjà écrit son siret il me le réécrit pas il faut le garder en
  * mémoire »*. La règle vivait dans `creerChantierAction` seule : un SIRET tapé
  * après la photo ou la note qui avait déjà créé le chantier passait par
- * `reprendreChantierAction`, qui l'ignorait, et « Facturer » sur le devis qui
- * attendait partait sans rien garder. Une seule écriture pour les trois.
+ * `reprendreChantierAction`, qui l'ignorait, et « Faire la facture » sur le
+ * devis qui attendait partait sans rien garder. Une seule écriture pour les trois.
  *
  * **Les numéros sont ceux des cases que sa civilité ouvre** (`casesDuClient`),
  * et « À l'étranger » sur sa fiche : une entreprise établie ailleurs n'a pas de
@@ -335,8 +335,8 @@ export async function completerLaFiche(
  * coordonnées arrivent déjà lues (`ceQuiVaSurSaFiche`). Le vide seul se
  * complète (`completerLaFiche`).
  *
- * Rend `false` quand la fiche n'existe plus : « Facturer » sur le devis qui
- * attend le dit au lieu de facturer un client effacé entre-temps.
+ * Rend `false` quand la fiche n'existe plus : « Faire la facture » sur le
+ * devis qui attend le dit au lieu de facturer un client effacé entre-temps.
  */
 export async function completerSaFicheDeLaSaisie(
   ctx: Ctx,

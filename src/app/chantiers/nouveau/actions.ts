@@ -292,7 +292,7 @@ export async function reconnaitreLeClientAction(saisie: {
 }
 
 /**
- * « FACTURER » SUR LE DEVIS QUI ATTEND GARDE CE QU'IL A TAPÉ — 28 décembre
+ * « FAIRE LA FACTURE » SUR LE DEVIS QUI ATTEND GARDE CE QU'IL A TAPÉ — 28 décembre
  * 2026. Ce chemin ne crée aucun chantier (`chantierDuClientAFacturerAction`) :
  * il partait vers la facture sans rien écrire, et le SIRET, le n° TVA ou
  * l'e-mail tapés là ne revenaient pas la fois suivante (« il faut le garder en

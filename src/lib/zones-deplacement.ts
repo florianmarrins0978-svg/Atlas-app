@@ -207,7 +207,7 @@ export function placerLeJour(j: JourDuSalarie, depart: Position | null, zones: r
 // ─── CE QUE LE PLANNING DIT DE CHAQUE JOUR ─────────────────────────────────
 
 /** Une coche de `equipes_du_chantier`, le salarié désigné par son rang. */
-export type Coche = { chantierId: string; jour: JourIso | null; demi: string; rang: number };
+export type Coche = { chantierId: string; jour: JourIso | null; demi: Moment; rang: number };
 
 /** Un chantier posé : où il est, et les demi-journées qu'il occupe. */
 export type ChantierPose = ChantierDuJour & { id: string; creneaux: readonly { jour: JourIso; moment: Moment }[] };
@@ -276,7 +276,6 @@ function lecteurDuPlanning(rang: number, chantiers: readonly ChantierPose[], coc
     const vus = new Map<string, ChantierDuJour>();
     const demis = new Set<Moment>();
     for (const c of siennes) {
-      if (c.demi !== "matin" && c.demi !== "apres_midi") continue;
       if (c.jour !== null && c.jour !== jour) continue;
       if (absentLe(c.demi)) continue;
       const chantier = parId.get(c.chantierId);

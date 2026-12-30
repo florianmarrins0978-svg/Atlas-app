@@ -18,7 +18,7 @@
 
 import type { JourIso } from "./disponibilites";
 import { momentDuJour, type AbsenceEquipe } from "./absences-equipe";
-import { duJourAuJour, estUnJourValide } from "./jour";
+import { duJourAuJour, estUnJourValide, lendemain } from "./jour";
 import { couleurNettoyee } from "./allure-documents";
 import { contraste, detacher, estSombre, type Charte } from "./chartes";
 import { nomDuFerie } from "./jours-feries";
@@ -65,12 +65,6 @@ export function relirePeriodesDEcole(
     } else fondues.push({ ...p });
   }
   return { ok: true, periodes: fondues };
-}
-
-export function lendemain(j: JourIso): JourIso {
-  const d = new Date(`${j}T12:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + 1);
-  return d.toISOString().slice(0, 10);
 }
 
 /** Un jour où l'on travaille : ni samedi, ni dimanche, ni férié. */

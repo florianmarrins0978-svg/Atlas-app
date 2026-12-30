@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import type { Coche } from "../src/lib/zones-deplacement";
 import {
   HEURES_PROPOSEES,
   MINUTES_MAX,
@@ -55,7 +56,7 @@ const SALARIES = [
 const base = {
   jour: JOUR,
   chantier: CHANTIER,
-  coches: [] as { chantierId: string; jour: string | null; demi: string; rang: number }[],
+  coches: [] as Coche[],
   absences: [],
   nombreSalaries: 4,
   salaries: SALARIES,

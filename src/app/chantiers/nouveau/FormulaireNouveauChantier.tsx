@@ -660,8 +660,8 @@ export default function FormulaireNouveauChantier({
 
   /**
    * Ce que la fiche porte, tel que chaque porte l'enregistre : la création, la
-   * reprise du chantier né d'une photo ou d'une note, et « Facturer » sur le
-   * devis qui attend. Trois listes recopiées avaient oublié les numéros sur
+   * reprise du chantier né d'une photo ou d'une note, et « Faire la facture »
+   * sur le devis qui attend. Trois listes recopiées avaient oublié les numéros sur
    * deux d'entre elles (sa remarque du 28 décembre 2026).
    */
   const saisieDeLaFiche = {
@@ -721,7 +721,7 @@ export default function FormulaireNouveauChantier({
    * ENREGISTRE ce qui est saisi, et rend le chantier qui le porte.
    *
    * **Une seule écriture pour les trois sorties** — « Je rédige à la main »,
-   * « Facturer », et la FLÈCHE DE RETOUR depuis le 22 septembre 2026. Sa
+   * « Faire la facture », et la FLÈCHE DE RETOUR depuis le 22 septembre 2026. Sa
    * remarque ce soir-là : *« je crée un devis, je remplis la fiche client, je
    * fais retour, mais elle n'apparaît plus dans mes clients en cours !! »* La
    * flèche jetait ce qu'il venait de taper : elle passe désormais par ici, et

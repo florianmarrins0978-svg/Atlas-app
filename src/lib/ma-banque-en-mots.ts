@@ -1,4 +1,4 @@
-import { anneeSiAutre, heureDite, jourEtMois, jourIso } from "./jour";
+import { anneeSiAutre, heureDite, jourEtMois, jourIso, veille } from "./jour";
 import type { AccordEnMots } from "./accord-bancaire";
 
 /**
@@ -21,12 +21,6 @@ export function quandLaBanqueAEteLue(luLe: Date, maintenant: Date): { jour: stri
   const aujourdHui = jourIso(maintenant);
   const jour = lu === aujourdHui ? "aujourd'hui" : lu === veille(aujourdHui) ? "hier" : `le ${jourEtMois(lu)}`;
   return { jour, heure: heureDite(luLe) };
-}
-
-/** La veille d'un jour « AAAA-MM-JJ », comptée sur le calendrier et non en heures. */
-function veille(iso: string): string {
-  const [a, m, j] = iso.split("-").map(Number);
-  return new Date(Date.UTC(a, m - 1, j - 1)).toISOString().slice(0, 10);
 }
 
 /**

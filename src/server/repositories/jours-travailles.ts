@@ -16,9 +16,10 @@ import type { Ctx } from "./context";
 import { getEntreprise } from "./entreprises";
 import { listerEquipes } from "./equipes";
 import { absencesSurLaFenetre } from "./absences-equipe";
-import { encoreEnCoursDepuis } from "./occupation-chantiers";
+import { creneauxParChantier, encoreEnCoursDepuis } from "./occupation-chantiers";
 import { libelleSalarie, salariesAffiches, MAX_SALARIES } from "@/lib/equipes";
-import { creneauxPoses, type Creneau, type JourIso } from "@/lib/disponibilites";
+import type { Creneau, JourIso } from "@/lib/disponibilites";
+import { creneauxOccupes } from "@/lib/creneaux-chantier";
 import { estEnAlsaceMoselle } from "@/lib/jours-feries";
 import { jourIso } from "@/lib/jour";
 import { avecCivilite } from "@/lib/civilite";
@@ -134,10 +135,7 @@ export async function moisDesSalaries(ctx: Ctx, mois: MoisIso, aujourdHui: JourI
       const ids = poses.map((c) => c.id);
       const [morceaux, coches] = ids.length
         ? await Promise.all([
-            tx
-              .select({ chantierId: creneauxChantier.chantierId, jour: creneauxChantier.jour, demi: creneauxChantier.demi })
-              .from(creneauxChantier)
-              .where(inArray(creneauxChantier.chantierId, ids)),
+            creneauxParChantier(tx, ctx.entrepriseId),
             tx
               .select({
                 chantierId: equipesDuChantier.chantierId,
@@ -149,7 +147,7 @@ export async function moisDesSalaries(ctx: Ctx, mois: MoisIso, aujourdHui: JourI
               .innerJoin(equipes, eq(equipes.id, equipesDuChantier.equipeId))
               .where(inArray(equipesDuChantier.chantierId, ids)),
           ])
-        : [[], []];
+        : [new Map<string, Creneau[]>(), []];
       return { corrections, poses, morceaux, coches };
     }),
   ]);
@@ -167,23 +165,16 @@ export async function moisDesSalaries(ctx: Ctx, mois: MoisIso, aujourdHui: JourI
     au: aujourdHui < fin ? aujourdHui : null,
   };
 
-  const morceauxPar = new Map<string, Creneau[]>();
-  for (const m of lu.morceaux) {
-    if (m.demi !== "matin" && m.demi !== "apres_midi") continue;
-    morceauxPar.set(m.chantierId, [...(morceauxPar.get(m.chantierId) ?? []), { jour: m.jour, moment: m.demi }]);
-  }
   const chantiersPoses: ChantierPose[] = lu.poses.map((c) => ({
     id: c.id,
     // « chez M. Henry » : la liste des jours d'une zone nomme le client.
     nom: c.clientNom ? avecCivilite(c.clientNom, c.clientCivilite) : c.nom,
     adresse: c.adresse,
     position: positionSiSituee(c),
-    creneaux: creneauxPoses({
-      jour: c.datePlanifiee as JourIso,
-      moment: c.creneauDebut === "apres_midi" ? "apres_midi" : c.creneauDebut === "matin" ? "matin" : null,
-      dureeDemiJournees: c.dureeDemiJournees,
-      creneaux: morceauxPar.get(c.id),
-    }),
+    creneaux: creneauxOccupes(
+      { jour: c.datePlanifiee, moment: c.creneauDebut, dureeDemiJournees: c.dureeDemiJournees },
+      lu.morceaux.get(c.id) ?? []
+    ),
   }));
 
   const nombreSalaries = Math.min(MAX_SALARIES, entreprise?.nombreSalaries ?? 0);

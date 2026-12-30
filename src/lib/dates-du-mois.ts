@@ -14,7 +14,7 @@
 
 import { lirePassage } from "./contrats-entretien";
 import { deOuD } from "./accord";
-import { moisDuJour } from "./jour";
+import { lendemain, moisDuJour } from "./jour";
 
 /** Ce que le tiroir sait d'un passage, et rien de plus. */
 export type PassageAuPlanning = {
@@ -67,11 +67,6 @@ export function finDuMois(mois: string): string {
   const [a, m] = [Number(mois.slice(0, 4)), Number(mois.slice(5, 7))];
   const d = new Date(Date.UTC(a, m, 0));
   return d.toISOString().slice(0, 10);
-}
-
-/** Le jour d'après, à midi UTC pour que l'heure d'été ne décale rien. */
-export function lendemain(jour: string): string {
-  return new Date(new Date(`${jour}T12:00:00Z`).getTime() + 86_400_000).toISOString().slice(0, 10);
 }
 
 /**

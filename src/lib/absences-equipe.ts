@@ -1,6 +1,6 @@
 import type { NatureAbsence } from "./nature-absence";
 import { cleCreneau, MOMENTS, type Creneau, type JourIso, type Moment } from "@/lib/disponibilites";
-import { duJourAuJour, estUnJourValide, joursEntre } from "@/lib/jour";
+import { duJourAuJour, estUnJourValide, joursEntre, lendemain, veille } from "@/lib/jour";
 import { enCapitale } from "./capitale";
 
 /**
@@ -83,13 +83,6 @@ function borneFin(a: Pick<AbsenceEquipe, "dernierDemi">): Moment {
 
 /** Deux ans de jours : au-delà, une donnée absurde ferait tourner la boucle. */
 const JOURS_MAX = 750;
-
-/** Le lendemain, en UTC — comme partout où l'application manipule des jours. */
-function lendemain(jour: JourIso): JourIso {
-  const d = new Date(`${jour}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + 1);
-  return d.toISOString().slice(0, 10);
-}
 
 /**
  * Les demi-journées qu'une absence retire.
@@ -212,13 +205,6 @@ export type MomentDuJour = Moment | "journee";
 
 /** Ce que lisent les règles d'un jour : les dates et les bornes, pas l'équipe. */
 type BornesAbsence = Omit<AbsenceEquipe, "equipeId">;
-
-/** La veille, en UTC, comme `lendemain`. */
-function veille(jour: JourIso): JourIso {
-  const d = new Date(`${jour}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() - 1);
-  return d.toISOString().slice(0, 10);
-}
 
 /**
  * Ce qu'une absence prend de CE jour, ou `null` si elle ne le touche pas.

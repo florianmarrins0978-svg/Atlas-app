@@ -34,7 +34,8 @@ import { patronDans } from "./membres-entreprise";
 import { numerosDesIntervenants } from "./services-a-la-personne";
 import { RANG_DE_LA_COCHE } from "./occupation-chantiers";
 import { lireLesCreneaux } from "./creneaux-poses";
-import { creneauxPoses, type Creneau, type JourIso } from "@/lib/disponibilites";
+import type { Creneau, JourIso } from "@/lib/disponibilites";
+import { creneauxOccupes } from "@/lib/creneaux-chantier";
 import { jourIso } from "@/lib/jour";
 import type { Coche } from "@/lib/zones-deplacement";
 import {
@@ -116,17 +117,11 @@ async function situationDuJour(tx: DbOrTx, entrepriseId: string, chantierId: str
   });
   if (!retenue) return null;
 
-  const morceauxLus = await lireLesCreneaux(tx, chantierId);
-  // Ni date ni morceau : le chantier attend dans « Sans date », il n'est posé nulle part.
-  const creneaux =
-    c.datePlanifiee === null && morceauxLus.length === 0
-      ? []
-      : creneauxPoses({
-          jour: c.datePlanifiee ?? morceauxLus[0]!.jour,
-          moment: c.creneauDebut === "apres_midi" ? "apres_midi" : c.creneauDebut === "matin" ? "matin" : null,
-          dureeDemiJournees: c.dureeDemiJournees,
-          creneaux: morceauxLus,
-        });
+  // Ni date ni morceau, le chantier attend dans « Sans date » : la règle rend rien.
+  const creneaux = creneauxOccupes(
+    { jour: c.datePlanifiee, moment: c.creneauDebut, dureeDemiJournees: c.dureeDemiJournees },
+    await lireLesCreneaux(tx, chantierId)
+  );
 
   // Le patron coché « Vous » revient au rang 0 (migration 0216) : il tape alors
   // ses heures avec ses gars (`intervenantsDuJour`).

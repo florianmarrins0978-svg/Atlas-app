@@ -10,7 +10,7 @@ import {
 } from "./disponibilites";
 import { enCapitale } from "./capitale";
 import { estFini, type JalonsDeFin } from "./chantier-etat";
-import { lendemain } from "./dates-du-mois";
+import { lendemain } from "./jour";
 import { lePlusTot } from "./jour";
 
 /**
