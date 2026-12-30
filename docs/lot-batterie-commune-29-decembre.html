@@ -86,13 +86,13 @@
 </tr>
 <tr>
 <td>chaque problème corrigé, puis revérifié</td>
-<td><strong>fait</strong> : 2 rouges des suites, 12 trouvailles de la revue</td>
-<td>« La revue indépendante »</td>
+<td><strong>fait</strong> : 2 rouges des suites, 12 trouvailles de la revue, 1 rouge de la batterie</td>
+<td>« La revue indépendante », « Ce que la batterie a trouvé »</td>
 </tr>
 <tr>
 <td>livré</td>
-<td>SECONDE-BATTERIE</td>
-<td></td>
+<td><strong>sur <code>main</code></strong>, après une batterie dont le seul rouge a été corrigé, puis le rejeu que le dépôt exige dans ce cas : vert au commit <code>dec5f0d4e</code></td>
+<td><code>.atlas-dernier-verdict.json</code> : vert, niveau 3 ; « La mesure »</td>
 </tr>
 </tbody></table></div>
 <h2 id="la-demande">La demande</h2>
@@ -416,9 +416,9 @@
 <td>9 étapes vertes sur 10 ; 821 suites en base sur 822, 290 suites navigateur sur 290 ; son seul rouge, <code>test-boutons-arrondis.ts</code>, corrigé puis vert deux fois seul</td>
 </tr>
 <tr>
-<td>la seconde batterie, sur la correction</td>
-<td><code>npm run verifier:avant-livraison</code></td>
-<td>SECONDE-BATTERIE-MESURE</td>
+<td>la seconde mesure, sur la correction</td>
+<td><code>npx tsx scripts/verifier-ce-qui-a-bouge.ts</code> (une seconde batterie, <code>npm run verifier:avant-livraison</code>, le refuse après un verdict rouge, et l'envoie là)</td>
+<td>verte au commit <code>dec5f0d4e</code> : types, lint, atelier, 822 suites en base sur 822. Les suites navigateur, vertes à la première batterie, ne se rejouent pas : la correction ne touche qu'un contrôle sans écran. Un premier rejeu a été coupé par ma propre limite de temps (25 minutes, code 124), à 735 suites sans rouge, et relancé sans limite</td>
 </tr>
 </tbody></table></div>
 <ul>

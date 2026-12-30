@@ -8,8 +8,8 @@
 | pas de doublon | **un doublon de chaque côté retiré**, et un troisième dans un ticket | ci-dessous, « Les doublons et les rustines » |
 | pas de rustine | **deux retirées** : une absence avalée (un client effacé facturé quand même), une coupe de jour en UTC dans une suite | `test-siret-du-client-db.ts`, `test-jour-du-patron.ts` |
 | des suites en base réelle, plusieurs situations | **501 suites jouées base montée, puis la batterie entière** | « La mesure » |
-| chaque problème corrigé, puis revérifié | **fait** : 2 rouges des suites, 12 trouvailles de la revue | « La revue indépendante » |
-| livré | SECONDE-BATTERIE | |
+| chaque problème corrigé, puis revérifié | **fait** : 2 rouges des suites, 12 trouvailles de la revue, 1 rouge de la batterie | « La revue indépendante », « Ce que la batterie a trouvé » |
+| livré | **sur `main`**, après une batterie dont le seul rouge a été corrigé, puis le rejeu que le dépôt exige dans ce cas : vert au commit `dec5f0d4e` | `.atlas-dernier-verdict.json` : vert, niveau 3 ; « La mesure » |
 
 ## La demande
 
@@ -110,7 +110,7 @@ Faite par le skill `revue-des-oublis`, sur la branche réunie, avant la batterie
 | les « Retour » des pages légales depuis la planche de la porte | `node porte.mjs` | 8 sur 8 ; 8 rouges sans `retour.js` |
 | types, lint | `npx tsc --noEmit`, `npx eslint` | 0 erreur |
 | la première batterie, au commit `d860c9780` | `npm run verifier:avant-livraison` | 9 étapes vertes sur 10 ; 821 suites en base sur 822, 290 suites navigateur sur 290 ; son seul rouge, `test-boutons-arrondis.ts`, corrigé puis vert deux fois seul |
-| la seconde batterie, sur la correction | `npm run verifier:avant-livraison` | SECONDE-BATTERIE-MESURE |
+| la seconde mesure, sur la correction | `npx tsx scripts/verifier-ce-qui-a-bouge.ts` (une seconde batterie, `npm run verifier:avant-livraison`, le refuse après un verdict rouge, et l'envoie là) | verte au commit `dec5f0d4e` : types, lint, atelier, 822 suites en base sur 822. Les suites navigateur, vertes à la première batterie, ne se rejouent pas : la correction ne touche qu'un contrôle sans écran. Un premier rejeu a été coupé par ma propre limite de temps (25 minutes, code 124), à 735 suites sans rouge, et relancé sans limite |
 
 - trouvé par la revue : 12
 - trouvé par la batterie : 1
