@@ -101,7 +101,7 @@
 <ul>
 <li>Dans <code>chemin.mjs</code>, les montants écrits en dur (700, 3 000, 2 300) : ils sont lus sur sa facture au figeage et passent par <code>donnees.json</code>.</li>
 <li>Le « Lundi » écrit en dur dans le premier bandeau, que l'écran contredisait (le règlement y est daté du jour) : le bandeau dit « Ce mercredi », tiré du jour du figeage.</li>
-<li>Le <code>retour</code> fixe de chaque pas : « Retour » suit la pile des pas vus (<code>SCRIPT_RETOUR</code>, <code>chemin.mjs</code>), et ramène de sa facture à la feuille rouverte quand on en vient.</li>
+<li>Le <code>retour</code> fixe de chaque pas : « Retour » suit la pile des pas vus (<code>SCRIPT_RETOUR</code>, passé depuis dans <code>scripts/planche-figee/chemin.mjs</code>), et ramène de sa facture à la feuille rouverte quand on en vient.</li>
 <li>Les douze drapeaux <code>defiler</code> posés pas à pas, dont l'oubli laissait « Lui envoyer par SMS » sous le bas de l'écran : une règle, toute cible hors d'une barre ou d'une feuille fixe s'ouvre au centre.</li>
 <li>Les sélecteurs de l'onglet, de l'interrupteur et des lignes du chantier, écrits dans <code>chemin.mjs</code> et dans <code>aides.mjs</code> : chacun n'est plus écrit qu'une fois, dans <code>aides.mjs</code> (<code>leFini</code>, <code>lignesDe</code>) ou dans le moteur (<code>onglet</code>) ; les quatre <code>'[data-atlas="chantier-fini"]'</code> de <code>composer.mjs</code> passent par <code>leFini</code>.</li>
 <li><code>un</code>, <code>tous</code>, <code>va</code>, <code>dit</code>, <code>onglet</code>, écrits dans <code>aides.mjs</code> : ils vivent dans le moteur des planches (<code>scripts/planche-figee/aides-de-la-page.mjs</code>), que <code>composer</code> passe à toute retouche.</li>
@@ -313,7 +313,7 @@
 <tr>
 <td>les « Retour » de <code>chemin.mjs</code></td>
 <td>10. de sa facture ouverte depuis la feuille rouverte, « Retour » menait à Terminés</td>
-<td><strong>corrigé</strong> : « Retour » suit la pile des pas vus (<code>SCRIPT_RETOUR</code>, <code>appli/scripts/chantier-fini/chemin.mjs</code>) ; joué par <code>gestes-chemin.txt</code> : sa facture, la feuille rouverte, le planning</td>
+<td><strong>corrigé</strong> : « Retour » suit la pile des pas vus (<code>SCRIPT_RETOUR</code>, passé depuis dans <code>scripts/planche-figee/chemin.mjs</code>) ; joué par <code>gestes-chemin.txt</code> : sa facture, la feuille rouverte, le planning</td>
 </tr>
 <tr>
 <td>ce qu'elle n'a pas pu vérifier</td>

@@ -61,7 +61,7 @@ un par ligne : `gestes-chemin.txt`.
   (le règlement y est daté du jour) : le bandeau dit « Ce mercredi », tiré du
   jour du figeage.
 - Le `retour` fixe de chaque pas : « Retour » suit la pile des pas vus
-  (`SCRIPT_RETOUR`, `chemin.mjs`), et ramène de sa facture à la feuille
+  (`SCRIPT_RETOUR`, passé depuis dans `scripts/planche-figee/chemin.mjs`), et ramène de sa facture à la feuille
   rouverte quand on en vient.
 - Les douze drapeaux `defiler` posés pas à pas, dont l'oubli laissait « Lui
   envoyer par SMS » sous le bas de l'écran : une règle, toute cible hors d'une
@@ -181,7 +181,7 @@ avant ce document.
 | les aides mises en commun, cherchées ailleurs par `git grep -l -e 'const un = (' -e 'const va = (' -e 'const dit = (' -e 'const tous = (' -- appli/scripts` | 7. les autres composeurs recopient `un`, `va`, `dit`, `tous` | **corrigé à la racine** : le moteur les passe à toute retouche (`aides-de-la-page.mjs`) ; les 23 copies relevées, avec la raison de les laisser |
 | `chemin.mjs` contre `aides.mjs` | 8. trois sélecteurs écrits dans les deux | **corrigé** : chacun écrit une fois (`onglet`, `leFini`, `lignesDe`), et les quatre de `composer.mjs` aussi |
 | les chiffres de `chemin.mjs` | 9. 700, 3 000, 2 300 en dur | **corrigé** : lus sur sa facture au figeage (`total-ttc-facture`, `net-a-payer`) |
-| les « Retour » de `chemin.mjs` | 10. de sa facture ouverte depuis la feuille rouverte, « Retour » menait à Terminés | **corrigé** : « Retour » suit la pile des pas vus (`SCRIPT_RETOUR`, `appli/scripts/chantier-fini/chemin.mjs`) ; joué par `gestes-chemin.txt` : sa facture, la feuille rouverte, le planning |
+| les « Retour » de `chemin.mjs` | 10. de sa facture ouverte depuis la feuille rouverte, « Retour » menait à Terminés | **corrigé** : « Retour » suit la pile des pas vus (`SCRIPT_RETOUR`, passé depuis dans `scripts/planche-figee/chemin.mjs`) ; joué par `gestes-chemin.txt` : sa facture, la feuille rouverte, le planning |
 | ce qu'elle n'a pas pu vérifier | la recomposition à l'octet ; le parcours ; les feuilles m6, b2 et b-rouverte sous la tête ; `npx tsc --noEmit` ; l'adresse publiée | rejoués : commande 3, identiques ; commande 2, 49 gestes ; les captures regardées, la tête n'est plus voilée (`.planche-tete`, `z-index` au dessus du voile) et le cercle se voit ; `npx tsc --noEmit` : 0 ; l'adresse, après la poussée |
 
 En corrigeant, trouvé de plus : « Lui envoyer par SMS » sous le bas de l'écran,
