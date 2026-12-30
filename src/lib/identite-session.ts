@@ -94,6 +94,29 @@ export function instantDAuthentification(marques: {
   return undefined;
 }
 
+/**
+ * L'instant de la coupure de « me déconnecter partout » : la seconde entière
+ * qui SUIT celle du geste.
+ *
+ * **Une seconde d'avance, et elle est indispensable.** Les jetons portent leur
+ * émission en secondes entières (`iat`, la convention JWT) : un jeton émis à
+ * 12:00:00,900 s'annonce à 12:00:00. Posée à la milliseconde près, la coupure
+ * serait antérieure à sa propre seconde, et le jeton du moment survivrait : le
+ * patron resterait connecté sur l'appareil qui a appuyé, ce que l'écran promet
+ * explicitement d'empêcher.
+ *
+ * **Jusqu'au 30 décembre 2026, elle s'arrondissait au-dessus**
+ * (`Math.ceil(maintenant / 1000)`) : un geste tombé pile sur une seconde ronde,
+ * une fois sur mille, posait la coupure SUR la seconde en cours, et le jeton du
+ * moment passait (`sessionCoupee` compare strictement). La batterie l'a attrapé
+ * par `test-compte-db.ts`. Le mot de passe oublié, lui, coupe à la seconde
+ * entière inférieure, exprès : la session qu'il ouvre juste après doit survivre
+ * (`mot-de-passe-oublie.ts`).
+ */
+export function coupureDeToutesLesSessions(maintenant: Date): Date {
+  return new Date((Math.floor(maintenant.getTime() / 1000) + 1) * 1000);
+}
+
 /** La session est-elle antérieure à la coupure posée par le patron ? */
 export function sessionCoupee(
   instantAuthentification: number | undefined,

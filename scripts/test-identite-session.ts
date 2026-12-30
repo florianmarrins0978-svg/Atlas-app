@@ -18,6 +18,7 @@ import type { MarquesSession } from "../src/lib/identite-session";
 import {
   marquerSession,
   instantDAuthentification,
+  coupureDeToutesLesSessions,
   sessionCoupee,
   sessionTropAncienne,
   DUREE_MAXIMALE_SESSION_JOURS,
@@ -127,6 +128,21 @@ function main() {
 
   essai("sans coupure, rien n'est refusé", () => {
     assert.equal(sessionCoupee(1000, null), false);
+  });
+
+  essai("« ME DÉCONNECTER PARTOUT » COUPE LA SECONDE EN COURS, même pile sur une seconde ronde", () => {
+    // Le jeton de l'appareil qui appuie a été émis dans la même seconde : il
+    // s'annonce à 12:00:00. Le geste tombe à 12:00:00,000 (une fois sur mille),
+    // puis à 12:00:00,900.
+    for (const ms of [0, 1, 900, 999]) {
+      const geste = new Date(Date.UTC(2026, 11, 30, 12, 0, 0, ms));
+      const coupure = coupureDeToutesLesSessions(geste);
+      const jetonDuMoment = Math.floor(geste.getTime() / 1000);
+      assert.equal(sessionCoupee(jetonDuMoment, coupure), true, `le jeton du moment survit à un geste à ${ms} ms`);
+      assert.equal(coupure.getTime() % 1000, 0, "la coupure n'est pas posée sur une seconde entière");
+      // Et la session ouverte juste après (le patron se reconnecte) est valable.
+      assert.equal(sessionCoupee(jetonDuMoment + 1, coupure), false, `la reconnexion qui suit est refusée (${ms} ms)`);
+    }
   });
 
   essai("LE CONTOURNEMENT NE MARCHE PLUS — même après dix réémissions", () => {

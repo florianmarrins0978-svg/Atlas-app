@@ -3,6 +3,7 @@ import { hash } from "bcryptjs";
 import { db } from "../db/client";
 import { sessionsFermees, users } from "../db/schema";
 import { verifierNouveauMotDePasse, type RefusMotDePasse } from "../../lib/mot-de-passe";
+import { coupureDeToutesLesSessions } from "../../lib/identite-session";
 import { oublierAppareils } from "./double-verification";
 import type { Ctx } from "./context";
 import { motDePasseEstCeluiDe, poserNouveauCondensat } from "../secret-authentification";
@@ -165,12 +166,8 @@ export async function changerMotDePasse(
  *
  * Rend l'instant posé, pour que l'appelant sache ce qu'il vient d'invalider.
  *
- * **UNE SECONDE D'AVANCE, ET ELLE EST INDISPENSABLE.** Les jetons portent leur
- * émission en SECONDES entières (`iat`, la convention JWT) : un jeton émis à
- * 12:00:00,900 s'annonce à 12:00:00. Posée à la milliseconde près, la coupure
- * serait donc antérieure à sa propre seconde, et le jeton du moment
- * survivrait — le patron appuierait sur « me déconnecter partout » en restant
- * connecté sur l'appareil qui a appuyé, ce que l'écran promet explicitement.
+ * La coupure devance la seconde en cours : `coupureDeToutesLesSessions`
+ * (`src/lib/identite-session.ts`) dit pourquoi.
  *
  * **ET LES CLÉS FACE ID TOMBENT AUSSI — corrigé le 7 septembre 2026.** C'était
  * le seul défaut de sécurité connu et non réparé du produit : les jetons
@@ -179,7 +176,7 @@ export async function changerMotDePasse(
  * efface plutôt que de dater, sont dans `repositories/cles-appareil.ts`.
  */
 export async function deconnecterPartout(ctx: Ctx): Promise<Date> {
-  const coupure = new Date(Math.ceil(Date.now() / 1000) * 1000);
+  const coupure = coupureDeToutesLesSessions(new Date());
   await fermerToutesLesSessions(ctx.utilisateurId, coupure);
   return coupure;
 }
