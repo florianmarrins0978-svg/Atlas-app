@@ -101,7 +101,7 @@
 <li><strong>Rouverte après le geste, sa feuille dirait « Créer la facture » alors que la facture est ouverte.</strong> La feuille ne connaît que la facture envoyée (<code>c.factureEnvoyeeAt</code>, <code>src/lib/portes-du-planning.ts:69</code>) ; une facture en brouillon y reçoit le libellé d'une facture à faire (<code>:83</code>). La planche montre « La facture », posé à la main. Le même mot attend déjà, sans le bouton, un chantier passé dont la facture a été ouverte plus tôt (ta 2).</li>
 <li><strong>« Retirer », au planning, ne convient pas</strong> : il retire le chantier de tous ses jours (<code>deplanifierChantierAction</code>, <code>src/app/planning/PlanningClient.tsx:1459</code>), qui revient dans « Sans date ». Aucun geste d'aujourd'hui ne rend seulement jeudi.</li>
 <li><strong>Le retour d'intervention du salarié ne termine pas un chantier</strong> : <code>git grep -n "termineAt" -- src/server/repositories/retours-intervention.ts</code> ne rend rien ; seule la facture écrit la fin (<code>git grep -n "direLeChantierFini(" -- src</code>, 3 appels, tous dans <code>factures.ts</code>).</li>
-<li><strong>Terminés vide, enfin regardé, et faux sur <code>main</code>.</strong> Le document du lot de la facture d'acompte le disait « pas regardé ». La planche, figée sur sa branche, montre « Vos chantiers apparaîtront ici une fois leur dernier jour passé. » ; <code>main</code> dit encore « une fois leur date d'intervention passée » (<code>src/app/termines/ListeTermines.tsx:335</code>). La fusion commune du 29 décembre a pris la branche avant sa dernière revue, et cette correction, avec d'autres, n'a pas suivi (<code>git merge-base --is-ancestor 7abdbb3f2 origin/main</code> : faux). Elles se reportent dans un lot à part (<code>TODO.md</code>).</li>
+<li><strong>Terminés vide, enfin regardé, et faux sur <code>main</code>.</strong> Le document du lot de la facture d'acompte le disait « pas regardé ». La planche, figée sur sa branche, montre « Vos chantiers apparaîtront ici une fois leur dernier jour passé. » ; <code>main</code> dit encore « une fois leur date d'intervention passée » (<code>src/app/termines/ListeTermines.tsx:335</code>). La fusion commune du 29 décembre a pris la branche avant sa dernière revue, et cette correction, avec d'autres, n'a pas suivi (<code>git merge-base --is-ancestor 7abdbb3f2 origin/main</code> : faux). La session 11, qui a fait la fusion, les reporte (<code>TODO.md</code>).</li>
 </ul>
 <h2 id="ce-que-la-revue-a-fait-corriger-hors-de-la-planche">Ce que la revue a fait corriger hors de la planche</h2>
 <ul>
@@ -286,7 +286,7 @@
 <h2 id="les-chiffres">Les chiffres</h2>
 <ul>
 <li><code>npm run niveau</code> : niveau 2, <code>npm run verifier:avant-fusion</code>.</li>
-<li><code>npm run verifier:avant-fusion</code>, sur l'arbre final : CHIFFRES_AVANT_FUSION.</li>
+<li><code>npm run verifier:avant-fusion</code>, sur l'arbre final : 822 suites sur 822, « Niveau 2 au vert », sur l'arbre refusionné avec <code>main</code> <code>7006f2a88</code>.</li>
 <li>Une première mesure, pendant que j'écrivais encore, est sans valeur (« des fichiers ont été écrits PENDANT la mesure ») : sa seule suite rouge, <code>test-places-du-papier-db.ts</code>, tombait sur <code>prouverIdentite</code> appelant une <code>poserLeMotDePasse</code> pas encore écrite ; rejouée seule ensuite : 0 échec.</li>
 <li><code>npx tsc --noEmit</code> : 0 erreur.</li>
 </ul>
@@ -377,8 +377,8 @@
 <td>une session (<code>TODO.md</code>)</td>
 </tr>
 <tr>
-<td>Les corrections de la dernière revue de la facture d'acompte, perdues à la fusion commune : les reporter, dans un lot à part</td>
-<td>la session ; ton go pour <code>main</code></td>
+<td>Les corrections de la dernière revue de la facture d'acompte, perdues à la fusion commune : les reporter sur <code>main</code></td>
+<td>la session 11, qui l'a pris (son message du 30 décembre)</td>
 </tr>
 </tbody></table></div>
 <h2 id="la-mesure">La mesure</h2>

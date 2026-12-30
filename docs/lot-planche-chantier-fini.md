@@ -90,7 +90,7 @@ jeudi), puis `composer.mjs` ; ses gestes, un par ligne : `gestes.txt`.
   (`src/app/termines/ListeTermines.tsx:335`). La fusion commune du 29 décembre
   a pris la branche avant sa dernière revue, et cette correction, avec
   d'autres, n'a pas suivi (`git merge-base --is-ancestor 7abdbb3f2 origin/main`
-  : faux). Elles se reportent dans un lot à part (`TODO.md`).
+  : faux). La session 11, qui a fait la fusion, les reporte (`TODO.md`).
 
 ## Ce que la revue a fait corriger hors de la planche
 
@@ -220,7 +220,7 @@ git grep -n "estAuCalendrier(" -- src | grep -v "export function"
 ## Les chiffres
 
 - `npm run niveau` : niveau 2, `npm run verifier:avant-fusion`.
-- `npm run verifier:avant-fusion`, sur l'arbre final : CHIFFRES_AVANT_FUSION.
+- `npm run verifier:avant-fusion`, sur l'arbre final : 822 suites sur 822, « Niveau 2 au vert », sur l'arbre refusionné avec `main` `7006f2a88`.
 - Une première mesure, pendant que j'écrivais encore, est sans valeur
   (« des fichiers ont été écrits PENDANT la mesure ») : sa seule suite rouge,
   `test-places-du-papier-db.ts`, tombait sur `prouverIdentite` appelant une
@@ -257,7 +257,7 @@ contrôle des conditions placé où il ne pouvait pas échouer ; la règle de
 | A, B, les deux, ou rien | toi |
 | Son code, une fois choisi, dans un lot parti de `main` : la règle de « réalisé » reprise, les demi-journées d'après la fin ni peintes ni comptées, la durée lue jusqu'à la fin, le geste qui se défait, « La facture » sur la feuille quand elle est ouverte | la session, sur ton choix |
 | Les 217 entrées « Rien n'est codé » de l'index à relire | une session (`TODO.md`) |
-| Les corrections de la dernière revue de la facture d'acompte, perdues à la fusion commune : les reporter, dans un lot à part | la session ; ton go pour `main` |
+| Les corrections de la dernière revue de la facture d'acompte, perdues à la fusion commune : les reporter sur `main` | la session 11, qui l'a pris (son message du 30 décembre) |
 
 ## La mesure
 
