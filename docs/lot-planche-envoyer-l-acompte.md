@@ -152,7 +152,7 @@ node scripts/planche-figee/parcourir.mjs "$PWD/appli/soignee/envoyer-la-facture-
 - Les 12 contrôles du dépôt ci dessus : 12 verts.
 - Le parcours de la planche neuve : 58 gestes sur 58 ; celui du chemin
   complet : 50 sur 50.
-- `npm run verifier:avant-fusion` : rempli après la mesure.
+- `npm run verifier:avant-fusion`, sur le commit du lot, `main` `823795212` sous lui : 823 suites sur 823, « Niveau 2 au vert ».
 
 ## La revue indépendante
 
