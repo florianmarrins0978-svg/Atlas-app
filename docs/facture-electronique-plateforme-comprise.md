@@ -224,9 +224,30 @@ doctrine du BOFiP : le site des impôts était en maintenance le 26 décembre).
 
 ## Ce qui reste à toi, dans l'ordre
 
-1. **Écrire à Super PDP**, contact@superpdp.tech, le message ci-dessous.
-2. **Écrire à Iopole**, contact@iopole.com, pour un devis de secours.
-3. Avec l'accès d'essai de Super PDP, me dire « go ».
+*Mis à jour le 2 janvier 2027, sur sa photo : le compte d'essai est créé,
+bac à sable allumé, avec Burger Queen et Tricatel ; il est sur « Nouvelle
+application ».*
+
+1. ~~**Écrire à Super PDP**~~ : réponse reçue le 26 novembre (`TODO.md`,
+   entrée Super PDP).
+2. ~~**Créer le compte d'essai**~~ : fait (pas à pas, point 3).
+3. ~~**Les deux applications**~~ : faites le 2 janvier 2027, vues sur sa
+   photo de la page Applications (Burger Queen et Tricatel, « Bac à sable »).
+   Pour mémoire (pas à pas, point 4), une pour Burger Queen, une
+   pour Tricatel. Leur formulaire : Entreprise, la fictive ; URLs de
+   redirection, vide pour l'instant (l'adresse de retour de Cause n'existe
+   qu'avec le bouton) ; format de conversion AFNOR, vide ; type
+   d'application, **confidentielle** (le secret reste sur le serveur de
+   Cause, RFC 6749). Le `client_id` et le `client_secret` se montrent une
+   seule fois : les ranger, jamais dans la conversation.
+4. **Écrire à Iopole**, contact@iopole.com, pour un devis de secours.
+5. Me dire « go » : planche de la liaison par bouton, puis le lot (niveau 3).
+   Les identifiants se posent par la fiche sécurisée de l'environnement, au
+   début du lot.
+
+Sa réception reste chez Pennylane : ni sa vraie entreprise ni « recevoir
+mes factures » sur Super PDP, la portabilité l'y déplacerait (tableau
+« Revérifié le 26 décembre 2026 »).
 
 ### Le message pour Super PDP
 
