@@ -31,7 +31,7 @@ Scanne une étiquette : la case est vide, avec « € HT » dedans. Sous les pas
 - **Une colonne pour le TTC.** À 10 %, un TTC sur onze n'a aucun hors taxes au centime qui le redonne : 10,50 € TTC donne 9,55 € HT, qui redonne 10,51 €. Le TTC que tu as touché est donc gardé à côté du hors taxes (`prix_ttc`), et ce que tu paies se lit dessus. Écarté : passer le hors taxes à quatre décimales (toutes ses lectures, le catalogue, les PDF) ou accepter un centime d'écart sur le prix que tu as sous les yeux.
 - **Pas encore de garde dans la base.** La revue a montré qu'une contrainte de cohérence, posée avec la colonne, aurait refusé au code d'aujourd'hui (celui d'un retour arrière) de changer seulement la TVA d'un prix gardé TTC. C'est une contraction : elle vient dans une migration à part, plus tard (`TODO.md`). D'ici là, le code tient la cohérence, et la suite base la relit sur tout ce qu'elle écrit.
 - **« € HT » seulement dans la case de l'étiquette.** La feuille d'une ligne dit déjà « Son prix hors taxes, par pièce » au-dessus de sa case : y remettre « HT » répéterait.
-- **Ta phrase « mais faut aussi que la case le dise »** : la planche A montrait déjà « € HT » dans la case. Le code fait exactement ça. Si tu voulais plus (« hors taxes » en toutes lettres, plus gros), dis-le : c'est ton choix d'apparence.
+- **Ta phrase « mais faut aussi que la case le dise »** : la planche A montrait déjà « € HT » dans la case. Le code fait exactement ça. Ta réponse du 2 janvier 2027 : *« Ht suffit »*.
 
 ## La TVA d'un ticket, au centime exact (ta réponse : « Faut faire ce qu'il y a de mieux »)
 
@@ -80,7 +80,7 @@ Le mieux, et ce qui est fait : la règle de la caisse qui imprime le ticket, la 
 | `node scripts/verifier-memoire.mjs` | le document du lot manquait | Écrit (celui-ci) ; `node scripts/verifier-memoire.mjs` : « Mémoire du dépôt cohérente » |
 | `git show 399b0f9d0:src/server/repositories/fournisseurs-partenaires.ts` (le code d'un retour arrière) | la contrainte de 0281 aurait refusé son « TVA seule » sur un prix gardé TTC : une contraction sans plancher | Corrigé : 0281 ne fait qu'ajouter la colonne. `npx tsx scripts/test-migration-0281-base-habitee.ts` prouve que le code d'avant y tourne encore, et rougit si l'on remet la contrainte. La contrainte et son plancher vont dans `TODO.md` |
 | `git grep -n -E 'totalTtc / \(1 \+ tauxPourCent / 100\)' -- src` | `factureRepasExigee` et `tvaDepuisTtc` refont le hors taxes en flottant | `factureRepasExigee` passe par `htAuTaux` : 0 verdict différent sur 2 400 000 tickets. `tvaDepuisTtc` d'abord écarté, puis corrigé sur ta réponse (« Faut faire ce qu'il y a de mieux », plus bas) |
-| `sed -n 1938,1943p appli/soignee/prix-de-l-etiquette.html` | la planche A montrait déjà « € HT » : sa phrase « mais faut aussi » peut vouloir plus | À toi : c'est une question d'apparence. Le code peint la même chose que la planche (`FournisseursPartenaires.tsx:1831`, `signe="€ HT"`) ; la question est posée ici et dans la réponse |
+| `sed -n 1938,1943p appli/soignee/prix-de-l-etiquette.html` | la planche A montrait déjà « € HT » : sa phrase « mais faut aussi » peut vouloir plus | Tranché par toi le 2 janvier 2027 (*« Ht suffit »*) : rien à changer, le code peint la même chose que la planche (`FournisseursPartenaires.tsx:1831`, `signe="€ HT"`) |
 | `grep -n "nouveau: .*{ ttc" scripts/test-gestes-des-prix-db.ts` | aucune suite pour le prix touché chez un nouveau fournisseur depuis la liste | Ajouté : 32,64 € HT, 35,90 € TTC chez « Jardins du Talus », et le refus sans TVA ne crée aucune société ; `npx tsx scripts/test-gestes-des-prix-db.ts` : 51 réussis |
 | `ARCHITECTURE.md` §792, la liste des écrivains | sans sa commande ; `ajouterPrixAction` et la remise en place de `retirerDevisRecu` oubliés | Les deux relus (`actions.ts:212` : un hors taxes tapé, sans TTC ; `fournisseurs-partenaires.ts:237` : la ligne entière revient, TTC compris). La liste et sa commande sont dans « Les inventaires » |
 | ce qu'elle n'a pas pu vérifier | rien de joué (lecture seule) ; l'arrondi de Postgres confronté seulement sur 35,90 € et 10,50 € | La session l'a joué : la relecture en base de chaque prix gardé TTC que la suite écrit (`round()` de Postgres contre `htAuTaux`). Elle rougit sur un écrivain dégradé (arrondi vers le bas : 6 échecs) |
@@ -94,14 +94,14 @@ Le mieux, et ce qui est fait : la règle de la caisse qui imprime le ticket, la 
 - `npx tsx scripts/eprouver-etiquette-importee.mts` : 45 vérifications, deux passes vertes. Un rouge de cette épreuve (la ligne lue avant le rafraîchissement de l'écran, préexistant à ce lot) est corrigé : elle relit l'écran jusqu'à ce qu'il réponde, comme elle relit la base.
 - `npm run test:e2e -- --seulement "<les 12 suites>"` : 12 sur 12 ; après les corrections de la revue, `test-gestes-des-prix-e2e`, `test-fournisseurs-devis-e2e` et `test-tva-non-recuperable-e2e` rejouées : 3 sur 3.
 - Gardes : `test-pas-de-pansement`, `test-pas-de-doublon`, `test-pas-de-code-mort`, `test-chartes-lisibles`, `test-couches`, `test-aucune-fleche`, `test-aucun-tiret`, `test-todo-sans-titre-menteur`, `test-chiffre-dans-la-case`, `test-nom-cause`, `test-toujours-un-retour`, `test-une-seule-recherche`, `garde-doublons` : vertes.
-- Pas joué : la batterie (`npm run verifier:avant-livraison`), qui attend ton « oui ».
+- La batterie : jouée en commun avec les lots 9 et 11 sur ton « oui » donné à la session 11 (`git show -s 7006f2a88` : « La batterie commune des lots 9, 10 et 11 : sa mesure finale, verte ») ; son seul rouge chez ce lot, « Prendre ce prix » sans exception dans `scripts/test-boutons-arrondis.ts`, y est corrigé. Le lot est sur `main` depuis ce commit.
 
 ## Ce qui reste ouvert, et qui le tranche
 
 | Point | Qui |
 |---|---|
-| Le « oui » pour la batterie, puis `main` | toi |
-| « € HT » dans la case te suffit-il, ou veux-tu plus visible ? | toi |
+| ~~Le « oui » pour la batterie, puis `main`~~ : fait, `7006f2a88` | toi |
+| ~~« € HT » dans la case te suffit-il ?~~ : oui, le 2 janvier 2027 (*« Ht suffit »*) | toi |
 | La contrainte en base, une fois ce lot servi chez toi (le second temps, avec son plancher) | une session (`TODO.md`) |
 | Ce que le vrai modèle lit comme prix public sur une vraie étiquette | toi, sur ton téléphone après le déploiement |
 

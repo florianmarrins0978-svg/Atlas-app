@@ -112,7 +112,7 @@
 <li><strong>Une colonne pour le TTC.</strong> À 10 %, un TTC sur onze n'a aucun hors taxes au centime qui le redonne : 10,50 € TTC donne 9,55 € HT, qui redonne 10,51 €. Le TTC que tu as touché est donc gardé à côté du hors taxes (<code>prix_ttc</code>), et ce que tu paies se lit dessus. Écarté : passer le hors taxes à quatre décimales (toutes ses lectures, le catalogue, les PDF) ou accepter un centime d'écart sur le prix que tu as sous les yeux.</li>
 <li><strong>Pas encore de garde dans la base.</strong> La revue a montré qu'une contrainte de cohérence, posée avec la colonne, aurait refusé au code d'aujourd'hui (celui d'un retour arrière) de changer seulement la TVA d'un prix gardé TTC. C'est une contraction : elle vient dans une migration à part, plus tard (<code>TODO.md</code>). D'ici là, le code tient la cohérence, et la suite base la relit sur tout ce qu'elle écrit.</li>
 <li><strong>« € HT » seulement dans la case de l'étiquette.</strong> La feuille d'une ligne dit déjà « Son prix hors taxes, par pièce » au-dessus de sa case : y remettre « HT » répéterait.</li>
-<li><strong>Ta phrase « mais faut aussi que la case le dise »</strong> : la planche A montrait déjà « € HT » dans la case. Le code fait exactement ça. Si tu voulais plus (« hors taxes » en toutes lettres, plus gros), dis-le : c'est ton choix d'apparence.</li>
+<li><strong>Ta phrase « mais faut aussi que la case le dise »</strong> : la planche A montrait déjà « € HT » dans la case. Le code fait exactement ça. Ta réponse du 2 janvier 2027 : <em>« Ht suffit »</em>.</li>
 </ul>
 <h2 id="la-tva-dun-ticket-au-centime-exact-ta-réponse---faut-faire-ce-quil-y-a-de-mieux-">La TVA d'un ticket, au centime exact (ta réponse : « Faut faire ce qu'il y a de mieux »)</h2>
 <p>Quand un ticket ne montre que son total et son taux, Cause calcule la TVA. Ce calcul se faisait en nombres « à virgule flottante », qui ne savent pas écrire exactement 0,15 ou 0,025. Résultat : une TVA qui tombait pile sur un demi centime s'arrondissait tantôt vers le haut, tantôt vers le bas. À 20 %, 0,09 € donnait bien 0,02 € de TVA, mais 0,15 € donnait 0,02 € au lieu de 0,03 €. Mesuré : 42 357 totaux sur 400 000 (de 0,01 à 4 000 €) perdaient un centime à 20 % ; aucun à 2,1, 5,5, 8,5, 10 et 13 %.</p>
@@ -249,7 +249,7 @@
 <tr>
 <td><code>sed -n 1938,1943p appli/soignee/prix-de-l-etiquette.html</code></td>
 <td>la planche A montrait déjà « € HT » : sa phrase « mais faut aussi » peut vouloir plus</td>
-<td>À toi : c'est une question d'apparence. Le code peint la même chose que la planche (<code>FournisseursPartenaires.tsx:1831</code>, <code>signe="€ HT"</code>) ; la question est posée ici et dans la réponse</td>
+<td>Tranché par toi le 2 janvier 2027 (<em>« Ht suffit »</em>) : rien à changer, le code peint la même chose que la planche (<code>FournisseursPartenaires.tsx:1831</code>, <code>signe="€ HT"</code>)</td>
 </tr>
 <tr>
 <td><code>grep -n "nouveau: .*{ ttc" scripts/test-gestes-des-prix-db.ts</code></td>
@@ -276,7 +276,7 @@
 <li><code>npx tsx scripts/eprouver-etiquette-importee.mts</code> : 45 vérifications, deux passes vertes. Un rouge de cette épreuve (la ligne lue avant le rafraîchissement de l'écran, préexistant à ce lot) est corrigé : elle relit l'écran jusqu'à ce qu'il réponde, comme elle relit la base.</li>
 <li><code>npm run test:e2e -- --seulement "&lt;les 12 suites&gt;"</code> : 12 sur 12 ; après les corrections de la revue, <code>test-gestes-des-prix-e2e</code>, <code>test-fournisseurs-devis-e2e</code> et <code>test-tva-non-recuperable-e2e</code> rejouées : 3 sur 3.</li>
 <li>Gardes : <code>test-pas-de-pansement</code>, <code>test-pas-de-doublon</code>, <code>test-pas-de-code-mort</code>, <code>test-chartes-lisibles</code>, <code>test-couches</code>, <code>test-aucune-fleche</code>, <code>test-aucun-tiret</code>, <code>test-todo-sans-titre-menteur</code>, <code>test-chiffre-dans-la-case</code>, <code>test-nom-cause</code>, <code>test-toujours-un-retour</code>, <code>test-une-seule-recherche</code>, <code>garde-doublons</code> : vertes.</li>
-<li>Pas joué : la batterie (<code>npm run verifier:avant-livraison</code>), qui attend ton « oui ».</li>
+<li>La batterie : jouée en commun avec les lots 9 et 11 sur ton « oui » donné à la session 11 (<code>git show -s 7006f2a88</code> : « La batterie commune des lots 9, 10 et 11 : sa mesure finale, verte ») ; son seul rouge chez ce lot, « Prendre ce prix » sans exception dans <code>scripts/test-boutons-arrondis.ts</code>, y est corrigé. Le lot est sur <code>main</code> depuis ce commit.</li>
 </ul>
 <h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>
 <div class="tablewrap"><table><thead><tr>
@@ -284,11 +284,11 @@
 <th>Qui</th>
 </tr></thead><tbody>
 <tr>
-<td>Le « oui » pour la batterie, puis <code>main</code></td>
+<td>~~Le « oui » pour la batterie, puis <code>main</code>~~ : fait, <code>7006f2a88</code></td>
 <td>toi</td>
 </tr>
 <tr>
-<td>« € HT » dans la case te suffit-il, ou veux-tu plus visible ?</td>
+<td>~~« € HT » dans la case te suffit-il ?~~ : oui, le 2 janvier 2027 (<em>« Ht suffit »</em>)</td>
 <td>toi</td>
 </tr>
 <tr>
