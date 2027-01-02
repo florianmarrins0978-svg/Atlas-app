@@ -43,6 +43,7 @@ Sous le SIRET d'un client, une carte montrait la fiche du registre et attendait 
 - Des chiffres sans commande dans les commentaires (« 742 fiches relevées », « trois sur six », « deux sur trois ») : remplacés par ceux que donnent les commandes des inventaires.
 - La fiche qui attendait VIES (`Promise.all` avec `tvaConfirmee`), la coupure de VIES à quatre secondes, et dans ce lot même l'attente d'une seconde entre deux demandes (un `setTimeout` que rien ne justifiait).
 - Le remplacement du nom et de l'adresse tapés, que la première version du lot faisait encore.
+- La copie de « a, b et c » que la phrase de la ligne verte portait depuis l'ancienne carte (`phraseDeLaReprise` sur `main`) : elle prend `enListe` (`src/lib/en-liste.ts`), trouvée le 2 janvier 2027 en recherchant le calcul de chaque fonction du lot, sur sa question « Pas de doublon ? ».
 
 ## Ce qui a été fait autrement, et pourquoi
 
@@ -67,6 +68,8 @@ Sous le SIRET d'un client, une carte montrait la fiche du registre et attendait 
 | fichiers du lot | `git diff --name-only $(git merge-base origin/main HEAD) HEAD \| wc -l`, après la fusion de `origin/main` | 37 |
 | écrans atteints | `npm run niveau` (ligne « Écrans atteints ») | 90 |
 | les écrans qui lisent le registre sous un SIRET | `git grep -n 'useFicheDuRegistre<\|useFicheDuRegistre(\|useFicheDuClient(' -- src \| grep -v 'export function'` | 4 (Réglages, `useFicheDuClient`, la fiche de création, « Ses coordonnées ») |
+| les copies de « a, b et c » écrites en ligne | `git grep -n 'slice(0, -1).join(", ")' -- src \| grep -v en-liste.ts` | 11, aucune dans les fichiers du lot (celle de `reprise-du-registre.ts` retirée le 2 janvier 2027) ; les autres sont la dette inventoriée dans `docs/doublons-et-rustines.md` |
+| les fonctions que le lot exporte, chacune cherchée par son nom et par son calcul | `git diff $(git merge-base origin/main HEAD) HEAD -- src \| grep -E '^\+export'` | 21 ; aucun nom en double (`git grep -nE "export (async )?(function\|const\|type) <nom>\b" -- src` : 1 chacun) ; un calcul en double, la liste ci-dessus |
 | ceux qui remplissent le vide d'une fiche | `git grep -n 'champsARemplir(' -- src \| grep -v 'export function'` | 3 (la reconnaissance, la dictée, le SIRET) |
 | les copies de « un téléphone, donc SMS » | `git grep -n '? "sms" :' 4b554e08a -- src`, puis sans `4b554e08a` | 4 sur `main`, 0 après |
 | les règles qui devinent le canal des coordonnées | `git grep -nE 'canalPourJoindre\(\|canalDevine\(' -- src \| grep -v 'export function'` | 2 fonctions dans `message-client.ts`, `canalDevine` appelle `canalPourJoindre` ; 6 écrans lisent la première, 3 la seconde |
@@ -153,6 +156,8 @@ En jouant Réglages, la session a trouvé de plus « FRNaN » (corrigé à la ra
 | un doublon : `FormulaireNouveauChantier.tsx`, lignes 375 à 395 et 580 à 590, lues | 13. deux retours sur la fiche de création : `posesParAtlas` (« Ce n'est pas lui ») et le remplissage (« Annuler »), recollés par `marquesOteesParLeSiret` | écarté : deux sources, deux retours qui ne font pas la même chose (le premier vide ce que la reconnaissance a posé, le second rend ce qui était là avant le SIRET) ; les fondre réécrirait la reconnaissance, hors du lot ; la colle tient en trois lignes de `FormulaireNouveauChantier.tsx`, et un cas de `scripts/test-registre-sous-le-siret-e2e.ts` la tient |
 | ce qu'elle n'a pas pu vérifier | le code service par l'annuaire de Chorus Pro ; la case du n° TVA coupée à 390 px sur `main` ; si les gardes attrapent le doublon 1 ; les pièces « FRNaN » chez lui ; la migration et sa suite ; la fusion | le code service et la case à 390 px restent dans `TODO.md` ; les gardes n'ont pas attrapé le doublon 1 (`test-pas-de-doublon.ts` vert avant la correction : les deux fonctions n'avaient ni le même nom ni la même forme) ; les pièces chez lui restent à compter ; la migration et sa suite sont jouées (0282 appliquée, 5 cas verts, rouge sans le contexte par entreprise) ; la fusion est faite et rejouée |
 
+**Le 2 janvier 2027**, sur sa question (« Pas de doublon de rustine ? »), la session a repassé chaque ligne de code que le lot ajoute sous `src/` : les `??`, les `catch`, et le calcul de chacune des 21 fonctions exportées. Une copie trouvée et retirée (« a, b et c », ci-dessus) ; les deux `catch` sont des pannes de réseau ou une forme illisible, journalisées (`src/server/annuaire-administration.ts:45`, `src/lib/annuaire-administration.ts:43`) ; le `?? ""` de l'adresse ne peut pas jouer (`src/lib/reprise-du-registre.ts:103`) ; seul reste le `?? "email"` des écrans, qui existait sur `main` (trouvaille 11 ci-dessus).
+
 Pas de troisième revue : `CLAUDE.md` en demande une par lot, et celle-ci a été traitée trouvaille par trouvaille ; ses corrections sont tenues par des suites vues rouges sur leur mutant.
 
 ## Les tests
@@ -165,7 +170,8 @@ Pas de troisième revue : `CLAUDE.md` en demande une par lot, et celle-ci a ét�
 | `scripts/test-migration-0282-base-habitee.ts` | 5 cas, 0 échec |
 | les suites pures touchées (canal, téléphone, documents en règle, Urssaf, création de compte, registre) | 0 échec |
 | les suites en base | 0 rouge |
-| 17 suites navigateur des écrans touchés, sur l'état fusionné | 17 sur 17 |
+| 17 suites navigateur des écrans touchés, sur l'état fusionné | 17 sur 17, rejouées le 2 janvier 2027 après la seconde fusion de `origin/main` |
+| les situations contre les vrais services (registre, annuaire, VIES), le 2 janvier 2027 | la création : une mairie (téléphone, e-mail, adresse, Public, puis « Annuler » qui rend tout), une entreprise (nom et adresse en 1,5 s, n° TVA à 6,1 s) ; « Ses coordonnées » : la mairie, puis « Annuler » ; Réglages : SIRET A, écran rechargé, SIRET B, son n° TVA ; la facture et la fiche d'un passage : E-mail pour un fixe et un e-mail |
 | les gardes du dépôt (code mort, doublons, couches, pansements, chartes, nom Cause, flèches, retour, recherche, chiffres, confidentialité, pages légales, TODO) et les deux crochets | verts |
 
 Vus rouges avant d'être verts (chaque mutation remise ensuite) : un autre SIRET sans défaire le premier ; les mêmes chiffres redemandés ; la marque non rendue par « Annuler » ; la garde d'une réponse tardive ; la fiche sans sa suite redemandée ; les deux gardes d'un n° TVA tardif ; le délai de VIES recommencé à chaque demande ; deux demandes au lieu de quatre ; le canal d'un fixe ; la clé sur un SIREN espacé ; la migration sans le contexte par entreprise ; `canalDevine` sans sa garde (deux échecs) ; `numeroTvaConfirme` sans le registre ; `numeroTvaAReecrire` qui récrit aussi une faute de frappe ; et, à l'écran, l'ancienne règle de Réglages (le n° du premier SIREN resté).
@@ -176,7 +182,7 @@ Niveau 3 (`npm run niveau` : « une migration : son impact vit dans les données
 
 ## La mesure
 
-- trouvé par la revue : 26 (deux revues de 13 : à la première, 12 corrigées et 1 écartée ; à la seconde, 11 corrigées et 2 écartées)
+- trouvé par la revue : 26 (deux revues de 13 : à la première, 12 corrigées et 1 écartée ; à la seconde, 11 corrigées et 2 écartées) ; et 1 par la session le 2 janvier 2027, sur sa question (la copie de « a, b et c »)
 - trouvé par le patron après livraison : 0
 
 ## Ce qui reste ouvert

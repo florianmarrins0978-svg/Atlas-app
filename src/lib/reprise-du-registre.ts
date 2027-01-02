@@ -1,4 +1,5 @@
 import { champsARemplir } from "./coordonnees-dictees";
+import { enListe } from "./en-liste";
 import { espacerNumero } from "./numero-telephone";
 import { memeAdresse } from "./suggestions-adresse";
 import { casesDuClient, type CiviliteClient } from "./civilite";
@@ -217,6 +218,5 @@ export function phraseDuRemplissage(remplissage: Remplissage, civilite: Civilite
   ].filter((m): m is string => Boolean(m));
   const public_ = remplissage.civilite?.mis === "public" && civilite === "public" ? "Client public." : "";
   if (pris.length === 0) return public_;
-  const liste = pris.length === 1 ? pris[0] : `${pris.slice(0, -1).join(", ")} et ${pris[pris.length - 1]}`;
-  return [`Repris du SIRET : ${liste}.`, public_].filter(Boolean).join(" ");
+  return [`Repris du SIRET : ${enListe(pris)}.`, public_].filter(Boolean).join(" ");
 }

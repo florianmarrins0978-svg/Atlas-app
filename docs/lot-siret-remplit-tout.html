@@ -144,6 +144,7 @@
 <li>Des chiffres sans commande dans les commentaires (« 742 fiches relevées », « trois sur six », « deux sur trois ») : remplacés par ceux que donnent les commandes des inventaires.</li>
 <li>La fiche qui attendait VIES (<code>Promise.all</code> avec <code>tvaConfirmee</code>), la coupure de VIES à quatre secondes, et dans ce lot même l'attente d'une seconde entre deux demandes (un <code>setTimeout</code> que rien ne justifiait).</li>
 <li>Le remplacement du nom et de l'adresse tapés, que la première version du lot faisait encore.</li>
+<li>La copie de « a, b et c » que la phrase de la ligne verte portait depuis l'ancienne carte (<code>phraseDeLaReprise</code> sur <code>main</code>) : elle prend <code>enListe</code> (<code>src/lib/en-liste.ts</code>), trouvée le 2 janvier 2027 en recherchant le calcul de chaque fonction du lot, sur sa question « Pas de doublon ? ».</li>
 </ul>
 <h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
 <ul>
@@ -177,6 +178,16 @@
 <td>les écrans qui lisent le registre sous un SIRET</td>
 <td><code>git grep -n 'useFicheDuRegistre&lt;|useFicheDuRegistre(|useFicheDuClient(' -- src | grep -v 'export function'</code></td>
 <td>4 (Réglages, <code>useFicheDuClient</code>, la fiche de création, « Ses coordonnées »)</td>
+</tr>
+<tr>
+<td>les copies de « a, b et c » écrites en ligne</td>
+<td><code>git grep -n 'slice(0, -1).join(", ")' -- src | grep -v en-liste.ts</code></td>
+<td>11, aucune dans les fichiers du lot (celle de <code>reprise-du-registre.ts</code> retirée le 2 janvier 2027) ; les autres sont la dette inventoriée dans <code>docs/doublons-et-rustines.md</code></td>
+</tr>
+<tr>
+<td>les fonctions que le lot exporte, chacune cherchée par son nom et par son calcul</td>
+<td><code>git diff $(git merge-base origin/main HEAD) HEAD -- src | grep -E '^\+export'</code></td>
+<td>21 ; aucun nom en double (<code>git grep -nE "export (async )?(function|const|type) &lt;nom&gt;\b" -- src</code> : 1 chacun) ; un calcul en double, la liste ci-dessus</td>
 </tr>
 <tr>
 <td>ceux qui remplissent le vide d'une fiche</td>
@@ -473,6 +484,7 @@
 <td>le code service et la case à 390 px restent dans <code>TODO.md</code> ; les gardes n'ont pas attrapé le doublon 1 (<code>test-pas-de-doublon.ts</code> vert avant la correction : les deux fonctions n'avaient ni le même nom ni la même forme) ; les pièces chez lui restent à compter ; la migration et sa suite sont jouées (0282 appliquée, 5 cas verts, rouge sans le contexte par entreprise) ; la fusion est faite et rejouée</td>
 </tr>
 </tbody></table></div>
+<p><strong>Le 2 janvier 2027</strong>, sur sa question (« Pas de doublon de rustine ? »), la session a repassé chaque ligne de code que le lot ajoute sous <code>src/</code> : les <code>??</code>, les <code>catch</code>, et le calcul de chacune des 21 fonctions exportées. Une copie trouvée et retirée (« a, b et c », ci-dessus) ; les deux <code>catch</code> sont des pannes de réseau ou une forme illisible, journalisées (<code>src/server/annuaire-administration.ts:45</code>, <code>src/lib/annuaire-administration.ts:43</code>) ; le <code>?? ""</code> de l'adresse ne peut pas jouer (<code>src/lib/reprise-du-registre.ts:103</code>) ; seul reste le <code>?? "email"</code> des écrans, qui existait sur <code>main</code> (trouvaille 11 ci-dessus).</p>
 <p>Pas de troisième revue : <code>CLAUDE.md</code> en demande une par lot, et celle-ci a été traitée trouvaille par trouvaille ; ses corrections sont tenues par des suites vues rouges sur leur mutant.</p>
 <h2 id="les-tests">Les tests</h2>
 <div class="tablewrap"><table><thead><tr>
@@ -505,7 +517,11 @@
 </tr>
 <tr>
 <td>17 suites navigateur des écrans touchés, sur l'état fusionné</td>
-<td>17 sur 17</td>
+<td>17 sur 17, rejouées le 2 janvier 2027 après la seconde fusion de <code>origin/main</code></td>
+</tr>
+<tr>
+<td>les situations contre les vrais services (registre, annuaire, VIES), le 2 janvier 2027</td>
+<td>la création : une mairie (téléphone, e-mail, adresse, Public, puis « Annuler » qui rend tout), une entreprise (nom et adresse en 1,5 s, n° TVA à 6,1 s) ; « Ses coordonnées » : la mairie, puis « Annuler » ; Réglages : SIRET A, écran rechargé, SIRET B, son n° TVA ; la facture et la fiche d'un passage : E-mail pour un fixe et un e-mail</td>
 </tr>
 <tr>
 <td>les gardes du dépôt (code mort, doublons, couches, pansements, chartes, nom Cause, flèches, retour, recherche, chiffres, confidentialité, pages légales, TODO) et les deux crochets</td>
@@ -517,7 +533,7 @@
 <p>Niveau 3 (<code>npm run niveau</code> : « une migration : son impact vit dans les données » ; 90 écrans atteints) : <code>npm run verifier:avant-livraison</code>, sur son « oui ». Pas jouée.</p>
 <h2 id="la-mesure">La mesure</h2>
 <ul>
-<li>trouvé par la revue : 26 (deux revues de 13 : à la première, 12 corrigées et 1 écartée ; à la seconde, 11 corrigées et 2 écartées)</li>
+<li>trouvé par la revue : 26 (deux revues de 13 : à la première, 12 corrigées et 1 écartée ; à la seconde, 11 corrigées et 2 écartées) ; et 1 par la session le 2 janvier 2027, sur sa question (la copie de « a, b et c »)</li>
 <li>trouvé par le patron après livraison : 0</li>
 </ul>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
