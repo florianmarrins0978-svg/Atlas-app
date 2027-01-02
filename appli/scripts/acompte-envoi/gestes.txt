@@ -1,0 +1,58 @@
+.chemin-retour=>j1
+[data-atlas="faire-une-facture-d-acompte"]=>j2
+[aria-label="Refermer"]=>j1
+[data-atlas="faire-une-facture-d-acompte"]=>j2
+input[aria-label="Montant reçu"]=>j3
+[data-atlas="tuile-moyen"][data-moyen="cheque"]=>j3
+[data-atlas="tuile-moyen"][data-moyen="virement"]=>j4
+[data-atlas="envoyer-la-facture"]=>j4
+[data-atlas="telecharger-facture"]=>j4
+[data-atlas="facture-d-acompte-du-reglement"]=>j5
+[aria-label="Retour"]=>j4
+[data-atlas="facture-d-acompte-du-reglement"]=>j5
+.chemin-cible=>j6
+.chemin-retour=>j5
+.chemin-cible=>j6
+[data-atlas^="transmission-"]=>j-fin
+.chemin-choix button[data-va="a1"]=>a1
+.chemin-retour=>j-fin
+.chemin-choix button[data-va="b1"]=>b1
+.chemin-retour=>j-fin
+.chemin-choix button[data-va="j1"]=>j1
+.chemin-retour=>j-fin
+.planche-etapes button[data-va="a1"]=>a1
+[data-atlas="faire-une-facture-d-acompte"]=>a2
+input[aria-label="Montant reçu"]=>a3
+[data-atlas="tuile-moyen"][data-moyen="virement"]=>a4
+[data-bascule-canal="email"]=>a4
+.chemin-retour=>a3
+[data-atlas="tuile-moyen"][data-moyen="virement"]=>a4
+[aria-label="Retour"]=>a-facture
+[data-atlas="telecharger-facture"]=>a-facture
+[data-atlas="facture-d-acompte-du-reglement"]=>a4
+[data-chemin="envoyer-l-acompte"]=>a-fin
+[aria-label="Retour"]=>a-facture
+.chemin-retour=>a-fin
+.chemin-choix button[data-va="b1"]=>b1
+.chemin-retour=>a-fin
+.chemin-choix button[data-va="j1"]=>j1
+.chemin-retour=>a-fin
+.chemin-choix button[data-va="a1"]=>a1
+.planche-etapes button[data-va="b1"]=>b1
+[data-atlas="faire-une-facture-d-acompte"]=>b2
+input[aria-label="Montant reçu"]=>b3
+[data-atlas="tuile-moyen"][data-moyen="virement"]=>b4
+[data-atlas="envoyer-la-facture"]=>b4
+[data-atlas="telecharger-facture"]=>b4
+[data-atlas="canal-email"]=>b4
+[data-atlas="facture-d-acompte-du-reglement"]=>b4
+[data-chemin="envoyer-l-acompte"]=>b-fin
+.chemin-retour=>b4
+[data-chemin="envoyer-l-acompte"]=>b-fin
+[data-atlas="envoyer-la-facture"]=>b-fin
+.chemin-choix button[data-va="a1"]=>a1
+.chemin-retour=>b-fin
+.chemin-choix button[data-va="j1"]=>j1
+.chemin-retour=>b-fin
+.chemin-choix button[data-va="b1"]=>b1
+.planche-etapes button[data-va="j1"]=>j1

@@ -1,3 +1,4 @@
+.chemin-retour=>m1
 nav[aria-label="Navigation principale"] a[href="/planning"]=>m1
 nav[aria-label="Navigation principale"] a[href="/termines"]=>m2
 [data-atlas="creer-une-facture"]=>m3

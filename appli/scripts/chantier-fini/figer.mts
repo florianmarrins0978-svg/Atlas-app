@@ -1,7 +1,11 @@
 // Fige les VRAIS écrans de `appli/soignee/chantier-fini.html` (composée par
-// `composer.mjs`) et de `appli/soignee/chantier-fini-chemin.html` (composée par
-// `chemin.mjs`) : un seul figeage pour les deux, qui en prennent chacune les
-// écrans dont elles ont besoin.
+// `composer.mjs`), de `appli/soignee/chantier-fini-chemin.html` (composée par
+// `chemin.mjs`) et de `appli/soignee/envoyer-la-facture-d-acompte.html`
+// (composée par `../acompte-envoi/chemin.mjs`, sur `facture-brouillon`,
+// `acompte-ouvert`, `acompte-montant`, `acompte-faite`, `piece-acompte` et
+// `piece-acompte-prete`) : un seul figeage pour les trois, qui en prennent
+// chacune les écrans dont elles ont besoin. Un écran renommé ici se renomme
+// dans chacune ; leurs gestes communs vivent dans `gestes-de-l-acompte.mjs`.
 //
 // Ses demandes du 30 décembre 2026 : *« Fait moi une planche avec le bouton
 // chantier fini »*, puis *« fais-moi le chemin complet, le vrai chemin complet

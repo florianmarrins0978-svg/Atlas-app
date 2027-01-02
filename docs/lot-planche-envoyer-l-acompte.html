@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Envoyer la facture d’acompte : Aujourd’hui, A ou B (30 décembre 2026)</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="envoyer-la-facture-dacompte--aujourdhui-a-ou-b-30-décembre-2026">Envoyer la facture d’acompte : Aujourd’hui, A ou B (30 décembre 2026)</h1>
+<h2 id="la-demande">La demande</h2>
+<p>Son constat, en jouant « Chantier fini, le chemin complet », capture de sa facture à l’appui :</p>
+<blockquote>Là, si je clique sur envoyer la facture, ça envoie pas la facture d'acompte. Il faut absolument que je clique sur ce que tu m'as encadré.</blockquote>
+<p>Ma proposition : A, dès « Virement », sa facture d’acompte s’ouvre toute seule, avec un seul bouton « Envoyer la facture d’acompte » ; B, il reste sur la facture des travaux, et un bouton « Envoyer la facture d’acompte » apparaît sous la ligne de l’acompte ; avec A ou B, l’envoi en un appui au lieu de deux. Sa réponse, mot pour mot :</p>
+<blockquote>Oui, fais-moi la planche A et B avec les vrais écrans.</blockquote>
+<h2 id="ce-qui-est-livré">Ce qui est livré</h2>
+<p><code>appli/soignee/envoyer-la-facture-d-acompte.html</code>, une planche qui se joue, en 18 pas, sur les vrais écrans figés par <code>appli/scripts/chantier-fini/figer.mts</code> (le code de <code>src/</code> n’a pas bougé depuis ce figeage : <code>git diff --stat 4b554e08a origin/main -- src drizzle</code> ne rend rien). Les trois chemins partent de sa facture ouverte, en brouillon : « Facture d’acompte », 700, Virement.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Chemin</th>
+<th>Ce qu’il montre</th>
+</tr></thead><tbody>
+<tr>
+<td>Aujourd’hui</td>
+<td>Sa facture d’acompte ne s’ouvre que par son numéro, sous « Acompte » ; puis « Envoyer la facture d’acompte au client », qui ne fait que préparer le message, puis « Lui envoyer par SMS ». Sur sa facture, « Envoyer en PDF » et le bouton vert disent ce qu’ils feraient : arrêter la facture des travaux, 2 300 € à payer, et dire le chantier fini</td>
+</tr>
+<tr>
+<td>A : elle s’ouvre</td>
+<td>Dès Virement, sa pièce s’ouvre ; « Envoyer la facture d’acompte » part d’un appui. « Par e-mail » et « Par WhatsApp » changent le bouton, comme aujourd’hui. La flèche de sa pièce ramène à sa facture des travaux, où le numéro la rouvre</td>
+</tr>
+<tr>
+<td>B : sous l’acompte</td>
+<td>Il reste sur sa facture ; sous la ligne de l’acompte, « Envoyer la facture d’acompte », un appui, par le canal choisi en bas de sa facture. « Envoyer en PDF » et le bouton vert restent ceux de la facture des travaux</td>
+</tr>
+</tbody></table></div>
+<p>Le bandeau du haut nomme le bouton à toucher, cerclé ; tout autre bouton redit lequel ; « Retour » est sur chaque pas, le premier compris. Seuls les deux boutons proposés sont posés à la main ; les montants sont lus sur sa facture au figeage. Rien de l’appli n’est codé.</p>
+<p>Le reste du lot :</p>
+<ul>
+<li><code>scripts/planche-figee/chemin.mjs</code> (neuf) : la mécanique d’une planche qui se joue (bandeau, cercle, rappel, « Retour » par la pile des pas vus, la vérif que chaque <code>data-va</code> nomme un pas), sortie de <code>appli/scripts/chantier-fini/chemin.mjs</code>, où elle était écrite pour une seule planche ; avec <code>avec</code>, <code>pour</code>, <code>FIN</code> et <code>figeLu</code>.</li>
+<li><code>appli/scripts/chantier-fini/gestes-de-l-acompte.mjs</code> (neuf) : les gestes de la facture d’acompte, communs aux deux planches de ce figeage.</li>
+<li><code>appli/soignee/chantier-fini-chemin.html</code>, recomposée sur le moteur : identique, sauf « Retour » au premier pas (trouvaille 7) et le script de la pile qui le fait parler.</li>
+<li><code>appli/scripts/chantier-fini/figer.mts</code> : son en-tête nomme la troisième planche et les six écrans qu’elle prend.</li>
+<li><code>appli/essais.html</code>, <code>CHANGELOG.md</code>, <code>TODO.md</code> ; deux renvois de <code>docs/lot-planche-chantier-fini-chemin.md</code> vers le moteur, et sa page.</li>
+</ul>
+<h2 id="ce-que-la-planche-a-trouvé">Ce que la planche a trouvé</h2>
+<ol>
+<li><strong>Deux boutons, pas un, arrêtent la facture des travaux en plein chantier.</strong> « Envoyer en PDF » (<code>FactureClient.tsx:1318-1320</code>, <code>avant={enPdf ? () =&gt; arreterAvantLePdf("pdf") …}</code>) appelle <code>emettreFactureAction(…, geste === "pdf")</code> (<code>FactureClient.tsx:593</code>), qui passe <code>enPdf</code> à <code>emettreFacture</code> (<code>src/app/chantiers/[id]/facture/actions.ts:164</code>), qui dit le chantier fini (<code>src/server/repositories/factures.ts:2995</code>). Il est plus haut que le vert, plus près de la ligne de l’acompte. <code>enPdf</code> vaut vrai pour toute facture non partie d’un client qui n’est ni public ni à l’Urssaf (<code>FactureClient.tsx:806</code>).</li>
+<li><strong>L’appui unique existe déjà</strong>, pour l’exemplaire acquitté : « L'exemplaire acquitté part dans le même appui » (<code>TransmettreLaFacture.tsx:244-252</code>, <code>if (pret &amp;&amp; acquittee &amp;&amp; destinataire)</code>). A et B l’étendent ; ils n’ont pas à écrire un second chemin d’envoi.</li>
+<li><strong>Une seconde porte, au planning, pour un client professionnel ou public</strong> : <code>ouvrir-la-facture-d-acompte</code> (<code>src/app/planning/AcomptesDuChantier.tsx:183-190</code>), montrée si <code>veutSaFactureDAcompte(client)</code> (<code>src/server/repositories/paiements-facture.ts:1534</code>, <code>src/lib/facture-d-acompte.ts:29</code>), donc pas pour Mme Garnier, particulière. Le choix de A ou B devra valoir là aussi.</li>
+</ol>
+<h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
+<ul>
+<li>Dans <code>appli/scripts/chantier-fini/chemin.mjs</code> : son <code>STYLE</code>, son <code>SCRIPT_RETOUR</code>, sa boucle de retouche et ses aides <code>avec</code>, <code>pour</code>, <code>FIN</code>, <code>lire</code>, qui vivent désormais dans le moteur ; ses six sélecteurs de l’acompte et sa phrase de messagerie, désormais dans <code>gestes-de-l-acompte.mjs</code>.</li>
+<li>Dans le moteur, la règle « le premier pas n’a pas de Retour » (<code>if (i &gt; 0)</code>, deux fois), qui laissait sans retour un pas où l’on revient par « Recommencer ».</li>
+<li>Dans la nouvelle planche, la phrase « Sa facture d’acompte est faite, et s’ouvre aussitôt » sur Virement, qui cachait le bouton à toucher de A ; et le renvoi de sa flèche à la feuille encore ouverte.</li>
+</ul>
+<h2 id="fait-autrement-ou-écarté">Fait autrement, ou écarté</h2>
+<ul>
+<li><strong>Pas de nouveau figeage</strong> : les six écrans dont elle a besoin sont ceux de <code>figer.mts</code>, figés sur <code>4b554e08a</code>, et <code>src/</code> est le même sur <code>823795212</code>.</li>
+<li><strong>B prend le bouton de l’appli</strong> (« Facture d’acompte », <code>PastilleAjout</code>) cloné, à l’encre plutôt qu’à l’or, pour ne pas le confondre avec lui ; aucune couleur neuve.</li>
+<li><strong>« Retour » du bandeau remonte d’un pas de la planche</strong> ; la flèche de l’écran fait ce que fait l’appli. Dans A, l’un ramène à Virement, l’autre à sa facture des travaux.</li>
+<li><strong>Les pièges ne parlent que sur la facture où l’acompte est fait</strong> (j4, a-facture, b4, b-fin) : avant, sur les écrans qui mènent à Virement, ces deux boutons redisent le bouton à toucher.</li>
+<li><strong>Écarté : changer le bouton vert ou « Envoyer en PDF »</strong>. Envoyer la facture termine le chantier par sa 2 du 28 décembre ; la demande porte sur l’envoi de la facture d’acompte.</li>
+</ul>
+<h2 id="les-inventaires">Les inventaires</h2>
+<p>Chaque commande rejouée dans le dossier du lot, parti de <code>origin/main</code> <code>823795212</code>.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>fichiers du lot</td>
+<td><code>git diff --cached --name-only origin/main</code></td>
+<td>16 : la planche neuve et ses deux scripts (<code>acompte-envoi/chemin.mjs</code>, <code>gestes.txt</code>), le moteur (<code>scripts/planche-figee/chemin.mjs</code>), les gestes communs (<code>gestes-de-l-acompte.mjs</code>), <code>chantier-fini/chemin.mjs</code>, <code>figer.mts</code>, <code>gestes-chemin.txt</code>, <code>chantier-fini-chemin.html</code> recomposée, <code>appli/essais.html</code>, <code>TODO.md</code>, <code>CHANGELOG.md</code>, le document du lot précédent et sa page, ce document et sa page</td>
+</tr>
+<tr>
+<td>pas de la planche</td>
+<td><code>grep -o 'data-planche="[a-z0-9-]*"' appli/soignee/envoyer-la-facture-d-acompte.html</code></td>
+<td>18, tous distincts</td>
+</tr>
+<tr>
+<td>boutons à toucher, cerclés</td>
+<td><code>grep -o chemin-cible appli/soignee/envoyer-la-facture-d-acompte.html</code></td>
+<td>17 : 15 pas qui ont une cible (tous sauf les trois fins) et deux règles de la feuille de style</td>
+</tr>
+<tr>
+<td>« Retour »</td>
+<td><code>grep -o 'data-retour=""' appli/soignee/envoyer-la-facture-d-acompte.html</code></td>
+<td>40 : 18 dans le bandeau (<code>grep -o 'class="chemin-retour" data-retour=""'</code>), 22 retours de l’écran</td>
+</tr>
+<tr>
+<td>boutons posés à la main</td>
+<td><code>grep -o 'data-chemin="envoyer-l-acompte"' appli/soignee/envoyer-la-facture-d-acompte.html</code></td>
+<td>4 : a4, a-fin, b4, b-fin</td>
+</tr>
+<tr>
+<td>boutons qui arrêtent la facture des travaux, et qui le disent</td>
+<td><code>grep -oE 'data-atlas="(envoyer-la-facture|telecharger-facture)"' appli/soignee/envoyer-la-facture-d-acompte.html</code></td>
+<td>26, dont 8 le disent (<code>data-dit="Ce bouton</code>) : les deux, sur les quatre pas où l’acompte est fait</td>
+</tr>
+<tr>
+<td>gestes joués</td>
+<td><code>wc -l appli/scripts/acompte-envoi/gestes.txt</code></td>
+<td>58 : chacun sur le pas attendu ; 16 « Retour » (12 du bandeau, dont celui du premier pas, 3 flèches, 1 « Refermer ») ; les 9 choix et les 3 boutons du haut ; 10 touchers hors cible, qui disent le piège ou redisent le bouton</td>
+</tr>
+<tr>
+<td>planches sur le moteur du chemin</td>
+<td><code>git grep -l "planche-figee/chemin.mjs" -- appli/scripts</code></td>
+<td>2 : les deux de ce figeage</td>
+</tr>
+<tr>
+<td>copies de la mécanique hors du moteur</td>
+<td><code>git grep -l -e "chemin-barre" -e "SCRIPT_RETOUR" -- appli/scripts scripts</code></td>
+<td>1 : le moteur lui même</td>
+</tr>
+<tr>
+<td>copies de <code>avec</code>, <code>pour</code>, <code>FIN</code> du chemin</td>
+<td><code>git grep -n -e 'const pour = ' -e 'const FIN = ' -e 'const avec = ' -- appli/scripts</code></td>
+<td>0 du chemin : les 4 <code>const avec</code> trouvés sont d’autres calculs (<code>exemple.ts:125</code>, <code>facture-acompte-a-cocher/composer.mjs:196</code>, <code>logo-a-sa-place/composer.mjs:120</code> et <code>:789</code>)</td>
+</tr>
+<tr>
+<td>repères de l’acompte écrits hors de <code>gestes-de-l-acompte.mjs</code></td>
+<td><code>git grep -n -e 'faire-une-facture-d-acompte"' -e 'Montant reçu"' -e 'data-moyen="virement"' -e 'facture-d-acompte-du-reglement"' -- appli/scripts/chantier-fini/chemin.mjs appli/scripts/acompte-envoi/chemin.mjs</code></td>
+<td>0 (2 avant, dans la pose de B)</td>
+</tr>
+<tr>
+<td>qui lit <code>gestes-de-l-acompte.mjs</code></td>
+<td><code>git grep -l "gestes-de-l-acompte.mjs" -- appli/scripts</code></td>
+<td>3 : les deux planches et l’en-tête de <code>figer.mts</code></td>
+</tr>
+<tr>
+<td>composeurs sur <code>composer.mjs</code>, que le moteur appelle</td>
+<td><code>git grep -l "planche-figee/composer.mjs" -- appli/scripts</code></td>
+<td>88, inchangés : <code>composer.mjs</code> n’est pas touché</td>
+</tr>
+</tbody></table></div>
+<p>Le parcours, tel quel :</p>
+<p>``<code>bash mapfile -t G &lt; appli/scripts/acompte-envoi/gestes.txt node scripts/planche-figee/parcourir.mjs "$PWD/appli/soignee/envoyer-la-facture-d-acompte.html" /tmp/parcours "${G[@]}" </code>``</p>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué</th>
+</tr></thead><tbody>
+<tr>
+<td>la planche neuve, <code>acompte-envoi/chemin.mjs</code>, <code>gestes.txt</code></td>
+<td><code>git grep -n "envoyer-la-facture\"|telecharger-facture\"" -- appli/scripts/acompte-envoi</code> : les deux pièges nommés</td>
+<td><code>grep -c "soignee/envoyer-la-facture-d-acompte.html" appli/essais.html</code> : 1 lien</td>
+<td><code>node scripts/planche-figee/parcourir.mjs</code> sur <code>gestes.txt</code> : 58 gestes sur le pas attendu, « gestes sans mot ni réponse : 0 », « erreurs : aucune » ; les captures regardées (le piège du PDF, A et sa flèche, B et son canal, les fins)</td>
+</tr>
+<tr>
+<td>le moteur <code>scripts/planche-figee/chemin.mjs</code>, « Retour » au premier pas compris</td>
+<td><code>git grep -l -e "chemin-barre" -e "SCRIPT_RETOUR" -- appli/scripts scripts</code> : le moteur seul</td>
+<td><code>git grep -l "planche-figee/chemin.mjs" -- appli/scripts</code> : les deux planches</td>
+<td><code>node appli/scripts/chantier-fini/chemin.mjs</code> : ne change que « Retour » au premier pas et le script de la pile (diff relu) ; <code>node scripts/planche-figee/parcourir.mjs</code> sur <code>gestes-chemin.txt</code>, 50 gestes, le premier « Retour » compris : 0 muet, 0 erreur</td>
+</tr>
+<tr>
+<td><code>chantier-fini/chemin.mjs</code> sur le moteur et sur <code>gestes-de-l-acompte.mjs</code></td>
+<td><code>git grep -n -e 'const pour = ' -e 'const FIN = ' -e 'const avec = ' -- appli/scripts</code> : aucune copie du chemin</td>
+<td><code>git grep -l "chantier-fini/chemin.mjs"</code> : lui même et le document de son lot</td>
+<td>sa recomposition, juste avant le « Retour » du premier pas : <code>cmp</code> identique à la planche publiée ; puis le parcours ci dessus</td>
+</tr>
+<tr>
+<td><code>gestes-de-l-acompte.mjs</code></td>
+<td><code>git grep -n -e 'faire-une-facture-d-acompte"' -e 'Montant reçu"' -e 'data-moyen="virement"' -e 'facture-d-acompte-du-reglement"' -- appli/scripts/chantier-fini/chemin.mjs appli/scripts/acompte-envoi/chemin.mjs</code> : 0</td>
+<td><code>git grep -l "gestes-de-l-acompte.mjs" -- appli/scripts</code> : 3</td>
+<td>les deux parcours ci dessus ; la nouvelle planche, repères passés par les données, <code>cmp</code> identique à sa composition d’avant</td>
+</tr>
+<tr>
+<td>l’en-tête de <code>figer.mts</code></td>
+<td><code>npx tsc --noEmit</code> (<code>**/*.mts</code>)</td>
+<td><code>git grep -l "figer.mts" -- appli/scripts/chantier-fini appli/scripts/acompte-envoi</code> : 5 : les composeurs des trois planches (<code>composer.mjs</code>, les deux <code>chemin.mjs</code>), qui lisent son dossier, les gestes communs, qui le nomment, et lui même</td>
+<td><code>npx tsc --noEmit</code> : 0 erreur</td>
+</tr>
+<tr>
+<td><code>appli/essais.html</code>, <code>TODO.md</code>, <code>CHANGELOG.md</code>, les deux renvois du document précédent</td>
+<td><code>git grep -n "SCRIPT_RETOUR" -- docs</code> : les deux, réécrits</td>
+<td><code>node scripts/verifier-memoire.mjs</code> lit les renvois ; <code>pages.yml</code> publie <code>appli/</code></td>
+<td><code>npx tsx scripts/test-aucun-tiret.ts</code>, <code>test-aucune-fleche.ts</code>, <code>test-toujours-un-retour.ts</code>, <code>test-nom-cause.ts</code>, <code>test-une-seule-recherche.ts</code>, <code>test-assembler-site.ts</code>, <code>test-pages-servies-reprise.ts</code>, <code>test-todo-sans-titre-menteur.ts</code>, <code>test-pas-de-doublon.ts</code>, <code>test-pas-de-code-mort.ts</code>, <code>test-pas-de-pansement.ts</code>, <code>test-chartes-lisibles.ts</code> : 12 verts</td>
+</tr>
+</tbody></table></div>
+<h2 id="les-chiffres">Les chiffres</h2>
+<ul>
+<li><code>npm run niveau</code> : niveau 2 (l’outillage), <code>npm run verifier:avant-fusion</code> exigé.</li>
+<li><code>npx tsc --noEmit</code> : 0 erreur.</li>
+<li>Les 12 contrôles du dépôt ci dessus : 12 verts.</li>
+<li>Le parcours de la planche neuve : 58 gestes sur 58 ; celui du chemin complet : 50 sur 50.</li>
+<li><code>npm run verifier:avant-fusion</code>, sur le commit du lot, <code>main</code> <code>823795212</code> sous lui : 823 suites sur 823, « Niveau 2 au vert ».</li>
+</ul>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<p>Le skill <code>revue-des-oublis</code>, sur le diff indexé, avant ce document : 11 trouvailles, chacune relue dans le code.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu’elle a cherché</th>
+<th>Ce qu’elle a trouvé</th>
+<th>Décision</th>
+</tr></thead><tbody>
+<tr>
+<td>les boutons de sa facture qui l’arrêtent, par <code>sed -n 585,595p "src/app/chantiers/[id]/facture/FactureClient.tsx"</code></td>
+<td>1. « Envoyer en PDF » arrête aussi la facture des travaux, et la planche n’en disait rien</td>
+<td><strong>corrigé</strong> : relu à <code>FactureClient.tsx:593</code>, <code>actions.ts:164</code>, <code>factures.ts:2995</code> ; dit sur j4, a-facture, b4 et b-fin (<code>PIEGES</code>, <code>appli/scripts/acompte-envoi/chemin.mjs</code>) ; joué par <code>gestes.txt</code></td>
+</tr>
+<tr>
+<td>la flèche de sa pièce, par <code>grep -o '&lt;a [^&gt;]*aria-label="Retour"[^&gt;]*' appli/soignee/envoyer-la-facture-d-acompte.html</code></td>
+<td>2. dans A, elle menait à la feuille encore ouverte, un état qui n’existe plus</td>
+<td><strong>corrigé</strong> : elle mène au pas <code>a-facture</code> (<code>acompte-faite</code>), comme l’appli ; joué : <code>[aria-label="Retour"]=&gt;a-facture</code>, deux fois</td>
+</tr>
+<tr>
+<td>les autres canaux, par <code>grep</code> de <code>data-bascule-canal</code> et <code>envoi-canal</code> dans la planche</td>
+<td>3. l’appui unique n’était montré que pour le SMS</td>
+<td><strong>corrigé</strong> : relu à <code>TransmettreLaFacture.tsx:440-447</code> (<code>basculer</code>) ; dans A, « Par e-mail » et « Par WhatsApp » disent qu’ils changent le bouton ; dans B, les canaux de sa facture disent qu’ils valent pour le bouton sous l’acompte ; joués</td>
+</tr>
+<tr>
+<td>les copies entre les deux composeurs, par <code>git grep -n "const pour = |const FIN = |const avec = " -- appli/scripts</code></td>
+<td>4. <code>avec</code>, <code>pour</code>, <code>FIN</code>, <code>lire</code> et les gestes de l’acompte recopiés</td>
+<td><strong>corrigé</strong> : les aides dans le moteur, les gestes dans <code>gestes-de-l-acompte.mjs</code> ; <code>git grep</code> rend 0 copie du chemin et 0 repère de l’acompte hors du module</td>
+</tr>
+<tr>
+<td>la règle d’un appui, par <code>sed -n 239,260p "src/app/chantiers/[id]/facture/TransmettreLaFacture.tsx"</code></td>
+<td>5. l’appui unique existe pour l’acquittée, ni le TODO ni le script ne le nommaient</td>
+<td><strong>corrigé</strong> : relu à <code>TransmettreLaFacture.tsx:244-252</code> ; nommé dans <code>TODO.md</code> (à étendre) et dans l’en-tête de <code>acompte-envoi/chemin.mjs</code></td>
+</tr>
+<tr>
+<td>les portes de sa pièce, par <code>git grep -n "facture/acompte/" -- src</code></td>
+<td>6. une seconde porte au planning ; « ne s’ouvre que par son numéro » était trop large</td>
+<td><strong>corrigé</strong> : relu à <code>AcomptesDuChantier.tsx:183-190</code> et <code>paiements-facture.ts:1534</code> (pour un client professionnel ou public seulement) ; « sur sa facture » dans les quatre textes ; la porte nommée dans <code>TODO.md</code></td>
+</tr>
+<tr>
+<td>le premier pas, par <code>grep -o '&lt;a [^&gt;]*aria-label="Retour"[^&gt;]*' appli/soignee/envoyer-la-facture-d-acompte.html</code></td>
+<td>7. pas de « Retour » au premier pas, où l’on revient par « Recommencer » ; même défaut dans le chemin complet</td>
+<td><strong>corrigé à la racine</strong> : le moteur (<code>scripts/planche-figee/chemin.mjs</code>) le pose sur chaque pas, et dit « Vous êtes au début du chemin. » pile vide ; les deux planches recomposées ; joué : <code>.chemin-retour=&gt;j1</code> et <code>.chemin-retour=&gt;m1</code></td>
+</tr>
+<tr>
+<td>l’en-tête du figeage, par <code>git grep -n "acompte-envoi" -- appli/scripts/chantier-fini/figer.mts</code></td>
+<td>8. il ne nommait pas la troisième planche</td>
+<td><strong>corrigé</strong> : <code>appli/scripts/chantier-fini/figer.mts:1-8</code> nomme la planche et ses six écrans</td>
+</tr>
+<tr>
+<td>les gestes, par <code>grep -c "planche-etapes|Recommencer" appli/scripts/acompte-envoi/gestes.txt</code></td>
+<td>9. les trois boutons du haut et six des neuf choix n’étaient pas touchés</td>
+<td><strong>corrigé</strong> : <code>gestes.txt</code> touche les 3 boutons du haut et les 9 choix (<code>grep -c "chemin-choix"</code> : 9, <code>grep -c "planche-etapes"</code> : 3), « Retour » rejoué après chacun</td>
+</tr>
+<tr>
+<td>la mémoire du dépôt, par <code>node scripts/verifier-memoire.mjs</code></td>
+<td>10. deux renvois vers ce document, absent</td>
+<td><strong>corrigé</strong> : ce document ; <code>node scripts/verifier-memoire.mjs</code> rejoué après lui</td>
+</tr>
+<tr>
+<td>le renvoi au script de la pile, par <code>git grep -n "SCRIPT_RETOUR"</code></td>
+<td>11. <code>docs/lot-planche-chantier-fini-chemin.md:64</code> et <code>:184</code> renvoyaient à un fichier qui ne l’a plus</td>
+<td><strong>corrigé</strong> : les deux renvoient au moteur ; sa page refaite par <code>node scripts/md-en-page.mjs docs/lot-planche-chantier-fini-chemin.md</code></td>
+</tr>
+<tr>
+<td>ce qu’elle n’a pas pu vérifier</td>
+<td>la recomposition à l’octet (Chromium interdit en revue), l’appui unique sur iPhone, l’aspect à 390 px</td>
+<td>la recomposition : rejouée ici, <code>cmp</code> identique avant le « Retour » du premier pas, puis le diff relu ; l’aspect : les captures du parcours regardées ; l’iPhone : pas vérifiable ICI, la règle de l’acquittée (<code>TransmettreLaFacture.tsx:247-252</code>) passe déjà par <code>window.location.assign</code> après l’attente</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>
+<ul>
+<li><strong>A, B, ou rien</strong> : lui (<code>TODO.md</code>).</li>
+<li><strong>Pour un client professionnel, la porte du planning</strong> suit le même choix : la session qui codera, une fois qu’il aura choisi.</li>
+<li><strong>Si l’appui unique ouvre la messagerie sur son iPhone</strong> : à jouer sur son téléphone, une fois codé.</li>
+</ul>
+<h2 id="la-mesure">La mesure</h2>
+<ul>
+<li>trouvé par la revue : 11</li>
+<li>trouvé par le patron après livraison : 0</li>
+</ul>
+</main>
+</body>
+</html>
