@@ -231,7 +231,9 @@ application ».*
 1. ~~**Écrire à Super PDP**~~ : réponse reçue le 26 novembre (`TODO.md`,
    entrée Super PDP).
 2. ~~**Créer le compte d'essai**~~ : fait (pas à pas, point 3).
-3. **Les deux applications** (pas à pas, point 4), une pour Burger Queen, une
+3. ~~**Les deux applications**~~ : faites le 2 janvier 2027, vues sur sa
+   photo de la page Applications (Burger Queen et Tricatel, « Bac à sable »).
+   Pour mémoire (pas à pas, point 4), une pour Burger Queen, une
    pour Tricatel. Leur formulaire : Entreprise, la fictive ; URLs de
    redirection, vide pour l'instant (l'adresse de retour de Cause n'existe
    qu'avec le bouton) ; format de conversion AFNOR, vide ; type
